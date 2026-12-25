@@ -48,7 +48,8 @@ jobs:
         run: gh release download ${{ matrix.cu }} -R ${{ github.repository }} -p BlitzBlitz.exe -D cu
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: npm install --prefix .tools/pw --no-audit --no-fund
+      - run: npm install --no-audit --no-fund
+        working-directory: .tools/pw
       - run: |
           moi=$(find moi -name BlitzBlitz.exe | head -1)
           node .tools/test-gop/${{ matrix.bai }}.mjs ${{ matrix.cu != '' && 'cu/BlitzBlitz.exe' || '' }} "$moi"
