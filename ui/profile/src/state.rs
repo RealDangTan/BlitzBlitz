@@ -154,7 +154,7 @@ pub struct State {
     /// Bảng đưa MYSELF.md vào và xuất ra.
     pub myself: RwSignal<Option<MyselfBox>>,
     /// Lượt nhờ Zét gần nhất, để bỏ câu trả lời của lượt đã dừng.
-    pub(crate) asked: StoredValue<u32>,
+    pub(crate) zet_turn: StoredValue<u32>,
     /// Danh sách việc đã xong: gom theo Project thay vì theo tuần, và những nhóm đang mở.
     pub by_project: RwSignal<bool>,
     pub done_open: RwSignal<BTreeSet<String>>,
@@ -250,7 +250,7 @@ impl State {
             shop_pick: RwSignal::new("cay-tao"),
             shop_got: RwSignal::default(),
             myself: RwSignal::default(),
-            asked: StoredValue::default(),
+            zet_turn: StoredValue::default(),
             by_project: RwSignal::default(),
             done_open: RwSignal::default(),
             just: RwSignal::default(),

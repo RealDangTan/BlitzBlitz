@@ -3,7 +3,7 @@ use crate::prelude::*;
 use blitz_core::act::Play;
 use blitz_core::shop::{self, Ware};
 use blitz_core::wire::{Go, WidgetGroup, WidgetKind};
-use blitz_core::{Hue, isle};
+use blitz_core::isle;
 
 const TABS: [(&str, &str); 4] = [("all", vi!("Tất cả")), ("widget", "Widget"), ("isle", vi!("Cho đảo")), ("mine", vi!("Của bạn"))];
 

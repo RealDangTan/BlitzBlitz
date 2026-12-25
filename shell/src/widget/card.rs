@@ -6,7 +6,7 @@ use super::{Face, House, Tap};
 use blitz_core::act::{Action, Later};
 use blitz_core::remind::{self, Reminder, What};
 use blitz_core::wire::Oops;
-use blitz_core::{Clock, Data, Hue, Id, Millis, fmt, t, vi};
+use blitz_core::{Clock, Data, Hue, Id, Millis, t, vi};
 use serde::Deserialize;
 
 /// Các lựa chọn của "Báo lại", như `reminder_card.rs`.

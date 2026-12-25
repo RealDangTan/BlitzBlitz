@@ -63,7 +63,7 @@ impl State {
         spawn_local(async move {
             let got = api::ai_myself(&m.text).await;
             // Đã bấm Dừng hoặc đóng bảng thì câu trả lời này không còn ai đợi.
-            if self.asked.get_value() != turn {
+            if self.zet_turn.get_value() != turn {
                 return;
             }
             self.change_myself(|m| {
@@ -87,8 +87,8 @@ impl State {
     }
 
     fn next_ask(self) -> u32 {
-        self.asked.update_value(|n| *n += 1);
-        self.asked.get_value()
+        self.zet_turn.update_value(|n| *n += 1);
+        self.zet_turn.get_value()
     }
 
     fn take_myself(self) {

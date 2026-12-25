@@ -45,7 +45,7 @@ jobs:
       - if: matrix.viec == 'test'
         run: cargo test --workspace --no-fail-fast
       - if: matrix.viec == 'clippy'
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --keep-going --workspace --all-targets -- -D warnings
 
   test-giao-dien:
     name: giao diện, ${{ matrix.viec }}
@@ -66,7 +66,7 @@ jobs:
         run: cargo test --workspace --lib --no-fail-fast --target x86_64-pc-windows-msvc
         working-directory: ui
       - if: matrix.viec == 'clippy'
-        run: cargo clippy -p blitz-ui -- -D warnings
+        run: cargo clippy --keep-going -p blitz-ui -- -D warnings
         working-directory: ui
 
   giao-dien:
