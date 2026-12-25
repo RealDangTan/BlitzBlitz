@@ -6,6 +6,7 @@ use crate::habits;
 use crate::model::*;
 use crate::t;
 use crate::time::*;
+use crate::today::by_priority;
 use chrono::Datelike;
 
 // ---- Vạch của ngày
@@ -246,7 +247,20 @@ pub fn month(data: &Data, clock: &Clock, of: Day) -> Vec<MonthDay> {
         let day = add_days(from, i);
         MonthDay { day, number: day.day(), inside: day.month() == month, tasks: 0 }
     };
-    let mut cells: Vec<MonthDay> = (0..weeks * 7).map(cell).collect();
+    count_tasks(data, clock, (0..weeks * 7).map(cell).collect())
+}
+
+/// Bảy ngày của tuần này, bắt đầu từ thứ người dùng chọn.
+pub fn week(data: &Data, clock: &Clock) -> Vec<MonthDay> {
+    let from = week_start(clock.today(), data.prefs().sunday_first);
+    let cell = |i| {
+        let day = add_days(from, i);
+        MonthDay { day, number: day.day(), inside: true, tasks: 0 }
+    };
+    count_tasks(data, clock, (0..7).map(cell).collect())
+}
+
+fn count_tasks(data: &Data, clock: &Clock, mut cells: Vec<MonthDay>) -> Vec<MonthDay> {
     for t in data.tasks.values() {
         let own = sits(data, clock, t);
         if own == (None, None) {
@@ -258,6 +272,15 @@ pub fn month(data: &Data, clock: &Clock, of: Day) -> Vec<MonthDay> {
         }
     }
     cells
+}
+
+/// Việc của một ngày, việc còn phải làm đứng trước. Việc vừa xong hôm nay vẫn còn đó, để tick nhầm thì bỏ được.
+pub fn on_day(data: &Data, clock: &Clock, day: Day) -> Vec<Task> {
+    let just = |t: &Task| t.is_done() && t.done_at.is_some_and(|at| clock.day_of(at) == clock.today()) && is_on((t.plan, t.deadline), day);
+    let here = |t: &&Task| just(t) || (is_on(sits(data, clock, t), day) && !is_on(parent_sits(data, clock, t), day));
+    let mut all: Vec<Task> = data.tasks.values().filter(here).cloned().collect();
+    all.sort_by(|a, b| a.is_done().cmp(&b.is_done()).then_with(|| by_priority(a, b)));
+    all
 }
 
 /// "3 việc, gần nhất 18:00", tên việc khi ngày đó chỉ có một, hoặc "chưa có gì". Đứng sau "Ngày 23: ".
@@ -461,6 +484,20 @@ mod tests {
         assert_eq!(day_text(&all, &c, d(21)), "xong “đã xong”");
         assert_eq!(day_text(&all, &c, d(24)), "2 việc");
         assert_eq!(day_text(&all, &c, d(30)), "chưa có gì");
+    }
+
+    #[test]
+    fn the_week_keeps_what_was_ticked_today() {
+        let c = at(15, 0);
+        let all = data(vec![
+            task("còn", Some(d(23)), None),
+            Task { done_at: Some(at(9, 0).now), ..task("vừa xong", Some(d(23)), None) },
+            Task { done_at: Some(at(9, 0).now - 2 * DAY_MS), ..task("xong từ trước", Some(d(23)), None) },
+        ]);
+        let titles: Vec<String> = on_day(&all, &c, d(23)).into_iter().map(|t| t.title).collect();
+        assert_eq!(titles, ["còn", "vừa xong"]);
+        let week = week(&all, &c);
+        assert_eq!((week.len(), week.iter().find(|x| x.day == d(23)).unwrap().tasks), (7, 1));
     }
 
     #[test]

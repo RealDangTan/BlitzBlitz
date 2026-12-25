@@ -11,5 +11,5 @@ BlitzBlitz phải nhẹ, chạy trên Windows rồi tới Android, và người 
 
 - Vẫn có phần không phải Rust: HTML/CSS cho hình thức, JavaScript cho mascot (dựng trên open-bot-avatar), và có thể thêm ít Kotlin trên Android.
 - Plugin thông báo của Tauri chỉ hẹn giờ được trên mobile. Trên Windows app phải tự đếm giờ, nên nó chạy ngầm ở khay hệ thống và mở cùng Windows; người dùng tắt được trong cài đặt.
-- Trên Android, plugin đó cũng không mở được thẻ phủ toàn màn hình, nên từ 25/12/2026 app tự đặt giờ bằng Kotlin (`Reminders.kt`). Plugin chỉ còn xin quyền thông báo.
+- Trên Android, plugin đó cũng không dùng được thông báo toàn màn hình để mở thẻ nhắc khi máy đang khóa, nên từ 25/12/2026 app tự đặt giờ bằng Kotlin (`Reminders.kt`). Plugin chỉ còn xin quyền thông báo.
 - Nhắc giờ trên Android là rủi ro lớn nhất, nên phải thử một lời nhắc trên điện thoại thật ngay sau bản desktop đầu tiên.

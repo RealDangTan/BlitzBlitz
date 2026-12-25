@@ -121,8 +121,9 @@ pub fn Column(
     #[prop(into, optional)] on_grab: On<ev::PointerEvent>,
 ) -> impl IntoView {
     let s = State::here();
-    let (key, add) = (id.clone(), id.clone());
+    let key = id.clone();
     let c = Memo::new(move |_| live(s, &key));
+    let add = if s.can_write_in(&id) { On::from({ let id = id.clone(); move |_: ev::MouseEvent| s.write_in_lane(&id) }) } else { On::default() };
     let (name_in, inline_in) = (NodeRef::<html::Input>::new(), NodeRef::<html::Input>::new());
     focus_when_shown(name_in);
     focus_when_shown(inline_in);
@@ -141,7 +142,7 @@ pub fn Column(
     };
     view! {
         <SectionColumn c=c movable=movable phone=s.phone most=most name_ref=name_in inline_ref=inline_in
-            on_add=move |_: ev::MouseEvent| s.write_in_section(&add)
+            on_add=add
             on_menu=move |e| s.section_menu(&id, e)
             on_grab=on_grab
             on_name=move |t: String| change(Box::new(move |n| n.title = t))
@@ -339,7 +340,7 @@ fn GroupRows(id: String) -> impl IntoView {
     };
     let fixed = s.cards.with_untracked(|all| all.iter().any(|c| c.id == id && c.fixed));
     let menu = if fixed { On::default() } else { On::from(move |e| key.with_value(|k| s.section_menu(k, e))) };
-    let add = if fixed { On::default() } else { On::from(move |_: ev::MouseEvent| key.with_value(|k| s.write_in_section(k))) };
+    let add = if s.can_write_in(&id) { On::from(move |_: ev::MouseEvent| key.with_value(|k| s.write_in_lane(k))) } else { On::default() };
     let grab = On::from(move |e: ev::PointerEvent| key.with_value(|k| s.grab_section(k, e)));
     let movable = calc(move || !fixed && s.can_move());
     let look = move || key.with_value(|k| format!("{}{}", landing_look(s, k, 14.0), s.lane_order(k)));

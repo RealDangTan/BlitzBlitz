@@ -1258,7 +1258,7 @@ impl Theme {
 pub struct Prefs {
     pub id: Id,
     pub created: Option<Millis>,
-    /// Ngày mới bắt đầu lúc mấy giờ.
+    /// Ngày mới bắt đầu lúc mấy giờ. Mặc định là nửa đêm, đúng như trên lịch.
     pub day_start: u8,
     pub sunday_first: bool,
     pub theme: Theme,
@@ -1303,7 +1303,7 @@ impl Default for Prefs {
         Self {
             id: "prefs".into(),
             created: None,
-            day_start: 4,
+            day_start: 0,
             sunday_first: false,
             theme: Theme::Auto,
             lang: Lang::Vi,
@@ -1330,12 +1330,26 @@ impl Default for Prefs {
     }
 }
 
+/// Một thành tích đã đạt. Id là mã của nó trong [`crate::wins::MEDALS`]. Đạt rồi thì giữ mãi, kể cả khi bỏ tick việc cũ.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Win {
+    pub id: Id,
+    pub created: Option<Millis>,
+    /// Ngày đủ điều kiện, có khi trước ngày app ghi lại.
+    pub day: Day,
+    /// Người dùng muốn khoe nó trên Main hay không. `None` là chưa nói gì, xem [`crate::wins::shelf`].
+    pub main: Option<bool>,
+}
+
 /// Lần đầu mở Đảo nhỏ. Chỉ có một bản ghi, id là [`crate::isle::ISLE`]. Năng lượng và Hộp Level tính từ lúc này.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Isle {
     pub id: Id,
     pub created: Option<Millis>,
+    /// Mã món đang giữ lại ở Sạp, xem [`crate::shop::stall`]. Trống là không giữ món nào.
+    pub kept: String,
 }
 
 /// Một con thú, kể từ lúc còn là quả trứng.
@@ -1398,13 +1412,13 @@ pub struct Trip {
     pub opened: Option<Millis>,
 }
 
-/// Một món trang trí đã mua.
+/// Một món đã mua bằng Xu: đồ trang trí cho đảo, hoặc một widget trong [`crate::shop::WIDGETS`]. Widget thì `at` luôn trống.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Decor {
     pub id: Id,
     pub created: Option<Millis>,
-    /// Mã món, xem [`crate::isle::GOODS`].
+    /// Mã món, xem [`crate::shop::wares`].
     pub item: String,
     pub paid: i64,
     /// Chân món đồ đứng ở đâu trên đảo, phần trăm bề ngang và bề dọc. `None` là đang cất.

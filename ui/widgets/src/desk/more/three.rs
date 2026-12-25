@@ -85,7 +85,7 @@ pub fn ThreePin() -> impl IntoView {
     let head = s.head(KIND);
     view! {
         <Pinned kind=KIND brief=brief>
-            <WidgetBox title=KIND.label() icon="star" hue="yellow" float=true on_fold=head.fold on_pin=head.off on_grab=head.grab>
+            <WidgetBox title=KIND.label() icon="star" hue="yellow" float=head.float pinned=head.pinned on_fold=head.fold on_pin=head.off on_grab=head.grab>
                 <div style="padding-right: 2px; display: flex; flex-direction: column; gap: 8px">
                     <Each list=calc(move || tasks.get().into_iter().enumerate().collect::<Vec<_>>()) key=|_, (_, t)| t.id.clone() let:row>
                         <Line row=row />

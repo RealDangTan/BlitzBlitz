@@ -1,6 +1,6 @@
 //! D30. Khung ảnh: một tấm ảnh người dùng đã thêm vào Habit, Task hay Profile. Bấm là sang tấm khác.
 
-use super::{Brief, Pinned};
+use super::{Brief, FrameTools, Pinned};
 use crate::desk::{State, place};
 use crate::prelude::*;
 use ::parts::Photo;
@@ -66,6 +66,7 @@ fn shots(d: &Data) -> Vec<Shot> {
 #[component]
 pub fn PhotoPin() -> impl IntoView {
     let s = State::here();
+    let head = s.head(KIND);
     let all = Memo::new(move |_| s.app.with(shots));
     let turn = RwSignal::new(0_usize);
     let shot = move |nth: usize| {
@@ -81,10 +82,12 @@ pub fn PhotoPin() -> impl IntoView {
         }
     };
     let none = calc(move || all.with(Vec::is_empty));
-    let string = calc(move || !none.get() && s.widget(KIND).options.row);
+    // Dây ba tấm cần 440 px, nên trong thanh thì luôn là một tấm.
+    let string = calc(move || head.float && !none.get() && s.widget(KIND).options.row);
     let single = calc(move || !none.get() && !string.get());
     let near = RwSignal::new(false);
     let show = calc(move || if near.get() { "opacity: 1" } else { "opacity: 0; pointer-events: none" });
+    let can_turn = calc(move || head.float && !none.get());
     let turn_to = calc(move || if string.get() { t!("Hiện một ảnh") } else { t!("Treo thành dây ba tấm") });
     let turn_icon = calc(move || if string.get() { "image" } else { "layers" }.to_owned());
     let brief = calc(move || Brief {
@@ -103,7 +106,6 @@ pub fn PhotoPin() -> impl IntoView {
             w.at = w.at.map(|at| stage.whole(at, wide));
         });
     };
-    let head = s.head(KIND);
     let grab = head.grab;
 
     let first = shot(0);
@@ -155,11 +157,10 @@ pub fn PhotoPin() -> impl IntoView {
                     </div>
                 </Show>
                 <div style=css!("position: absolute; z-index: 2; top: 4px; right: 4px; display: flex; border: 2px solid var(--line-2); border-radius: 14px; background: var(--paper); transition: opacity .16s ease; {}", show)>
-                    <Show when=move || !none.get()>
+                    <Show when=yes!(can_turn)>
                         <IconButton icon=turn_icon label=turn_to kind="plain" size=34.0 glyph=17.0 w=2.4 on_press=change />
                     </Show>
-                    <IconButton icon="minus" label=t!("Thu nhỏ {}", KIND.label()) kind="plain" size=34.0 glyph=17.0 w=3.0 on_press=head.fold />
-                    <IconButton icon="x" label=t!("Bỏ ghim {}", KIND.label()) kind="plain" size=34.0 glyph=17.0 w=2.4 on_press=head.off />
+                    <FrameTools kind=KIND size=34.0 />
                 </div>
             </div>
         </Pinned>

@@ -143,6 +143,7 @@ fn Main(touch: bool) -> impl IntoView {
             Some(Go::Habit(_)) => Some("habit"),
             Some(Go::Settings(_)) => Some("settings"),
             Some(Go::Board { .. }) => Some("board"),
+            Some(Go::Shop(_)) => Some("profile"),
             None => None,
         });
         if let Some(to) = to {

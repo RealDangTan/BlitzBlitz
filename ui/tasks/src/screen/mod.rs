@@ -80,7 +80,7 @@ pub fn TasksScreen() -> impl IntoView {
             Go::Task(id) => s.visit(&id),
             Go::QuickAdd => s.focus_bar(),
             Go::Voice => listen(s),
-            Go::Habit(_) | Go::Settings(_) | Go::Board { .. } => return,
+            Go::Habit(_) | Go::Settings(_) | Go::Board { .. } | Go::Shop(_) => return,
         }
         s.app.go.set(None);
     });

@@ -96,7 +96,7 @@ pub struct Voice {
     pub step: VoiceStep,
     pub text: String,
     pub draft: Draft,
-    /// `None` là chưa chọn, lấy Section đầu của nơi đang mở.
+    /// `None` là chưa chọn, lấy [`State::home`].
     pub seat: Option<Seat>,
     pub open: Pop,
 }

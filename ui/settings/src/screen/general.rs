@@ -51,7 +51,7 @@ impl Ui {
         cards.push(Card::new(
             t!("Ngày và tuần"),
             [
-                Line::new(t!("Ngày mới bắt đầu lúc"), [start]).note(t!("Làm việc quá nửa đêm vẫn tính là hôm nay")),
+                Line::new(t!("Ngày mới bắt đầu lúc"), [start]).note(t!("Hay thức khuya thì chọn muộn hơn, để việc làm lúc đó vẫn tính cho hôm trước")),
                 Line::new(t!("Tuần bắt đầu từ"), [week]),
             ],
         ));
@@ -73,7 +73,7 @@ impl Ui {
         let popup = self.app.local.with(|l| l.popup);
         let card = if self.touch {
             let name = t!("Hiện thông báo trên màn hình khóa");
-            let note = t!("Thẻ nhắc phủ cả màn hình, kể cả khi máy đang tắt màn hình. Tắt đi thì chỉ còn thông báo thường");
+            let note = t!("Thẻ nhắc trượt lên từ đáy màn hình, kể cả khi máy đang tắt màn hình. Tắt đi thì chỉ còn thông báo thường");
             Line::new(name, [Ctl::switch(name, p.card, self.on_prefs(|p| p.card = !p.card))]).note(note)
         } else {
             let name = t!("Hiện thẻ nhắc ra ngoài desktop");
@@ -134,7 +134,7 @@ impl Ui {
         ask.push(Ctl::switch(t!("Hỏi kết quả"), p.ask_result.is_some(), toggle));
 
         let mut due = vec![card];
-        // Thẻ phủ lên app khác cần một quyền riêng của Android, nên có chỗ để mở lại trang cấp quyền đó.
+        // Thẻ hiện trên app khác cần một quyền riêng của Android, nên có chỗ để mở lại trang cấp quyền đó.
         if self.touch && p.card {
             let open = move |_: ev::MouseEvent| {
                 spawn_local(async move {
@@ -143,7 +143,7 @@ impl Ui {
                     }
                 });
             };
-            due.push(Line::new(t!("Phủ cả khi đang dùng app khác"), [Ctl::button(t!("Cấp quyền"), "soft", "", open)]));
+            due.push(Line::new(t!("Hiện cả khi đang dùng app khác"), [Ctl::button(t!("Cấp quyền"), "soft", "", open)]));
         }
         due.extend([
             Line::new(t!("Tiếng nhắc"), [self.pick(t!("Tiếng nhắc"), bells, p.bell, ring)]),

@@ -1,4 +1,4 @@
-//! Ngày, giờ và mốc "ngày mới bắt đầu lúc 4 giờ sáng".
+//! Ngày, giờ và mốc "ngày mới bắt đầu lúc mấy giờ".
 //!
 //! `core` không tự đọc đồng hồ. Bên gọi đưa vào một [`Clock`], nhờ vậy mọi luật đều thử được
 //! với một thời điểm cố định và chạy giống nhau trên PC, điện thoại và trong trình duyệt.
@@ -17,17 +17,23 @@ pub const MINUTE_MS: i64 = 60_000;
 pub const HOUR_MS: i64 = 60 * MINUTE_MS;
 pub const DAY_MS: i64 = 24 * HOUR_MS;
 
+/// Từ giờ này trở đi, nói một giờ trước [`NIGHT_ENDS`] là nói đêm nay, tức là ngày lịch kế tiếp.
+const NIGHT_FROM: Minute = 18 * 60;
+const NIGHT_ENDS: Minute = 4 * 60;
+
 /// Bây giờ là lúc nào, ở múi giờ nào, và ngày mới bắt đầu lúc mấy giờ.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Clock {
     pub now: Millis,
     /// Số phút lệch so với UTC, Việt Nam là 420.
     pub tz: i32,
-    /// Giờ bắt đầu ngày mới, mặc định 4.
+    /// Giờ bắt đầu ngày mới. App đặt theo [`crate::model::Prefs::day_start`], mặc định là nửa đêm.
     pub day_start: u8,
 }
 
 impl Clock {
+    /// Chưa biết cài đặt của người dùng thì lấy mốc 4 giờ sáng. App luôn gọi tiếp [`Clock::starting_at`]; các test giữ
+    /// mốc này để thử luôn phần sau nửa đêm.
     pub fn new(now: Millis, tz: i32) -> Self {
         Self { now, tz, day_start: 4 }
     }
@@ -37,7 +43,7 @@ impl Clock {
         self
     }
 
-    /// Ngày của một thời điểm, tính theo mốc bắt đầu ngày. Hai giờ sáng vẫn là hôm trước.
+    /// Ngày của một thời điểm, tính theo mốc bắt đầu ngày. Mốc là 4 giờ thì hai giờ sáng vẫn là hôm trước.
     pub fn day_of(&self, at: Millis) -> Day {
         day_at(at, self.tz, self.day_start)
     }
@@ -52,7 +58,7 @@ impl Clock {
         (t.hour() * 60 + t.minute()) as Minute
     }
 
-    /// Ngày theo lịch treo tường, không tính mốc 4 giờ sáng. Dùng cho nhắc giờ.
+    /// Ngày theo lịch treo tường, không tính mốc bắt đầu ngày. Dùng cho nhắc giờ.
     pub fn wall_day(&self) -> Day {
         local(self.now, self.tz).date_naive()
     }
@@ -71,10 +77,13 @@ impl Clock {
 
     /// Ngày lịch thật để ghi cho một việc có giờ đang được xếp vào `day`. "Hôm nay" của app kéo dài qua nửa đêm tới mốc
     /// ngày mới, còn giờ nhắc tính theo lịch. Nên giữa hai bên, "hôm nay 00:15" hay "hôm nay 9:00" nói lúc 00:12 phải là
-    /// ngày lịch kế tiếp, không thì nó nằm trong quá khứ và không bao giờ nhắc. Ngày khác "hôm nay" thì giữ nguyên.
+    /// ngày lịch kế tiếp, không thì nó nằm trong quá khứ và không bao giờ nhắc. Tối đến mà nói "hôm nay 0:10" thì cũng
+    /// vậy, dù ngày mới bắt đầu đúng nửa đêm. Ngày khác "hôm nay" thì giữ nguyên.
     pub fn day_for(&self, day: Day, minute: Minute) -> Day {
         let after_midnight = minute < self.day_start as Minute * 60 || self.wall_day() > day;
-        if day == self.today() && after_midnight && self.at(day, minute) <= self.now { add_days(day, 1) } else { day }
+        let tonight = minute < NIGHT_ENDS && self.minute() >= NIGHT_FROM;
+        let passed = self.at(day, minute) <= self.now;
+        if day == self.today() && (after_midnight || tonight) && passed { add_days(day, 1) } else { day }
     }
 
     /// Lúc ngày `day` bắt đầu, theo mốc của người dùng.
@@ -170,6 +179,23 @@ mod tests {
         // Một giờ sáng vẫn là hôm trước, nhưng 15:00 là chiều nay theo đồng hồ treo tường.
         let night = Clock::new(morning.at(d("2026-12-26"), 60), 420);
         assert_eq!((night.next_day(15 * 60), night.next_day(30)), (d("2026-12-26"), d("2026-12-27")));
+    }
+
+    #[test]
+    fn a_day_that_starts_at_midnight_follows_the_calendar() {
+        let at = |day: &str, minute| Clock::new(Clock::new(0, 420).at(d(day), minute), 420).starting_at(0);
+        assert_eq!((at("2026-12-25", 1439).today(), at("2026-12-26", 0).today()), (d("2026-12-25"), d("2026-12-26")));
+        // 1 giờ sáng: "hôm nay" là ngày trên lịch, giờ nào cũng giữ đúng ngày đó, kể cả giờ vừa qua.
+        let night = at("2026-12-26", 60);
+        for minute in [20, 90, 9 * 60, 23 * 60] {
+            assert_eq!(night.day_for(d("2026-12-26"), minute), d("2026-12-26"));
+        }
+        // 23:50: "hôm nay 0:10" là hai mươi phút nữa, còn 9:00 và 23:30 thì đã qua.
+        let late = at("2026-12-25", 23 * 60 + 50);
+        let days = [10, 9 * 60, 23 * 60 + 30].map(|m| late.day_for(d("2026-12-25"), m));
+        assert_eq!(days, [d("2026-12-26"), d("2026-12-25"), d("2026-12-25")]);
+        // Giữa ngày thì 3 giờ sáng hôm nay là đã qua, không phải đêm nay.
+        assert_eq!(at("2026-12-25", 10 * 60).day_for(d("2026-12-25"), 180), d("2026-12-25"));
     }
 
     #[test]

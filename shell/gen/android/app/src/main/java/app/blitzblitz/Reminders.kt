@@ -13,6 +13,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
@@ -33,15 +34,19 @@ import org.json.JSONObject
 /**
  * Đặt giờ các lời nhắc và hiện thẻ khi tới giờ. Nhắc gì, lúc nào là do Rust tính (`phone.rs`).
  *
- * Thẻ phủ cả màn hình (`RemindActivity`) đi hai đường: máy đang khóa hay tắt màn hình thì nhờ thông báo toàn màn hình;
- * đang dùng app khác thì tự mở, được nhờ quyền "Hiển thị trên ứng dụng khác". Thiếu quyền đó thì chỉ có thông báo.
+ * Tấm nhắc ở đáy màn hình (`RemindActivity`) đi hai đường: máy đang khóa hay tắt màn hình thì nhờ thông báo toàn màn
+ * hình; đang dùng app khác thì tự mở, được nhờ quyền "Hiển thị trên ứng dụng khác". Thiếu quyền đó thì chỉ có thông báo.
+ * Tiếng và rung luôn đi theo thông báo, nên theo đúng chế độ chuông của máy.
  */
 object Reminders {
   /** Một lời nhắc dạng JSON, đi kèm Intent. */
   const val BELL = "app.blitzblitz.BELL"
+  /** Tên gốc của các kênh. Kênh mang đúng tên này là của bản 0.2, kêu như báo thức, giờ bỏ. */
   private const val CHANNEL = "reminder"
-  /** Lời nhắc trong giờ im lặng. Tiếng và rung là của kênh, không tắt được trên từng thông báo, nên cần kênh riêng. */
+  /** Lời nhắc trong giờ im lặng: không kêu, không rung. */
   private const val QUIET = "reminder_quiet"
+  /** Các tiếng nhắc người dùng chọn được, `Bell` bên Rust. */
+  private val TUNES = listOf("soft", "wood", "cheer", "silent")
   private const val LOG = "BlitzRemind"
 
   /** Cùng một việc ở cùng một giờ là cùng một lời nhắc. */
@@ -59,7 +64,8 @@ object Reminders {
         it.cancel()
       }
     }
-    channels(context, bells.getString("channel"), bells.getString("quiet"))
+    val tune = bells.getString("tune")
+    dropChannels(context, tune)
     val full = bells.getBoolean("full")
     val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
     val list = bells.getJSONArray("set").objects()
@@ -67,7 +73,9 @@ object Reminders {
       val at = bell.getLong("at")
       // Giờ đã qua thì Android kêu ngay, thành nhắc hai lần.
       if (at <= System.currentTimeMillis()) return@forEachIndexed
-      bell.put("full", full)
+      // Lúc kêu app có thể đã tắt, nên mọi thứ cần để hiện đi theo từng lời nhắc.
+      bell.put("full", full).put("tune", tune)
+        .put("channel", bells.getString("channel")).put("quiet", bells.getString("quiet"))
       val ring = alarm(context, n, bell, PendingIntent.FLAG_UPDATE_CURRENT) ?: return@forEachIndexed
       when {
         !exact -> alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, ring)
@@ -93,29 +101,51 @@ object Reminders {
     prefs.edit().putBoolean("moved", true).apply()
   }
 
-  private fun channels(context: Context, name: String, quietName: String) {
+  /** Bỏ kênh cũ và kênh của tiếng không còn chọn, để Cài đặt của Android chỉ còn một "Nhắc giờ". */
+  private fun dropChannels(context: Context, tune: String) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-    val alarm = AudioAttributes.Builder()
-      .setUsage(AudioAttributes.USAGE_ALARM)
-      .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-      .build()
-    val channel = NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_HIGH).apply {
-      setSound(Settings.System.DEFAULT_NOTIFICATION_URI, alarm)
-      enableVibration(true)
+    val manager = context.getSystemService(NotificationManager::class.java)
+    for (id in listOf(CHANNEL) + TUNES.map { "${CHANNEL}_$it" }) {
+      if (id != "${CHANNEL}_$tune") manager.deleteNotificationChannel(id)
     }
-    // Kênh đã có thì chỉ tên đổi theo, phần người dùng chỉnh trong Cài đặt Android được giữ.
-    // Vẫn HIGH để thẻ nổi lên và phủ được màn hình như thường.
-    val quiet = NotificationChannel(QUIET, quietName, NotificationManager.IMPORTANCE_HIGH).apply {
-      setSound(null, null)
-      enableVibration(false)
+  }
+
+  /** Kênh của một lời nhắc, chưa có thì tạo. Android không cho đổi tiếng và rung của kênh đã tạo, nên mỗi tiếng một kênh. */
+  private fun channel(context: Context, bell: JSONObject): String {
+    val silent = bell.optBoolean("silent")
+    val tune = bell.optString("tune", "soft")
+    val id = if (silent) QUIET else "${CHANNEL}_$tune"
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      val label = bell.optString(if (silent) "quiet" else "channel", "BlitzBlitz")
+      // Vẫn HIGH cả khi im, để thông báo nổi lên và mở được tấm nhắc như thường.
+      val channel = NotificationChannel(id, label, NotificationManager.IMPORTANCE_HIGH)
+      val use = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+      channel.setSound(if (silent) null else sound(context, tune), use)
+      channel.enableVibration(!silent)
+      context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
-    context.getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(channel, quiet))
+    return id
+  }
+
+  /** Tiếng nhắc như trên máy tính, file do `scripts/bells.mjs` tạo. Chọn "Im lặng" thì chỉ rung. */
+  private fun sound(context: Context, tune: String): Uri? {
+    val file = when (tune) {
+      "silent" -> return null
+      "wood" -> R.raw.bell_wood
+      "cheer" -> R.raw.bell_cheer
+      else -> R.raw.bell_soft
+    }
+    // Địa chỉ theo tên, không theo số: số đổi sau mỗi bản cài, mà kênh giữ địa chỉ này mãi.
+    return Uri.parse("android.resource://${context.packageName}/raw/${context.resources.getResourceEntryName(file)}")
   }
 
   private fun cover(context: Context, bell: JSONObject) =
     Intent(context, RemindActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(BELL, bell.toString())
 
-  /** Bấm thông báo thì mở gì: thẻ phủ màn hình, hoặc app ở đúng việc đó. */
+  /** Bấm thông báo thì mở gì: tấm nhắc, hoặc app ở đúng việc đó. */
   private fun tapped(context: Context, bell: JSONObject): PendingIntent {
     val intent =
       if (bell.getBoolean("full")) cover(context, bell)
@@ -131,18 +161,20 @@ object Reminders {
     val full = bell.getBoolean("full")
     val page = tapped(context, bell)
     val silent = bell.optBoolean("silent")
-    val card = NotificationCompat.Builder(context, if (silent) QUIET else CHANNEL)
+    val card = NotificationCompat.Builder(context, channel(context, bell))
       .setSmallIcon(R.drawable.ic_bell)
       .setContentTitle(bell.getString("title"))
       .setContentText(bell.getString("body"))
-      .setCategory(if (full) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER)
+      .setCategory(NotificationCompat.CATEGORY_REMINDER)
       .setPriority(NotificationCompat.PRIORITY_HIGH)
-      .setDefaults(if (silent) Notification.DEFAULT_LIGHTS else Notification.DEFAULT_ALL)
+      // Từ Android 8 tiếng và rung là của kênh; hai dòng này cho Android 7.
+      .setDefaults(if (silent) Notification.DEFAULT_LIGHTS else Notification.DEFAULT_LIGHTS or Notification.DEFAULT_VIBRATE)
+      .setSound(if (silent) null else sound(context, bell.optString("tune", "soft")), AudioManager.STREAM_NOTIFICATION)
       .setAutoCancel(true)
       .setVisibility(if (full) NotificationCompat.VISIBILITY_PUBLIC else NotificationCompat.VISIBILITY_PRIVATE)
       .setContentIntent(page)
     val over = full && Settings.canDrawOverlays(context)
-    // Đang cầm máy mà phủ được thì thẻ tự mở bên dưới. Thêm cờ toàn màn hình lúc đó chỉ làm dải thông báo nằm đè lên thẻ.
+    // Đang cầm máy mà được phủ thì tấm nhắc tự mở bên dưới, không cần cờ toàn màn hình.
     val away = !context.getSystemService(PowerManager::class.java).isInteractive ||
       context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
     if (full && (away || !over)) card.setFullScreenIntent(page, true)

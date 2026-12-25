@@ -7,7 +7,7 @@ use blitz_core::time::{DAY_MS, HOUR_MS, add_days};
 use blitz_core::wire::{DirInfo, FileInfo, FileKind, Root};
 use blitz_core::{
     Block, BlockKind, Board, BoardItem, Completion, Day, Effort, FRONT, FileMark, Folder, Front, Habit, Hobby, Hue, ItemKind, Me, Minute, Outcome, Pair, Plan,
-    Priority, Project, Record, Skill, Stop, Task, Then, fmt,
+    Priority, Project, Record, Skill, Stop, Task, Then, Win, fmt,
 };
 use std::collections::BTreeMap;
 
@@ -517,6 +517,22 @@ pub fn alone() -> Vec<Record> {
     for i in 0..10 {
         out.push(Habit { id: format!("h{i}"), created: now, name: format!("Habit {i}"), icon: "leaf".into(), order: i as f64, ..Habit::default() }.into());
     }
+    let shown = ["habit-100", "ca-ngay", "project-1"];
+    let wins = [
+        ("viec-dau", (1, 2)),
+        ("habit-dau", (1, 2)),
+        ("habit-10", (1, 14)),
+        ("habit-30", (2, 9)),
+        ("gio-10", (3, 21)),
+        ("du-ba-pick", (4, 6)),
+        ("habit-100", (5, 12)),
+        ("ca-ngay", (10, 3)),
+        ("project-1", (12, 18)),
+    ];
+    out.extend(wins.map(|(id, (month, day))| {
+        let day = Day::from_ymd_opt(2026, month, day).expect("ngày có thật");
+        Win { id: id.into(), created: now, day, main: Some(shown.contains(&id)) }.into()
+    }));
     // Skill, tên, độ ưu tiên, ngày, giờ, Task folder, Effort, có ghi chú
     type Work = (&'static str, &'static str, Priority, Option<i64>, Option<Minute>, &'static str, usize, bool);
     let open: [Work; 10] = [

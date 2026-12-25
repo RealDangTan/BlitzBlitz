@@ -25,8 +25,9 @@ APK được ký bằng khóa mà Android tự tạo trên PC này, nằm ở `.
 ## Khác bản Windows
 
 - Lời nhắc được giao trước cho Android (14 ngày tới, tối đa 120 lời), nên app đã tắt vẫn nhắc. Mở app, bấm widget hay khởi động lại máy thì giao lại theo dữ liệu mới. Việc mới thêm ở PC chỉ được nhắc trên điện thoại sau khi điện thoại mở app và đồng bộ.
-- Đặt giờ, báo chuông và mở thẻ phủ màn hình là code của app: `Reminders.kt` và `RemindActivity.kt`. Plugin thông báo của Tauri chỉ còn dùng để xin quyền thông báo, vì nó không mở được thẻ toàn màn hình.
-- Thẻ phủ màn hình cần quyền thông báo, và quyền "Hiển thị trên ứng dụng khác" (app hỏi một lần; mở lại ở Cài đặt, trang Nhắc giờ, nút "Cấp quyền"). Android 14 trở lên còn có quyền "thông báo toàn màn hình"; nếu máy chưa bật sẵn thì nút đó đưa tới sau khi quyền kia đã bật. Xiaomi và vài hãng còn có quyền riêng cho cửa sổ bật lên khi chạy nền hay trên màn hình khóa, phải bật tay trong cài đặt app.
+- Đặt giờ, báo chuông và mở tấm nhắc ở đáy màn hình là code của app: `Reminders.kt` và `RemindActivity.kt`. Plugin thông báo của Tauri chỉ còn dùng để xin quyền thông báo, vì nó không dùng được thông báo toàn màn hình.
+- Tiếng nhắc là ba file trong `res/raw`, do `node scripts/bells.mjs` tạo từ các nốt ở `ui/widgets/src/sound.rs`. Android không cho đổi tiếng của kênh thông báo đã tạo, nên mỗi tiếng có kênh riêng, và app xóa kênh của tiếng không còn chọn.
+- Tấm nhắc cần quyền thông báo, và quyền "Hiển thị trên ứng dụng khác" (app hỏi một lần; mở lại ở Cài đặt, trang Nhắc giờ, nút "Cấp quyền"). Android 14 trở lên còn có quyền "thông báo toàn màn hình"; nếu máy chưa bật sẵn thì nút đó đưa tới sau khi quyền kia đã bật. Xiaomi và vài hãng còn có quyền riêng cho cửa sổ bật lên khi chạy nền hay trên màn hình khóa, phải bật tay trong cài đặt app.
 - Chỉ đồng bộ khi app đang mở.
 - Vài hãng điện thoại tự tắt app chạy ngầm và làm trễ lời nhắc. Nếu gặp, vào cài đặt pin của máy và cho BlitzBlitz chạy không giới hạn.
 - `shell/gen/android` là dự án Android. Nó được sinh từ mẫu của Tauri rồi sửa tay: `MainActivity.kt` (bàn phím và mép màn hình), `themes.xml`, quyền, chữ ký, icon, và mọi thứ của widget. Đừng chạy lại `tauri android init`.

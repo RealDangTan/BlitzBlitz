@@ -105,6 +105,7 @@ records! {
     Hobby => hobbies: "hobby",
     Block => blocks: "block",
     Front => fronts: "front",
+    Win => wins: "win",
     Sticky => stickies: "sticky",
     Pomo => pomos: "pomo",
     Halt => halts: "halt",

@@ -1,12 +1,12 @@
 //! D1. Việc đang làm: một thanh mảnh nhắc mình đang làm gì và đã làm bao lâu. Tick xong thì mời sang việc kế.
 //!
-//! Ở đây cũng có mấy thứ các widget "Giữ việc trước mắt" dùng chung: việc trước mắt là việc nào, bắt đầu một lượt, vài
-//! dòng để chọn việc, và nút của những khung không có đầu đề.
+//! Ở đây cũng có mấy thứ các widget "Giữ việc trước mắt" dùng chung: việc trước mắt là việc nào, bắt đầu một lượt, và vài
+//! dòng để chọn việc.
 
 use super::super::pomo::Aim;
 use super::super::rows;
 use super::super::state::State;
-use super::{Brief, Pinned};
+use super::{Brief, FrameTools, Pinned, in_view};
 use crate::prelude::*;
 use blitz_core::time::MINUTE_MS;
 use blitz_core::wire::WidgetKind;
@@ -69,18 +69,6 @@ pub(super) fn FewLines(#[prop(into)] rows: Signal<Vec<PickRow>>) -> impl IntoVie
                     </span>
                 </button>
             </Each>
-        </div>
-    }
-}
-
-/// Nút thu nhỏ và tắt, cho khung không có đầu đề.
-#[component]
-pub(super) fn FrameTools(kind: WidgetKind) -> impl IntoView {
-    let head = State::here().head(kind);
-    view! {
-        <div style="flex: none; display: flex">
-            <IconButton icon="minus" label=t!("Thu nhỏ {}", kind.label()) kind="plain" size=30.0 glyph=16.0 w=3.0 on_press=head.fold />
-            <IconButton icon="x" label=t!("Bỏ ghim {}", kind.label()) kind="plain" size=30.0 glyph=16.0 w=2.4 on_press=head.off />
         </div>
     }
 }
@@ -153,6 +141,7 @@ impl Now {
 #[component]
 pub fn NowPin() -> impl IntoView {
     let s = State::here();
+    let head = s.head(KIND);
     // Việc vừa tick ở đây. Không có lượt nào chạy thì chỉ còn chỗ này nhớ để mời sang việc kế.
     let fresh = RwSignal::new(None::<Id>);
     let ahead = doing(s);
@@ -167,14 +156,22 @@ pub fn NowPin() -> impl IntoView {
     });
     let brief = calc(move || now.with(Now::brief));
 
-    // Bảng đổi việc nằm ngoài khung nên tự mang `hit`. Khung đang nép vào mép thì bảng cũng không được nhận chuột.
+    // Bảng đổi việc nằm ngoài khung nên tự mang `hit`. Khung đang nép vào mép thì bảng cũng không được nhận chuột. Trong
+    // thanh thì nó đẩy các widget sau xuống, vì nổi lên trên sẽ bị thanh cắt mất.
     let pick = RwSignal::new(false);
-    let seat = Memo::new(move |_| s.pin(KIND, 1).map(|seat| (seat.live, seat.room < TALL)));
+    let seat = Memo::new(move |_| s.pin(KIND, 1).filter(|_| head.float).map(|seat| (seat.live, seat.room < TALL)));
     let live = calc(move || seat.get().is_some_and(|(live, _)| live));
-    let side = calc(move || if seat.get().is_some_and(|(_, tight)| tight) { "bottom" } else { "top" });
+    let place = calc(move || match seat.get() {
+        _ if !head.float => "margin-top: 6px",
+        Some((_, true)) => "position: absolute; left: 0; right: 0; bottom: calc(100% + 6px)",
+        _ => "position: absolute; left: 0; right: 0; top: calc(100% + 6px)",
+    });
     Effect::new(move |_| {
-        pick.track();
+        let on = pick.get();
         untrack(|| s.redraw());
+        if on && !head.float {
+            in_view(s, KIND);
+        }
     });
     let choose = move |id: Id| {
         pick.set(false);
@@ -208,7 +205,7 @@ pub fn NowPin() -> impl IntoView {
         let Some(id) = now.with_untracked(|n| n.id.clone()) else { return };
         pick.set(false);
         fresh.set(Some(id.clone()));
-        s.later("now-done", STAY, move || {
+        s.later(head.timer("now-done", "now-done-bar"), STAY, move || {
             fresh.try_set(None);
         });
         // Bấm nhầm thì thanh đã đổi sang lời mời, nên phải có chỗ để lấy lại.
@@ -232,7 +229,7 @@ pub fn NowPin() -> impl IntoView {
         }
     };
 
-    let grab = s.head(KIND).grab;
+    let grab = head.grab;
     let busy = calc(move || now.with(|n| !n.done));
     let has_task = calc(move || now.with(|n| n.id.is_some()));
     let has_next = calc(move || now.with(|n| n.next.is_some()));
@@ -264,11 +261,11 @@ pub fn NowPin() -> impl IntoView {
         <Pinned kind=KIND brief=brief>
             <div on:keydown=keys on:focusout=left style="position: relative">
                 <Show when=yes!(now.done)>
-                    <section data-widget=KIND.label() data-hue="mint" on:pointerdown=fire!(grab) style="width: 100%; box-sizing: border-box; padding: 9px 8px 9px 13px; background: var(--halo); border: 2px solid var(--light); border-bottom: 6px solid var(--light); border-radius: 22px; display: flex; align-items: center; gap: 12px; cursor: grab; touch-action: none; animation: bz-rise .2s ease">
+                    <section data-widget=KIND.label() data-hue="mint" on:pointerdown=fire!(grab) style="width: 100%; box-sizing: border-box; padding: 9px 8px 9px 13px; background: var(--halo); border: 2px solid var(--light); border-bottom: 6px solid var(--light); border-radius: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; cursor: grab; touch-action: none; animation: bz-rise .2s ease">
                         <span style="flex: none; margin-top: 14px">
                             <Zet size=54.0 mood="happy" hands=false />
                         </span>
-                        <div style="flex: 1; min-width: 0">
+                        <div style="flex: 1 1 150px; min-width: 0">
                             <div style="font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 20px; line-height: 1.15; color: var(--ink)">
                                 <span>{txt!(cheer)}</span>
                             </div>
@@ -279,15 +276,18 @@ pub fn NowPin() -> impl IntoView {
                         <Show when=yes!(has_next)>
                             <Button label=t!("Bắt đầu") kind="primary" on_press=go_on />
                         </Show>
-                        <FrameTools kind=KIND />
+                        <span style="margin-left: auto">
+                            <FrameTools kind=KIND />
+                        </span>
                     </section>
                 </Show>
                 <Show when=yes!(busy)>
-                    <section data-widget=KIND.label() data-hue=at!(hue) on:pointerdown=fire!(grab) style="width: 100%; box-sizing: border-box; padding: 9px 6px 9px 15px; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 6px solid var(--line-2); border-radius: 22px; display: flex; align-items: center; gap: 12px; cursor: grab; touch-action: none">
+                    <section data-widget=KIND.label() data-hue=at!(hue) on:pointerdown=fire!(grab) style="width: 100%; box-sizing: border-box; padding: 9px 6px 9px 15px; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 6px solid var(--line-2); border-radius: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; cursor: grab; touch-action: none">
                         <Show when=yes!(has_task)>
                             <TaskCheck priority=sig!(now.pr) size=28.0 on_press=tick />
                         </Show>
-                        <div style="flex: 1; min-width: 0">
+                        // Khung hẹp như trong thanh thì mấy nút xuống dòng dưới, để tên việc còn chỗ.
+                        <div style="flex: 1 1 200px; min-width: 0">
                             <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 800 17px/23px Nunito, sans-serif; color: var(--ink)" title=at!(title)>
                                 <span>{txt!(title)}</span>
                             </div>
@@ -302,7 +302,7 @@ pub fn NowPin() -> impl IntoView {
                                 </Show>
                             </div>
                         </div>
-                        <div style="flex: none; display: flex; align-items: center">
+                        <div style="flex: none; margin-left: auto; display: flex; align-items: center">
                             <IconButton icon=glyph label=act kind="plain" size=42.0 glyph=22.0 w=2.6 on_press=toggle />
                             <IconButton icon="arrow-down-up" label=t!("Đổi sang việc khác") kind="plain" size=42.0 glyph=21.0 w=2.6 on_press=move |_: ev::MouseEvent| pick.update(|on| *on = !*on) />
                             <FrameTools kind=KIND />
@@ -310,7 +310,7 @@ pub fn NowPin() -> impl IntoView {
                     </section>
                 </Show>
                 <Show when=yes!(pick)>
-                    <div class:hit=live role="group" aria-label=t!("Đổi sang việc khác") style=css!("position: absolute; left: 0; right: 0; {}: calc(100% + 6px); box-sizing: border-box; padding: 6px; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 6px solid var(--line-2); border-radius: 18px", side)>
+                    <div class:hit=live role="group" aria-label=t!("Đổi sang việc khác") style=css!("{}; box-sizing: border-box; padding: 6px; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 6px solid var(--line-2); border-radius: 18px", place)>
                         <FewLines rows=list />
                         <Show when=yes!(none)>
                             <div style="padding: 9px; font: 700 15px/1.3 Nunito, sans-serif; color: var(--ink-3)">

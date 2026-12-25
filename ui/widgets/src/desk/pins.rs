@@ -332,6 +332,12 @@ pub fn stowed(s: State) -> Signal<Vec<Stowed>> {
     })
 }
 
+/// Widget này đang ghim ngoài desktop không. Vừa nhấc khỏi thanh thì coi như đã ghim, để nút ghim sáng lên ngay trong lúc
+/// kéo.
+pub fn is_pinned(s: State, kind: WidgetKind) -> Signal<bool> {
+    calc(move || s.widget(kind).desk || s.carry.with(|c| c.as_ref().is_some_and(|c| c.thing == Thing::Widget(kind))))
+}
+
 /// Widget này có mặt trong thanh không.
 pub fn in_bar(s: State, kind: WidgetKind) -> Signal<bool> {
     calc(move || s.app.local.with(|l| widget(l, kind)).on && s.widget(kind).bar)

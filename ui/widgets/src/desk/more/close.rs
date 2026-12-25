@@ -53,19 +53,19 @@ pub fn ClosePin() -> impl IntoView {
         let task = star.id;
         s.app.send(if star.on { Action::Unpick { task, day } } else { Action::Pick { task, day } });
     };
+    let head = s.head(KIND);
     let shut = move |_: ev::MouseEvent| {
         bye.set(Some(stars.with_untracked(|l| l.iter().filter(|x| x.on).count())));
         s.app.send(Action::CloseDay { skipped: false });
-        s.later("bye", BYE, move || {
+        s.later(head.timer("bye", "bye-bar"), BYE, move || {
             bye.try_set(None);
         });
     };
     let skip = move |_: ev::MouseEvent| s.app.send(Action::CloseDay { skipped: true });
-    let head = s.head(KIND);
     view! {
         <Pinned kind=KIND brief=brief shown=shown>
             <Show when=yes!(asking)>
-                <WidgetBox title=KIND.label() icon="moon" hue="grape" float=true on_fold=head.fold on_pin=head.off on_grab=head.grab>
+                <WidgetBox title=KIND.label() icon="moon" hue="grape" float=head.float pinned=head.pinned on_fold=head.fold on_pin=head.off on_grab=head.grab>
                     <div data-hue="mint" style="padding: 11px 14px; border-radius: 16px; background: var(--tint); display: flex; align-items: center; gap: 12px">
                         <Show when=yes!(has_done)>
                             <span aria-hidden="true" style="flex: none; display: flex; gap: 4px">
@@ -99,7 +99,7 @@ pub fn ClosePin() -> impl IntoView {
                             </Each>
                         </div>
                     </Show>
-                    <div style="margin-top: 13px; display: flex; align-items: center; gap: 4px">
+                    <div style="margin-top: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px">
                         <Button label=t!("Khép ngày") icon="moon" on_press=shut />
                         <Button label=t!("Để tối mai") kind="plain" on_press=skip />
                     </div>

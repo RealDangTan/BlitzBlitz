@@ -63,7 +63,7 @@ pub fn FreePin() -> impl IntoView {
     let head = s.head(KIND);
     view! {
         <Pinned kind=KIND brief=brief>
-            <WidgetBox title=KIND.label() icon="hourglass" hue="sky" float=true on_fold=head.fold on_pin=head.off on_grab=head.grab>
+            <WidgetBox title=KIND.label() icon="hourglass" hue="sky" float=head.float pinned=head.pinned on_fold=head.fold on_pin=head.off on_grab=head.grab>
                 <Segmented label=t!("Bạn còn bao lâu") fill=true>
                     {SLOTS.into_iter().map(slot).collect_view()}
                 </Segmented>
@@ -83,7 +83,7 @@ pub fn FreePin() -> impl IntoView {
                     </Show>
                 </div>
                 <Show when=yes!(has)>
-                    <div style="margin-top: 11px; display: flex; gap: 8px">
+                    <div style="margin-top: 11px; display: flex; flex-wrap: wrap; gap: 8px">
                         <Button label=t!("Làm luôn") kind="primary" icon="play" on_press=start />
                         <Show when=yes!(more)>
                             <Button label=t!("Việc khác" @ "nút") kind="soft" icon="dices" on_press=move |_: ev::MouseEvent| turn.update(|n| *n += 1) />

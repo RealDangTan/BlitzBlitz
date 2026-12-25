@@ -1,7 +1,6 @@
 //! Component nhỏ của widget. Mỗi file ứng với một file `.dc.html` cùng tên trên bản vẽ.
 
 mod add_line;
-mod coin_tag;
 mod curio;
 mod edge_bar;
 mod edge_tab;
@@ -22,7 +21,6 @@ mod pomo_mini;
 mod pomo_pick;
 mod pomo_widget;
 mod ring;
-mod shop_art;
 mod shop_item;
 mod today_widget;
 mod widget_bar;
@@ -31,7 +29,6 @@ mod widget_mini;
 mod zet_say;
 
 pub use add_line::*;
-pub use coin_tag::*;
 pub use curio::*;
 pub use edge_bar::*;
 pub use edge_tab::*;
@@ -51,10 +48,10 @@ pub use pomo_mini::*;
 pub use pomo_pick::*;
 pub use pomo_widget::*;
 pub use ring::*;
-pub use shop_art::*;
 pub use shop_item::*;
 pub use today_widget::*;
 pub use widget_bar::*;
 pub use widget_box::*;
 pub use widget_mini::*;
+pub use ::parts::{CoinTag, ShopArt};
 pub use zet_say::*;

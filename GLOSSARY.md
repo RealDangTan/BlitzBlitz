@@ -151,7 +151,7 @@ Một món quà thật người dùng tự hứa cho mình, giá tính bằng gi
 _Tránh_: **Coin**, ví, phần thưởng (nói trống không)
 
 **Achievement**:
-Một dấu mốc từ việc thật, như xong Task đầu tiên hay có 100 ngày làm một **Habit**. Mỗi cái mở một món trong game nuôi thú mà **Coin** không mua được. Trên màn hình gọi là "Thành tích".
+Một dấu mốc từ việc thật, như xong Task đầu tiên hay có 100 ngày làm một **Habit**. Mỗi cái mở một món trong game nuôi thú mà **Coin** không mua được, trừ bốn cái bí mật chỉ để vui. Trên màn hình gọi là "Thành tích".
 _Tránh_: huy hiệu, nhiệm vụ, **Level**
 
 **Skill**:
@@ -164,12 +164,36 @@ _Tránh_: **Tag** (nhãn tự do, không phải năng lực), category
 Một con thú thuộc loài tưởng tượng, sống trong game nuôi thú. Trên màn hình gọi là "Thú". Quả trứng cũng là một **Pet** chưa nở.
 _Tránh_: mascot, **Avatar**, Zét
 
+**House**:
+Nhà của một **Pet**, gồm bếp, phòng chơi, phòng tắm và phòng ngủ. Mỗi lúc chỉ một **Pet** ở nhà, và chỉ con đó cần chăm. Trên màn hình gọi là "Nhà".
+_Tránh_: **Isle**, room, chuồng
+
+**Gauge**:
+Một trong bốn thanh của **Pet** đang ở nhà: No, Vui, Khỏe, Sạch, mỗi thanh 4 nấc và không bao giờ xuống dưới một nấc. Trên màn hình gọi bằng tên từng thanh.
+_Tránh_: thanh máu, HP, **Energy** (đó là của người dùng, không phải của **Pet**)
+
+**Care**:
+Một việc người dùng làm với **Pet** ở nhà: cho ăn, chơi, tắm, tắt đèn, vuốt lâu. Trên màn hình gọi là "chăm".
+_Tránh_: nhiệm vụ, **Task**, **Completion**
+
+**Treat**:
+Món ăn trả bằng một **Energy**, thứ duy nhất làm **Pet** lớn. Trong code của bản 0.1 là `Meal`. Trên màn hình gọi là "Món ngon".
+_Tránh_: thức ăn (nói trống không), món no và đồ vặt (hai loại miễn phí)
+
+**Form**:
+Dáng của một **Pet** khi lớn, tùy cách người dùng đã chăm: Gốc, Ú, Lanh hoặc Êm. Không di truyền, không có dạng xấu. Trên màn hình gọi là "Dạng".
+_Tránh_: loài, gen, cấp, tiến hóa
+
+**Bond**:
+Số ngày người dùng đã chăm một **Pet**, không cần liên tục và không bao giờ giảm. Trên màn hình gọi là "ngày bên nhau".
+_Tránh_: **Streak**, điểm thân, **Level**
+
 **Isle**:
 Hòn đảo nơi các **Pet** ở, và cũng là tên **Widget** chứa cả trò chơi. Trên màn hình gọi là "Đảo nhỏ".
 _Tránh_: map, garden, farm
 
 **Trip**:
-Một chuyến thám hiểm: một tới ba **Pet** đã lớn rời đảo, rồi về với **Coin** và có khi một **Curio**. Trên màn hình gọi là "Thám hiểm".
+Một chuyến thám hiểm: một tới ba **Pet** rời đảo, rồi về với **Coin** và có khi một **Curio**. Trên màn hình gọi là "Thám hiểm".
 _Tránh_: quest, nhiệm vụ, Session
 
 **Curio**:
@@ -189,7 +213,7 @@ Thứ nuôi game, chỉ có được từ việc thật và **Habit**. Trên mà
 _Tránh_: **XP**, **Effort**, thể lực
 
 **Coin**:
-Tiền trong game nuôi thú, chỉ tiêu trong game và không đổi ra quà thật. Trên màn hình gọi là "Xu".
+Tiền trong game nuôi thú, tiêu trong game và ở **Shop**, không đổi ra quà thật. Trên màn hình gọi là "Xu".
 _Tránh_: **XP**, **Gift jar**, điểm
 
 ## Tài liệu và ý tưởng
@@ -261,7 +285,7 @@ Những dòng người dùng tự viết trong ngày về việc vừa làm đư
 _Tránh_: **Habit log**, **Completion** (cái đó app tự ghi), **Result**
 
 **Loud reminder**:
-Lời nhắc phủ cả màn hình, chỉ dành cho **Task** mà người dùng bật "Nhắc to". Là của PC: trên điện thoại thẻ nhắc thường cũng phủ màn hình, đó không phải Loud reminder.
+Lời nhắc phủ cả màn hình, chỉ dành cho **Task** mà người dùng bật "Nhắc to". Chỉ có trên PC; trên điện thoại thẻ nhắc là tấm nhỏ ở đáy màn hình.
 _Tránh_: báo thức, alarm, popup
 
 ## Nhiều máy

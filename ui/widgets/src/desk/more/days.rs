@@ -21,7 +21,8 @@ struct Page {
     say: String,
 }
 
-fn page(s: Sheet) -> Page {
+/// `narrow` là đang nằm trong thanh, tờ lịch hẹp hơn ngoài desktop.
+fn page(s: Sheet, narrow: bool) -> Page {
     let (big, unit) = match (s.days, s.up) {
         (0, _) => (t!("Hôm nay").to_owned(), String::new()),
         (n, true) => (n.to_string(), t!("ngày rồi").into()),
@@ -29,10 +30,12 @@ fn page(s: Sheet) -> Page {
         (n, false) => (n.to_string(), t!("ngày" @ "nhiều").into()),
     };
     // Chữ và số có bốn chữ số trở lên thì nhỏ bớt cho vừa tờ lịch.
-    let font = match big.chars().count() {
-        0..=3 => 37.0,
-        4..=5 => 30.0,
-        _ => 22.0,
+    let font = match (big.chars().count(), narrow) {
+        (0..=3, _) => 37.0,
+        (4..=5, false) => 30.0,
+        (4..=5, true) => 26.0,
+        (_, false) => 22.0,
+        (_, true) => 19.0,
     };
     let say = [s.title.as_str(), big.as_str(), unit.as_str()].join(" ").trim_end().to_owned();
     Page { id: s.id, title: s.title, hue: s.hue, big, font, unit, say }
@@ -51,20 +54,20 @@ fn brief(first: &Sheet) -> (String, String) {
 #[component]
 pub fn DaysPin() -> impl IntoView {
     let s = State::here();
+    let head = s.head(KIND);
     let sheets = s.app.memo(|d, clock| glance::sheets(d, clock.today(), MOST));
     let shown = calc(move || sheets.with(|l| !l.is_empty()));
-    let pages = calc(move || sheets.get().into_iter().map(page).collect::<Vec<_>>());
+    let pages = calc(move || sheets.get().into_iter().map(|s| page(s, !head.float)).collect::<Vec<_>>());
     let brief = calc(move || {
         let Some((value, text)) = sheets.with(|l| l.first().map(brief)) else { return Brief::of(KIND) };
         let short = sheets.with(|l| l.first().map(|f| f.days.to_string())).unwrap_or_default();
         Brief { value, text, short, ..Brief::of(KIND) }
     });
-    let head = s.head(KIND);
     let open = move |p: Signal<Page>| move |_: ev::MouseEvent| s.open_task(p.with_untracked(|p| p.id.clone()));
     let ring = "width: 6px; height: 14px; border-radius: 3px; background: var(--ink-mid)";
     view! {
         <Pinned kind=KIND brief=brief shown=shown>
-            <WidgetBox title=KIND.label() icon="calendar-heart" hue="pink" float=true on_pin=head.off on_fold=head.fold on_grab=head.grab>
+            <WidgetBox title=KIND.label() icon="calendar-heart" hue="pink" float=head.float pinned=head.pinned on_pin=head.off on_fold=head.fold on_grab=head.grab>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px">
                     <Each list=pages key=|_, p| p.id.clone() let:p>
                         <button type="button" data-hue=at!(p.hue) on:click=open(p) aria-label=at!(p.say) title=at!(p.title) style="min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; display: block; text-align: center">

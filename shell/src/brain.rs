@@ -183,6 +183,18 @@ pub async fn ai_draft(shell: Me<'_>, said: String) -> Result<Plan, Oops> {
     .await
 }
 
+/// Sắp một file viết về mình theo khung của MYSELF.md. Chỉ trả chữ về, người dùng xem rồi mới đưa vào Main.
+#[tauri::command]
+pub async fn ai_myself(shell: Me<'_>, text: String) -> Result<String, Oops> {
+    let me = shell.inner().clone();
+    let stop = me.brain.ask();
+    away(move || {
+        let local = me.home().local.clone();
+        think(&me, &local, "myself", |brain| blitz_ai::myself(brain, &text, &stop))
+    })
+    .await
+}
+
 #[tauri::command]
 pub fn ai_stop(shell: Me<'_>) {
     shell.brain.ask();

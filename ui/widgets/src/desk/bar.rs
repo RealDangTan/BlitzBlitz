@@ -1,7 +1,8 @@
 //! Góc nóng và thanh widget.
 
 use super::isle::PetGame;
-use super::pins::{habit_dots, in_bar, pomo_task, stowed, today_rows};
+use super::more::MoreInBar;
+use super::pins::{habit_dots, in_bar, is_pinned, pomo_task, stowed, today_rows};
 use super::pomo::{Host, Panel, PomoPanel};
 use super::place::corner_look;
 use super::rows::date_text;
@@ -59,10 +60,7 @@ pub fn BarHost() -> impl IntoView {
     let date = s.app.memo(|_, clock| date_text(clock));
     let keep = calc(move || s.app.local.with(|l| l.bar.keep));
 
-    // Vừa nhấc khỏi thanh thì coi như đã ghim, để nút ghim sáng lên ngay trong lúc kéo.
-    let pinned = move |kind: WidgetKind| {
-        calc(move || s.widget(kind).desk || s.carry.with(|c| c.as_ref().is_some_and(|c| c.thing == Thing::Widget(kind))))
-    };
+    let pinned = move |kind: WidgetKind| is_pinned(s, kind);
     let pin = move |kind: WidgetKind| move |_: ev::MouseEvent| s.toggle_pin(kind);
     let take = move |kind: WidgetKind| move |e: ev::PointerEvent| s.lift(Thing::Widget(kind), true, e);
     let (has_today, has_pomo, has_habit, has_note) =
@@ -129,6 +127,7 @@ pub fn BarHost() -> impl IntoView {
                 <Show when=yes!(has_habit)>
                     <HabitWidget habits=habit_dots(s, f.habits) pinned=pinned(WidgetKind::Habit) on_pin=pin(WidgetKind::Habit) on_grab=take(WidgetKind::Habit) />
                 </Show>
+                <MoreInBar />
                 <Show when=yes!(has_note)>
                     <NoteTray notes=stowed(s) on_add=move |_| s.new_note() />
                 </Show>

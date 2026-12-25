@@ -89,7 +89,7 @@ pub fn BoardPin() -> impl IntoView {
     };
     view! {
         <Pinned kind=KIND brief=brief shown=shown>
-            <WidgetBox title=KIND.label() icon="presentation" hue="mint" float=true on_pin=head.off on_fold=head.fold on_grab=head.grab>
+            <WidgetBox title=KIND.label() icon="presentation" hue="mint" float=head.float pinned=head.pinned on_pin=head.off on_fold=head.fold on_grab=head.grab>
                 <button type="button" on:click=open(0) aria-label=move || t!("Mở board {}", first.get()) style="margin: 0; padding: 0; display: block; width: 100%; box-sizing: border-box; border: 2px solid var(--line-2); border-bottom-width: 5px; border-radius: 17px; overflow: hidden; background: var(--paper); color: var(--ink); text-align: left; cursor: pointer">
                     <span style="display: block; height: 150px; overflow: hidden; border-bottom: 2px solid var(--line)">{thumb(0)}</span>
                     <span style="display: block; padding: 9px 13px 10px">

@@ -17,6 +17,9 @@ pub enum Area {
     Files,
     /// Trang Kết quả nổi bật, mở ra từ Main.
     Results,
+    /// Trang Thành tích, cũng mở ra từ Main.
+    Wins,
+    Shop,
 }
 
 /// Điện thoại: mở sâu vào từ một thẻ thì có nút quay lại đúng chỗ cũ.
@@ -141,6 +144,17 @@ pub struct State {
     pub result: RwSignal<Option<Id>>,
     pub typed: RwSignal<Option<Outcome>>,
     pub result_tab: RwSignal<usize>,
+    /// Thành tích đang xem, và cái đang đợi chỗ trên kệ đã đủ.
+    pub win: RwSignal<Option<Id>>,
+    pub win_swap: RwSignal<Option<Id>>,
+    /// Shop: đang xem loại nào, món nào đứng trên bục, và món vừa mua xong.
+    pub shop_tab: RwSignal<&'static str>,
+    pub shop_pick: RwSignal<&'static str>,
+    pub shop_got: RwSignal<Option<&'static str>>,
+    /// Bảng đưa MYSELF.md vào và xuất ra.
+    pub myself: RwSignal<Option<MyselfBox>>,
+    /// Lượt nhờ Zét gần nhất, để bỏ câu trả lời của lượt đã dừng.
+    pub(crate) asked: StoredValue<u32>,
     /// Danh sách việc đã xong: gom theo Project thay vì theo tuần, và những nhóm đang mở.
     pub by_project: RwSignal<bool>,
     pub done_open: RwSignal<BTreeSet<String>>,
@@ -161,6 +175,8 @@ pub struct State {
     /// Bề ngang của vùng chính, quyết định số cột.
     pub w: RwSignal<f64>,
 
+    /// Đang làm liền tay việc gì, và được mấy lần. Để gặp hai thành tích bí mật.
+    pub(crate) in_a_row: StoredValue<(&'static str, u32)>,
     /// Vừa kéo hoặc nhấn giữ xong: cú bấm theo sau không tính.
     pub(crate) skip: StoredValue<bool>,
     /// Bố cục của lần dựng trước, để biết máy vừa xoay (`turned`).
@@ -228,6 +244,13 @@ impl State {
             result: RwSignal::default(),
             typed: RwSignal::default(),
             result_tab: RwSignal::default(),
+            win: RwSignal::default(),
+            win_swap: RwSignal::default(),
+            shop_tab: RwSignal::new("all"),
+            shop_pick: RwSignal::new("cay-tao"),
+            shop_got: RwSignal::default(),
+            myself: RwSignal::default(),
+            asked: StoredValue::default(),
             by_project: RwSignal::default(),
             done_open: RwSignal::default(),
             just: RwSignal::default(),
@@ -239,6 +262,7 @@ impl State {
             mood: RwSignal::new("idle"),
             menu: RwSignal::default(),
             w: RwSignal::new(if phone { 412.0 } else { 1092.0 }),
+            in_a_row: StoredValue::default(),
             skip: StoredValue::new(false),
             timers: StoredValue::default(),
         }
@@ -258,9 +282,9 @@ impl State {
                 self.nav.set(false);
                 self.menu.set(None);
                 self.arrange.set(false);
-                // Trang Kết quả chỉ mở ra từ Main, nên quay lại luôn là về đó.
+                // Hai trang này chỉ mở ra từ Main, nên quay lại luôn là về đó.
                 let main = Back { view: Area::Main, place: self.place.get_untracked(), scroll: 0 };
-                self.back.set(if phone && self.view.get_untracked() == Area::Results { vec![main] } else { vec![] });
+                self.back.set(if phone && matches!(self.view.get_untracked(), Area::Results | Area::Wins) { vec![main] } else { vec![] });
             });
         }
         State { phone, ..self }

@@ -45,7 +45,7 @@ pub fn OldPin() -> impl IntoView {
     let head = s.head(KIND);
     view! {
         <Pinned kind=KIND brief=brief shown=shown>
-            <WidgetBox title=KIND.label() icon="sprout" hue="mint" float=true on_fold=head.fold on_pin=head.off on_grab=head.grab>
+            <WidgetBox title=KIND.label() icon="sprout" hue="mint" float=head.float pinned=head.pinned on_fold=head.fold on_pin=head.off on_grab=head.grab>
                 <div data-hue="mint" style="padding: 14px 16px 15px; border-radius: 17px; background: var(--tint)">
                     <div style="font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; color: var(--ink); overflow-wrap: anywhere; text-wrap: balance">
                         <span>{txt!(old.title)}</span>

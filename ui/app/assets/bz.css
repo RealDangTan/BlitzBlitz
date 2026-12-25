@@ -104,6 +104,18 @@ label[data-caption] :is(input,textarea):focus{outline:3px solid var(--blue)!impo
   .bz-leave [data-cover]{animation:bz-fade-out .18s ease forwards!important}
   .bz-leave .sheet{animation:bz-down .18s ease forwards!important}
 }
+/* Shop trong Profile: sân khấu, thẻ đang chọn và màn mừng vừa mua */
+@keyframes shop-rays{to{rotate:360deg}}
+@keyframes shop-float{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes shop-bulb{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes shop-star{0%,100%{scale:.35;opacity:.25}50%{scale:1;opacity:1}}
+@keyframes shop-in{0%{transform:scale(.4) rotate(-14deg)}60%{transform:scale(1.12) rotate(5deg)}100%{transform:none}}
+@keyframes shop-shine{0%,62%{transform:translateX(-160%) rotate(18deg)}100%{transform:translateX(420%) rotate(18deg)}}
+@keyframes got-rays{to{rotate:360deg}}
+@keyframes got-in{0%{transform:scale(.1) rotate(-40deg)}55%{transform:scale(1.18) rotate(8deg)}78%{transform:scale(.95) rotate(-3deg)}100%{transform:none}}
+@keyframes got-ring{from{transform:scale(.2);opacity:.9}to{transform:scale(1.9);opacity:0}}
+@keyframes got-drop{0%{transform:translateY(-110vh) rotate(0)}100%{transform:none}}
+@keyframes got-up{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
 @keyframes bob{from{translate:0 -2px}to{translate:0 2px}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 [data-mood="happy"]{translate:0 -12px;rotate:-7deg;animation:bz-jump-a .72s ease}

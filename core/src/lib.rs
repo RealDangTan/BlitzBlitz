@@ -25,6 +25,7 @@ pub mod ledger;
 pub mod list;
 pub mod lunar;
 pub mod model;
+pub mod myself;
 pub mod note;
 pub mod nudge;
 pub mod progress;
@@ -33,8 +34,10 @@ pub mod remind;
 mod repeat;
 pub mod rules;
 pub mod samples;
+pub mod shop;
 pub mod time;
 pub mod today;
+pub mod wins;
 pub mod wire;
 
 pub use lang::Lang;

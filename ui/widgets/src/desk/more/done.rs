@@ -45,7 +45,7 @@ pub fn DonePin() -> impl IntoView {
     let head = s.head(KIND);
     view! {
         <Pinned kind=KIND brief=brief>
-            <WidgetBox title=KIND.label() icon="list-checks" hue="mint" float=true on_fold=head.fold on_pin=head.off on_grab=head.grab>
+            <WidgetBox title=KIND.label() icon="list-checks" hue="mint" float=head.float pinned=head.pinned on_fold=head.fold on_pin=head.off on_grab=head.grab>
                 <div style="display: flex; flex-direction: column">
                     <Each list=rows key=|_, r| r.id.clone() let:r>
                         <div data-hue="mint" style=css!("min-height: 40px; margin: 0 -4px; box-sizing: border-box; padding: 8px 10px; border-radius: 13px; background: {}; display: flex; align-items: center; gap: 11px", r.back)>

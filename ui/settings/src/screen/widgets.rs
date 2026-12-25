@@ -5,7 +5,8 @@ use crate::prelude::*;
 use blitz_core::model::Bell;
 use blitz_core::rules::{POMO_LEAST, POMO_MOST, POMO_STEP};
 use blitz_core::{PomoKind, Prefs};
-use blitz_core::wire::{Air, Local, WidgetGroup, WidgetOptions};
+use blitz_core::shop;
+use blitz_core::wire::{Air, WidgetGroup, WidgetOptions};
 
 /// Một thẻ widget.
 #[derive(Clone, PartialEq)]
@@ -18,6 +19,9 @@ pub struct Tile {
     pub toggle: On,
     pub tune: On,
     pub can_tune: bool,
+    /// Đang bán trong Shop mà chưa mua: thay cho công tắc là nút sang Shop. Đang bật rồi thì vẫn tắt được.
+    pub shop: On,
+    pub for_sale: bool,
 }
 
 const SIZES: [(Size, &str); 3] = [(Size::Small, vi!("Nhỏ")), (Size::Medium, vi!("Vừa")), (Size::Large, vi!("Lớn"))];
@@ -49,41 +53,10 @@ fn text(kind: WidgetKind, phone: bool) -> &'static str {
         (WidgetKind::Game, _) => t!("Trò chơi một phút, mở trong giờ nghỉ."),
         (WidgetKind::Isle, _) => t!("Nuôi vài con thú trên một hòn đảo. Xong việc thật thì có năng lượng để chơi."),
 
-        (WidgetKind::Now, _) => t!("Luôn thấy việc đang làm, xong thì tick ngay tại chỗ."),
-        (WidgetKind::Resume, _) => t!("Dừng tay thì ghi một câu, lần sau biết làm tiếp từ đâu."),
-        (WidgetKind::Pile, _) => t!("Có việc chen ngang thì việc cũ nằm chờ ở đây."),
-        (WidgetKind::Three, _) => t!("Ba việc trọng tâm của hôm nay, to và dễ thấy."),
-        (WidgetKind::Free, _) => t!("Chọn bạn còn bao lâu, app đưa một việc vừa khít."),
-
-        (WidgetKind::Line, _) => t!("Một vạch mảnh ở mép trên màn hình, chạy theo lượt đang làm."),
-        (WidgetKind::Flow, _) => t!("Làm tới khi muốn nghỉ, không cần đặt giờ trước."),
-        (WidgetKind::Day, _) => t!("Hôm nay đã đi tới đâu, việc có giờ nằm ở đoạn nào."),
-        (WidgetKind::Soon, _) => t!("Việc có giờ kế tiếp, đổi màu khi gần tới."),
-        (WidgetKind::Days, _) => t!("Còn mấy ngày nữa tới ba dịp gần nhất."),
-        (WidgetKind::Pace, _) => t!("Mỗi habit còn mấy ngày nữa là đủ tuần này."),
         (WidgetKind::Loud, _) => t!("Tới giờ thì phủ cả màn hình. Chỉ hiện với việc bạn bật “Nhắc to”."),
-
         (WidgetKind::Quick, _) => t!("Bấm phím “Thêm task” thì một ô nhỏ hiện ngay trên app đang dùng."),
-        (WidgetKind::Park, _) => t!("Ghi vội một ý lúc đang làm, hết lượt mới xem lại."),
-        (WidgetKind::Log, _) => t!("Viết một dòng về việc vừa làm được."),
-        (WidgetKind::Shelf, _) => t!("Kéo file lại gần để gửi tạm, lúc cần thì mở."),
-        (WidgetKind::Month, _) => t!("Lịch tháng nhỏ, bấm một ngày để xem việc hôm đó."),
-        (WidgetKind::Board, _) => t!("Board vừa sửa, bấm là mở đúng board đó."),
-
-        (WidgetKind::Break, _) => t!("Làm lâu thì Zét rủ nghỉ, và chờ tới khi bạn ngừng gõ."),
-        (WidgetKind::Mate, _) => t!("Zét ngồi làm việc cạnh bạn trong lượt tập trung."),
-        (WidgetKind::Sound, _) => t!("Tiếng mưa, sóng biển, quán cà phê để nghe lúc làm việc."),
-        (WidgetKind::Music, _) => t!("Bài đang phát trên máy, kèm nút dừng và chuyển bài."),
-
-        (WidgetKind::Done, _) => t!("Những việc và habit đã xong hôm nay, mới nhất ở trên."),
-        (WidgetKind::Jar, _) => t!("Để dành giờ công sức cho một món quà thật."),
-        (WidgetKind::Old, _) => t!("Mỗi ngày hỏi về một việc cũ: làm, để sau hay thôi."),
-        (WidgetKind::Close, _) => t!("Từ 18:00, nhìn lại việc đã xong rồi chọn việc cho ngày mai."),
-        (WidgetKind::Year, _) => t!("Mỗi ô một ngày, càng nhiều việc xong càng đậm."),
-        (WidgetKind::Weeks, _) => t!("Mỗi ô một tuần, tô theo Project được làm nhiều nhất."),
-
-        (WidgetKind::Strip, _) => t!("Mấy con thú của bạn đi lại ở mép dưới màn hình."),
-        (WidgetKind::Photo, _) => t!("Ảnh bạn đã thêm vào Habit, Task hay Profile."),
+        // Còn lại là những widget bán trong Shop, hai nơi tả bằng một câu.
+        _ => shop::good(kind).map_or("", |good| t!(good.line)),
     }
 }
 
@@ -92,11 +65,12 @@ fn is_here(kind: WidgetKind, phone: bool) -> bool {
     !phone || (kind.group() == WidgetGroup::Main && kind != WidgetKind::Isle)
 }
 
-/// Bật tắt cả widget. Bật lại mà nó chưa nằm ở đâu thì đưa về chỗ quen của nó.
+/// Bật tắt cả widget.
 fn toggle(w: &mut Widget) {
-    w.on = !w.on;
-    if w.on && !w.bar && !w.desk {
-        *if w.kind.places().0 { &mut w.bar } else { &mut w.desk } = true;
+    if w.on {
+        w.on = false;
+    } else {
+        w.turn_on();
     }
 }
 
@@ -108,17 +82,6 @@ fn move_to(w: &mut Widget, desk: bool) {
         w.on = false;
     } else {
         *place = !*place;
-    }
-}
-
-fn change(local: &mut Local, kind: WidgetKind, f: impl FnOnce(&mut Widget)) {
-    match local.widgets.iter_mut().find(|w| w.kind == kind) {
-        Some(w) => f(w),
-        None => {
-            let mut fresh = Widget::new(kind);
-            f(&mut fresh);
-            local.widgets.push(fresh);
-        }
     }
 }
 
@@ -158,13 +121,17 @@ impl Ui {
             let at = if self.phone { Spot::default() } else { self.near(&e).fit(430.0, rows * 72.0 + 76.0) };
             self.st.setup.set(Some((kind, at)));
         };
+        let good = shop::good(kind).map(|good| good.code);
+        let bought = || self.app.local.with(|l| self.app.with(|d| shop::has_widget(d, l, kind)));
         Tile {
+            for_sale: !w.on && good.is_some() && !bought(),
+            shop: On::from(move |_| self.app.go.set(good.map(|code| Go::Shop(code.into())))),
             title: title(kind, self.phone),
             text: text(kind, self.phone),
             kind,
             on: w.on,
             places,
-            toggle: self.on_local(move |l| change(l, kind, toggle)),
+            toggle: self.on_local(move |l| l.change(kind, toggle)),
             tune: tune.into(),
             can_tune: !kind.is_fixed(),
         }
@@ -174,9 +141,9 @@ impl Ui {
         let old = self.app.local.with_untracked(|l| l.widgets.clone());
         let name = title(kind, self.phone);
         if self.phone {
-            self.app.set_local(|l| change(l, kind, |w| w.desk = !w.desk));
+            self.app.set_local(|l| l.change(kind, |w| w.desk = !w.desk));
         } else {
-            self.app.set_local(|l| change(l, kind, |w| move_to(w, desk)));
+            self.app.set_local(|l| l.change(kind, |w| move_to(w, desk)));
         }
         let now = untrack(|| self.widget(kind));
         let said = match (self.phone, now.on, now.desk) {
@@ -220,11 +187,11 @@ impl Ui {
     pub fn options(self, kind: WidgetKind) -> Vec<Line> {
         let o = self.widget(kind).options;
         let switch = |title: &'static str, on: bool, f: fn(&mut WidgetOptions)| {
-            let press = self.on_local(move |l| change(l, kind, |w| f(&mut w.options)));
+            let press = self.on_local(move |l| l.change(kind, |w| f(&mut w.options)));
             Line::new(title, [Ctl::switch(title, on, press)])
         };
         let size = |title: &'static str| {
-            let set = move |size| self.app.set_local(|l| change(l, kind, |w| w.options.size = size));
+            let set = move |size| self.app.set_local(|l| l.change(kind, |w| w.options.size = size));
             Line::new(title, [seg(title, &SIZES.map(|(size, label)| (size, t!(label))), o.size, set)])
         };
         let top = || (!self.phone).then(|| switch(t!("Nằm trên mọi app"), o.top, |o| o.top = !o.top));
@@ -232,7 +199,7 @@ impl Ui {
             WidgetKind::Note => {
                 let pick = move |hue: &'static str| {
                     let hue = Hue::parse(hue).unwrap_or_default();
-                    self.app.set_local(|l| change(l, kind, |w| w.options.hue = hue));
+                    self.app.set_local(|l| l.change(kind, |w| w.options.hue = hue));
                 };
                 let hues = Ctl { kind: "hues", what: t!("Màu").into(), hue: o.hue.as_str(), pick: On::from(pick), ..Ctl::default() };
                 vec![Some(Line::new(t!("Màu"), [hues])), Some(size(t!("Cỡ chữ"))), top()]
@@ -244,7 +211,7 @@ impl Ui {
                 let bells = Bell::ALL.map(|b| (b, b.label().to_owned())).into();
                 // Chọn tới đâu kêu tới đó, để biết mình đang chọn tiếng gì.
                 let set = move |bell| {
-                    self.app.set_local(|l| change(l, kind, |w| w.options.bell = bell));
+                    self.app.set_local(|l| l.change(kind, |w| w.options.bell = bell));
                     widgets::sound::chime(bell, PomoKind::Work);
                 };
                 vec![
@@ -267,7 +234,7 @@ impl Ui {
             ],
             WidgetKind::Sound => {
                 let what = t!("Tiếng nền");
-                let set = move |air| self.app.set_local(|l| change(l, kind, |w| w.options.air = air));
+                let set = move |air| self.app.set_local(|l| l.change(kind, |w| w.options.air = air));
                 vec![
                     Some(Line::new(what, [self.pick(what, Air::ALL.map(|a| (a, a.label().to_owned())).into(), o.air, set)])),
                     Some(switch(t!("Tắt khi hết lượt"), o.hush, |o| o.hush = !o.hush)),
@@ -325,10 +292,13 @@ mod tests {
         let mut game = Widget { bar: false, ..Widget::new(WidgetKind::Game) };
         toggle(&mut game);
         assert_eq!((game.on, game.bar), (true, true));
-        // Widget thêm sau chỉ có chỗ ở desktop.
+        // Widget thêm sau thì hiện ngoài desktop trước, rồi mới cất vào thanh nếu muốn.
         let mut jar = Widget { desk: false, ..Widget::new(WidgetKind::Jar) };
         toggle(&mut jar);
         assert_eq!((jar.on, jar.bar, jar.desk), (true, false, true));
+        move_to(&mut jar, false);
+        move_to(&mut jar, true);
+        assert_eq!((jar.on, jar.bar, jar.desk), (true, true, false));
     }
 
     #[test]

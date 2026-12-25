@@ -121,16 +121,16 @@ impl State {
     }
 
     pub fn unpin(self, kind: WidgetKind) {
-        // Widget chỉ sống trên desktop thì bỏ khỏi đây là tắt hẳn. Chỗ đứng vẫn được nhớ cho lần bật sau.
-        if !kind.places().0 {
+        let was = self.app.local.with_untracked(|l| widget(l, kind));
+        // Không nằm trong thanh thì bỏ khỏi đây là tắt hẳn. Chỗ đứng vẫn được nhớ cho lần bật sau.
+        if !was.bar {
             self.tune(kind, |w| w.on = false);
             self.offer_undo(t!("Đã tắt “{}”. Bật lại trong Cài đặt, mục Widget", kind.label()), move || self.tune(kind, |w| w.on = true));
             return;
         }
-        let was = self.app.local.with_untracked(|l| widget(l, kind));
-        self.tune(kind, |w| (w.desk, w.at, w.edge) = (false, None, None));
+        self.tune(kind, |w| (w.desk, w.at, w.edge, w.fold) = (false, None, None, false));
         self.offer_undo(t!("Đã bỏ ghim {}", pinned_name(kind)), move || {
-            self.tune(kind, |w| (w.desk, w.at, w.edge) = (was.desk, was.at, was.edge));
+            self.tune(kind, |w| (w.desk, w.at, w.edge, w.fold) = (was.desk, was.at, was.edge, was.fold));
         });
     }
 
@@ -278,7 +278,7 @@ impl State {
         match thing {
             // Thanh không có chỗ cho widget này: nó về lại chỗ cũ.
             Thing::Widget(kind) if !kind.places().0 => {}
-            Thing::Widget(kind) => self.tune(*kind, |w| (w.desk, w.at, w.edge) = (false, None, None)),
+            Thing::Widget(kind) => self.tune(*kind, |w| (w.bar, w.desk, w.at, w.edge, w.fold) = (true, false, None, None, false)),
             Thing::Note(id) => self.stow_note(id),
         }
     }

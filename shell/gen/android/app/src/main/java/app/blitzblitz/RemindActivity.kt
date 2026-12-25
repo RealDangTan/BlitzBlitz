@@ -5,7 +5,9 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -15,17 +17,25 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import kotlin.math.roundToInt
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Thẻ nhắc phủ cả màn hình, hiện cả trên màn hình khóa. Hình và chỗ bấm do Rust tính (`widget/card.rs`), vẽ bằng
- * `Painter` như widget. Nhiều lời nhắc tới cùng lúc thì xếp hàng, cái tới trước lên trước.
+ * Tấm nhắc trượt lên từ đáy màn hình, hiện cả trên màn hình khóa. Cao bao nhiêu, vẽ gì, bấm đâu là do Rust tính
+ * (`widget/card.rs`), vẽ bằng `Painter` như widget. Phía trên tấm vẫn thấy thứ đang mở; bấm vào đó là đóng, thông báo
+ * vẫn còn. Nhiều lời nhắc tới cùng lúc thì xếp hàng, cái tới trước lên trước.
  */
 class RemindActivity : AppCompatActivity() {
   private val waiting = mutableListOf<JSONObject>()
   private var picking = false
+  /** Chỗ của thanh vuốt Android ở đáy, tính bằng px. */
+  private var foot = 0
+  private lateinit var root: FrameLayout
+  private lateinit var sheet: FrameLayout
   private lateinit var picture: ImageView
   private lateinit var taps: FrameLayout
+
+  private val wide get() = root.width - root.paddingLeft - root.paddingRight
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
@@ -37,21 +47,36 @@ class RemindActivity : AppCompatActivity() {
       @Suppress("DEPRECATION")
       window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
     }
+    // Máy đang khóa thì phía sau tấm là hình nền.
+    if (getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
+      window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+    }
     picture = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_XY }
     taps = FrameLayout(this)
-    val root = FrameLayout(this).apply {
+    sheet = FrameLayout(this).apply {
+      // Bấm vào tấm không tính là bấm ra ngoài.
+      isClickable = true
       addView(picture)
       addView(taps)
+    }
+    root = FrameLayout(this).apply {
+      setBackgroundColor(SHADE)
+      setOnClickListener { finish() }
+      addView(sheet, FrameLayout.LayoutParams(MATCH_PARENT, 0, Gravity.BOTTOM))
     }
     setContentView(root)
     ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-      view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+      if (foot != bars.bottom || view.paddingLeft != bars.left || view.paddingRight != bars.right) {
+        foot = bars.bottom
+        view.setPadding(bars.left, 0, bars.right, 0)
+        view.post { show() }
+      }
       insets
     }
     // Vẽ khi đã biết chỗ rộng bao nhiêu, và vẽ lại khi chỗ đó đổi, như lúc xoay máy.
-    taps.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
-      if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) taps.post { show() }
+    root.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+      if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) root.post { show() }
     }
     take(intent)
   }
@@ -74,12 +99,13 @@ class RemindActivity : AppCompatActivity() {
 
   private fun ask(bell: JSONObject, tap: Any?): JSONObject {
     val density = resources.displayMetrics.density
-    val size = org.json.JSONArray().put((taps.width / density).toDouble()).put((taps.height / density).toDouble())
+    val size = JSONArray().put((wide / density).toDouble()).put((root.height / density).toDouble())
     val card = JSONObject()
       .put("what", bell.getString("what"))
       .put("id", bell.getString("id"))
       .put("at", bell.getLong("at"))
       .put("size", size)
+      .put("foot", (foot / density).toDouble())
       .put("picking", picking)
       .put("more", waiting.size - 1)
     tap?.let { card.put("tap", it) }
@@ -89,38 +115,46 @@ class RemindActivity : AppCompatActivity() {
   /** Vẽ thẻ đầu hàng. Không còn thẻ nào thì đóng. */
   private fun show() {
     val bell = waiting.firstOrNull() ?: return finish()
-    if (taps.width == 0 || taps.height == 0) return
+    if (wide <= 0 || root.height == 0) return
     Widgets.ask(this, ask(bell, null)) { reply ->
       runOnUiThread {
         if (isFinishing || isDestroyed || waiting.firstOrNull() !== bell) return@runOnUiThread
-        val card = reply?.optJSONObject("card")
+        val face = reply?.optJSONObject("card")
         when {
           // Không hỏi được Rust: đóng, thông báo vẫn còn đó.
           reply == null -> finish()
           // Việc đã xong hay đã xóa trước khi tới giờ.
-          card == null -> done(bell)
-          else -> draw(card, reply.getString("theme"))
+          face == null -> done(bell)
+          else -> draw(face, reply.getString("theme"))
         }
       }
     }
   }
 
-  private fun draw(card: JSONObject, theme: String) {
-    val face = card.getJSONObject("face")
+  private fun draw(face: JSONObject, theme: String) {
     val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     val dark = when (theme) {
       "light" -> 0
       "dark" -> 1
       else -> if (night) 1 else 0
     }
-    picture.setImageBitmap(Painter(this, dark).draw(face, taps.width, taps.height))
-    findViewById<View>(android.R.id.content).setBackgroundColor(card.getJSONArray("page").getLong(dark).toInt())
+    val width = wide
+    val scale = width / face.getDouble("w").toFloat()
+    val tall = (face.getDouble("h") * scale).roundToInt()
+    // Lần đầu thì tấm trượt từ dưới lên.
+    val rising = sheet.layoutParams.height == 0
+    sheet.layoutParams = sheet.layoutParams.apply { height = tall }
+    picture.setImageBitmap(Painter(this, dark).draw(face, width, tall))
+    if (rising) {
+      sheet.translationY = tall.toFloat()
+      sheet.animate().translationY(0f).setDuration(220).start()
+    }
     WindowCompat.getInsetsController(window, window.decorView).apply {
-      isAppearanceLightStatusBars = dark == 0
+      // Thanh trên nằm trên lớp mờ, thanh dưới nằm trên tấm.
+      isAppearanceLightStatusBars = false
       isAppearanceLightNavigationBars = dark == 0
     }
     taps.removeAllViews()
-    val scale = taps.width / face.getDouble("w").toFloat()
     for (spot in face.getJSONArray("taps").objects()) {
       val (x, y, w, h) = spot.getJSONArray("at").floats().map { (it * scale).roundToInt() }
       val area = View(this).apply {
@@ -170,5 +204,10 @@ class RemindActivity : AppCompatActivity() {
     if (!waiting.remove(bell)) return
     picking = false
     if (!isFinishing && !isDestroyed) show()
+  }
+
+  private companion object {
+    /** Lớp mờ phía trên tấm. */
+    const val SHADE = 0x59000000
   }
 }

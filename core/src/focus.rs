@@ -87,6 +87,13 @@ pub fn fits(data: &Data, clock: &Clock, free: Effort) -> Vec<Task> {
     out.into_iter().map(|(_, t)| t).collect()
 }
 
+/// Mức việc nhỏ nhất còn việc để bốc: 15 phút, hết thì tới 1 tiếng.
+pub fn small(data: &Data) -> Vec<&Task> {
+    let of = |effort| data.open_tasks().filter(|t| t.effort == effort).collect::<Vec<_>>();
+    let quick = of(Effort::Quarter);
+    if quick.is_empty() { of(Effort::Hour) } else { quick }
+}
+
 /// Vì sao chọn việc này: "Inbox, vừa đúng 15 phút", "Trọng tâm, khoảng 1 tiếng".
 pub fn why(data: &Data, clock: &Clock, task: &Task, free: Effort) -> String {
     let picked = picks_on(data, clock.today()).iter().any(|p| p.task == task.id);

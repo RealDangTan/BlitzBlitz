@@ -12,11 +12,14 @@ mod grid;
 mod main_page;
 mod me;
 mod menus;
+mod myself;
 mod ops;
 mod project;
 mod results;
+mod shop;
 mod tape;
 mod toast;
+mod wins;
 
 use crate::dom::{near, watch_width};
 use crate::prelude::*;
@@ -34,20 +37,22 @@ pub fn ProfileScreen() -> impl IntoView {
     menus::hush_the_phone(s);
     toast::hide_in_time(s);
     keep_place(s);
+    s.watch_shop_calls();
     if !phone {
         keep_keys(s);
     }
     on_cleanup(move || s.leave());
     let idle = calc(move || s.adding.with(Option::is_none) || phone);
     let look = move |v: Area| calc(move || idle.get() && s.view.get() == v);
-    let (main, files, results) = (look(Area::Main), look(Area::Files), look(Area::Results));
+    let (main, files, results, wins, shop) = (look(Area::Main), look(Area::Files), look(Area::Results), look(Area::Wins), look(Area::Shop));
     let grid = calc(move || files.get() && (phone || s.file.with(Option::is_none)));
     let desk = !phone;
     // Những thứ mà `keys` đóng bằng Esc. Phần đang viết lúc khép Project thì được lưu lại.
     let can_escape = move || {
         let some = [s.menu.with(Option::is_some), s.face.get(), s.adding.with(Option::is_some)];
-        let more = [s.draft.with(Option::is_some), s.cover_open.get(), s.arrange.get(), s.view.get() == Area::Results];
-        some.contains(&true) || more.contains(&true) || s.file.with(Option::is_some) || s.closing.with(Option::is_some)
+        let more = [s.draft.with(Option::is_some), s.cover_open.get(), s.arrange.get(), s.myself.with(Option::is_some)];
+        let deep = [s.shop_got.with(Option::is_some), matches!(s.view.get(), Area::Results | Area::Wins)];
+        some.contains(&true) || more.contains(&true) || deep.contains(&true) || s.file.with(Option::is_some) || s.closing.with(Option::is_some)
     };
     let can_add = calc(move || desk && s.touch && grid.get() && s.project(&s.place.with(|p| p.project.clone())).is_some());
     view! {
@@ -66,6 +71,12 @@ pub fn ProfileScreen() -> impl IntoView {
                 </Show>
                 <Show when=yes!(results)>
                     <results::ResultsPage />
+                </Show>
+                <Show when=yes!(wins)>
+                    <wins::WinsPage />
+                </Show>
+                <Show when=yes!(shop)>
+                    <shop::ShopPage />
                 </Show>
                 <arrange::Tray />
                 <Show when=move || desk>
@@ -86,9 +97,11 @@ pub fn ProfileScreen() -> impl IntoView {
                 <add::AddPage />
             </Show>
             <results::ResultPage />
+            <wins::WinSheet />
             <me::FaceSheet />
             <cover::CoverSheet />
             <form::FormBox />
+            <myself::MyselfDialog />
             <toast::SaidToast phone=true />
             <FloatMenu />
             <arrange::Ghost />
@@ -118,6 +131,10 @@ fn keep_keys(s: State) {
         s.face.track();
         s.draft.track();
         s.result.track();
+        s.win.track();
+        s.win_swap.track();
+        s.shop_got.track();
+        s.myself.track();
         s.arrange.track();
         s.cover_open.track();
         s.closing.track();
@@ -161,6 +178,8 @@ fn Top() -> impl IntoView {
     let title = calc(move || match s.view.get() {
         Area::Main => "Main".into(),
         Area::Results => t!("Kết quả nổi bật").into(),
+        Area::Wins => t!("Thành tích").into(),
+        Area::Shop => "Shop".into(),
         Area::Files => name.with(|n| if n.is_empty() { "Profile".into() } else { n.clone() }),
     });
     let can_copy = calc(move || s.view.get() == Area::Files && project.with(Option::is_some));
@@ -271,6 +290,12 @@ fn keys(s: State, e: ev::KeyboardEvent) {
                 s.face.set(false);
             } else if s.draft.with_untracked(Option::is_some) {
                 s.close_form();
+            } else if s.myself.with_untracked(Option::is_some) {
+                s.close_myself();
+            } else if s.shop_got.with_untracked(Option::is_some) {
+                s.shop_got.set(None);
+            } else if s.win_swap.with_untracked(Option::is_some) {
+                s.win_swap.set(None);
             } else if s.cover_open.get_untracked() {
                 s.cover_open.set(false);
             } else if s.adding.with_untracked(Option::is_some) || shown {
@@ -284,7 +309,7 @@ fn keys(s: State, e: ev::KeyboardEvent) {
             } else if let Some(area) = near(&e, "[data-result] textarea") {
                 // Đang gõ thì Esc mới chỉ là gõ xong. Chữ được cất lúc ô mất con trỏ.
                 let _ = area.unchecked_into::<web_sys::HtmlElement>().blur();
-            } else if s.view.get_untracked() == Area::Results {
+            } else if matches!(s.view.get_untracked(), Area::Results | Area::Wins) {
                 s.go(Area::Main, None);
             }
         }

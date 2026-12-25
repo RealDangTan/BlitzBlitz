@@ -5,9 +5,10 @@ use super::done::{DoneList, Memory};
 use super::gifts::Gifts;
 use super::menus::Anchor;
 use super::results::{Told, told};
+use super::wins::WinsBody;
 use crate::prelude::*;
 use blitz_core::act::MainEdit;
-use blitz_core::blocks::{self, HOBBIES, LEVEL, PROJECTS, RESULTS, Slot};
+use blitz_core::blocks::{self, HOBBIES, LEVEL, PROJECTS, RESULTS, Slot, WINS};
 use blitz_core::model::Did;
 use blitz_core::{BlockKind, progress};
 
@@ -94,11 +95,12 @@ fn Hero(own: Memo<bool>) -> impl IntoView {
     let grab = calc(move || s.cover_open.get() && !s.phone && s.app.with(|d| !d.front().cover.photo.is_empty()));
     view! {
         <ProfileHero phone=s.phone title=title intro=intro face=me links=links stats=stats cover=s.cover() grab=grab mood=mood can_arrange=own
-            on_zet=move |_| s.react("wave")
+            on_zet=move |_| s.greet()
             on_banner=move |_| s.cover_open.update(|c| *c = !*c)
             on_cover=move |e| s.slide_cover(e)
             on_face=move |_| s.face.set(true)
             on_edit=move |_| s.edit_hero()
+            on_file=move |_| s.open_myself()
             on_arrange=move |_| s.start_arrange()
         />
     }
@@ -142,9 +144,10 @@ fn FirstDay() -> impl IntoView {
                 <h2 style=format!("margin: 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: {size}px; line-height: 1.2")>
                     {t!("Kể về bạn ở đây")}
                 </h2>
-                <p style="margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty">
-                    {t!("Chọn một khối rồi viết vài dòng. Sau này thêm, sửa hay xếp lại lúc nào cũng được.")}
+                <p style="margin: 6px 0 16px; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty">
+                    {t!("Đã có file viết về mình thì đưa vào một lần. Chưa có thì chọn một khối rồi viết luôn.")}
                 </p>
+                <Button label=t!("Đưa file vào") icon="folder-input" on_press=move |_| s.open_myself() />
             </div>
             <div style="flex: 0 1 380px; min-width: 0; display: flex; flex-wrap: wrap; gap: 12px">
                 {starts}
@@ -203,17 +206,22 @@ fn OneBlock(b: Signal<Slot>, span: Signal<u8>) -> impl IntoView {
     let auto = blocks::is_auto(&id);
     let is_tiles = calc(move || b.with(|b| b.block.kind == BlockKind::Tiles));
     let tiles = hobbies(s, id.clone());
-    let results = id == RESULTS;
+    let (results, wins) = (id == RESULTS, id == WINS);
     let told_any = s.app.memo(|d, _| !blocks::results(d).is_empty());
     let act = calc(move || {
         let text = match results {
+            _ if wins => t!("Xem tất cả"),
             true if told_any.get() => t!("Xem tất cả"),
             false if is_tiles.get() && tiles.with(|t| t.iter().any(|t| t.habit.is_some())) => t!("Mở Habit"),
             _ => "",
         };
         text.to_owned()
     });
-    let on_act = move |_: ev::MouseEvent| if results { s.go_into(Area::Results, None) } else { s.to_tab.call("habit") };
+    let on_act = move |_: ev::MouseEvent| match (results, wins) {
+        (true, _) => s.go_into(Area::Results, None),
+        (_, true) => s.go_into(Area::Wins, None),
+        _ => s.to_tab.call("habit"),
+    };
     let on_edit = if auto {
         On::default()
     } else {
@@ -223,6 +231,7 @@ fn OneBlock(b: Signal<Slot>, span: Signal<u8>) -> impl IntoView {
     let which = id.clone();
     let body = move || match which.as_str() {
         LEVEL => view! { <LevelBody /> }.into_any(),
+        WINS => view! { <WinsBody /> }.into_any(),
         RESULTS => view! { <ResultsBody span=span /> }.into_any(),
         PROJECTS => view! { <ProjectsBody span=span /> }.into_any(),
         _ => view! { <MeSection block=sig!(b.block) tiles=tiles on_hobby=move |(h, e): (HobbyLook, ev::MouseEvent)| s.press_hobby(h, &e) /> }.into_any(),

@@ -44,14 +44,15 @@ pub fn SectionCard(
     let aria = calc(move || t!("Tùy chọn {}", title.get()));
     let named = calc(move || !editing.get());
     let dots = calc(move || !editing.get() && !fixed.get());
-    let plus = calc(move || dots.get() && on_add.is_set());
+    let plus = calc(move || !editing.get() && on_add.is_set());
+    let tools = calc(move || dots.get() || plus.get());
     let add = calc(move || t!("Thêm task vào {}", title.get()));
     let grip = calc(move || movable.get() && !editing.get());
     let move_it = calc(move || t!("Kéo để dời {}", title.get()));
     let head_start = calc(move || if grip.get() { 10 } else { 14 });
     let (tap, high) = (calc(move || if phone.get() { 44 } else { 36 }), calc(move || if phone.get() { 44 } else { 40 }));
     let has_count = calc(move || !editing.get() && !count.get().is_empty());
-    let head_end = calc(move || if dots.get() || editing.get() { 4 } else { 12 });
+    let head_end = calc(move || if tools.get() || editing.get() { 4 } else { 12 });
     let hand = calc(move || if movable.get() { "grab" } else { "default" });
     let capped = calc(move || !most.get().is_empty());
     let frame = calc(move || match (capped.get(), fill.get()) {
@@ -94,16 +95,18 @@ pub fn SectionCard(
                         <Show when=yes!(editing)>
                             <input aria-label=t!("Tên section") placeholder=t!("Tên section") node_ref=name_ref prop:value=txt!(title) on:input=fire!(on_name) on:keydown=fire!(on_name_key) style="flex: 1; min-width: 0; height: 34px; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 10px; outline: 3px solid var(--blue); background: var(--paper); color: var(--ink); font-size: 17px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15" />
                         </Show>
-                        <Show when=yes!(dots)>
+                        <Show when=yes!(tools)>
                             <div style="flex: none; display: flex; margin-left: -4px">
                                 <Show when=yes!(plus)>
                                     <button type="button" on:click=fire!(on_add) aria-label=at!(add) title=at!(add) style=css!("width: {}px; height: {}px; padding: 0; background: transparent; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer", tap, high)>
                                         <Icon icon="plus" size=20.0 fill="none" stroke="var(--hink)" w=3.0 />
                                     </button>
                                 </Show>
-                                <button type="button" on:click=fire!(on_menu) aria-label=at!(aria) title=at!(aria) style=css!("width: {}px; height: {}px; padding: 0; background: transparent; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer", tap, high)>
-                                    <Icon icon="ellipsis" size=22.0 fill="none" stroke="var(--hink)" w=2.4 />
-                                </button>
+                                <Show when=yes!(dots)>
+                                    <button type="button" on:click=fire!(on_menu) aria-label=at!(aria) title=at!(aria) style=css!("width: {}px; height: {}px; padding: 0; background: transparent; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer", tap, high)>
+                                        <Icon icon="ellipsis" size=22.0 fill="none" stroke="var(--hink)" w=2.4 />
+                                    </button>
+                                </Show>
                             </div>
                         </Show>
                         <Show when=yes!(editing)>

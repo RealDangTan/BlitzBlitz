@@ -18,7 +18,7 @@ struct Tune {
     notes: Vec<Note>,
 }
 
-/// Tiếng nhắc giờ, kêu một lần.
+/// Tiếng nhắc giờ, kêu một lần. Điện thoại dùng đúng các nốt này: đổi ở `short` thì chạy `node scripts/bells.mjs`.
 pub fn bell(bell: Bell) {
     if let Some(tune) = short(bell) {
         play(tune.wave, tune.loud, &tune.notes);

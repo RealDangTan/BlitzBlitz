@@ -77,7 +77,7 @@ Lần soát gần nhất: 24/12/2026, bằng cách đọc code, không chạy l�
 
 **Thành tích và game nuôi thú**, làm sau hũ quà. Luật và nội dung nằm ở [game-nuoi-thu.md](game-nuoi-thu.md). Người dùng đã chốt cách chơi và nội dung bản 0.1; phần còn lại của các bảng chưa duyệt. Bản 0.1 làm sau thành tích.
 
-- [ ] Thành tích
+- [x] Thành tích: viết code ngày 26/12/2026, chờ build và test
 - [ ] Game nuôi thú, gồm năng lượng, xu và cửa hàng
 
 ## 3. Dữ liệu phải lưu
@@ -103,7 +103,7 @@ Dành cho thread Khung và backend. Thiếu những thứ này thì sau không d
 - Task folder và Project khi đó, cả tên, để còn đọc được sau khi chúng bị xóa.
 - Effort khi đó là người chọn hay mặc định.
 - Với Habit: mỗi lần nhấn là một Completion riêng, kèm mức tối thiểu hay đầy đủ.
-- Giờ đủ để biết nó thuộc ngày nào theo mốc 4 giờ sáng, kể cả khi người dùng đổi múi giờ.
+- Giờ đủ để biết nó thuộc ngày nào theo giờ bắt đầu ngày mới, kể cả khi người dùng đổi múi giờ.
 - Ghi bù: thời điểm làm có thể khác thời điểm ghi, nên cần cả hai.
 
 **Habit:** Cue, có thể gồm nhiều giờ; mức tối thiểu; mức đầy đủ; Weekly goal; Daily goal; từng Rest day; có tính XP không; ngày thành Settled; loại thường hay Swap (chưa có, cho H5); có hỏi Nhật ký không.
@@ -268,7 +268,7 @@ Người dùng chốt lại ngày 24/12/2026: mục tiêu là để **giữ Stre
 Cho những việc lặp nhiều lần trong ngày như uống nước, giãn cơ. Người dùng chốt ngày 24/12/2026.
 
 - Daily goal là số lần muốn làm trong một ngày, mặc định 1, nhiều nhất **48**. Đi cùng Weekly goal được: "3 lần mỗi ngày, 5 ngày một tuần". Trong form, dòng "lần mỗi ngày" chỉ hiện khi bật "Nhiều lần một ngày" hoặc đặt nhiều giờ.
-- Cue kiểu giờ đặt được nhiều giờ, chọn bằng bánh xe chứ không gõ. "Điền cách đều" điền sẵn cả loạt, như cứ 1 tiếng từ 8:00 đến 22:00, rồi bỏ từng giờ được. Daily goal tự theo số giờ, cho tới khi người dùng tự sửa.
+- Cue kiểu giờ đặt được nhiều giờ, chọn bằng bánh xe, bấm đúp thì gõ được. "Điền cách đều" điền sẵn cả loạt, như cứ 1 tiếng từ 8:00 đến 22:00, rồi bỏ từng giờ được. Daily goal tự theo số giờ, cho tới khi người dùng tự sửa.
 - Mỗi lần ghi là một Completion. Vòng quanh bong bóng đầy thêm một phần; Today và widget hiện "2/5"; đủ rồi mới thành dấu tick và rời Today.
 - Ngày làm chưa đủ vẫn có XP, nhưng chưa tính vào bong bóng, Weekly goal và Streak. Không gọi đó là lỡ.
 - Tới một giờ nhắc mà đã làm đủ số lần tính tới giờ đó thì không nhắc. Số lần đó là Daily goal chia đều cho các giờ: 5 lần với 5 giờ thì tới giờ thứ ba là 3 lần.
@@ -436,12 +436,12 @@ Chữ trên màn hình dùng tiếng Việt: Để sau, Thôi, Định làm, H�
 2. **"Khả năng suy nghĩ" trong Profile** nghĩa là gì: đoán đúng không (C1, C2), giỏi mảng nào (C3), hay hợp cách làm nào (C5)? Điều đã rõ là không có điểm IQ hay "sức suy luận".
 3. Có thói quen xấu nào muốn bỏ không? Có thì làm H5 sớm.
 4. Có ai để gửi bản tóm tắt không? Có thì làm A9 sớm.
-5. **Thành tích và game nuôi thú.** Người dùng đã chốt ngày 24/12/2026: nuôi thú chứ không RPG, vòng chính là ghép đôi có gen ẩn, có xu và cửa hàng nhưng xu chỉ tiêu trong game, việc thật và Habit là năng lượng nuôi game, chơi game không cho lại gì ngoài game, không báo khi AI chạy xong. Thứ tự làm: N1 tới N3, Gift jar, thành tích, rồi tới game. Thành tích chưa đạt hiện ở Main cùng điều kiện, món nó mở ra thì để kín. Không còn câu nào chặn bản đầu; phần còn lại ở mục 11 của [game-nuoi-thu.md](game-nuoi-thu.md).
+5. **Thành tích và game nuôi thú.** Người dùng đã chốt ngày 24/12/2026: nuôi thú chứ không RPG, vòng chính là chăm một con thú kiểu Tamagotchi và Pou (đổi ngày 26/12/2026, trước đó là ghép đôi có gen ẩn, nay là vòng dài), có xu và cửa hàng (xu mua được cả widget của app, chốt ngày 25/12/2026), việc thật và Habit là năng lượng nuôi game, chơi game không cho lại gì ngoài game, không báo khi AI chạy xong. Thứ tự làm: N1 tới N3, Gift jar, thành tích, rồi tới game. Thành tích chưa đạt hiện ở Main cùng điều kiện, món nó mở ra thì để kín. Không còn câu nào chặn bản đầu; phần còn lại ở mục 11 của [game-nuoi-thu.md](game-nuoi-thu.md).
 6. **Habit nhiều giờ nhắc mà bị lờ** (N1) thì đếm theo ngày hay theo từng giờ? Đề nghị: theo ngày, tức cả ngày không ghi lần nào mới là một lần bị lờ.
 
 ## 11. Không làm
 
-- Streak chung cho cả app (Streak chỉ có ở từng Habit), trừ XP, thanh máu, bảng xếp hạng, mascot buồn hay đói.
+- Streak chung cho cả app (Streak chỉ có ở từng Habit), trừ XP, thanh máu, bảng xếp hạng, mascot buồn hay đói. Mascot ở đây là Zét. Con thú trong game nuôi thú thì biết thèm ăn, buồn ngủ, nhưng không bao giờ vì người dùng chưa làm việc ([game-nuoi-thu.md](game-nuoi-thu.md), mục 3.9).
 - Tỉ lệ phần trăm việc hoàn thành, nhãn đỏ báo trễ, bộ đếm số lần lỡ.
 - App tự gợi ý Deadline, tự xếp việc vào giờ, giới hạn cứng số Habit.
 - Hợp đồng hay tiền phạt cho Habit; hứa "21 ngày", "66 ngày" hay "tốt hơn 37 lần".

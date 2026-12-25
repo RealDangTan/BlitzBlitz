@@ -6,6 +6,7 @@
 use super::board;
 use super::paint::{Area, Font, Ink, Pen, Text, WHITE, oval, tone, var};
 use super::{Kind, Look, Tap};
+use blitz_core::focus::small;
 use blitz_core::time::{MINUTE_MS, add_days, days_between, week_start, weekday};
 use blitz_core::today::{self, by_priority};
 use blitz_core::wire::Go;
@@ -217,13 +218,6 @@ fn next(look: &Look, pen: &mut Pen, w: f32, h: f32) -> String {
     pen.text(title.rows(3).middle().strike(done));
     pen.tap([44.0, top, w - 44.0, 74.0], task.title.as_str(), go);
     format!("{clock}, {wait}: {}", task.title)
-}
-
-/// Mức việc nhỏ nhất còn việc để bốc: 15 phút, hết thì tới 1 tiếng.
-fn small(data: &Data) -> Vec<&Task> {
-    let of = |effort| data.open_tasks().filter(|t| t.effort == effort).collect::<Vec<_>>();
-    let quick = of(Effort::Quarter);
-    if quick.is_empty() { of(Effort::Hour) } else { quick }
 }
 
 /// W4. Không biết làm gì thì bốc đại một việc nhỏ.

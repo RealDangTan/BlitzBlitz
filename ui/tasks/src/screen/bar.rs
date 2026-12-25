@@ -414,8 +414,8 @@ fn NewTiles() -> impl IntoView {
     view! {
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
             {tile("Task", "square-check", "mint", |s| s.focus_bar())}
-            {tile(t!("Ghi chú"), "sticky-note", "grape", |s| s.new_note(Drop::First))}
-            {tile("Media", "image", "coral", |s| s.add_media(Drop::First))}
+            {tile(t!("Ghi chú"), "sticky-note", "grape", |s| s.new_note(Drop::Home))}
+            {tile("Media", "image", "coral", |s| s.add_media(Drop::Home))}
         </div>
     }
 }

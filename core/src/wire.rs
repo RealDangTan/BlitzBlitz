@@ -56,6 +56,9 @@ pub struct Local {
     pub keys: Keys,
     pub bar: Bar,
     pub widgets: Vec<Widget>,
+    /// Widget đang bật từ trước khi nó thành món bán trong Shop. Chúng vẫn là của người dùng, xem [`crate::shop::has_widget`].
+    #[serde(default)]
+    pub given: Vec<WidgetKind>,
     /// Ghi chú dán nào đang ghim ra desktop, và chỗ đứng của nó (px thật của màn hình).
     pub pins: BTreeMap<Id, (i32, i32)>,
     /// Ghi chú nào trong `pins` đang nép vào mép màn hình, và mép nào. Xem [`Widget::edge`].
@@ -76,6 +79,9 @@ pub struct Local {
     pub backup_at: Option<Millis>,
     /// Kệ thả file, cái mới thả đứng trước.
     pub shelf: Vec<Shelved>,
+    /// Âm nền đang bật những tiếng nào. Widget đó có thể hiện ở nhiều cửa sổ cùng lúc, nên cả máy dùng chung danh sách này.
+    /// Mở app lên thì nó được xóa: không tiếng nào tự kêu lại.
+    pub airs: Vec<Air>,
 }
 
 /// Một file nằm trên kệ. App giữ một bản chép của nó, file gốc không bị đụng tới.
@@ -97,6 +103,7 @@ impl Default for Local {
             keys: Keys::default(),
             bar: Bar::default(),
             widgets: WidgetKind::ALL.map(Widget::new).into(),
+            given: Vec::new(),
             pins: BTreeMap::new(),
             edges: BTreeMap::new(),
             sizes: BTreeMap::new(),
@@ -109,14 +116,16 @@ impl Default for Local {
             backup_dir: String::new(),
             backup_at: None,
             shelf: Vec::new(),
+            airs: Vec::new(),
         }
     }
 }
 
 impl Local {
-    const VERSION: u8 = 1;
+    const VERSION: u8 = 3;
 
-    /// Đưa bản lưu của app cũ về mặc định mới, mỗi thứ đúng một lần. Sau đó người dùng chọn sao thì giữ nguyên vậy.
+    /// Đưa bản lưu của app cũ về mặc định mới, mỗi thứ đúng một lần. Sau đó người dùng chọn sao thì giữ nguyên vậy. Gọi mỗi
+    /// khi mở app, nên ở đây cũng bỏ những gì chỉ đúng cho lần chạy trước.
     pub fn upgraded(mut self) -> Self {
         if self.version < 1 {
             // Trước đây Zét tự đứng sẵn trên desktop chứ không phải do người dùng bật.
@@ -124,8 +133,26 @@ impl Local {
                 *zet = Widget { on: false, at: None, ..zet.clone() };
             }
         }
+        // Bản nháp đã có một dạng 2, chỉ tính bốn widget đem bán đầu tiên.
+        if self.version < 3 {
+            let on = |kind: &WidgetKind| self.widgets.iter().any(|w| w.kind == *kind && w.on);
+            self.given = crate::shop::WIDGETS.iter().map(|w| w.0).filter(on).collect();
+        }
+        self.airs.clear();
         self.version = Self::VERSION;
         self
+    }
+
+    /// Đổi một widget, kể cả khi bản lưu của app cũ chưa có loại đó.
+    pub fn change(&mut self, kind: WidgetKind, f: impl FnOnce(&mut Widget)) {
+        match self.widgets.iter_mut().find(|w| w.kind == kind) {
+            Some(w) => f(w),
+            None => {
+                let mut fresh = Widget::new(kind);
+                f(&mut fresh);
+                self.widgets.push(fresh);
+            }
+        }
     }
 
     /// Cài đặt của một widget. Bản lưu của app cũ chưa có loại đó thì lấy mặc định.
@@ -448,6 +475,8 @@ pub enum WidgetKind {
     Three,
     /// Bạn còn bao lâu?
     Free,
+    /// Bốc một việc.
+    Dice,
 
     // ---- Nhìn thấy thời gian
     /// Vạch thời gian ở mép trên màn hình.
@@ -462,6 +491,8 @@ pub enum WidgetKind {
     Days,
     /// Nhịp tuần này.
     Pace,
+    /// Bảy ngày của tuần này.
+    Week,
     /// Nhắc to.
     Loud,
 
@@ -548,7 +579,7 @@ impl WidgetGroup {
 }
 
 impl WidgetKind {
-    pub const ALL: [WidgetKind; 37] = [
+    pub const ALL: [WidgetKind; 39] = [
         WidgetKind::Note,
         WidgetKind::Today,
         WidgetKind::Pomo,
@@ -586,6 +617,9 @@ impl WidgetKind {
         WidgetKind::Weeks,
         WidgetKind::Strip,
         WidgetKind::Photo,
+        // Thêm sau thì đứng cuối: chỗ mặc định trên desktop tính theo thứ tự ở đây.
+        WidgetKind::Week,
+        WidgetKind::Dice,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -602,12 +636,14 @@ impl WidgetKind {
             WidgetKind::Pile => "pile",
             WidgetKind::Three => "three",
             WidgetKind::Free => "free",
+            WidgetKind::Dice => "dice",
             WidgetKind::Line => "line",
             WidgetKind::Flow => "flow",
             WidgetKind::Day => "day",
             WidgetKind::Soon => "soon",
             WidgetKind::Days => "days",
             WidgetKind::Pace => "pace",
+            WidgetKind::Week => "week",
             WidgetKind::Loud => "loud",
             WidgetKind::Quick => "quick",
             WidgetKind::Park => "park",
@@ -645,12 +681,14 @@ impl WidgetKind {
             WidgetKind::Pile => t!("Chồng việc"),
             WidgetKind::Three => t!("Ba việc hôm nay"),
             WidgetKind::Free => t!("Bạn còn bao lâu?"),
+            WidgetKind::Dice => t!("Bốc một việc"),
             WidgetKind::Line => t!("Vạch thời gian"),
             WidgetKind::Flow => t!("Đếm xuôi"),
             WidgetKind::Day => t!("Vạch của ngày"),
             WidgetKind::Soon => t!("Sắp tới giờ"),
             WidgetKind::Days => t!("Đếm ngày"),
             WidgetKind::Pace => t!("Nhịp tuần này"),
+            WidgetKind::Week => t!("Tuần này"),
             WidgetKind::Loud => t!("Nhắc to"),
             WidgetKind::Quick => t!("Thêm nhanh"),
             WidgetKind::Park => t!("Chợt nghĩ ra gì à?"),
@@ -688,12 +726,14 @@ impl WidgetKind {
             WidgetKind::Pile => ("layers", Hue::Mint),
             WidgetKind::Three => ("star", Hue::Yellow),
             WidgetKind::Free => ("hourglass", Hue::Sky),
+            WidgetKind::Dice => ("dices", Hue::Sky),
             WidgetKind::Line => ("timer", Hue::Pink),
             WidgetKind::Flow => ("timer", Hue::Mint),
             WidgetKind::Day => ("sun", Hue::Yellow),
             WidgetKind::Soon => ("clock", Hue::Coral),
             WidgetKind::Days => ("calendar-heart", Hue::Pink),
             WidgetKind::Pace => ("flame", Hue::Coral),
+            WidgetKind::Week => ("calendar-days", Hue::Coral),
             WidgetKind::Loud => ("bell", Hue::Yellow),
             WidgetKind::Quick => ("plus", Hue::Sky),
             WidgetKind::Park => ("lightbulb", Hue::Yellow),
@@ -725,13 +765,19 @@ impl WidgetKind {
             | WidgetKind::Zet
             | WidgetKind::Game
             | WidgetKind::Isle => WidgetGroup::Main,
-            WidgetKind::Now | WidgetKind::Resume | WidgetKind::Pile | WidgetKind::Three | WidgetKind::Free => WidgetGroup::Focus,
+            WidgetKind::Now
+            | WidgetKind::Resume
+            | WidgetKind::Pile
+            | WidgetKind::Three
+            | WidgetKind::Free
+            | WidgetKind::Dice => WidgetGroup::Focus,
             WidgetKind::Line
             | WidgetKind::Flow
             | WidgetKind::Day
             | WidgetKind::Soon
             | WidgetKind::Days
             | WidgetKind::Pace
+            | WidgetKind::Week
             | WidgetKind::Loud => WidgetGroup::Time,
             WidgetKind::Quick
             | WidgetKind::Park
@@ -756,8 +802,15 @@ impl WidgetKind {
 
     /// Có chỗ trên thanh widget không, và có ghim ra desktop được không.
     pub fn places(self) -> (bool, bool) {
-        let bar = self.group() == WidgetGroup::Main && self != WidgetKind::Zet;
-        (bar, self != WidgetKind::Game)
+        // Năm của tôi và Đời theo tuần có mấy trăm ô: thu vào bề ngang của thanh thì mỗi ô còn vài px, không đọc được.
+        let desk_only = self.is_fixed() || matches!(self, WidgetKind::Zet | WidgetKind::Year | WidgetKind::Weeks);
+        (!desk_only, self != WidgetKind::Game)
+    }
+
+    /// Bật lần đầu thì nằm trong thanh, không phải ngoài desktop. Các widget thêm sau thì hiện ngay ngoài desktop, ai muốn
+    /// cất vào thanh thì tự chọn.
+    fn starts_in_bar(self) -> bool {
+        self.group() == WidgetGroup::Main && self.places().0
     }
 
     /// Tự chọn chỗ hiện, người dùng không kéo đi được: vạch ở mép trên, thẻ nhắc to, ô thêm nhanh, Zét rủ nghỉ, dải đảo.
@@ -786,8 +839,16 @@ pub struct Widget {
 }
 
 impl Widget {
+    /// Bật lên. Nó chưa nằm ở đâu thì đưa về chỗ quen của nó.
+    pub fn turn_on(&mut self) {
+        self.on = true;
+        if !self.bar && !self.desk {
+            *if self.kind.starts_in_bar() { &mut self.bar } else { &mut self.desk } = true;
+        }
+    }
+
     pub fn new(kind: WidgetKind) -> Self {
-        let bar = kind.places().0;
+        let bar = kind.starts_in_bar();
         let on = match kind {
             WidgetKind::Note | WidgetKind::Today | WidgetKind::Pomo | WidgetKind::Habit => true,
             // Hai thứ này không nằm sẵn trên màn: một cái đợi phím tắt, một cái đợi việc được đặt "Nhắc to".
@@ -977,6 +1038,8 @@ pub enum Go {
     /// Mở một board, và đưa món này vào giữa màn. `show` trống thì chỉ mở board.
     Board { id: Id, show: Id },
     Settings(String),
+    /// Mở Shop trong Profile, đứng sẵn ở món này.
+    Shop(String),
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -1315,14 +1378,23 @@ mod tests {
     }
 
     #[test]
-    fn a_new_widget_waits_for_the_user_and_only_lives_on_the_desktop() {
+    fn a_new_widget_waits_for_the_user_and_starts_on_the_desktop() {
         let local = Local::default();
         assert_eq!(local.widgets.len(), WidgetKind::ALL.len());
         for w in local.widgets.iter().filter(|w| w.kind.group() != WidgetGroup::Main) {
             // Hai thứ bật sẵn này không chiếm chỗ: chúng chỉ hiện khi bấm phím tắt, hoặc khi có việc đặt "Nhắc to".
             let hidden = matches!(w.kind, WidgetKind::Quick | WidgetKind::Loud);
-            assert_eq!((w.on, w.bar, w.desk, w.kind.places()), (hidden, false, true, (false, true)), "{:?}", w.kind);
+            assert_eq!((w.on, w.bar, w.desk), (hidden, false, true), "{:?}", w.kind);
         }
+    }
+
+    #[test]
+    fn most_widgets_fit_in_the_bar() {
+        let out: Vec<_> = WidgetKind::ALL.into_iter().filter(|k| !k.places().0).collect();
+        let fixed = [WidgetKind::Line, WidgetKind::Loud, WidgetKind::Quick, WidgetKind::Break, WidgetKind::Strip];
+        assert!(fixed.iter().all(|k| out.contains(k)));
+        let rest: Vec<_> = out.into_iter().filter(|k| !fixed.contains(k)).collect();
+        assert_eq!(rest, [WidgetKind::Zet, WidgetKind::Year, WidgetKind::Weeks]);
     }
 
     #[test]
@@ -1340,6 +1412,12 @@ mod tests {
         let old: Local = serde_json::from_str(r#"{"version":1,"widgets":[]}"#).unwrap();
         assert_eq!(old.widget(WidgetKind::Quick), Widget::new(WidgetKind::Quick));
         assert!(old.shelf.is_empty() && old.widget(WidgetKind::Sound).options.hush);
+    }
+
+    #[test]
+    fn no_sound_plays_by_itself_when_the_app_opens() {
+        let playing = Local { airs: vec![Air::Rain], ..Local::default() };
+        assert!(playing.upgraded().airs.is_empty());
     }
 
     #[test]

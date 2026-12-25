@@ -76,3 +76,24 @@ pub fn center_in_strip(root: &Element) {
         strip.set_scroll_left(now.offset_left() - strip.client_width() / 2 + 32);
     }
 }
+
+/// Chép chữ vào bộ nhớ tạm. Trả về `false` khi máy không cho.
+pub async fn copy_text(text: &str) -> bool {
+    wasm_bindgen_futures::JsFuture::from(window().navigator().clipboard().write_text(text)).await.is_ok()
+}
+
+/// Lưu chữ thành một file mới trong thư mục Tải về. Trùng tên thì trình duyệt tự thêm số, không đè lên file cũ.
+pub fn save_text(name: &str, text: &str) -> bool {
+    let how = web_sys::BlobPropertyBag::new();
+    how.set_type("text/markdown");
+    let parts = js_sys::Array::of1(&text.into());
+    let Ok(blob) = web_sys::Blob::new_with_str_sequence_and_options(&parts, &how) else { return false };
+    let Ok(url) = web_sys::Url::create_object_url_with_blob(&blob) else { return false };
+    let Some(a) = document().create_element("a").ok().and_then(|a| a.dyn_into::<web_sys::HtmlAnchorElement>().ok()) else { return false };
+    a.set_href(&url);
+    a.set_download(name);
+    a.click();
+    // Bỏ địa chỉ ngay thì có lúc trình duyệt chưa kịp đọc xong.
+    set_timeout(move || drop(web_sys::Url::revoke_object_url(&url)), std::time::Duration::from_secs(10));
+    true
+}

@@ -15,7 +15,7 @@ impl State {
                 return;
             }
             e.prevent_default();
-            self.take_files(files, self.bit_seat(Drop::First));
+            self.take_files(files, self.bit_seat(Drop::Home));
         };
         let live = window_event_listener(ev::paste, paste);
         on_cleanup(move || live.remove());

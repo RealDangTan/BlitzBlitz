@@ -34,7 +34,7 @@ pub fn SectionColumn(
     #[prop(into, optional)]
     name_ref: NodeRef<html::Input>,
     #[prop(into, optional)] inline_ref: NodeRef<html::Input>,
-    /// Có thì đầu cột hiện nút cộng, trừ những nhóm do app lập ra.
+    /// Có thì đầu cột hiện nút cộng.
     #[prop(into, optional)]
     on_add: On,
     #[prop(into, optional)] on_menu: On,

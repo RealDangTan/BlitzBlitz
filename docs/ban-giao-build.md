@@ -212,31 +212,31 @@ Sửa:  core/src/{wire,act}.rs, core/src/en.tsv
 15. Bật nghe qua API, nói cùng một câu bằng gói trên máy và bằng Qwen3-ASR, so chữ và so thời gian đợi. Xem số tiền trong Cài đặt có khớp trang của OpenRouter không. Bấm nói rồi im lặng: không tốn tiền. Rút mạng: chuyển sang gói trên máy.
 16. `cargo test -p blitz-ai --test real -- --ignored --nocapture`: sáu test gọi Codex và Claude Code thật, tốn lượt của gói tháng.
 
-## Thẻ nhắc phủ màn hình trên điện thoại
+## Tấm nhắc ở đáy màn hình trên điện thoại (26/12/2026)
 
-Có trong v0.2.0. Test bằng lệnh và ảnh mẫu đã qua, **chưa thử trên điện thoại thật**. Hành vi đã chốt: [context.md](context.md), phần nhắc giờ.
+Đổi từ thẻ phủ kín màn hình của v0.2.0: tấm trượt lên từ đáy, cao khoảng một phần năm màn hình; rung và kêu nhẹ một lần bằng tiếng của bản máy tính. **Chưa biên dịch, chưa test.** Hành vi đã chốt: [context.md](context.md), phần nhắc giờ.
 
 ```text
-Mới:  shell/src/widget/card.rs, Reminders.kt, RemindActivity.kt, res/drawable/ic_bell.xml
-Sửa:  shell/src/{phone,lib,commands,home}.rs, shell/src/widget/{mod,bridge,tests}.rs, shell/Cargo.toml (bỏ time)
-      Widgets.kt, AndroidManifest.xml, build.gradle.kts
-      ui/settings/src/screen/general.rs, ui/kit/src/bridge/{api,web}.rs, core/src/en.tsv
+Mới:  scripts/bells.mjs, res/raw/bell_{soft,wood,cheer}.wav
+Sửa:  shell/src/widget/{card,mod,tests}.rs, shell/src/phone.rs
+      Reminders.kt, RemindActivity.kt, AndroidManifest.xml, res/values/themes.xml
+      ui/settings/src/screen/general.rs, ui/widgets/src/sound.rs (chú thích), core/src/en.tsv
 ```
 
-**Kiểm bằng lệnh,** mỗi lúc một lệnh: `node scripts/lang.mjs`, `bash .tools/check.sh shell` (test mới trong `widget/card.rs`), `bash .tools/ui-check.sh kit settings app`, lệnh `gallery` trong android.md (thẻ nhắc nằm cuối mỗi khung sáng, tối; xong thì xóa file), rồi `node scripts/build.mjs apk`.
+**Kiểm bằng lệnh,** mỗi lúc một lệnh: `node scripts/lang.mjs`, `bash .tools/check.sh shell` (test trong `widget/card.rs`), `bash .tools/ui-check.sh settings`, lệnh `gallery` trong android.md (thẻ nhắc nằm cuối mỗi khung sáng, tối; xong thì xóa file), rồi `node scripts/build.mjs apk`.
 
-**Thử trên điện thoại thật.** Sao lưu hoặc dùng máy chưa ghép, vì bấm thẻ là ghi dữ liệu thật:
+**Thử trên điện thoại thật,** cài đè lên bản đang dùng. Sao lưu trước, vì bấm thẻ là ghi dữ liệu thật:
 
-1. Lần đầu có lời nhắc: hỏi quyền thông báo, rồi hộp xin "Hiển thị trên ứng dụng khác" (một lần). Nút "Cấp quyền" ở Cài đặt, Nhắc giờ mở đúng trang.
-2. Task và habit, mỗi thứ thử ở ba cảnh: màn hình tắt và khóa; đang dùng app khác; app đã vuốt khỏi danh sách gần đây. Thẻ phủ màn hình, có tiếng và rung, đúng giờ cả khi máy nằm yên lâu.
-3. Xong, Đã xem (ghi chú, đếm ngày), dấu x, Báo lại đủ bốn lựa chọn, bấm chữ (máy đang khóa thì mở khóa rồi vào đúng việc). Mở app thấy kết quả đúng.
-4. Habit bấm Báo lại, vuốt tắt app, mở lại: vẫn kêu đúng giờ đã lùi.
-5. Hai lời nhắc cùng giờ: có "+1", trả lời xong thẻ đầu thì tới thẻ sau.
-6. Khởi động lại máy, không mở app: vẫn kêu. Cài đè lên APK cũ, mở app: không nhắc đôi.
-7. Tắt "Hiện thông báo trên màn hình khóa": chỉ còn thông báo thường. Chưa cấp quyền phủ: có thông báo, không lỗi.
-8. Sáng, tối, tiếng Anh, xoay ngang máy: chữ không cắt, chỗ bấm khớp nút.
+1. Task và habit, mỗi thứ ở ba cảnh: màn hình tắt và khóa; đang dùng app khác; app đã vuốt khỏi danh sách gần đây. Tấm nằm ở đáy, cao chừng một phần năm màn, phía trên vẫn thấy app đang dùng (đang khóa thì thấy hình nền), tấm trượt lên, máy rung và kêu nhẹ một lần.
+2. Đổi "Tiếng nhắc" qua Chuông nhẹ, Gõ gỗ, Reo vui, Im lặng: lời nhắc kế kêu đúng tiếng, "Im lặng" chỉ rung. Cài đặt của Android chỉ còn một kênh "Nhắc giờ" (thêm kênh "không kêu" nếu đã có lời nhắc ban đêm).
+3. Máy để rung: chỉ rung. Giờ im lặng ban đêm: hiện mà không kêu không rung.
+4. Xong, Đã xem (ghi chú, đếm ngày), dấu x, Báo lại đủ bốn lựa chọn, bấm chữ (máy khóa thì mở khóa rồi vào đúng việc). Bấm ra ngoài tấm: đóng, thông báo vẫn còn.
+5. Hai lời nhắc cùng giờ: có "+1", trả lời xong tấm đầu thì tới tấm sau.
+6. Tên task dài, sáng, tối, tiếng Anh, xoay ngang máy, máy dùng thanh ba nút: chữ không cắt cụt vô lý, chỗ bấm khớp nút, thanh điều hướng không đè lên nút.
+7. Chưa cấp quyền "Hiển thị trên ứng dụng khác": đang dùng máy thì chỉ có thông báo, không lỗi. Tắt "Hiện thông báo trên màn hình khóa": chỉ còn thông báo thường.
+8. Khởi động lại máy, không mở app: vẫn nhắc, vẫn có tiếng.
 
-**Dễ lỗi:** tên hàm Android trong `Reminders.kt`, `RemindActivity.kt`; lời gọi thẳng vào `TauriNotificationManager` (gỡ giờ bản cũ); bản release có rút gọn code nên thử `RingPlugin` trên chính APK; Xiaomi và vài hãng phải bật thêm quyền cửa sổ bật lên.
+**Dễ lỗi:** `RemindActivity.kt` viết lại gần hết (đo chỗ, chừa thanh điều hướng); nền trong suốt trên màn hình khóa mỗi hãng một khác; bản release rút gọn tài nguyên nên kiểm tiếng trên chính APK; lời nhắc đã đặt từ bản cũ mà kêu trước khi mở app bản mới.
 
 ## Khung chat Zét: nói, lịch sử, Tracing, sửa rơi giờ (25/12/2026)
 
@@ -257,6 +257,94 @@ Có trong v0.2.0. Test bằng lệnh đã qua; mở, đóng, gửi câu, Lịch 
 
 - Tên các ô token và giá của Codex, Claude Code trong `used()` (`ai/src/tool.rs`) viết theo hiểu biết, chưa so với bản đang cài. Ô nào trống thì so lại với dòng JSON công cụ in ra.
 - `AnimatedShow` bọc thêm một `div` quanh khung chat: coi góc Board và tấm trượt có lệch không.
+
+## Shop, Thành tích, MYSELF.md (26/12/2026)
+
+Code của session đã viết Main và Kết quả nổi bật, **chưa biên dịch lần nào**. Mới kiểm: `rustfmt` đọc được cú pháp, `lang.mjs` không thiếu câu nào. Lỗi thì gom lại rồi gửi về session đó, kèm nguyên văn thông báo. `rustfmt` 1.7 báo sai ở `+ use<>` trong `shop_stall.rs`, bỏ qua được.
+
+Luật: mục 3.6, 3.10 và 5.9 của [game-nuoi-thu.md](game-nuoi-thu.md). Hành vi của Profile: [context.md](context.md).
+
+```text
+Mới:  core/src/{shop,wins,myself}.rs, core/src/act/winning.rs, core/src/act/tests/{myself,winning}.rs
+      ai/src/myself.rs
+      ui/parts/src/{shop_art,coin_tag}.rs (dời từ ui/widgets)
+      ui/widgets/src/desk/more/{week,dice}.rs
+      ui/profile/src/screen/{shop,wins,myself}.rs
+      ui/profile/src/parts/{shop_*,sale_tag,win_*,wins_view,myself_panel}.rs
+Sửa:  core/src/{act,blocks,data,focus,glance,habits,isle,lib,model,rules,wire}.rs, act/play.rs, en.tsv
+      shell/src/{brain,brain_off,lib}.rs, shell/src/widget/faces.rs
+      ui/settings/src/parts/widget_card.rs, ui/settings/src/screen/{desk,widgets}.rs
+      ui/profile/src/{state,dom}.rs, ui/profile/Cargo.toml (web-sys: Clipboard, HtmlAnchorElement, Navigator, Url)
+```
+
+**Kiểm bằng lệnh,** mỗi lúc một lệnh: `node scripts/lang.mjs`; `bash .tools/check.sh core`, `ai`, `shell`; `bash .tools/ui-check.sh kit parts profile widgets settings tasks app`.
+
+**Bấm thử:**
+
+*Shop*
+
+1. Chưa mở đảo: không thẻ nào báo thiếu xu, bục có nút "Mở đảo, có ngay 40 xu". Mở xong thì mua được "Việc đang làm" (40 xu).
+2. Mua: màn mừng, xu trừ đúng, nút "Mở Cài đặt" tới đúng trang Widget. Trả lại: nhận đủ số xu đã trả, widget đang bật thì tắt.
+3. Sạp: ba món cho đảo bớt 25%. "Giữ lại" rồi đổi ngày của máy thì món đó còn. Giá trong cửa hàng của đảo bằng giá ở Shop.
+4. Trang con Widget có sáu kệ, đủ 30 món, cuộn mượt. Điện thoại: hai cột, tên không bị cắt mất nghĩa.
+
+*Khóa widget, quan trọng nhất*
+
+5. **Bản lưu cũ:** chép dữ liệu của bản 0.2.1 có vài widget đang bật (Âm nền, Lịch tháng) sang một `BLITZ_DATA` riêng rồi mở. Widget đang bật vẫn hiện, tắt đi bật lại được, Shop ghi "Đã có", không mất xu.
+6. Cài đặt, Widget: chín cái cơ bản có công tắc. Cái chưa mua có nút "Xem trong Shop", bấm thì Shop đứng sẵn ở món đó. Mua xong quay lại thì có công tắc.
+7. Phím "Thêm task" và "Nhắc to" vẫn chạy khi chưa mua gì.
+
+*Thành tích*
+
+8. Bản lưu cũ có nhiều việc đã xong: thành tích hiện đủ, ngày là ngày đạt. Tick một việc làm đạt thành tích mới: có câu báo. Hoàn tác thì mất cả hai. Bỏ tick sau đó thì thành tích vẫn còn.
+9. Kệ trên Main: ghim, lấy xuống, đổi chỗ khi đã đủ ba cái. Trang "Xem tất cả" có Đã có, Chưa có, Bí mật.
+10. Chào Zét 5 lần liền, đổi ảnh bìa 5 lần liền.
+
+*MYSELF.md*
+
+11. Dán chữ, thả file `.md` vào ô, chọn file. File quá 1 MB hay không phải chữ thì báo, không treo. Thả file lúc nào cũng không làm cửa sổ mở file đó. File gốc không đổi.
+12. "Để Zét xếp" với AI thật (tốn một lượt của gói, hỏi người dùng trước), "Dừng" giữa chừng, "Lấy lại chữ cũ", mất mạng. "Dùng AI khác": chép câu lệnh.
+13. "Đưa N khối vào trang": khối trùng đề mục thì thay, khối khác giữ nguyên, một lần Hoàn tác là về như cũ.
+14. Xuất ra: "Chép", và "Lưu thành file .md". Nút lưu dùng `<a download>`, **chưa chắc WebView2 cho phép**, thử trên app thật.
+
+*Chung:* bản tối, tiếng Anh, tablet, điện thoại (không có AI, câu lệnh mở sẵn). Hai widget mới Tuần này và Bốc một việc: ghim, thu nhỏ, nép mép.
+
+## Widget thêm trong thanh (26/12/2026)
+
+25 widget ở `ui/widgets/src/desk/more/` giờ nằm được trong thanh. Chưa build, chưa chạy test. Sửa: `core/src/wire.rs`, `ui/settings/src/screen/widgets.rs`, `ui/widgets/src/desk/{bar,hold,news,pins,pomo,state}.rs`, và 25 file trong `more/`.
+
+**Kiểm bằng lệnh,** mỗi lúc một lệnh: `node scripts/lang.mjs`; `bash .tools/check.sh core`; `bash .tools/ui-check.sh widgets settings`.
+
+**Bấm thử:**
+
+1. Cài đặt, Widget: 25 cái có hai nút "Thanh widget" và "Desktop". Năm của tôi và Đời theo tuần chỉ có "Desktop". Vạch thời gian, Nhắc to, Thêm nhanh, Zét rủ nghỉ, Đảo nhỏ ở mép dưới không có nút chỗ nào. Bật lần đầu thì hiện ngoài desktop.
+2. Bật "Thanh widget" cho cả 25 rồi mở thanh: không cái nào tràn ngang hay bị cắt chữ, cả bản tối và tiếng Anh. Nhìn kỹ Việc đang làm, Vạch của ngày, Đếm ngày, Nút nhạc, Chồng việc.
+3. Trong thanh: bấm ghim thì hiện thêm ở desktop và nút ghim sáng lên; bấm lại thì bỏ ghim. Kéo từ thanh ra desktop, kéo từ desktop thả lại vào thanh. Kéo Năm của tôi vào thanh thì nó về chỗ cũ.
+4. Nút x ngoài desktop: cái có trong thanh thì chỉ bỏ ghim, cái chỉ ở desktop thì tắt hẳn. Hoàn tác cả hai.
+5. Âm nền: bật tiếng trong thanh, đóng thanh thì vẫn kêu. Ghim thêm ra desktop thì hai bản sáng cùng ô và chỉ có một tiếng. Tắt widget, hết lượt Pomodoro, và tắt app mở lại thì im. Có hai màn hình thì thử ở cả hai.
+6. Kệ thả file: thả file vào bản trong thanh, rồi vào bản ngoài desktop, mỗi lần chỉ thêm một file.
+7. Việc đang làm trong thanh: "Đổi sang việc khác" mở bảng ngay bên dưới, thanh tự cuộn cho thấy hết. Tick xong ở một bản thì bản kia cũng đổi.
+8. Ô gõ của Chồng việc, Nhật ký, Lịch tháng, Hũ quà nằm cuối thanh: bấm vào thì thanh cuộn tới, đang gõ thì thanh không tự đóng.
+
+## Ngày mới lúc 0:00, bánh xe giờ, "Chưa có section" (26/12/2026)
+
+Chưa build, chưa chạy test. Sửa: `core/src/{time,model,habits,list}.rs`, `core/src/en.tsv`, `ui/parts/src/{time_wheel,section_card}.rs`, `ui/settings/src/screen/general.rs`, `ui/tasks/src/{state.rs,parts/section_column.rs}`, `ui/tasks/src/screen/{ops,dropped,bits,talk,bar,menus,board}.rs`. Test mới nằm trong `time.rs` và `time_wheel.rs`.
+
+**Kiểm bằng lệnh,** mỗi lúc một lệnh: `node scripts/lang.mjs`; `bash .tools/check.sh core`; `bash .tools/ui-check.sh parts`, rồi `tasks`, `habit`, `settings`.
+
+**Bấm thử:**
+
+1. Ngày mới, dùng `BLITZ_DATA` riêng: Cài đặt, Chung ghi 0 giờ. Mở app lúc 23:59 rồi đợi qua 0:00, không tắt app: Hôm nay, lịch, Habit, thanh widget và widget desktop đều sang ngày mới. Mở app lúc 1 giờ sáng cũng ra ngày mới.
+2. Đổi giờ bắt đầu ngày sang 4 giờ rồi mở lúc 1 giờ sáng: vẫn là hôm trước. Đổi lại 0 giờ thì sang ngày mới ngay.
+3. Buổi tối đặt việc hôm nay lúc 0:10: việc sang ngày mai và có nhắc. Ban ngày đặt lúc 3:00: giữ nguyên hôm nay.
+4. Bánh xe: lăn chuột, kéo chuột, phím mũi tên, và vuốt trên điện thoại đều đi qua 23, 0 và 59, 00 theo cả hai chiều, không khựng, không nhảy hình. Lăn nhanh vài chục nấc và vuốt mạnh. Giữ ngón tay đứng yên giữa lúc vuốt rồi vuốt tiếp.
+5. Lăn liền tay từ 22 qua 23 tới 1 khi việc có giờ kết thúc: độ dài giữ nguyên. Bánh xe Kết thúc: có 24, giờ không chọn được thì mờ, chọn trúng thì về giờ sớm nhất được phép.
+6. Bấm đúp vào giờ, rồi vào phút: hiện ô gõ, số cũ được bôi sẵn. Enter hoặc bấm ra ngoài là lưu, Esc là bỏ và bảng không đóng. Gõ 99 thì thành 23 hoặc 59, để trống thì giữ số cũ. Chạm hai lần trên điện thoại cũng vậy, bàn phím số hiện lên.
+7. Lăn rồi bấm ra ngoài đóng bảng ngay: giờ vừa lăn vẫn được lưu. Bấm một lần vào hàng trên, hàng dưới vẫn chọn đúng số đó, thử cả khi giao diện phóng to.
+8. Thử cả bốn nơi có bánh xe: thanh Add task, bảng chi tiết, Đếm ngày, giờ nhắc của Habit.
+9. Task mới từ thanh Add, giọng nói và chat Zét: chip ghi "Inbox", việc nằm ở "Chưa có section". Thư mục khác cũng vậy. Chọn Section trong chip thì vào đúng Section đó. Ghi chú và ảnh mới cũng vào "Chưa có section".
+10. Nút + ở đầu "Chưa có section", cả Kanban và List, máy tính và điện thoại: mở ô gõ ngay trong nhóm, Enter thì việc nằm ở đó. Nhóm này không có nút ⋯. Các nhóm khác không phải Section (Hôm nay, Priority, tag) không có nút +.
+11. Kéo ô "Task mới" thả vào chỗ trống của bảng, và thả vào một thư mục trong All: việc vào "Chưa có section" của thư mục đó.
 
 ## Trước khi kết thúc
 

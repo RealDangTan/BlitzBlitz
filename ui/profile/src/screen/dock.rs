@@ -121,7 +121,8 @@ pub fn ProfileDock() -> impl IntoView {
     let phone = s.phone;
     let me = my_face(s.app);
     let name = calc(move || s.my_name());
-    let main = calc(move || s.view.get() != Area::Files && s.adding.with(Option::is_none));
+    let main = calc(move || !matches!(s.view.get(), Area::Files | Area::Shop) && s.adding.with(Option::is_none));
+    let shop = calc(move || s.view.get() == Area::Shop && s.adding.with(Option::is_none));
     let all = Memo::new(move |_| groups(s));
     let can_add = calc(move || s.adding.with(Option::is_none));
     // Đang chọn thư mục: cho thấy trước nó sẽ đứng ở đâu trong dock.
@@ -141,6 +142,7 @@ pub fn ProfileDock() -> impl IntoView {
         <Dock label=t!("Thư mục") phone=phone open=s.nav on_close=move |_| s.nav.set(false)>
             <NameCard title=name me=me on_avatar=move |_| s.face.update(|f| *f = !*f) />
             <DockItem title="Main" icon="star" hue="yellow" count="" pinned=true selected=main on_press=move |_| s.go(Area::Main, None) />
+            <DockItem title="Shop" icon="store" hue="coral" count="" pinned=true selected=shop on_press=move |_| s.go(Area::Shop, None) />
             <hr style="width: 100%; margin: 0; border: 0; border-top: 2px solid var(--line)" />
             <div data-groups style="display: flex; flex-direction: column; gap: 2px">
                 <Each list=all key=|_, g| g.id.clone() let:g>

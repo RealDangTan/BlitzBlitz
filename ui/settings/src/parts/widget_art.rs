@@ -15,7 +15,7 @@ pub fn WidgetArt(
         WidgetKind::Game | WidgetKind::Isle => "mint",
         other => other.look().1.as_str(),
     });
-    // Ba mươi widget thêm sau không có tranh riêng, dùng chính icon của nó phóng to.
+    // Các widget thêm sau không có tranh riêng, dùng chính icon của nó phóng to.
     let plain = calc(move || art.get().group() != WidgetGroup::Main);
     let icon = calc(move || art.get().look().0.to_owned());
     view! {

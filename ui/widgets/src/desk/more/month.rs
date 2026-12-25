@@ -47,15 +47,17 @@ pub fn MonthPin() -> impl IntoView {
     let ahead = calc(move || day.get() >= today.get());
     let add_label = calc(move || if ahead.get() { t!("Thêm việc vào ngày này") } else { "" }.to_owned());
     let open = calc(move || adding.get() && ahead.get());
+    let head = s.head(KIND);
+    let soon = head.timer("month", "month-bar");
     let toggle = move |_: ev::MouseEvent| {
         adding.update(|a| *a = !*a);
-        s.later("month", 30, move || {
+        s.later(soon, 30, move || {
             if let Some(el) = input.try_get_untracked().flatten() {
                 focus(&el);
             }
         });
     };
-    on_cleanup(move || s.stop("month"));
+    on_cleanup(move || s.stop(soon));
     let key = move |e: ev::KeyboardEvent| {
         if e.key() == "Escape" {
             // Esc chỉ đóng ô này.
@@ -86,10 +88,9 @@ pub fn MonthPin() -> impl IntoView {
         });
     };
     let brief = s.app.memo(|_, clock| Brief { value: rows::date_text(clock), ..Brief::of(KIND) });
-    let head = s.head(KIND);
     view! {
         <Pinned kind=KIND brief=brief>
-            <WidgetBox title=title icon="calendar" hue="sky" float=true add_label=add_label on_add=toggle on_pin=head.off on_fold=head.fold on_grab=head.grab>
+            <WidgetBox title=title icon="calendar" hue="sky" float=head.float pinned=head.pinned add_label=add_label on_add=toggle on_pin=head.off on_fold=head.fold on_grab=head.grab>
                 <div style="height: 34px; margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between">
                     <IconButton icon="chevron-left" label=t!("Tháng trước") kind="plain" size=34.0 glyph=18.0 w=3.0 on_press=shift(-1) />
                     <Show when=yes!(away)>

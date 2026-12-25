@@ -204,11 +204,11 @@ fn gallery() {
                 page += &svg(&see(data, stay, |l| draw(l, kind, (w, h), 0.0)), dark);
             }
         }
-        // Thẻ nhắc phủ màn hình, lúc thường và lúc đang chọn giờ "Báo lại".
+        // Tấm nhắc ở đáy màn hình, lúc thường và lúc đang chọn giờ "Báo lại".
         for picking in [false, true] {
             let r = Reminder { at: clock().now, what: What::Task, id: "a".into() };
-            if let Some(shown) = card::draw(&some_day(), &clock(), &r, (412.0, 640.0), picking, 1) {
-                page += &svg(&shown.face, dark);
+            if let Some(face) = card::draw(&some_day(), &clock(), &r, (412.0, 915.0), 24.0, picking, 1) {
+                page += &svg(&face, dark);
             }
         }
         page += "</section>";

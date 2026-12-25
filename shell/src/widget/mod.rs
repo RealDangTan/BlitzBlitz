@@ -139,7 +139,7 @@ pub struct Ask {
     pub allowed: bool,
     /// Máy vừa khởi động lại, nên Android đã quên các lời nhắc đặt giờ.
     pub lost: bool,
-    /// Vẽ thẻ nhắc phủ màn hình, hoặc trả lời nó.
+    /// Vẽ tấm nhắc ở đáy màn hình, hoặc trả lời nó.
     pub card: Option<card::Ask>,
     pub draw: Vec<Slot>,
 }
@@ -152,8 +152,8 @@ pub struct Reply {
     /// Lúc cần vẽ lại dù không ai đổi gì.
     pub next: Option<Millis>,
     pub habits: Vec<(Id, String)>,
-    /// Thẻ nhắc phủ màn hình. Được hỏi mà trống thì không còn gì để hiện.
-    pub card: Option<card::Shown>,
+    /// Tấm nhắc ở đáy màn hình. Được hỏi mà trống thì không còn gì để hiện.
+    pub card: Option<Face>,
     /// Lời nhắc cần đặt giờ lại, khi app không chạy để tự làm hoặc thẻ phủ màn hình vừa được trả lời.
     #[cfg(target_os = "android")]
     pub bells: Option<crate::phone::Bells>,

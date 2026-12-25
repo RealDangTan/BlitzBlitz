@@ -2,7 +2,7 @@
 
 use super::super::Feed;
 use super::super::state::State;
-use super::{Brief, Pinned};
+use super::{Brief, PinTool, Pinned};
 use crate::prelude::*;
 use blitz_core::PomoKind;
 use blitz_core::wire::WidgetKind;
@@ -23,6 +23,7 @@ enum Mate {
 #[component]
 pub fn MatePin() -> impl IntoView {
     let (s, f) = (State::here(), Feed::here());
+    let head = s.head(KIND);
     let p = f.pomo;
     let cheer = RwSignal::new(false);
     Effect::new(move |was: Option<Option<u32>>| {
@@ -31,7 +32,7 @@ pub fn MatePin() -> impl IntoView {
         // Lần đầu chỉ ghi nhớ: lượt hết trước khi widget này hiện thì đã mừng rồi.
         if was.is_some_and(|was| was != turn) && now.is_some_and(|(_, over)| over.is_work()) {
             cheer.set(true);
-            s.later("mate-cheer", CHEER, move || {
+            s.later(head.timer("mate-cheer", "mate-cheer-bar"), CHEER, move || {
                 cheer.try_set(false);
             });
         }
@@ -90,7 +91,6 @@ pub fn MatePin() -> impl IntoView {
         }
     });
 
-    let head = s.head(KIND);
     let grab = head.grab;
     view! {
         <Pinned kind=KIND brief=brief>
@@ -116,11 +116,13 @@ pub fn MatePin() -> impl IntoView {
                         <circle cx={"6"} cy="42" r="9" fill="#ffae00" />
                     </svg>
                 </Show>
-                <div style="position: absolute; left: 3px; top: 3px">
-                    <IconButton icon="minus" label=t!("Thu nhỏ {}", KIND.label()) kind="plain" size=30.0 glyph=16.0 w=3.0 on_press=head.fold />
-                </div>
+                <Show when=move || head.float>
+                    <div style="position: absolute; left: 3px; top: 3px">
+                        <IconButton icon="minus" label=t!("Thu nhỏ {}", KIND.label()) kind="plain" size=30.0 glyph=16.0 w=3.0 on_press=head.fold />
+                    </div>
+                </Show>
                 <div style="position: absolute; right: 3px; top: 3px">
-                    <IconButton icon="x" label=t!("Bỏ ghim {}", KIND.label()) kind="plain" size=30.0 glyph=16.0 w=2.4 on_press=head.off />
+                    <PinTool kind=KIND />
                 </div>
                 <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 58px; box-sizing: border-box; padding-top: 3px; background: var(--paper); border-top: 5px solid var(--edge); display: flex; align-items: center; justify-content: center">
                     <Show when=yes!(talks)>

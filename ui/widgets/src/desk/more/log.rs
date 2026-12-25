@@ -115,7 +115,7 @@ pub fn LogPin() -> impl IntoView {
     let head = s.head(KIND);
     view! {
         <Pinned kind=KIND brief=brief>
-            <WidgetBox title=KIND.label() icon="notebook-pen" hue="grape" float=true on_pin=head.off on_fold=head.fold on_grab=head.grab>
+            <WidgetBox title=KIND.label() icon="notebook-pen" hue="grape" float=head.float pinned=head.pinned on_pin=head.off on_fold=head.fold on_grab=head.grab>
                 <style>{ROW}</style>
                 <div style="margin: 0 -2px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--line); border-radius: 15px; background: var(--paper) repeating-linear-gradient(transparent 0 37px, var(--line) 37px 39px)">
                     <Each list=lines key=|_, l| l.id.clone() let:l>

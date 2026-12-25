@@ -14,6 +14,8 @@ use crate::vi;
 use std::cmp::Reverse;
 
 pub const LEVEL: &str = "level";
+/// Khối "Thành tích", chỉ có mặt khi đã đạt ít nhất một cái.
+pub const WINS: &str = "wins";
 pub const RESULTS: &str = "results";
 pub const PROJECTS: &str = "projects";
 /// Khối "Sở thích" có sẵn: nơi ở của mọi [`Hobby`] chưa nằm trong khối nào.
@@ -36,11 +38,12 @@ const fn known(names: [&'static str; 2], icon: &'static str, hue: Hue, span: u8)
 }
 
 /// Theo đúng thứ tự mặc định trên trang.
-const KNOWN: [Known; 11] = [
+const KNOWN: [Known; 12] = [
     known(["gioi thieu", "about"], "user-round", Hue::Coral, 2),
     Known { id: LEVEL, title: "Level", names: ["", ""], icon: "star", hue: Hue::Yellow, span: 1 },
     known(["kinh nghiem", "experience"], "briefcase", Hue::Sky, 2),
     known(["ky nang", "skills"], "wrench", Hue::Grape, 1),
+    Known { id: WINS, title: vi!("Thành tích"), names: ["", ""], icon: "trophy", hue: Hue::Yellow, span: 1 },
     Known { id: RESULTS, title: vi!("Kết quả nổi bật"), names: ["", ""], icon: "sparkles", hue: Hue::Coral, span: 2 },
     known(["hoc van", "education"], "graduation-cap", Hue::Pink, 1),
     Known { id: HOBBIES, title: vi!("Sở thích"), names: ["so thich", "hobbies"], icon: "heart", hue: Hue::Pink, span: 1 },
@@ -75,7 +78,7 @@ pub fn look(title: &str) -> (&'static str, Hue) {
 
 /// Khối này do app tự điền, nên không sửa hay xóa được, chỉ dời và cất.
 pub fn is_auto(id: &str) -> bool {
-    [LEVEL, RESULTS, PROJECTS].contains(&id)
+    [LEVEL, WINS, RESULTS, PROJECTS].contains(&id)
 }
 
 /// Một khối kèm dáng của nó, sẵn để vẽ.
@@ -93,7 +96,9 @@ pub fn slots(data: &Data) -> Vec<Slot> {
     let mut all: Vec<Block> = data.blocks.values().filter(|b| b.trashed.is_none()).cloned().collect();
     all.sort_by(|a, b| (a.created, &a.id).cmp(&(b.created, &b.id)));
     let loose = data.hobbies.values().any(|h| home(data, h) == HOBBIES);
-    for id in [LEVEL, RESULTS, PROJECTS].into_iter().chain(loose.then_some(HOBBIES)) {
+    let won = !data.wins.is_empty();
+    all.retain(|b| b.id != WINS || won);
+    for id in [LEVEL, RESULTS, PROJECTS].into_iter().chain(won.then_some(WINS)).chain(loose.then_some(HOBBIES)) {
         if !data.blocks.contains_key(id) {
             all.push(built_in(id));
         }

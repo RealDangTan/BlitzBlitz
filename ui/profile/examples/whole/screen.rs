@@ -31,6 +31,8 @@ fn apply(s: State, set: &Props) {
     match set.text("view").as_str() {
         "main" => s.view.set(Area::Main),
         "results" => s.view.set(Area::Results),
+        "wins" => s.view.set(Area::Wins),
+        "shop" => s.view.set(Area::Shop),
         _ => {}
     }
     s.arrange.set(set.flag("arrange"));

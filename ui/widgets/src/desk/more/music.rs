@@ -1,6 +1,6 @@
 //! D22. Nút nhạc: bài đang phát ở app nghe nhạc của máy, và ba nút lùi, phát, tới.
 
-use super::{Brief, Pinned};
+use super::{Brief, FrameTools, Pinned};
 use crate::desk::State;
 use crate::prelude::*;
 use blitz_core::wire::{Dial, Song, WidgetKind};
@@ -15,6 +15,7 @@ const SETTLE: u64 = 400;
 #[component]
 pub fn MusicPin() -> impl IntoView {
     let s = State::here();
+    let head = s.head(KIND);
     let song = RwSignal::new(None::<Song>);
     let busy = StoredValue::new(false);
     let ask = move || {
@@ -31,8 +32,8 @@ pub fn MusicPin() -> impl IntoView {
             }
         });
     };
-    // Màn hình nào cũng dựng widget này, nhưng chỉ nơi đang vẽ nó mới hỏi.
-    let here = Memo::new(move |_| s.pin(KIND, 1).is_some());
+    // Màn hình nào cũng dựng widget này, nhưng chỉ nơi đang vẽ nó mới hỏi. Trong thanh thì chỉ hỏi lúc thanh mở.
+    let here = Memo::new(move |_| if head.float { s.pin(KIND, 1).is_some() } else { s.open.get() });
     Effect::new(move |_| {
         if here.get() {
             ask();
@@ -51,7 +52,7 @@ pub fn MusicPin() -> impl IntoView {
                     s.app.say(e.0);
                 }
                 if !s.gone() {
-                    s.later("song", SETTLE, ask);
+                    s.later(head.timer("song", "song-bar"), SETTLE, ask);
                 }
             });
         }
@@ -66,7 +67,6 @@ pub fn MusicPin() -> impl IntoView {
     let act = calc(move || if on.get() { t!("Tạm dừng nhạc") } else { t!("Phát nhạc") });
     let sign = calc(move || if on.get() { "pause" } else { "play" }.to_owned());
     let brief = calc(move || Brief { text: title.get(), ..Brief::of(KIND) });
-    let head = s.head(KIND);
     let grab = head.grab;
     let step = move |icon: &'static str, label: &'static str, what: Dial, off: Signal<bool>| {
         let dim = calc(move || if off.get() { "opacity: .35; cursor: default" } else { "cursor: pointer" });
@@ -78,7 +78,7 @@ pub fn MusicPin() -> impl IntoView {
     };
     view! {
         <Pinned kind=KIND brief=brief shown=shown>
-            <section data-widget=KIND.label() data-hue="pink" title=t!("Kéo để dời chỗ") on:pointerdown=fire!(grab) style="width: 100%; box-sizing: border-box; padding: 12px; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 6px solid var(--line-2); border-radius: 22px; display: flex; align-items: center; gap: 13px; color: var(--ink); cursor: grab; touch-action: none">
+            <section data-widget=KIND.label() data-hue="pink" title=head.how() on:pointerdown=fire!(grab) style="width: 100%; box-sizing: border-box; padding: 12px; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 6px solid var(--line-2); border-radius: 22px; display: flex; align-items: center; gap: 13px; color: var(--ink); cursor: grab; touch-action: none">
                 <span style="flex: none; width: 84px; height: 84px; border-radius: 16px; overflow: hidden; background: var(--light); display: flex; align-items: center; justify-content: center">
                     <Show when=yes!(bare)>
                         <Icon icon="eighth-notes" size=38.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
@@ -103,8 +103,7 @@ pub fn MusicPin() -> impl IntoView {
                         </button>
                         {step("chevron-right", t!("Bài sau"), Dial::Next, no_next)}
                         <span style="flex: 1" />
-                        <IconButton icon="minus" label=t!("Thu nhỏ {}", KIND.label()) kind="plain" size=36.0 glyph=18.0 w=2.6 on_press=head.fold />
-                        <IconButton icon="x" label=t!("Bỏ ghim {}", KIND.label()) kind="plain" size=36.0 glyph=18.0 w=2.4 on_press=head.off />
+                        <FrameTools kind=KIND size=36.0 />
                     </div>
                 </div>
             </section>

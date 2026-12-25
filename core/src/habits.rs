@@ -76,7 +76,7 @@ pub fn by_day(data: &Data, habit: &Habit, today: Day) -> BTreeMap<Day, Tally> {
 }
 
 /// Những ngày đã làm đủ Daily goal.
-fn full_days(data: &Data, habit: &Habit, today: Day) -> BTreeSet<Day> {
+pub(crate) fn full_days(data: &Data, habit: &Habit, today: Day) -> BTreeSet<Day> {
     by_day(data, habit, today).into_iter().filter(|(_, t)| t.is_full()).map(|(day, _)| day).collect()
 }
 
@@ -273,7 +273,7 @@ pub fn wants_reminder(data: &Data, habit: &Habit, clock: &Clock, at: Millis) -> 
 /// thứ ba là 3 lần; làm 8 lần với 2 giờ nhắc thì tới giờ đầu là 4 lần.
 fn due_by(habit: &Habit, then: &Clock) -> u32 {
     let Some(Cue::Time(times)) = &habit.cue else { return habit.per_day() };
-    // Ngày mới bắt đầu lúc 4 giờ sáng, nên 1 giờ sáng đứng sau 22 giờ.
+    // Ngày mới bắt đầu lúc 4 giờ sáng thì 1 giờ sáng đứng sau 22 giờ.
     let place = |m: Minute| (m + 1440 - then.day_start as Minute * 60) % 1440;
     let passed = times.iter().filter(|m| place(**m) <= place(then.minute())).count().max(1) as u32;
     (passed * habit.per_day()).div_ceil(times.len().max(1) as u32)

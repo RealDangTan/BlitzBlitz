@@ -9,6 +9,7 @@ mod chat;
 mod draft;
 mod fetch;
 pub mod mcp;
+mod myself;
 mod names;
 mod net;
 mod quick;
@@ -20,6 +21,7 @@ mod words;
 pub use api::Api;
 pub use chat::{Around, chat};
 pub use draft::draft;
+pub use myself::myself;
 pub use quick::quick;
 pub use tool::{Brain, Tool, login, status};
 

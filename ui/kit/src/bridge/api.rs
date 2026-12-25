@@ -108,6 +108,11 @@ pub async fn ai_draft(said: &str) -> Got<Plan> {
     call("ai_draft", json!({ "said": said })).await
 }
 
+/// Sắp một file viết về mình theo khung của MYSELF.md, trả về Markdown.
+pub async fn ai_myself(text: &str) -> Got<String> {
+    call("ai_myself", json!({ "text": text })).await
+}
+
 /// Dừng câu trả lời đang chờ.
 pub async fn ai_stop() -> Got<()> {
     call("ai_stop", json!({})).await

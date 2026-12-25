@@ -25,6 +25,7 @@ pub fn ProfileHero(
     #[prop(into, optional)] on_cover: On<ev::PointerEvent>,
     #[prop(into, optional)] on_face: On,
     #[prop(into, optional)] on_edit: On,
+    #[prop(into, optional)] on_file: On,
     #[prop(into, optional)] on_arrange: On,
 ) -> impl IntoView {
     let zet = calc(move || cover.with(|k| k.zet));
@@ -78,6 +79,7 @@ pub fn ProfileHero(
     };
     let arrange = move || {
         view! {
+            <Button label="MYSELF.md" icon="file-text" kind="soft" on_press=on_file />
             <Show when=yes!(can_arrange)>
                 <Button label=t!("Sắp khối") icon="toy-brick" kind="color" hue="yellow" on_press=on_arrange />
             </Show>

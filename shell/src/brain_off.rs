@@ -74,6 +74,11 @@ pub fn ai_draft(_said: String) -> Result<Plan, Oops> {
 }
 
 #[tauri::command]
+pub fn ai_myself(_text: String) -> Result<String, Oops> {
+    pc_only()
+}
+
+#[tauri::command]
 pub fn ai_stop() {}
 
 #[tauri::command]

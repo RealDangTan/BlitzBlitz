@@ -2,6 +2,8 @@
 
 use super::*;
 use crate::isle::{self, CURIOS, GOODS, ISLE, MEADOW, Scene};
+use crate::shop::{self, Ware};
+use crate::wire::{Local, WidgetKind};
 
 impl App {
     fn play(&mut self, play: Play) -> Reply {
@@ -360,4 +362,102 @@ fn every_code_is_unique_and_prices_only_go_up() {
     assert_eq!(codes.len(), GOODS.len() + CURIOS.len());
     assert!(isle::FIRST_EGGS.iter().all(|sp| isle::species(sp).is_some()));
     assert!(isle::good(ISLE).is_none());
+}
+
+// ---- Shop
+
+impl App {
+    fn ware(&self, code: &str) -> Ware {
+        shop::ware(self.data(), &self.clock, code).unwrap()
+    }
+
+    fn stall(&self) -> Vec<&'static str> {
+        shop::stall(self.data(), &self.clock)
+    }
+
+    fn buy(&mut self, code: &str) {
+        self.play(Play::Buy { item: code.into() });
+    }
+
+    /// Thêm xu bằng những chuyến đã xong.
+    fn rich(&mut self) {
+        (0..10).for_each(|i| self.past(&format!("giàu {i}"), TripLen::Long, None));
+    }
+}
+
+#[test]
+fn the_stall_changes_at_four_and_only_sells_what_was_never_bought() {
+    let mut a = opened();
+    a.rich();
+    let first = a.stall();
+    assert_eq!(first.len(), STALL_SIZE);
+    let w = a.ware(first[0]);
+    assert_eq!((w.sale, w.price), (true, w.good.price * 75 / 100));
+    // Mua xong thì chỗ đó trống tới hôm sau, và món đó về giá thường.
+    let coins = a.money().1;
+    a.buy(first[0]);
+    assert_eq!(a.money().1, coins - w.price);
+    assert_eq!(a.stall(), first[1..]);
+    assert!(!a.ware(first[0]).sale && a.ware(first[0]).have == 1);
+    // Ba giờ sáng vẫn là sạp hôm qua, và trả lại rồi thì món đó cũng không lên sạp nữa.
+    a.clock.now = a.clock.at(d(26), 3 * 60);
+    assert_eq!(a.stall(), first[1..]);
+    let decor = shop::to_return(a.data(), first[0]).unwrap().clone();
+    assert_eq!(decor.paid, w.price);
+    a.play(Play::GiveBack { decor: decor.id });
+    assert_eq!(a.money().1, coins);
+    for day in 26..=31 {
+        a.on(day);
+        assert_eq!(a.stall().len(), STALL_SIZE);
+        assert!(!a.stall().contains(&first[0]));
+    }
+}
+
+#[test]
+fn a_kept_good_waits_at_the_stall_until_it_is_bought() {
+    let mut a = opened();
+    a.rich();
+    let code = a.stall()[1];
+    let other = GOODS.iter().map(|g| g.code).find(|c| !a.stall().contains(c)).unwrap();
+    assert_eq!(a.no(Play::Keep { item: Some(other.into()) }), Refused::Missing);
+    a.play(Play::Keep { item: Some(code.into()) });
+    for day in 25..=31 {
+        a.on(day);
+        assert!(a.ware(code).kept && a.stall().len() == STALL_SIZE, "ngày {day}");
+    }
+    a.buy(code);
+    assert!(!a.ware(code).kept && !a.stall().contains(&code));
+    let next = a.stall()[0];
+    a.play(Play::Keep { item: Some(next.into()) });
+    a.play(Play::Keep { item: None });
+    assert!(!a.ware(next).kept);
+}
+
+#[test]
+fn a_widget_is_bought_once_and_never_lands_on_the_isle() {
+    let mut a = opened();
+    a.rich();
+    let local = Local::default();
+    let has = |a: &App, kind| shop::has_widget(a.data(), &local, kind);
+    assert!(has(&a, WidgetKind::Note) && !has(&a, WidgetKind::Week));
+    let coins = a.money().1;
+    a.buy("widget-week");
+    a.buy("widget-week");
+    assert_eq!(a.money().1, coins - 180);
+    assert!(has(&a, WidgetKind::Week) && a.ware("widget-week").is_mine() && a.isle().decor.is_empty());
+    let id = shop::to_return(a.data(), "widget-week").unwrap().id.clone();
+    a.play(Play::GiveBack { decor: id });
+    assert!(!has(&a, WidgetKind::Week) && a.money().1 == coins);
+    a.buy("widget-week");
+    assert!(has(&a, WidgetKind::Week));
+    // Đang bật từ trước khi có Shop thì vẫn là của người dùng.
+    let given = Local { given: vec![WidgetKind::Photo], ..Local::default() };
+    assert!(shop::has_widget(a.data(), &given, WidgetKind::Photo) && !has(&a, WidgetKind::Photo));
+}
+
+#[test]
+fn nothing_is_sold_before_the_isle_opens() {
+    let mut a = app();
+    assert_eq!(a.no(Play::Buy { item: "widget-week".into() }), Refused::Missing);
+    assert_eq!((a.stall().len(), shop::wares(a.data(), &a.clock, &[]).len()), (STALL_SIZE, GOODS.len() + shop::WIDGETS.len()));
 }

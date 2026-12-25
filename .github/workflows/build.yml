@@ -29,19 +29,30 @@ defaults:
 
 jobs:
   test-nen:
-    name: test phần nền
+    name: phần nền, ${{ matrix.viec }}
+    strategy:
+      fail-fast: false
+      matrix:
+        viec: [test, clippy]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install $RUST --profile minimal --component clippy --target wasm32-unknown-unknown && rustup default $RUST
       - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.viec }}
       - run: mkdir -p ui/dist && echo '<!doctype html>' > ui/dist/index.html
-      - run: cargo test --workspace --no-fail-fast
-      - if: always()
+      - if: matrix.viec == 'test'
+        run: cargo test --workspace --no-fail-fast
+      - if: matrix.viec == 'clippy'
         run: cargo clippy --workspace --all-targets -- -D warnings
 
   test-giao-dien:
-    name: test giao diện
+    name: giao diện, ${{ matrix.viec }}
+    strategy:
+      fail-fast: false
+      matrix:
+        viec: [test, clippy]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,10 +60,12 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ui
+          key: ${{ matrix.viec }}
       - run: node scripts/lang.mjs
-      - run: cargo test --workspace --lib --no-fail-fast --target x86_64-pc-windows-msvc
+      - if: matrix.viec == 'test'
+        run: cargo test --workspace --lib --no-fail-fast --target x86_64-pc-windows-msvc
         working-directory: ui
-      - if: always()
+      - if: matrix.viec == 'clippy'
         run: cargo clippy -p blitz-ui -- -D warnings
         working-directory: ui
 

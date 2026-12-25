@@ -33,6 +33,8 @@ struct Line {
 #[component]
 pub fn ParkPin() -> impl IntoView {
     let s = State::here();
+    let head = s.head(KIND);
+    let hold = head.timer("park", "park-bar");
     let working = s.app.memo(|d, _| d.pomo_now().is_some_and(|p| p.kind.is_work()));
     let fresh = RwSignal::new(Vec::<Id>::new());
     let lines = s.app.memo(move |d, _| {
@@ -93,17 +95,16 @@ pub fn ParkPin() -> impl IntoView {
     let answer = move |line: Signal<Line>, keep: bool| {
         let id = line.with_untracked(|l| l.id.clone());
         fresh.update(|l| l.push(id.clone()));
-        s.later("park", HOLD, move || {
+        s.later(hold, HOLD, move || {
             fresh.try_set(Vec::new());
         });
         let (what, said) = if keep { (Jot::Keep { id }, t!("Đã thêm vào Inbox")) } else { (Jot::Drop { id }, t!("Đã bỏ ý này")) };
         s.app.send_undoable(Action::Jot(what), move |_| said.into());
     };
-    on_cleanup(move || s.stop("park"));
-    let head = s.head(KIND);
+    on_cleanup(move || s.stop(hold));
     view! {
         <Pinned kind=KIND brief=brief>
-            <WidgetBox title=title icon="lightbulb" hue="yellow" float=true on_pin=head.off on_fold=head.fold on_grab=head.grab>
+            <WidgetBox title=title icon="lightbulb" hue="yellow" float=head.float pinned=head.pinned on_pin=head.off on_fold=head.fold on_grab=head.grab>
                 <Show when=yes!(listed)>
                     <div style=format!("margin-bottom: 9px; max-height: {TALL}px; overflow: hidden auto; scrollbar-width: thin; display: flex; flex-direction: column; gap: 7px")>
                         <Each list=lines key=|_, l| l.id.clone() let:l>

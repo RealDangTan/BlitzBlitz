@@ -15,6 +15,7 @@ impl State {
     fn keep_cover(self, cover: Cover) {
         let front = self.app.peek(|d| d.front());
         if front.cover != cover {
+            self.cover_changed();
             self.app.send(Action::Save(vec![Front { cover, ..front }.into()]));
         }
     }

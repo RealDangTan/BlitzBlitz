@@ -1402,7 +1402,7 @@ Giao diện và ngôn ngữ	Appearance and language
 Ngày mới bắt đầu lúc	A new day starts at
 Tuần bắt đầu từ	Week starts on
 Ngày và tuần	Day and week
-Làm việc quá nửa đêm vẫn tính là hôm nay	Working past midnight still counts as today
+Hay thức khuya thì chọn muộn hơn, để việc làm lúc đó vẫn tính cho hôm trước	If you stay up late, pick a later hour so that work still counts for the day before
 Zét nhảy mừng khi xong việc	Zét jumps for joy when you finish a task
 Có tiếng khi tick	Play a sound when you check something off
 Giảm chuyển động	Reduce motion
@@ -3574,7 +3574,6 @@ Một vạch mảnh ở mép trên màn hình, chạy theo lượt đang làm.	A
 Làm tới khi muốn nghỉ, không cần đặt giờ trước.	Work until you want a break. No need to set a time first.
 Hôm nay đã đi tới đâu, việc có giờ nằm ở đoạn nào.	How far along the day is, and where your timed tasks sit.
 Việc có giờ kế tiếp, đổi màu khi gần tới.	Your next timed task. It changes color as it gets close.
-Còn mấy ngày nữa tới ba dịp gần nhất.	How many days until the next three dates you're counting down to.
 Mỗi habit còn mấy ngày nữa là đủ tuần này.	How many more days each habit needs this week.
 Tới giờ thì phủ cả màn hình. Chỉ hiện với việc bạn bật “Nhắc to”.	Fills the whole screen when it's time. Only for tasks with “Loud reminder” on.
 Bấm phím “Thêm task” thì một ô nhỏ hiện ngay trên app đang dùng.	Press the “Add task” shortcut and a small box opens over the app you're using.
@@ -3594,7 +3593,6 @@ Từ 18:00, nhìn lại việc đã xong rồi chọn việc cho ngày mai.	From
 Mỗi ô một ngày, càng nhiều việc xong càng đậm.	One square a day. The more you finish, the darker it gets.
 Mỗi ô một tuần, tô theo Project được làm nhiều nhất.	One square a week, colored by the Project you worked on most.
 Mấy con thú của bạn đi lại ở mép dưới màn hình.	Your pets walk along the bottom of the screen.
-Ảnh bạn đã thêm vào Habit, Task hay Profile.	Photos you've added to Habits, Tasks or your Profile.
 Tiếng nền	Sound
 Tắt khi hết lượt	Stop when the session ends
 Treo thành dây ba tấm	Hang three in a row
@@ -3846,12 +3844,12 @@ Hệ thống đã bỏ	Removed system
 Đã gửi cho {}	Sent to {}
 Đã vẽ “{name}” lên Board	Drew “{name}” on Board
 Máy chưa nghe được tiếng Việt. Bạn tải gói nghe, hoặc bật nghe qua API trong Cài đặt nhé.	The app can't hear Vietnamese yet. Download the voice pack, or turn on listening through the API in Settings.
-Cho thẻ nhắc phủ màn hình	Let reminder cards cover the screen
-Tới giờ, thẻ nhắc hiện kín màn hình kể cả khi bạn đang dùng app khác. Android cần bạn bật quyền cho BlitzBlitz ở trang sắp mở.	When it's time, the reminder card fills the screen even while you use another app. Android needs you to allow BlitzBlitz on the next page.
+Cho thẻ nhắc hiện trên app khác	Let reminder cards show over other apps
+Tới giờ, thẻ nhắc trượt lên từ đáy màn hình kể cả khi bạn đang dùng app khác. Android cần bạn bật quyền cho BlitzBlitz ở trang sắp mở.	When it's time, the reminder card slides up from the bottom even while you use another app. Android needs you to allow BlitzBlitz on the next page.
 Mở cài đặt	Open settings
 Cấp quyền	Allow
-Thẻ nhắc phủ cả màn hình, kể cả khi máy đang tắt màn hình. Tắt đi thì chỉ còn thông báo thường	The reminder card fills the screen, even when the screen is off. Turn this off to get a normal notification only
-Phủ cả khi đang dùng app khác	Cover other apps too
+Thẻ nhắc trượt lên từ đáy màn hình, kể cả khi máy đang tắt màn hình. Tắt đi thì chỉ còn thông báo thường	The reminder card slides up from the bottom, even when the screen is off. Turn this off to get a normal notification only
+Hiện cả khi đang dùng app khác	Show over other apps too
 Đặt tên trước đã nhé	Give it a name first
 Main đã đủ {RESULTS_ON_MAIN} kết quả. Gỡ bớt một cái rồi bật lại nhé	Main already shows {RESULTS_ON_MAIN} results. Take one off, then try again
 Đồi xanh	Green hills
@@ -3948,7 +3946,6 @@ Học vấn	Education
 Đã xếp lại như lúc đầu	Blocks are back to the original layout
 Kéo khối để dời, bấm vạch để đổi độ rộng. Mỗi núm trên đầu là một cột.	Drag a block to move it, press the bars to change its width. Each stud on top is one column.
 Kể về bạn ở đây	Tell your story here
-Chọn một khối rồi viết vài dòng. Sau này thêm, sửa hay xếp lại lúc nào cũng được.	Pick a block and write a few lines. You can add, edit or rearrange anytime.
 Xem tất cả	See all
 Mở Habit	Open Habit
 Kéo tay nắm để đổi thứ tự.	Drag the handle to change the order.
@@ -3997,3 +3994,210 @@ vào {n} token	{n} tokens in
 ra {n} token	{n} tokens out
 {} giây tiếng	{} s of audio
 giá quy đổi {money}, gói tháng không bị trừ	{money} list price, not charged on your plan
+. Thành tích mới: {wins}	. New achievement: {wins}
+Kệ đã đủ {WINS_ON_MAIN} cái. Chọn một cái để thay nhé	The shelf already holds {WINS_ON_MAIN}. Pick one to swap out
+Thành tích	Achievements
+Còn bao nhiêu ngày nữa tới Tết, sinh nhật hay ngày nộp bài.	How many days left until Tet, a birthday, or a due date.
+Bảy ngày trên một hàng, bấm ngày nào thì xem việc ngày đó.	Seven days in a row. Click a day to see its tasks.
+Chưa biết làm gì thì bốc thử một việc nhỏ.	Not sure what to do? Draw a small task.
+Việc đầu tiên	First task
+Xong 1 task	Finish 1 task
+Khăn đỏ	Red scarf
+Ngày đầu tiên	Day one
+Ghi 1 habit	Log 1 habit
+Vòng lá	Leaf wreath
+Đúng ba việc	Just the three
+Xong cả 3 việc đã chọn cho một ngày	Finish all 3 tasks picked for one day
+Bảng ba vạch	Three-line sign
+Mười giờ	Ten hours
+Đủ 400 XP	Reach 400 XP
+Nơ vàng	Yellow bow
+Trọn một ngày	A whole day
+Xong 1 việc cả ngày	Finish 1 full-day task
+Bếp lửa	Campfire
+Mười ngày	Ten days
+Một habit có 10 ngày làm	Do one habit on 10 days
+Chậu cây con	Potted sprout
+Ba mươi ngày	Thirty days
+Một habit có 30 ngày làm	Do one habit on 30 days
+Cây đã lớn	Grown tree
+Một trăm ngày	One hundred days
+Một habit có 100 ngày làm	Do one habit on 100 days
+Trứng có nét Dấu chân hoa	Egg with the Paw flowers trait
+Khép lại	Closed the book
+Khép 1 project	Close 1 project
+Kệ kỷ vật	Keepsake shelf
+Mười việc lớn	Ten big ones
+Xong 10 việc từ nửa ngày trở lên	Finish 10 tasks of half a day or more
+Trứng có nét Mắt hai màu	Egg with the Odd eyes trait
+Đủ cỡ	Every size
+Trong 7 ngày, xong đủ bốn mức Effort	Finish all four Effort sizes within 7 days
+Khăn bốn màu	Four-color scarf
+Năm mươi giờ	Fifty hours
+Đủ 2.000 XP	Reach 2,000 XP
+Trứng có nét Má hồng	Egg with the Rosy cheeks trait
+Một năm	One year
+Một habit có 365 ngày làm	Do one habit on 365 days
+Cây cổ thụ	Ancient tree
+Không cần nghĩ	Without thinking
+Có một habit đã thành nếp	Have a habit that has settled in
+Mũ rơm	Straw hat
+Người làm xong	The finisher
+Khép 5 project	Close 5 projects
+Trứng có nét Bóng bảy màu	Egg with the Rainbow shine trait
+Nhẹ tay	Light touch
+Quyết xong 10 việc để lâu, cách nào cũng tính	Decide on 10 long-waiting tasks, any answer counts
+Chổi tre	Bamboo broom
+Xong 4 lần nhìn lại tuần	Finish 4 weekly reviews
+Gương nước	Water mirror
+Mừng bạn về	Good to see you
+Xong một việc sau khi nghỉ từ 3 ngày	Finish a task after 3 or more days off
+Đèn đợi ở bến	A lamp waiting at the dock
+Hứa là làm	Promise kept
+Nhận món đầu tiên từ hũ quà	Receive your first gift from the gift jar
+Hộp quà nhỏ	Little gift box
+Tới Level 10	Made it to Level 10
+Trứng có nét Sáng đêm	Egg with the Night glow trait
+Năm mươi việc lớn	Fifty big ones
+Xong 50 việc từ nửa ngày trở lên	Finish 50 tasks of half a day or more
+Cổng đá	Stone gate
+Hai trăm giờ	Two hundred hours
+Đủ 8.000 XP	Reach 8,000 XP
+Cối xay gió	Windmill
+Năm trăm giờ	Five hundred hours
+Đủ 20.000 XP	Reach 20,000 XP
+Trứng có nét Lấp lánh	Egg with the Sparkle trait
+Một nghìn giờ	One thousand hours
+Đủ 40.000 XP	Reach 40,000 XP
+Tượng Zét	Zét statue
+Bạn thân của Zét	Zét's best friend
+Chào Zét 5 lần liền	Say hi to Zét 5 times in a row
+Zét thích được chào.	Zét likes being greeted.
+Mỗi ngày một bìa	A cover a day
+Đổi ảnh bìa 5 lần liền	Change the cover 5 times in a row
+Ảnh bìa đổi được nhiều lần lắm.	You can change the cover as often as you like.
+Nét vẽ giấu	Hidden strokes
+Vẽ 100 nét trên một board	Draw 100 strokes on one board
+Board cũng biết giữ bí mật.	Boards can keep secrets too.
+Đúng ngày đó	The very day
+Mở app đúng mùng 1 Tết	Open the app on the first day of the Lunar New Year
+Có một ngày trong năm app hơi khác.	One day a year, the app is a little different.
+Dán chữ hoặc chọn file trước đã nhé	Paste some text or choose a file first
+File này dài quá. Bạn chia ra rồi đưa từng phần nhé.	This file is too long. Try splitting it and adding one part at a time.
+Mình chưa xếp được file này. Bạn thử lại, hoặc tự viết theo mẫu nhé.	I couldn't arrange this file. Try again, or write it yourself using the template.
+Mình gửi kèm file viết về bản thân mình. Hãy viết lại nội dung đó theo đúng khung bên dưới, để app BlitzBlitz đọc được.\n\nLuật:\n- Chỉ dùng điều có trong file. Không đoán, không thêm. Thiếu thì bỏ dòng đó.\n- Giữ ngôn ngữ của file.\n- Trả về đúng một khối mã Markdown, không giải thích gì thêm.\n\nKhung:\n# Tên của mình\nMột câu giới thiệu ngắn\n- Email: địa chỉ email\n- Web: trang web\n\n## Giới thiệu\nMột tới ba câu.\n\n## Kinh nghiệm\n### Vị trí, Nơi làm\n6/2026 tới nay\n- Một việc đã làm được, dưới 20 chữ\n\n## Kỹ năng\n- Tên nhóm: mục 1, mục 2, mục 3\n\n## Ngôn ngữ\n- Tên: trình độ\n\n## Sở thích\n- Mỗi dòng một sở thích, tối đa 3 chữ\n\nFile có phần nào khung chưa có thì thêm một đề mục ## mới, viết theo một trong các kiểu trên.	I'm attaching a file about myself. Please rewrite it to fit the template below exactly, so the BlitzBlitz app can read it.\n\nRules:\n- Only use what is in the file. Don't guess or add anything. If something is missing, leave that line out.\n- Keep the language of the file.\n- Reply with a single Markdown code block and no explanation.\n\nTemplate:\n# My name\nOne short line about me\n- Email: email address\n- Web: website\n\n## About\nOne to three sentences.\n\n## Experience\n### Role, Workplace\n6/2026 to now\n- One thing I got done, under 20 words\n\n## Skills\n- Group name: item 1, item 2, item 3\n\n## Languages\n- Name: level\n\n## Hobbies\n- One hobby per line, 3 words at most\n\nIf the file has a part the template doesn't cover, add a new ## heading written in one of the styles above.
+# Tên của bạn\nMột câu về bạn\n## Kinh nghiệm\n### Vị trí, Nơi làm\n…	# Your name\nOne line about you\n## Experience\n### Role, Workplace\n…
+Chưa chép được. Bạn bôi đen đoạn đó rồi chép giúp mình nhé	Couldn't copy. Please select the text and copy it yourself
+Đã chép	Copied
+Trang này thành một file Markdown, đưa cho AI viết CV hay cất đi đều được.	Turns this page into a Markdown file. Give it to an AI to write your CV, or just keep it.
+File viết kiểu nào cũng được. Zét xếp lại thành khối, bạn xem trước rồi mới đưa vào trang.	Any writing style works. Zét arranges it into blocks, and you preview them before they go on the page.
+Đưa vào hay xuất ra	Import or export
+Đưa vào	Import
+Xuất ra	Export
+Chép câu lệnh	Copy the prompt
+Sẽ thành {} khối	Becomes {} {0:block|blocks}
+Xem trước	Preview
+Zét đang đọc và xếp lại từng phần.	Zét is reading and arranging each part.
+Có chữ rồi là thấy ngay trang sẽ có những khối nào.	Add some text and you'll see right away which blocks the page will have.
+Chưa thấy khối nào. Mỗi khối cần mở đầu bằng một dòng có ##.	No blocks yet. Each block needs to start with a line that has ##.
+Chữ này chưa chia thành khối. Bấm Để Zét xếp là xong.	This text isn't split into blocks yet. Click Let Zét arrange it.
+Giữ nguyên: {}.	Staying the same: {}.
+Đưa vào rồi vẫn hoàn tác được.	You can still undo this after importing.
+File gốc của bạn chỉ được đọc, app không sửa gì trong đó.	Your original file is only read. The app never changes it.
+Đưa {} khối vào trang	Add {} {0:block|blocks} to the page
+Dán chữ hoặc chọn file	Paste text or choose a file
+Dán chữ, hoặc thả file vào đây	Paste text, or drop a file here
+Chữ viết về bạn	Text about you
+Chọn file .md	Choose a .md file
+Lấy lại chữ cũ	Bring back my text
+Nhờ Zét xếp thành khối	Ask Zét to arrange it into blocks
+Zét xếp giúp được khi bạn mở app trên máy tính. Ở đây bạn nhờ một AI khác bằng câu lệnh bên dưới.	Zét can do this when you open the app on a computer. Here, ask another AI with the prompt below.
+Chữ của bạn được gửi tới AI đang chọn trong Cài đặt. Bên cạnh đã hiện đúng ý rồi thì bỏ qua bước này.	Your text is sent to the AI chosen in Settings. If the preview already looks right, skip this step.
+Để Zét xếp	Let Zét arrange it
+Zét đang xếp…	Zét is arranging…
+Dùng AI khác	Use another AI
+Chép câu lệnh này, gửi cho AI bạn hay dùng kèm file của bạn, rồi dán đoạn nó trả về vào ô ở bước 1. File có thông tin riêng, nên chỉ gửi cho nơi bạn tin.	Copy this prompt, send it with your file to the AI you usually use, then paste its reply into the box in step 1. The file has personal details, so only send it somewhere you trust.
+Chọn khối muốn xuất	Choose blocks to export
+Đây là file mới, file gốc của bạn vẫn y nguyên.	This is a new file. Your original stays exactly as it was.
+Lưu thành file .md	Save as a .md file
+Đã có	Owned
+Có {}	You have {}
+{}, đã có	{}, owned
+Đã mua {title}	You bought {title}
+Của bạn đây!	It's yours!
+Xem tiếp	Keep browsing
+Đồ cho đảo	For the isle
+Món này của bạn rồi, bật trên máy tính là dùng.	This one is already yours. Turn it on from your computer to use it.
+Món này của bạn rồi, bật lên là dùng.	This one is already yours. Turn it on to use it.
+{line} Bạn đang có {have} món.	{line} You have {have}.
+Mua thêm	Buy another
+Thêm {} xu nữa là có	{} more {0:coin|coins} to go
+Mở đảo trên máy tính là có những xu đầu tiên	Open the isle on your computer to get your first coins
+Đang giữ	On hold
+Tiệm của Zét	Zét's shop
+Mở đảo, có ngay {} xu	Open the isle and get {} coins
+Bật trong Cài đặt	Turn on in Settings
+Trả lại	Return
+Thành tích đang xem	Achievement you're viewing
+Thôi khoe	Take off the shelf
+Khoe trên Main	Show on Main
+Bấm vào cái muốn thay	Click the one to swap out
+Đang khoe trên Main	Showing on Main
+Còn chỗ	Free spot
+Thay {title}	Swap out {title}
+Xem {title}	See {title}
+Đã có file viết về mình thì đưa vào một lần. Chưa có thì chọn một khối rồi viết luôn.	Already have a file about yourself? Import it in one go. If not, pick a block and start writing.
+Đưa file vào	Import a file
+Chưa đưa khối nào vào trang	No blocks were added to the page
+Mở lại	Reopen
+Mình chỉ đọc được file .md và .txt.	I can only read .md and .txt files.
+File này to quá. Bạn xem lại có chọn nhầm không nhé.	This file is too big. Please check that it's the right one.
+Không đọc được file này. Bạn thử chọn lại nhé.	Couldn't read this file. Try choosing it again.
+Đã đưa {all} khối vào trang, {fresh} khối mới	Added {all} {all:block|blocks} to the page, {fresh} new
+Đã đưa {all} khối vào trang	Added {all} {all:block|blocks} to the page
+Đang lưu {name} vào thư mục Tải về	Saving {name} to Downloads
+Chưa lưu được file. Bạn bấm Chép rồi dán ra chỗ khác nhé	Couldn't save the file. Click Copy and paste it somewhere else
+{} mốc: {}	{} {0:stop|stops}: {}
+Phần đầu trang	Top of the page
+Đầu trang	Page top
+Thay khối cũ	Replaces old block
+Khối mới	New block
+Cho đảo	For the isle
+Của bạn	Yours
+Đã trả {}, nhận lại {} xu	Returned {}, you got {} {1:coin|coins} back
+Đã thôi giữ {name}	{name} is no longer on hold
+Giữ {name} ở sạp cho tới khi bạn mua	Holding {name} at the stall until you buy it
+Đảo đang ở ngoài màn hình máy	The isle is now on your desktop
+Đặt lên đảo của thú, mua mấy cái cũng được.	Place them on your pets' isle. Buy as many as you like.
+nửa đêm	midnight
+{day_start} giờ sáng	{day_start} am
+Đổi lúc {when}. Lỡ món nào rồi cũng gặp lại.	Changes at {when}. Miss something and you'll see it again.
+Sạp hôm nay	Today's stall
+Loại món	Type of goods
+Mua món nào thì món đó về đây.	Things you buy show up here.
+Bật trong Cài đặt là widget hiện ngoài màn hình.	Turn it on in Settings and the widget appears on your desktop.
+Bật trong Cài đặt trên máy tính là widget hiện ngoài màn hình.	Turn it on in Settings on your computer and the widget appears on your desktop.
+Lần tới mở đảo, món này đợi sẵn ở bến.	Next time you open the isle, it'll be waiting at the dock.
+Mở đảo	Open the isle
+Lần tới mở đảo trên máy tính, món này đợi sẵn ở bến.	Next time you open the isle on your computer, it'll be waiting at the dock.
+Bí mật	Secret
+Gợi ý: {}	Hint: {}
+Đạt ngày {}	Earned on {}
+Quà: {}. Khi đảo có món này, nó tự về với bạn.	Gift: {}. It comes to you once the isle has it.
+Món mở ra còn giữ kín	What it unlocks is still a secret
+Đã đưa {name} lên kệ	{name} is on the shelf
+Đã lấy {name} khỏi kệ	{name} is off the shelf
+Bạn vừa tìm ra một thành tích bí mật: {name}	You just found a secret achievement: {name}
+{} cái	{} in all
+Không có hạn, lúc nào tới cũng được	No deadline, whenever you get there is fine
+Giấu trong app, dùng rồi tự gặp	Hidden in the app. You'll run into them as you use it
+Chọn tối đa {} cái để khoe ở đây.	Pick up to {} to show here.
+Xem trong Shop	See in Shop
+Xếp MYSELF.md	Arranging MYSELF.md
+Chưa biết làm gì?	Not sure what to do?
+Ngày này thảnh thơi.	Nothing on this day.
+Chưa có việc nào.	No tasks yet.
+chưa có việc nào	no tasks yet
+từ nay tới cuối tuần	from now to the end of the week
+Ảnh bạn đã thêm vào Habit, Task hay Profile. Bấm vào để đổi tấm khác.	Photos you added to a Habit, a Task or your Profile. Click to see another one.
+Widget ngoài màn hình máy	Widgets for your desktop

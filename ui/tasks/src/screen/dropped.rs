@@ -11,11 +11,12 @@ pub enum Drop {
     In(Id),
     /// Trong một Task folder hoặc Inbox, nhưng chưa vào Section nào.
     Loose(Option<Id>),
+    /// Section đầu của một Task folder, cho ảnh đang có được chuyển sang đó.
     Folder(Option<Id>),
     /// Section cuối của nơi đang mở.
     Last,
-    /// Section đầu của nơi đang mở.
-    First,
+    /// Cùng chỗ với việc mới: [`State::home`].
+    Home,
 }
 
 /// Hôm nay còn chọn thêm được mấy việc trọng tâm.
@@ -48,8 +49,7 @@ impl State {
     pub fn bit_drop(self, key: &str) -> Drop {
         match key.strip_prefix("section:").and_then(|id| self.lane_at(id)) {
             Some(Key::Section(id)) => Drop::In(id),
-            Some(Key::Loose(folder)) => Drop::Loose(folder),
-            Some(Key::Folder(folder)) => Drop::Folder(folder),
+            Some(Key::Loose(folder) | Key::Folder(folder)) => Drop::Loose(folder),
             _ => Drop::Last,
         }
     }
@@ -245,7 +245,7 @@ impl State {
                 return;
             }
             ("section", Some(Key::Folder(folder))) => {
-                self.seat.set(Some(self.app.peek(|d| first_seat(d, folder.as_deref()))));
+                self.seat.set(Some(Seat { folder, section: None }));
             }
             ("section", Some(Key::Today)) => self.draft.update(|d| d.plan = Some(Plan::on(today))),
             ("section", Some(key)) => {
@@ -279,7 +279,7 @@ impl State {
                 let cols = matches!(self.look.get_untracked(), Look::Board | Look::List);
                 let first = self.lanes.with_untracked(|l| l.first().map(|l| l.key.clone()));
                 if by_section && cols && !self.q.with_untracked(|q| !q.trim().is_empty())
-                    && let Some(key @ (Key::Section(_) | Key::Loose(_))) = first
+                    && let Some(key @ Key::Loose(_)) = first
                 {
                     self.write_in(key);
                     return;

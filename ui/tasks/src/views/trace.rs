@@ -29,6 +29,7 @@ fn line(clock: &Clock, c: &Trace) -> TraceLine {
     let job = match c.job.as_str() {
         "draft" => t!("Tách việc"),
         "hear" => t!("Nghe giọng nói"),
+        "myself" => t!("Xếp MYSELF.md"),
         _ => t!("Trò chuyện"),
     };
     let model = if c.model.is_empty() { t!("model mặc định") } else { c.model.as_str() };

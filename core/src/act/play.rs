@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::isle::{self, Member, Scene};
+use crate::shop;
 
 /// Một việc làm trên đảo. Đặt tên cho thú và dời món đồ không có luật gì, nên dùng [`Action::Save`].
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -16,9 +17,12 @@ pub enum Play {
     Send { len: TripLen, crew: Vec<Id> },
     /// Mở túi của đội đã về.
     Open { trip: Id },
+    /// Mua một món trong Shop theo giá hôm nay, xem [`shop::wares`].
     Buy { item: String },
-    /// Trả một món đồ, nhận đúng số xu đã trả.
+    /// Trả một món, nhận đúng số xu đã trả.
     GiveBack { decor: Id },
+    /// Giữ một món ở lại Sạp cho tới khi mua. Mỗi lúc chỉ giữ một món. `None` là thôi giữ.
+    Keep { item: Option<String> },
     /// Mua ô đất kế tiếp.
     Plot,
 }
@@ -68,10 +72,14 @@ impl Run<'_> {
                 Ok(())
             }
             Play::Buy { item } => {
-                let good = isle::good(&item).ok_or(Refused::Missing)?;
-                spend_coins(&self.isle()?, good.price)?;
-                let id = self.made();
-                self.put(Decor { id, created: Some(now), item, paid: good.price, ..Decor::default() });
+                let ware = shop::ware(self.data(), &self.ctx.clock, &item).ok_or(Refused::Missing)?;
+                // Bấm hai lần liền thì widget vẫn chỉ mua một lần.
+                if ware.is_mine() {
+                    return Ok(());
+                }
+                spend_coins(&self.isle()?, ware.price)?;
+                let id = if ware.widget.is_some() { shop::widget_id(&item) } else { self.made() };
+                self.put(Decor { id, created: Some(now), item, paid: ware.price, ..Decor::default() });
                 Ok(())
             }
             Play::GiveBack { decor } => {
@@ -79,6 +87,15 @@ impl Run<'_> {
                 if d.returned.is_none() {
                     self.put(Decor { returned: Some(now), at: None, ..d });
                 }
+                Ok(())
+            }
+            Play::Keep { item } => {
+                let isle = self.data().isles.get(isle::ISLE).cloned().ok_or(Refused::Missing)?;
+                let there = |code: &String| shop::stall(self.data(), &self.ctx.clock).contains(&code.as_str());
+                if !item.as_ref().is_none_or(there) {
+                    return Err(Refused::Missing);
+                }
+                self.put(Isle { kept: item.unwrap_or_default(), ..isle });
                 Ok(())
             }
             Play::Plot => {
@@ -105,7 +122,7 @@ impl Run<'_> {
         }
         let now = self.now();
         let created = Some(now);
-        self.put(Isle { id: isle::ISLE.into(), created });
+        self.put(Isle { id: isle::ISLE.into(), created, ..Isle::default() });
         for code in isle::FIRST_EGGS {
             let hatches = (code == sp).then(|| isle::due(now, 0));
             self.put(Pet { id: isle::egg_id(code), created, sp: code.into(), hatches, ..Pet::default() });

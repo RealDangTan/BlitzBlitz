@@ -33,23 +33,24 @@ fn shelve(shelf: &mut Vec<Shelved>, kept: &[Attach], at: Millis) {
     }
 }
 
-/// File đang được kéo ngang qua kệ, thẻ con hay cái tai của nó.
-fn over_me(e: &ev::DragEvent) -> bool {
+/// File đang được kéo ngang qua bản này của kệ. Bản ngoài desktop thì kể cả thẻ con và cái tai của nó.
+fn over_me(e: &ev::DragEvent, float: bool) -> bool {
+    let me = if float { "[data-pin=\"shelf\"], [data-tab=\"shelf\"]" } else { "[data-in-bar=\"shelf\"]" };
     let files = e.data_transfer().is_some_and(|d| d.types().includes(&"Files".into(), 0));
     let under = || document().element_from_point(e.client_x() as f32, e.client_y() as f32);
-    files && under().is_some_and(|el| el.closest("[data-pin=\"shelf\"], [data-tab=\"shelf\"]").ok().flatten().is_some())
+    files && under().is_some_and(|el| el.closest(me).ok().flatten().is_some())
 }
 
 #[component]
 pub fn ShelfPin() -> impl IntoView {
     let s = State::here();
+    let head = s.head(KIND);
+    let quiet = head.timer("shelf", "shelf-bar");
     let files = Memo::new(move |_| s.app.local.with(|l| l.shelf.clone()));
     let count = calc(move || files.with(Vec::len));
     let hot = RwSignal::new(false);
     // Kệ tự mở vì có file tới gần. Đây là chỗ đứng cũ của thẻ con, để file đi mất thì trả nó về.
     let was = StoredValue::new(None);
-    // Đang kéo một file của chính kệ ra ngoài, nên nó đi ngang qua kệ thì không phải là file mới.
-    let leaving = StoredValue::new(false);
 
     let open = move || {
         let w = untrack(|| s.widget(KIND));
@@ -90,7 +91,7 @@ pub fn ShelfPin() -> impl IntoView {
     // Nghe ở cả cửa sổ, vì lúc nhỏ thì thẻ con và cái tai không nằm trong file này. App chặn mọi file thả trượt ra ngoài;
     // chỗ nghe đó đăng ký trước, nên câu "nhận" ở đây là câu nói sau cùng.
     let dragged = window_event_listener(ev::dragover, move |e| {
-        if leaving.get_value() || !over_me(&e) {
+        if s.giving.get_value() || !over_me(&e, head.float) {
             return;
         }
         e.prevent_default();
@@ -99,14 +100,16 @@ pub fn ShelfPin() -> impl IntoView {
         }
         if !hot.get_untracked() {
             hot.set(true);
-            open();
+            if head.float {
+                open();
+            }
         }
-        s.later("shelf", QUIET, cool);
+        s.later(quiet, QUIET, cool);
     });
     let dropped = window_event_listener(ev::drop, move |e| {
-        if !leaving.get_value() && over_me(&e) {
+        if !s.giving.get_value() && over_me(&e, head.float) {
             e.prevent_default();
-            s.stop("shelf");
+            s.stop(quiet);
             hot.set(false);
             // Đã nhận file thì để kệ mở, cho người dùng thấy nó nằm đó.
             was.set_value(None);
@@ -114,7 +117,7 @@ pub fn ShelfPin() -> impl IntoView {
         }
     });
     on_cleanup(move || {
-        s.stop("shelf");
+        s.stop(quiet);
         dragged.remove();
         dropped.remove();
     });
@@ -122,10 +125,10 @@ pub fn ShelfPin() -> impl IntoView {
     // Trình duyệt không tự kéo được file ra khỏi app, nên nhờ Windows.
     let carry = move |e: ev::DragEvent, media: Id| {
         e.prevent_default();
-        leaving.set_value(true);
+        s.giving.set_value(true);
         spawn_local(async move {
             let went = api::drag_out(&media).await;
-            leaving.try_set_value(false);
+            s.giving.try_set_value(false);
             if let Err(e) = went {
                 s.app.say(e.0);
             }
@@ -184,10 +187,9 @@ pub fn ShelfPin() -> impl IntoView {
         0 => Brief { text: t!("Kệ đang trống").into(), ..Brief::of(KIND) },
         n => Brief { text: t!("{n} file", n), short: n.to_string(), ..Brief::of(KIND) },
     });
-    let head = s.head(KIND);
     view! {
         <Pinned kind=KIND brief=brief>
-            <WidgetBox title=KIND.label() icon="package" hue="sky" float=true on_pin=head.off on_fold=head.fold on_grab=head.grab>
+            <WidgetBox title=KIND.label() icon="package" hue="sky" float=head.float pinned=head.pinned on_pin=head.off on_fold=head.fold on_grab=head.grab>
                 <div style="max-height: 330px; padding: 7px 7px 0 0; margin: -3px -7px 0 0; overflow-y: auto; scrollbar-width: thin; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
                     <Show when=yes!(drop_here)>
                         <button type="button" on:click=move |_: ev::MouseEvent| browse(false, take) style=css!("margin: 0; padding: 0 8px; grid-column: {}; height: 78px; box-sizing: border-box; border: 3px dashed {}; border-radius: 13px; background: {}; font: 800 14px/20px Nunito, sans-serif; color: {}; cursor: pointer", span, edge, bg, ink)>{txt!(ask)}</button>

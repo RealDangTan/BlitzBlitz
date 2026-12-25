@@ -5,8 +5,8 @@
         <item name="android:forceDarkAllowed" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="29">false</item>
     </style>
 
-    <!-- Màn chọn habit cho widget: chỉ có hộp chọn nổi trên màn hình chính. -->
-    <style name="Theme.blitz_shell.Pick">
+    <!-- Chỉ một phần nổi trên thứ đang hiện: hộp chọn habit cho widget, và tấm nhắc ở đáy màn hình. -->
+    <style name="Theme.blitz_shell.Over">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>

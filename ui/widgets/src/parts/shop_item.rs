@@ -1,4 +1,4 @@
-//! Từ ShopItem.dc.html của bản vẽ, cỡ nhỏ. Cỡ lớn và chữ "Đã có" là của Shop trong Profile, chưa làm.
+//! Từ ShopItem.dc.html của bản vẽ, cỡ nhỏ, cho cửa hàng trên đảo. Shop trong Profile dùng `ShopCard`.
 use crate::prelude::*;
 
 #[component]

@@ -137,7 +137,7 @@ fn Widgets(u: Ui) -> impl IntoView {
                 </h3>
                 <div class="set-tiles" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 14px">
                     <Each list=mine key=|_, w| w.kind let:w>
-                        <WidgetCard title=calc(move || w.with(|w| w.title.to_owned())) text=calc(move || w.with(|w| w.text.to_owned())) art=sig!(w.kind) on=sig!(w.on) places=sig!(w.places) can_tune=sig!(w.can_tune) on_toggle=sig!(w.toggle) on_tune=sig!(w.tune) />
+                        <WidgetCard title=calc(move || w.with(|w| w.title.to_owned())) text=calc(move || w.with(|w| w.text.to_owned())) art=sig!(w.kind) on=sig!(w.on) places=sig!(w.places) can_tune=sig!(w.can_tune) for_sale=sig!(w.for_sale) on_shop=sig!(w.shop) on_toggle=sig!(w.toggle) on_tune=sig!(w.tune) />
                     </Each>
                 </div>
             </section>

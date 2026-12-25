@@ -2,8 +2,7 @@
 
 use super::super::pomo::Aim;
 use super::super::state::State;
-use super::now::FrameTools;
-use super::{Brief, Pinned, is_enter};
+use super::{Brief, FrameTools, Pinned, is_enter};
 use crate::prelude::*;
 use blitz_core::focus::{self, Mark};
 use blitz_core::wire::WidgetKind;
@@ -101,7 +100,7 @@ pub fn ResumePin() -> impl IntoView {
     view! {
         <Pinned kind=KIND brief=brief shown=shown>
             <Show when=yes!(asks)>
-                <WidgetBox title=KIND.label() icon="pause" hue="sky" float=true on_fold=head.fold on_pin=head.off on_grab=head.grab>
+                <WidgetBox title=KIND.label() icon="pause" hue="sky" float=head.float pinned=head.pinned on_fold=head.fold on_pin=head.off on_grab=head.grab>
                     <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 800 14px/20px Nunito, sans-serif; color: var(--ink-3)">
                         <span>{txt!(title)}</span>
                     </div>
@@ -109,7 +108,7 @@ pub fn ResumePin() -> impl IntoView {
                         <span style="font: 800 14px/20px Nunito, sans-serif; color: var(--ink-2)">{t!("Lần sau bắt đầu từ…")}</span>
                         <input node_ref=input prop:value=txt!(text) on:input=fire!(on_text) on:keydown=keys style="display: block; margin-top: 4px; width: 100%; height: 50px; box-sizing: border-box; padding: 0 13px; border: 2px solid var(--line-2); border-radius: 13px; background: var(--page); font: 400 22px/26px 'Patrick Hand', 'Segoe Print', cursive; color: var(--ink); outline-offset: 2px" />
                     </label>
-                    <div style="margin-top: 12px; display: flex; gap: 6px">
+                    <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px">
                         <Button label=t!("Cất lại") kind="primary" on_press=move |_: ev::MouseEvent| save() />
                         <Button label=t!("Thôi" @ "nút") kind="plain" on_press=move |_: ev::MouseEvent| skip() />
                     </div>
@@ -128,7 +127,7 @@ pub fn ResumePin() -> impl IntoView {
                     <div style="margin: 6px 8px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 800 14px/20px Nunito, sans-serif; color: var(--tink)">
                         <span>{txt!(title)}</span>
                     </div>
-                    <div style="margin-top: 12px; display: flex; gap: 6px">
+                    <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px">
                         <Button label=t!("Làm tiếp") kind="primary" icon="play" on_press=go_on />
                         <Button label=t!("Để sau" @ "nút") kind="plain" on_press=move |_: ev::MouseEvent| skip() />
                     </div>

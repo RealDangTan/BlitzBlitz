@@ -47,7 +47,7 @@ pub fn PacePin() -> impl IntoView {
     let press = move |l: Signal<Line>| move |_: ev::MouseEvent| s.press(&l.with_untracked(|l| l.id.clone()));
     view! {
         <Pinned kind=KIND brief=brief shown=shown>
-            <WidgetBox title=KIND.label() icon="flame" hue="coral" float=true on_pin=head.off on_fold=head.fold on_grab=head.grab>
+            <WidgetBox title=KIND.label() icon="flame" hue="coral" float=head.float pinned=head.pinned on_pin=head.off on_fold=head.fold on_grab=head.grab>
                 <div style=format!("max-height: {TALL}px; overflow: hidden auto; scrollbar-width: thin; display: flex; flex-direction: column; gap: 9px")>
                     <Each list=lines key=|_, l| l.id.clone() let:l>
                         <button type="button" on:click=press(l) data-hue=at!(l.hue) aria-label=at!(l.say) title=at!(l.say) style="flex: none; margin: 0; width: 100%; box-sizing: border-box; padding: 10px 13px 11px; border: 0; border-radius: 17px; background: var(--tint); color: inherit; text-align: left; cursor: pointer">

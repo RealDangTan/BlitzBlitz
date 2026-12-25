@@ -87,6 +87,9 @@ impl State {
             self.menu.set(None);
             self.stop_arrange();
             self.cover_open.set(false);
+            self.win.set(None);
+            self.win_swap.set(None);
+            self.shop_got.set(None);
             self.zoom.set(100.0);
             self.fresh.set(vec![]);
             self.dropping.set(false);
@@ -277,5 +280,5 @@ impl State {
 pub fn gains_text(reply: &Reply) -> String {
     let gains = reply.gains.iter().map(|(xp, why)| format!("+{xp} XP, {why}")).collect::<Vec<_>>().join(", ");
     let gains = if gains.is_empty() { gains } else { format!(". {gains}") };
-    gains + &reply.level_up.map(|n| t!(". Lên Level {n}", n)).unwrap_or_default()
+    gains + &reply.news()
 }

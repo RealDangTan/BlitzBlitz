@@ -5,8 +5,10 @@ mod forms;
 mod isle;
 mod jot;
 mod main_edit;
+mod myself;
 mod piling;
 mod saving;
+mod winning;
 
 /// Thứ Sáu 25/12/2026, 9 giờ sáng, giờ Việt Nam: đúng ngày trong bảng ví dụ của docs/development-note.md.
 struct App {

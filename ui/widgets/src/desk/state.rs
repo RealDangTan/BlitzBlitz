@@ -116,6 +116,8 @@ pub struct State {
     pub loud: Memo<Option<Card>>,
     /// Ô thêm nhanh đang mở, và lần mở thứ mấy.
     pub quick: RwSignal<Option<u32>>,
+    /// Đang kéo một file của Kệ sang app khác. Nó đi ngang qua kệ thì không phải là file mới.
+    pub giving: StoredValue<bool>,
     /// Đổi mỗi khi một widget hiện, ẩn hay dời chỗ mà không có dữ liệu nào đổi, để đo lại vùng nhận chuột.
     pub drawn: RwSignal<u32>,
     pub(super) turn: StoredValue<usize>,
@@ -218,6 +220,7 @@ impl State {
             card,
             loud,
             quick: RwSignal::new(None),
+            giving: StoredValue::new(false),
             drawn: RwSignal::new(0),
             turn: StoredValue::new(0),
             timers: StoredValue::new(HashMap::new()),

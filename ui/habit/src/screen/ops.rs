@@ -15,7 +15,7 @@ const TYPING_MS: u64 = 400;
 fn gains_text(reply: &Reply) -> String {
     let gains = reply.gains.iter().map(|(xp, why)| format!("+{xp} XP, {why}")).collect::<Vec<_>>().join(", ");
     let gains = if gains.is_empty() { gains } else { format!(". {gains}") };
-    gains + &reply.level_up.map(|n| t!(". Lên Level {n}", n)).unwrap_or_default()
+    gains + &reply.news()
 }
 
 /// ". Chuỗi 5 ngày" hoặc ". Tuần này 2 trên 4 ngày", nói khi hôm nay vừa đủ. Chuỗi mới có một ngày thì chưa nói.

@@ -1,28 +1,42 @@
 # Game nuôi thú: luật và nội dung
 
-Viết ngày 24/12/2026 bởi thread Gamification. **Người dùng đã chốt cách chơi (mục 1). Nội dung bản 0.1 đã duyệt, phần còn lại trong các bảng là nháp. Chưa có dòng code nào.**
+Viết ngày 24/12/2026 bởi thread Gamification, **viết lại ngày 26/12/2026** vì người dùng chơi bản 0.1 thấy chán và muốn kiểu Tamagotchi, ít nhất cũng phải như Pou.
+
+- **Đã chốt với người dùng:** cách chơi ở mục 1, trong đó có hướng mới là chăm một con thú trong nhà của nó.
+- **Còn là nháp:** luật chi tiết và mọi con số ở mục 2, cùng các bảng mới từ 5.11 tới 5.18.
+- **Đã có code:** bản 0.1, thành tích (mục 5.9), Sạp mỗi ngày và widget trong Shop (mục 3.6). Mục 2 chưa có code.
 
 File này là nơi duy nhất quyết định trong game có gì. Muốn thêm, sửa hay bỏ nội dung thì sửa ở đây trước, code theo sau.
 
 **Cách đọc**
 
-- Mục 1 tới 4 là cách chơi. Mục 5 là nội dung của Gói 1. Mục 7 là cách thêm nội dung mới.
+- Mục 2 là vòng chính: chăm thú. Mục 3 là các luật còn lại: năng lượng, thám hiểm, gen, xu, đảo. Mục 5 là nội dung của Gói 1. Mục 7 là cách thêm nội dung mới. Mục 9 là làm gì trước.
 - **Số in đậm** là mặc định để có chỗ bắt đầu, chưa ai duyệt từng số.
 - Mỗi bảng nội dung có dòng *Tình trạng*: `nháp`, `đã duyệt` hoặc `trong app`. Món nào khác cả bảng thì ghi riêng ở món đó.
 - Từ viết hoa có nghĩa như trong [GLOSSARY.md](../GLOSSARY.md).
 
 ## 1. Điều đã chốt với người dùng
 
+**Chốt ngày 26/12/2026**
+
+- Vòng chính là **chăm thú** kiểu Tamagotchi và Pou: vào nhà của thú, tự tay cho ăn, tắm, chơi, ru ngủ, vuốt ve.
+- Thú biết đói, bẩn, buồn ngủ, nhưng **không bao giờ ốm, chết hay bỏ đi**. Câu "thú không đói, không buồn" của bản trước đã bỏ.
+- Cách bạn chăm quyết định nó lớn thành dạng nào. Dạng nào cũng dễ thương, không có dạng xấu.
+- Món thường luôn miễn phí, để ngày không làm việc nó vẫn no. Món ngon mới tốn năng lượng.
+- Thứ tự làm: nhà của thú, rồi lớn theo cách chăm cùng trò chơi ngắn, rồi quần áo và nhại giọng. Rừng Đèn Lồng và ghép đôi lùi lại sau ba bản đó.
+
+**Chốt từ trước, vẫn giữ**
+
 - Làm nuôi thú, không làm RPG.
-- Vòng chính là ghép đôi có gen ẩn (mục 3.4 và 3.5).
+- Ghép đôi có gen ẩn (mục 3.4 và 3.5) là vòng dài, để chơi nhiều tháng. Trước ngày 26/12/2026 nó là vòng chính.
 - Thú là các loài tưởng tượng mới. Zét trông đảo và mang năng lượng tới, không phải một con thú.
-- Có xu và cửa hàng. Xu chỉ tiêu trong game, quà thật là việc của Gift jar.
-- Làm Widget trên desktop trước, điện thoại sau. Cả đảo, cửa hàng và sổ nằm trong Widget đó, ở Widget bar hoặc ghim ra desktop. Không thêm tab vào rail.
+- Có xu và cửa hàng. Xu mua đồ cho đảo và mua widget của app, ở Shop trong Profile (người dùng duyệt ngày 25/12/2026). Xu không đổi ra quà thật, đó là việc của Gift jar.
+- Làm Widget trên desktop trước, điện thoại sau. Cả nhà, đảo, cửa hàng và sổ nằm trong Widget đó, ở Widget bar hoặc ghim ra desktop. Không thêm tab vào rail. Shop trong Profile bán cùng những món đó, cùng giá, cùng một ví.
 - Thành tích chưa đạt vẫn hiện ở Main cùng điều kiện, không có phần trăm. Món nó mở ra thì để kín tới lúc đạt.
 - Zét nhảy mặc định mở được lúc nào cũng được, không chỉ trong giờ nghỉ Pomodoro.
 - Bản 0.1 có thám hiểm, và nội dung của bản đó đã duyệt (mục 9).
 - Các con số kinh tế do thread Gamification tự cân, miễn là hợp lý (mục 3.11).
-- Bản đầu nhỏ, dùng thật hai tuần rồi mới thêm. Mỗi bản chỉ thêm một lớp (mục 9).
+- Mỗi bản chỉ thêm một lớp, dùng thật hai tuần rồi mới thêm (mục 9).
 - Việc thật và Habit là năng lượng duy nhất nuôi game. Chơi game không cho lại XP, thành tích hay phần nào của Gift jar.
 - Không có thưởng hay phạt cho việc chơi. Game là chỗ giải trí ngắn lúc chờ.
 - Không nối với Claude Code hay Codex để báo "AI xong rồi".
@@ -30,51 +44,224 @@ File này là nơi duy nhất quyết định trong game có gì. Muốn thêm, 
 
 Chuyện còn lại nằm ở mục 11.
 
-## 2. Vòng chơi
+## 2. Chăm thú, vòng chính
 
-### Ý chính
+### 2.1. Ý chính
 
-Bạn làm việc thật. Zét, vốn là một tia chớp, mang năng lượng từ việc đó ra một hòn đảo nhỏ. Năng lượng dùng để ấp trứng, nuôi thú lớn và cho thú đi thám hiểm. Chuyến đi đem về xu, đồ lạ và trứng mới. Xu dùng để xây đảo. Thú lớn thì ghép đôi, ra con mang dáng vẻ của cả cha lẫn mẹ.
-
-**Vòng giữ người chơi lâu nhất là ghép đôi.** Các vòng còn lại nuôi nó và cho bạn thứ để làm trong lúc chờ.
+Bạn làm việc thật. Việc thật ra năng lượng, năng lượng thành món ngon, thú ăn món ngon thì lớn. Mỗi ngày bạn ghé nhà nó vài lần, mỗi lần chừng một phút: cho ăn, chơi một chút, lau cho sạch, tối thì tắt đèn. Vài ngày sau nó lớn thành một dạng riêng, tùy bạn đã chăm nó thế nào. Lớn rồi thì nó ở lại với bạn, hoặc ra đảo đi thám hiểm và ghép đôi, nhường nhà cho con mới.
 
 | Vòng | Bạn làm gì | Mong chờ gì |
 |---|---|---|
-| Vài phút | Đón đội về, xem túi, cho ăn, cử đội mới | Trong túi có gì? |
-| Một ngày | Đặt trứng, xem trứng nở | Con ra giống ai? |
-| Vài tuần | Mở vùng mới, dựng một góc trên đảo | Vùng đó có con gì? Ai sẽ ghé? |
-| Vài tháng | Đưa một nét hiếm từ loài này sang loài khác | Ra đúng con mình muốn |
+| Một phút | Cho ăn, chơi, vuốt | Lần này nó làm trò gì? |
+| Một ngày | Món nó thèm hôm nay, tắt đèn buổi tối | Mai nó có lớn thêm không? |
+| Bốn ngày | Nuôi một con từ bé tới lớn | Nó ra dạng nào? |
+| Vài tuần | Dạy trò, gom khoảnh khắc hiếm, mở vùng mới | Nó còn biết làm gì nữa? |
+| Vài tháng | Ghép đôi, đưa nét hiếm từ loài này sang loài khác | Ra đúng con mình muốn |
 | Một năm trở lên | Lấp cuốn sổ, giữ một dòng họ | Cuốn sổ của riêng mình |
 
-### Lấy gì từ Gameplay Atlas
+**Không chết thì chăm để làm gì?** Một người chơi Pou hỏi đúng câu này, vì [Pou không chết](../reports/Cơ%20chế%20Pou.md). Game này trả lời bằng ba thứ: con thú lớn lên khác đi vì bạn (2.11), nó luôn còn trò bạn chưa thấy (2.9), và nó học được trò mới từ bạn (2.12).
 
-[Trang này](https://gameplayatlas.loopyhop.com/) mô tả 280 cơ chế nhưng không nói cái nào chơi được lâu. Phần chọn dưới đây là suy luận, dựa thêm vào các nguồn ở mục sau.
+### 2.2. Nhà của thú
 
-| Cơ chế | Dùng làm gì |
+- **Mỗi lúc một con ở nhà.** Chỉ con ở nhà mới có thanh no, thanh vui và cần chăm. Các con ngoài đảo tự chơi với nhau, không cần gì. Nhờ vậy có 1 hay 50 con thì mỗi ngày vẫn chừng đó việc.
+- **Mời con khác vào** lúc nào cũng được. Con vừa ra đảo được giữ nguyên các thanh, lần sau vào thì tiếp từ đó.
+- **Widget mở ra là thấy nhà.** Con thú to, chiếm khoảng hai phần ba chiều cao. Nút "Ra đảo" đưa ra hòn đảo; bấm một con trên đảo rồi "Mời vào nhà" thì quay lại.
+- **Bốn phòng xếp thành vòng tròn:** Bếp, Phòng chơi, Phòng tắm, Phòng ngủ, rồi lại Bếp. Mỗi lúc chỉ hiện một phòng, nên vừa cả khi widget hẹp 312px. Đổi phòng bằng mũi tên hai bên, phím trái phải, hoặc lăn chuột. Con thú tự đi theo sang.
+- **Thu nhỏ** thì còn một thẻ con có mặt nó. Nhìn dáng là biết nó đang thèm gì, không có số và không có chấm đỏ.
+- **Đi vắng:** con ở nhà vẫn đi thám hiểm được. Khi đó nhà trống, trên cửa có tờ giấy ghi lúc nào nó về. Mời con khác vào ở cũng được.
+
+### 2.3. Bốn thanh
+
+Mỗi thanh có **4 nấc**, liếc qua là hiểu. Bên trong là số từ 0 tới 100, mỗi nấc 25.
+
+| Thanh | Vơi đi vì | Đầy lại nhờ |
+|---|---|---|
+| **No** | **7** mỗi giờ thức, **2** mỗi giờ ngủ | Món no **+25**, món ngon **+25**, đồ vặt **+5** |
+| **Vui** | **4** mỗi giờ thức | Một lượt chơi **+30**, vuốt lâu **+15**, món ngon **+15**, đồ vặt **+10** |
+| **Khỏe** | **3** mỗi giờ thức, **6** mỗi lượt chơi | Ngủ đêm **+12** mỗi giờ, ngủ trưa **+40** |
+| **Sạch** | Chỉ vì có chuyện: ăn **4** mỗi miếng, chơi **12** mỗi lượt, thám hiểm về **40** | Tắm thì đầy lại |
+
+- **Thanh không bao giờ xuống dưới một nấc.** Ở nấc cuối nó thèm lắm rồi, nhưng không yếu đi và không mất gì.
+- **Còn 3 hay 4 nấc:** ổn. **Còn 2 nấc:** bắt đầu thèm. **Còn 1 nấc:** thèm lắm.
+- **Sạch không tụt theo giờ.** Nó lấm vì vừa ăn, vừa chơi, vừa đi xa về, không phải vì bạn bỏ quên.
+- **Các thanh không bao giờ tụt vì bạn chưa làm việc,** và không khóa thứ gì. Thú mệt vẫn chơi được, chỉ vừa chơi vừa ngáp.
+- **Các thanh đứng yên khi:** đang trong lượt làm của Pomodoro, thú đi thám hiểm, thú ra đảo, hoặc bạn vắng quá một ngày (2.14).
+
+Vì thanh nào cũng đầy lại nhờ một việc và vơi đi vì việc khác, bốn phòng tự nối nhau: chơi thì lấm và mệt, lấm thì tắm, mệt thì ngủ, dậy thì đói.
+
+### 2.4. Bếp: cho ăn
+
+**Động tác:** cầm món trên bàn kéo tới miệng. Đồ ăn tới gần thì nó há miệng và rướn theo. Thả ra thì nó nhai, vụn rơi, má phồng. Mỗi miếng khoảng một giây rưỡi.
+
+| Loại | Giá | Để làm gì |
+|---|---|---|
+| **Món no** | Miễn phí, không bao giờ hết | Cho no |
+| **Đồ vặt** | Miễn phí, không bao giờ hết | Cho vui, và làm nó tròn ra (2.11) |
+| **Món ngon** | **1** năng lượng | Cho lớn. Một con ăn nhiều nhất **2** món ngon mỗi ngày |
+
+- **No rồi thì thôi:** thanh No trên **90** thì nó ngậm miệng, quay mặt đi, xoa bụng. Đồ vặt thì lúc nào cũng nhận. Ăn nhiều không bị bệnh.
+- **Ưa và chê:** mỗi con ưa một món và chê một món, bốc ngẫu nhiên lúc nở. Gặp món ưa thì nó nhảy cẫng. Gặp món chê thì nó nhè ra với cái mặt nhăn, món quay lại đĩa và không mất năng lượng. Đã biết rồi thì ghi vào trang của nó.
+- **Ngán:** cho ăn một món **3** lần liền thì nó đẩy ra, nhìn sang món khác.
+- **Món thèm hôm nay:** mỗi ngày nó thèm một món, hiện trong bong bóng nhỏ. Cho đúng món thì nó làm điệu riêng. Không cho thì thôi, mai nó thèm món khác, không ai nhắc lại.
+
+### 2.5. Phòng chơi
+
+- **Ném bóng:** cầm bóng quăng đi, mắt nó dán theo, nó chạy ra đội đầu hoặc tha về. Ném qua lại ba lần là một lượt chơi.
+- **Trò chơi ngắn:** mỗi ván từ 10 tới 40 giây, chính con thú là nhân vật. Trò cần chút khéo tay bằng chuột, không chỉ may rủi. Danh sách ở mục 5.17.
+- **Không trò nào có thua.** Hụt thì nó làm trò buồn cười rồi chạy tiếp. Có ghi kỷ lục của từng con, ở trên máy này.
+- **Trò chơi không cho xu, không cho năng lượng.** Chơi tới khi thanh Vui đầy thì chơi tiếp vẫn được, chỉ là không thêm gì.
+- Zét nhảy cũng mở được từ đây. Nó vẫn nằm riêng trong Widget bar như cũ.
+
+### 2.6. Phòng tắm
+
+- **Tắm có ba bước:** cầm xà phòng chà tới khi nổi bọt khắp người, kéo vòi sen xả hết bọt, rồi nó tự rùng mình cho khô. Nước phải rơi trúng bọt thì bọt mới trôi. Cả lần tắm khoảng mười giây.
+- **Vết lấm nhìn là biết từ đâu:** vụn bánh quanh miệng, bùn sau khi chơi, lá khô sau thám hiểm.
+- **Ị:** cứ no bụng vài lần thì nó ngọ nguậy, rồi để lại một đống nhỏ ở góc phòng. Nhiều nhất **3** đống. Quét một đống thì đống đó thành phân bón, một bụi cây trên đảo nở hoa tới hôm sau. Để dồn thì chỉ là gom được nhiều hơn một lần, thú không sao.
+
+### 2.7. Phòng ngủ
+
+- **Thú ngủ theo giờ thật:** từ **23 giờ** tới **7 giờ**. Từ 21 giờ nó bắt đầu ngáp và dụi mắt.
+- **Tắt đèn:** kéo sợi dây đèn. Từ 21 giờ thì nó ngủ luôn. Bạn không tắt thì tới 23 giờ nó tự tắt.
+- **Tắt đèn lúc nó đang tỉnh** thì trong bóng tối còn hai con mắt mở to, nó cằn nhằn rồi tự với tay bật lại.
+- **Ngủ trưa:** thanh Khỏe còn từ 2 nấc trở xuống thì tắt đèn ban ngày là nó ngủ **30** phút.
+- **Bạn mở lúc nó đang ngủ** thì thấy nó ngủ. Vuốt nhẹ thì nó cựa mình cười. Bật đèn thì nó dậy chơi với bạn, mắt nhắm mắt mở, và không bị tính gì.
+
+### 2.8. Chạm vào nó
+
+Phòng nào cũng làm được, không tốn gì.
+
+| Bạn làm | Nó làm |
 |---|---|
-| [Chọn cha mẹ để lấy nét cho con](https://gameplayatlas.loopyhop.com/mechanic/ecology-parent-trait-selection/) | Vòng chính |
-| [Cử đội đi, đợi, nhận về](https://gameplayatlas.loopyhop.com/mechanic/incremental-limited-team-dispatch/) | Thám hiểm. Hợp với việc liếc widget rồi quay lại làm |
-| [Đủ điều kiện mới sinh được](https://gameplayatlas.loopyhop.com/mechanic/ecology-breeding-conditions/) | Ghép đặc biệt ra loài mới |
-| [Phòng đủ đồ mới thành phòng](https://gameplayatlas.loopyhop.com/mechanic/building-room-requirements/) | Góc trên đảo và khách ghé |
-| [Thân thì mới được nghe chuyện](https://gameplayatlas.loopyhop.com/mechanic/relationships-bond-scenes/) | Chuyện nhỏ của từng loài |
-| [Tiến lên nhờ hiểu ra](https://gameplayatlas.loopyhop.com/mechanic/progression-knowledge-gates/) | Lời gợi trong sổ, không cho sẵn công thức |
-| [Giữ món lại để mua sau](https://gameplayatlas.loopyhop.com/mechanic/allocation-shop-reservation/) | Sạp mỗi ngày |
-| [Mỗi món sau đắt hơn](https://gameplayatlas.loopyhop.com/mechanic/incremental-escalating-copy-price/) | Mua thêm đất |
+| Đưa chuột qua | Mắt và đầu nhìn theo con trỏ |
+| Vuốt chậm | Lim dim, nghiêng đầu vào tay, kêu rù rù nếu đang bật tiếng. Vuốt khoảng ba giây thì tính là một lần vuốt lâu, nhiều nhất một lần mỗi giờ |
+| Gãi đúng chỗ | Mỗi con có một chỗ thích riêng: cằm, lưng, bụng hoặc tai. Đúng chỗ thì chân nó đạp liên hồi |
+| Bấm một cái | Giật mình, nhún, nhìn bạn |
+| Chọc liên tục | Phồng má, quay lưng lại. Vài giây sau hé mắt nhìn xem bạn còn đó không |
+| Nhấc lên | Bốn chân bơi trong không khí. Thả ra thì rơi bịch, rũ người |
+| Để yên lâu | Tự tìm việc: đuổi bụi, ngắm cửa sổ, ngồi thở |
 
-**Đã bỏ, và vì sao**
+### 2.9. Nó có ý riêng
 
-- [Đói, khát, mệt](https://gameplayatlas.loopyhop.com/mechanic/survival-competing-needs/) và [chăm vật nuôi mỗi ngày](https://gameplayatlas.loopyhop.com/mechanic/farming-livestock-care/): trái luật "không phạt", và biến game thành thêm một việc phải làm.
-- [Xóa đi chơi lại để nhanh hơn](https://gameplayatlas.loopyhop.com/mechanic/progression-prestige-reset/): nhiều game chơi lâu dùng cách này, nhưng không ai muốn xóa con thú mình đã nuôi.
-- [Đơn hàng có hạn](https://gameplayatlas.loopyhop.com/mechanic/commerce-timed-contracts/): thêm deadline vào một app vốn để quản lý deadline.
+Tamagotchi đời đầu trông như có tính nết nhờ một mẹo: cứ sau vài lần tụt thanh, máy lại xét xem nó có nên gọi vô cớ không ([nguồn](../reports/Cơ%20chế%20Tamagotchi.md), mục 5). Người chơi không biết luật nên phải đoán ý nó. Game này lấy mẹo đó, bỏ phần bị mắng.
 
-### Vì sao tin là chơi được lâu
+- **Làm nũng:** cứ **5** tới **8** việc chăm, đếm chứ không theo đồng hồ, nó giở một trò không vì thiếu gì (mục 5.14). Bấm vào thì nó làm nốt trò. Lờ đi thì nó tự thôi.
+- **Khoảnh khắc hiếm:** mỗi việc chăm có khả năng **1 trên 20** ra một cảnh chưa thấy bao giờ (mục 5.15). **40** việc liền không gặp thì việc sau chắc chắn có. Thấy rồi thì dán vào sổ. Chạy thử với ba lần ghé mỗi ngày: bốn cảnh đầu trong khoảng một tuần, đủ 16 cảnh sau khoảng một tháng rưỡi.
+- **Tính nết hiện ra bằng dáng:** con Ham ăn liếm mép khi bạn mở bếp, con Nhát nấp sau rèm lúc bạn mới vào. Bảng ở mục 5.5.
+
+### 2.10. Nét mặt
+
+- **Thèm, không van nài.** Pou nổi tiếng vì vẻ mặt đói, tới mức nhiều người tưởng nó trầm cảm. Widget này nằm trên màn hình cả ngày, nên thú thèm ăn thì liếm mép và nhìn về bếp, không rưng rưng nhìn bạn.
+- **Báo bằng dáng trước, bong bóng sau.** Bong bóng chỉ có hình món nó thèm, không có chữ, chỉ hiện trong widget và chỉ khi còn 2 nấc trở xuống.
+- **Mỗi lúc chỉ một ý.** Thèm nhiều thứ thì nó chọn thứ còn ít nhất.
+- Mặt ghép từ mắt và miệng dùng chung cho mọi loài. Danh sách ở mục 5.13.
+
+### 2.11. Lớn lên theo cách chăm
+
+| Tuổi | Kéo dài | Lên tuổi sau khi |
+|---|---|---|
+| **Trứng** | **12** giờ trong ổ, quả đầu tiên nở ngay | Tới giờ. Chạm vào thì nghe tiếng gõ bên trong |
+| **Bé** | Ngắn nhất là trong ngày đầu | Ăn đủ **2** món ngon |
+| **Nhỡ** | Ít nhất ba ngày | Ăn thêm **6** món ngon, đủ 8 |
+| **Lớn** | Mãi mãi, không già | |
+
+- **Ngày đầu đã thấy nó lớn một lần,** ngày thứ tư thì trưởng thành, nếu ngày nào cũng có 2 năng lượng. Ngày không có năng lượng thì nó đứng tuổi, vẫn vui, đợi bao lâu cũng được.
+- **Ba số đếm lúc còn nhỡ.** Mỗi số tăng nhiều nhất **3** mỗi ngày:
+
+| Bạn hay làm | Nó nghiêng về |
+|---|---|
+| Cho ăn đồ vặt | **Ú** |
+| Chơi: ném bóng, trò ngắn | **Lanh** |
+| Vuốt lâu, tắt đèn cho ngủ | **Êm** |
+
+- **Lúc ăn món ngon thứ 8,** số nào hơn số đứng nhì từ **3** trở lên thì ra dạng đó. Không số nào hơn hẳn, tức là chăm đều, thì ra dạng **Gốc**, là hình thú đang có trong app.
+- **Đoán được trước.** Trong lúc nhỡ, dáng nó nghiêng dần: má tròn hơn, buộc băng trán, hay mắt lim dim. Muốn lái sang dạng khác thì đổi cách chăm.
+- **Dạng nào cũng như nhau về lợi ích.** Dạng chỉ đổi dáng, cách đi, cách ngủ. Dạng không di truyền, nên mỗi con đều phải nuôi mới biết. Mô tả ở mục 5.12.
+- **Con non ngoài đảo** vẫn cho ăn món ngon được, cũng tối đa 2 món mỗi ngày, và lớn lên thành dạng Gốc. Cách này để nuôi nhiều con cho việc ghép đôi mà không phải chăm từng con.
+
+### 2.12. Thân và các trò nó học được
+
+- **Thân** đếm bằng **số ngày bên nhau:** ngày nào bạn làm ít nhất một việc chăm với con đó, hoặc đón nó đi thám hiểm về, thì thêm 1. Không cần liên tục, nghỉ bao lâu cũng không mất.
+- Tới mốc thì nó học một trò mới (mục 5.16). Muốn xem lại thì bấm vào trò đó trong trang của nó.
+- Một loài có con đủ **3, 10, 25** ngày thì mở chuyện nhỏ thứ nhất, thứ hai, thứ ba của loài (mục 5.10).
+
+### 2.13. Việc thật và con thú
+
+- **Chạy lượt làm Pomodoro** thì nó đeo kính, ngồi vào bàn nhỏ làm cùng bạn. Các thanh đứng yên, không bong bóng, không làm nũng. Hết lượt thì nó vươn vai.
+- **Xong một Task hay ghi một Habit** lúc widget đang hiện thì nó nhảy mừng một cái. Không có con số nào hiện ra.
+- **Đủ thêm một năng lượng** thì đĩa món ngon trong bếp đầy thêm một phần.
+- Nó không bao giờ nhắc việc, không hỏi sao chưa làm, và không khác đi khi bạn trễ hạn.
+
+### 2.14. Khi bạn vắng
+
+- **Quá 24 giờ** không làm việc chăm nào thì **Zét trông hộ:** thanh nào chưa đủ 3 nấc thì lên đủ 3 nấc, rồi cả bốn đứng yên tới lúc bạn quay lại. Không tốn gì, không phải gửi trước, không phải đón đúng giờ.
+- **Lúc bạn về** thì nó chạy ra mừng, và có một cảnh nhỏ kể nó với Zét vừa làm gì. Không ai nói bạn đã đi bao lâu.
+- Nghỉ ba tháng thì mọi thứ y nguyên. Có người chơi Pou than là đi học về thì nó đã khổ, có người xin cho các thanh đừng tụt khi không mở game. Đây là chỗ phải làm khác.
+
+### 2.15. Một ngày mẫu
+
+Con số từ chạy thử bằng máy theo đúng luật ở trên, 21 ngày cho mỗi kiểu ghé. Nó cho biết nhịp, chưa cho biết vui hay không.
+
+| Bạn ghé | Việc mỗi lần | Phần giờ thức mà thanh No ở nấc cuối |
+|---|---|---|
+| 8 giờ, 13 giờ, 20 giờ | 3 tới 4 | 0% |
+| Như trên, có 4 giờ Pomodoro | 3 | 0% |
+| 9 giờ và 20 giờ | khoảng 5 | 2% |
+| Chỉ 20 giờ | 3 | 46% |
+
+- Ba thanh còn lại hầu như không xuống tới nấc cuối ở kiểu nào.
+- Từ lúc no căng tới lúc bắt đầu thèm là khoảng 7 giờ thức. Bản nháp đầu cho tụt nhanh gần gấp rưỡi, chạy thử thấy ghé ba lần mà nửa ngày nó vẫn buồn, nên đã giảm.
+- Một ngày kiểu ba lần ghé: sáng ăn hai miếng và chơi một lượt; trưa ăn một miếng và chơi một lượt; tối ăn hai miếng, chơi, tắm, tắt đèn.
+
+### 2.16. Học gì từ Tamagotchi và Pou
+
+Chi tiết và nguồn nằm trong hai báo cáo: [Cơ chế Tamagotchi](../reports/Cơ%20chế%20Tamagotchi.md) và [Cơ chế Pou](../reports/Cơ%20chế%20Pou.md). Nhiều con số trong đó do người chơi mổ máy hoặc do wiki kể lại, không phải nhà làm game công bố.
+
+| Họ làm | Mình lấy |
+|---|---|
+| Pou: mỗi việc chăm là một động tác tay khác nhau | Kéo, chà, xả, quăng, kéo dây đèn, vuốt. Không có nút "Cho ăn" |
+| Pou: cho ăn cũng là cách lên level | Món ngon là thứ duy nhất làm nó lớn, và chỉ có từ việc thật |
+| Pou: phòng xếp vòng, mỗi phòng một việc | Bốn phòng |
+| Pou: ăn mãi một món thì chán, đang tỉnh mà tắt đèn thì cằn nhằn | Ngán, ưa và chê, hai con mắt trong bóng tối |
+| Pou: có món mở bằng cách thử cho đủ kiểu | Năm món ở mục 5.18 |
+| Tamagotchi: bữa chính và quà vặt là hai việc khác nhau | Món no, đồ vặt, món ngon |
+| Tamagotchi: giờ đầu đòi đủ mọi thứ một lượt, như bài tập thử | Con mới nở lần lượt cho gặp từng việc (mục 4) |
+| Tamagotchi: gọi mà không cần gì | Làm nũng |
+| Tamagotchi: cách chăm quyết định lớn thành con nào | Ú, Lanh, Êm, Gốc |
+| Tamagotchi đời 2025: con lớn được thả ra đồng, phân thành nhiên liệu | Con lớn ra đảo, phân thành hoa |
+
+| Họ làm | Mình bỏ, vì |
+|---|---|
+| Tamagotchi: gọi thì phải tới trong 15 phút, trễ thì bị đếm lỗi | Năm 1997 nhiều trường cấm vì học sinh mất tập trung. Ở đây nó sẽ kéo bạn khỏi giờ làm |
+| Tamagotchi: chăm kém thì ra con đói nhanh hơn, già thì đòi nhiều hơn | Phạt chồng phạt |
+| Tamagotchi: ốm, chết, bỏ đi, cưới xong thì mất con cũ | Trái luật "không phạt" |
+| Pou: bẩn dồn lại, bệnh, mệt thì khóa trò chơi | Phạt vì vắng mặt |
+| Pou: xu từ trò chơi nhỏ và quảng cáo | Mọi đồng xu phải truy về việc thật |
+| Pou: món đẹp đòi level rất cao, có thuốc tăng tốc | Mốc phải gần và đều, không gì mua được tốc độ |
+| Cả hai: vòng chăm lặp lại y hệt sau vài tuần | Khoảnh khắc hiếm, làm nũng, trò mới, dạng mới |
+
+### 2.17. Vì sao tin là chơi được lâu
+
+Phần này viết trước khi có nhà của thú, dựa vào [Gameplay Atlas](https://gameplayatlas.loopyhop.com/) (trang mô tả 280 cơ chế nhưng không nói cái nào chơi được lâu) và vài bài khác. Nó vẫn đúng cho các vòng dài.
 
 - **Nhiều mục tiêu chồng lên nhau, mở dần.** Kongregate kể [hai game giữ người chơi nhiều tháng tới nhiều năm](https://www.gamedeveloper.com/business/exploring-motivation-why-people-play-games-for-years): một game có loạt mục tiêu từng cái thì vừa sức, gộp lại mất nhiều năm; game kia có hàng trăm cúp mà mỗi cúp bắt chơi theo một kiểu khác.
 - **Sưu tầm không thôi thì cạn nhanh.** Neko Atsume rất được yêu thích, nhưng có [bài viết](https://dailycollegian.com/2016/01/neko-atsume-app-offers-fun-feline-diversion/) nói gom đủ mèo có thể chỉ mất hai tuần, sau đó hết thứ để làm.
 - **Ghép đôi thì khó cạn.** [Flight Rising](https://www1.flightrising.com/wiki/wiki/article/site-overview) lấy ghép rồng làm trung tâm, mở từ 2013, và ngày 24/12/2026 vẫn có hơn 4.000 người đang chơi cùng lúc. Nhưng game đó có cộng đồng và mua bán giữa người chơi, còn đảo này chỉ có một mình bạn. Đây là chỗ chưa ai chứng minh được, phải chơi thử mới biết.
-- **Hình ít mà dáng nhiều.** 29 hình vẽ ở Gói 1 ghép ra 28.800 dáng thú. Thêm một hoa văn là thêm 3.600 dáng.
+- **Hình ít mà dáng nhiều.** 29 hình vẽ ở Gói 1 ghép ra 28.800 dáng thú. Thêm một hoa văn là thêm 3.600 dáng. Bốn dạng trưởng thành nhân số đó lên lần nữa.
 
-**Mặt trái cần canh.** Một [nghiên cứu 2026](https://research.chalmers.se/en/publication/552903) theo dõi chín tháng một app chăm sóc bản thân có thú ảo. Lúc đầu app giúp ích thật, về sau người dùng mở app vì phần thưởng và thấy mình nghiện. Nghiên cứu chỉ có một người và mình mới đọc phần tóm tắt, nhưng đúng loại app này. Vì vậy có mục 3.9.
+| Cơ chế của Atlas | Dùng làm gì |
+|---|---|
+| [Chọn cha mẹ để lấy nét cho con](https://gameplayatlas.loopyhop.com/mechanic/ecology-parent-trait-selection/) | Ghép đôi |
+| [Cử đội đi, đợi, nhận về](https://gameplayatlas.loopyhop.com/mechanic/incremental-limited-team-dispatch/) | Thám hiểm. Hợp với việc liếc widget rồi quay lại làm |
+| [Đủ điều kiện mới sinh được](https://gameplayatlas.loopyhop.com/mechanic/ecology-breeding-conditions/) | Ghép đặc biệt ra loài mới |
+| [Phòng đủ đồ mới thành phòng](https://gameplayatlas.loopyhop.com/mechanic/building-room-requirements/) | Góc trên đảo và khách ghé |
+| [Thân thì mới được nghe chuyện](https://gameplayatlas.loopyhop.com/mechanic/relationships-bond-scenes/) | Chuyện nhỏ của từng loài, trò học được |
+| [Tiến lên nhờ hiểu ra](https://gameplayatlas.loopyhop.com/mechanic/progression-knowledge-gates/) | Lời gợi trong sổ, không cho sẵn công thức |
+| [Giữ món lại để mua sau](https://gameplayatlas.loopyhop.com/mechanic/allocation-shop-reservation/) | Sạp mỗi ngày |
+| [Mỗi món sau đắt hơn](https://gameplayatlas.loopyhop.com/mechanic/incremental-escalating-copy-price/) | Mua thêm đất |
+
+**Vẫn bỏ:** [xóa đi chơi lại để nhanh hơn](https://gameplayatlas.loopyhop.com/mechanic/progression-prestige-reset/), vì không ai muốn xóa con thú mình đã nuôi; và [đơn hàng có hạn](https://gameplayatlas.loopyhop.com/mechanic/commerce-timed-contracts/), vì nó thêm deadline vào một app vốn để quản lý deadline.
+
+**Mặt trái cần canh.** Một [nghiên cứu 2026](https://research.chalmers.se/en/publication/552903) theo dõi chín tháng một app chăm sóc bản thân có thú ảo. Lúc đầu app giúp ích thật, về sau người dùng mở app vì phần thưởng và thấy mình nghiện. Nghiên cứu chỉ có một người và mình mới đọc phần tóm tắt, nhưng đúng loại app này. Chăm thú làm người ta ghé nhiều hơn bản 0.1, nên mục 3.9 càng phải giữ.
 
 ## 3. Luật chơi
 
@@ -89,7 +276,7 @@ Bạn làm việc thật. Zét, vốn là một tia chớp, mang năng lượng 
 
 ### 3.2. Thám hiểm
 
-Chọn một vùng, chọn một tới ba thú lớn, chọn độ dài. Khả năng gặp đồ lạ trong bảng là của Đồng Lá Non; vùng xa thì khó gặp hơn, theo cột "Đồ lạ" ở mục 5.1.
+Chọn một vùng, chọn một tới ba thú, chọn độ dài. Thú nhỡ chỉ đi được chuyến Dạo, thú lớn đi được mọi chuyến. Khả năng gặp đồ lạ trong bảng là của Đồng Lá Non; vùng xa thì khó gặp hơn, theo cột "Đồ lạ" ở mục 5.1.
 
 | Chuyến | Thời gian | Năng lượng | Xu | Gặp đồ lạ | Gặp trứng |
 |---|---|---|---|---|---|
@@ -103,14 +290,15 @@ Chọn một vùng, chọn một tới ba thú lớn, chọn độ dài. Khả n
 - **Đồ lạ** gặp được luôn là món chưa có. Vùng đã đủ món thì mỗi lần gặp đổi thành **8** xu.
 - **Trứng** ưu tiên loài bạn chưa gặp.
 - **Xui thì được bù, tính theo năng lượng đã bỏ ra, không theo số chuyến.** Tiêu đủ mức ở mục 5.1 trong một vùng mà chưa gặp đồ lạ thì chuyến sau chắc chắn có. Tiêu đủ **80** năng lượng, ở vùng nào cũng được, mà chưa có trứng thì cũng vậy.
-- Đội về rồi thì đứng đợi ở cổng, bao lâu cũng được.
+- Đội về rồi thì đứng đợi ở cổng, bao lâu cũng được. Đi về thì lấm, con nào đang ở nhà thì cần tắm.
+- Đội được chọn sẵn ưu tiên các con ngoài đảo, để con ở nhà vẫn ở nhà.
 - Bắt đầu có **1** đội. Mở Rừng Đèn Lồng thì có đội thứ hai, để đi hai vùng cùng lúc.
 
-### 3.3. Ấp và lớn
+### 3.3. Ấp, và chỗ ở
 
 - Đặt một trứng vào ổ tốn **8** năng lượng, **12** giờ sau nở. Riêng quả đầu tiên nở ngay.
-- Con non ăn **8** lần, mỗi lần 1 năng lượng, thì thành thú lớn. Cho ăn lúc nào cũng được. Không cho ăn thì nó cứ là con non, vẫn vui.
-- Thú lớn mới đi thám hiểm và ghép đôi được. Không con nào già đi hay chết.
+- Con mới nở vào nhà nếu nhà đang trống hoặc bạn mời. Không thì nó ở ngoài đảo, vẫn vui. Cách lớn lên ở mục 2.11.
+- **Nhỡ** thì đi được chuyến Dạo. **Lớn** thì đi mọi chuyến và ghép đôi được. Không con nào già đi hay chết.
 - Bắt đầu có **1** ổ. Ghép đôi lần đầu thì có ổ thứ hai.
 - Trên đảo hiện tối đa **12** con do bạn chọn. Số còn lại ở Rừng Sau Nhà, chứa bao nhiêu cũng được, gọi ra lúc nào cũng được.
 
@@ -135,9 +323,24 @@ Ví dụ: hai con đều trông Trơn nhưng đều ẩn gen Sao. Ghép với nh
 ### 3.6. Xu và cửa hàng
 
 - **Có xu từ:** thám hiểm, và Hộp Level. Lên một Level thì được **50 + 10 × Level** xu: Level 2 được 70, Level 10 được 150. Cứ **5** Level thì được chọn thêm **1 trong 3** món trang trí chưa có. Chỉ tính những Level lên sau khi mở đảo. Quà mở đầu là **40** xu.
-- **Tiêu xu vào:** đồ trang trí, đất, đường tới vùng mới, nhuộm đồ, đêm hội.
+- **Tiêu xu vào:** đồ trang trí, đất, đường tới vùng mới, đồ mặc và đồ phòng (mục 5.18), widget, nhuộm đồ, đêm hội.
 - **Cửa hàng** bán mọi món đã mở khóa, giá không đổi, mua bao nhiêu cái cũng được. Trả lại thì nhận đúng số xu đã trả.
-- **Sạp mỗi ngày** có **3** món giảm **25%**, đổi lúc 4 giờ sáng. Sạp chỉ bán món bạn chưa từng mua. Bấm "Giữ lại" thì một món ở nguyên đó cho tới khi bạn mua. Lỡ món nào cũng gặp lại sau.
+- **Sạp mỗi ngày** có **3** món giảm **25%**, đổi khi sang ngày mới. Sạp chỉ bán món bạn chưa từng mua. Bấm "Giữ lại" thì một món ở nguyên đó cho tới khi bạn mua. Lỡ món nào cũng gặp lại sau. Mua một món ở Sạp thì chỗ đó để trống tới hôm sau. Giá ở Sạp áp dụng cả trong cửa hàng của đảo.
+- **Widget trong Shop:** 30 widget trên desktop phải mua (người dùng muốn khóa hầu hết widget, 26/12/2026). Chín cái có sẵn: Ghi chú dán, Hôm nay, Pomodoro, Habit hôm nay, Zét, Zét nhảy, Đảo nhỏ, Thêm nhanh (gắn với phím tắt) và Nhắc to (gắn với lời nhắc). Giá là số tạm, tổng **3.600** xu, khoảng sáu tuần ở nhịp vừa. Món rẻ nhất đúng **40** xu, bằng quà mở đảo, nên mở đảo xong là mua được ngay một widget. Sạp không bày widget. Mỗi widget mua một lần. Trả lại thì nhận đủ số xu đã trả và widget đó tắt đi. Widget nào đang bật từ trước khi có Shop thì vẫn là của người dùng, khỏi mua. Widget trên điện thoại không bán.
+
+  | Giá | Widget |
+  |---|---|
+  | 40 | Việc đang làm |
+  | 60 | Ba việc hôm nay, Đếm xuôi, Sắp tới giờ, Chợt nghĩ ra gì à?, Đã xong hôm nay |
+  | 80 | Dừng ở đâu rồi?, Chồng việc, Vạch thời gian, Zét rủ nghỉ, Còn muốn làm không? |
+  | 100 | Vạch của ngày, Nhịp tuần này, Nhật ký công việc, Hũ quà |
+  | 120 | Bạn còn bao lâu?, Đếm ngày, Lịch tháng, Board gần đây, Khép ngày |
+  | 150 | Kệ thả file, Khung ảnh |
+  | 160 | Âm nền, Nút nhạc |
+  | 180 | Tuần này, Năm của tôi |
+  | 200 | Bốc một việc, Zét ngồi làm cùng |
+  | 240 | Đời theo tuần, Đảo nhỏ ở mép dưới |
+
 - **Nhuộm đồ:** đổi màu một món, **20** xu một lần. Về màu gốc thì miễn phí.
 - **Đêm hội:** **100** xu cho một tối cả đảo quây quanh bếp lửa. Sổ giữ lại tấm ảnh với những con có mặt. Mở lúc nào cũng được, bao nhiêu lần cũng được.
 
@@ -147,29 +350,33 @@ Ví dụ: hai con đều trông Trơn nhưng đều ẩn gen Sao. Ghép với nh
 - **Góc:** ba món hợp nhau trên cùng một ô đất thì thành một góc có tên. Sáng hôm sau có khách ghé, để lại một bưu thiếp.
 - Khách không ở lại và không nuôi được. Lâu lâu họ quay lại chơi nếu góc vẫn còn.
 
-### 3.8. Thân, tính và sổ
+### 3.8. Tính và sổ
 
-- **Thân:** mỗi chuyến đi về, con đó thân với bạn thêm một chút. Một loài có con đi đủ **3, 10, 25** chuyến thì mở chuyện nhỏ thứ nhất, thứ hai, thứ ba của loài.
-- **Tính:** mỗi con có một tính bốc ngẫu nhiên, không di truyền (mục 5.5). Tính đổi cách nó đi đứng và cho một lợi nhỏ.
-- **Vuốt ve** lúc nào cũng được, không tốn gì, không cho gì. Chỉ để vui.
-- **Cuốn sổ** ghi mọi thứ đã gặp, chia thành trang. Trang chưa gặp gì thì chưa hiện, nên người chơi không bị ngợp. Đầy một trang thì được một con dấu và một nền sổ mới, không có xu.
+- **Tính:** mỗi con có một tính bốc ngẫu nhiên, không di truyền (mục 5.5). Tính đổi cách nó đi đứng, cư xử trong nhà, và cho một lợi nhỏ.
+- **Thân** và các trò học được nằm ở mục 2.12. Vuốt ve nằm ở mục 2.8.
+- **Trang của từng con:** tên, loài, dạng, tính, món ưa, món chê, chỗ thích được gãi, số ngày bên nhau, trò đã biết. Điều chưa khám phá thì để trống.
+- **Cuốn sổ** ghi mọi thứ đã gặp, chia thành trang: loài và dạng, khoảnh khắc, đồ lạ, chuyện nhỏ, hoa văn. Trang chưa gặp gì thì chưa hiện, nên người chơi không bị ngợp. Đầy một trang thì được một con dấu và một nền sổ mới, không có xu.
 
 ### 3.9. Không phạt, và không kéo khỏi việc
 
-- Thú không đói, không buồn, không giận, không bỏ đi. Nghỉ ba tháng rồi mở lại thì mọi thứ y nguyên, Zét chỉ nói "Chào bạn".
-- Game không gửi thông báo, không có chấm đỏ, mặc định không có tiếng.
-- Không có quà điểm danh, không có nhiệm vụ mỗi ngày, không có gì hết hạn.
-- **Mỗi lần chơi tự hết sau một tới ba phút:** cử hết đội, ấp hết ổ, dùng hết năng lượng thì chỉ còn ngắm và sắp đồ. Zét nói "Đảo ổn rồi." và không nói gì về việc phải làm.
-- Trò chơi nhỏ như Zét nhảy để chơi cho vui, không cho xu hay năng lượng.
-- Trong app ngoài game, không chỗ nào hiện xu hay năng lượng. Thông báo xong việc vẫn chỉ nói XP.
+- **Thú biết thèm, không biết khổ.** Nó không ốm, không chết, không giận thật, không bỏ đi. Thanh thấp nhất cũng còn một nấc, và không nấc nào làm mất hay làm chậm thứ gì.
+- **Không có lời trách.** Không câu nào nói bạn đi lâu, quên cho ăn, hay chưa làm việc. Nghỉ ba tháng rồi mở lại thì mọi thứ y nguyên, Zét chỉ nói "Chào bạn".
+- Game không gửi thông báo, không có chấm đỏ, mặc định không có tiếng. Thú thèm gì thì chỉ hiện trong widget.
+- Không có quà điểm danh, không có nhiệm vụ mỗi ngày, không có gì hết hạn. Món thèm hôm nay không phải nhiệm vụ: cho đúng thì nó vui kiểu khác, không có thưởng.
+- **Mỗi lần chơi tự hết sau một tới ba phút:** thanh đầy, cử hết đội, ấp hết ổ thì chỉ còn ngắm. Zét nói "Đảo ổn rồi." và không nói gì về việc phải làm.
+- **Trong lượt làm Pomodoro** thú ngồi làm cùng, không gọi.
+- Trò chơi nhỏ, kể cả Zét nhảy, để chơi cho vui, không cho xu hay năng lượng.
+- Ngoài game và Shop, không chỗ nào hiện xu hay năng lượng. Thông báo xong việc vẫn chỉ nói XP.
 
 ### 3.10. Thành tích
 
-- Thành tích chỉ tính từ việc thật, đếm lại từ Completion và những gì đã ghi, kể cả việc xong trước khi có game. Dữ liệu mẫu không tính.
+- Thành tích, trừ bốn cái bí mật, chỉ tính từ việc thật, đếm lại từ Completion và những gì đã ghi, kể cả việc xong trước khi có game. Dữ liệu mẫu không tính.
 - Mỗi thành tích mở một món **không mua được bằng xu**.
 - Không có thành tích nào cần làm "liên tục", làm khuya, hay làm nhiều giờ trong một ngày.
 - Có vài thành tích cho cách làm khác nhau, không chỉ cho làm nhiều.
-- Bỏ tick khiến không còn đủ điều kiện thì thành tích đã nhận vẫn giữ.
+- Bỏ tick khiến không còn đủ điều kiện thì thành tích đã nhận vẫn giữ. Bấm Hoàn tác ngay lúc đó thì thành tích vừa hiện cũng mất, vì cả hai là một lần làm.
+- Ngày ghi trên thành tích là ngày đủ điều kiện, kể cả khi đếm lại việc cũ.
+- Kệ trên Main khoe ba cái. Chưa chọn thì app lấy ba cái mới nhất; lấy một cái xuống thì chỗ đó để trống.
 - Mở đảo lần đầu mà đã đạt nhiều thành tích thì quà nằm đợi ở bến, người chơi mở từng món khi muốn.
 
 ### 3.11. Nền kinh tế
@@ -179,7 +386,7 @@ Ví dụ: hai con đều trông Trơn nhưng đều ẩn gen Sao. Ghép với nh
 | | Năng lượng | Xu |
 |---|---|---|
 | Từ đâu | Việc thật và Habit | Thám hiểm, khoảng ba phần tư; Hộp Level, khoảng một phần tư |
-| Dùng cho | Những gì sống: ấp, ăn, đi | Hòn đảo: đồ, đất, đường tới vùng mới |
+| Dùng cho | Những gì sống: ấp, món ngon, đi | Hòn đảo và vẻ ngoài: đồ, đất, đường tới vùng mới, quần áo, đồ phòng, widget |
 | Đổi qua lại | Thành xu, qua thám hiểm | Không đổi ngược thành năng lượng |
 
 Mọi đồng xu đều truy ngược về việc thật. Ngồi chơi lâu hơn không ra thêm xu nào.
@@ -191,33 +398,50 @@ Mọi đồng xu đều truy ngược về việc thật. Ngồi chơi lâu hơn
 3. **Tiêu xu kiểu nào cũng không kẹt.** Rừng Đèn Lồng mở miễn phí. Hai vùng sau cần xu, nhưng người chỉ mua đồ rẻ trước vẫn mở được, chỉ là muộn hơn.
 4. **Lúc nào cũng có thứ để tiêu.** Mua hết rồi thì vẫn còn nhuộm đồ và đêm hội.
 5. **Giá đi theo lúc gặp món.** Món ở vùng sau đắt hơn, vì lúc đó đã có nhiều xu hơn.
+6. **Chăm thú không ra xu, và không đòi xu.** Pou cho 5 xu mỗi lần dọn, 10 xu mỗi lần tắm. Làm vậy ở đây thì ngồi chăm lâu sẽ lời hơn làm việc.
+7. **Không gì mua được tốc độ lớn.** Mỗi con 2 món ngon một ngày, nhiều năng lượng hay nhiều xu cũng vậy.
 
-**Một ngày ở nhịp vừa** được trung bình khoảng 17 năng lượng, tính cả cuối tuần. Chia đều thì đủ một chuyến Đi xa và nửa con thú. Xu được khoảng 50.
+**Một ngày ở nhịp vừa** được trung bình khoảng 17 năng lượng, tính cả cuối tuần. Hai món ngon hết 2, còn lại đủ một chuyến Đi xa và gần đủ ấp một quả trứng. Xu được khoảng 50.
 
 | Tiêu xu ở Gói 1 | Tổng |
 |---|---|
 | 36 món trong cửa hàng | 8.390 |
 | 8 ô đất | 8.450 |
 | Đường tới hai vùng sau | 1.800 |
-| **Cộng** | **18.640** |
+| 30 widget trong Shop | 3.600 |
+| 18 món đồ mặc và đồ phòng (mục 5.18) | 2.330 |
+| **Cộng** | **24.570** |
 | Nhuộm đồ, đêm hội | Không có điểm dừng |
 
 ## 4. Mở dần cho người chơi
 
-Luật thì nhiều, nhưng mỗi lúc chỉ gặp một thứ mới.
+Luật thì nhiều, nhưng mỗi lúc chỉ gặp một thứ mới. Ngày đầu làm theo Tamagotchi: con mới nở lần lượt đòi từng việc, nên chơi là hiểu, không cần màn hướng dẫn. Bảng này tính từ bản 0.3; bản 0.2 chưa có tuổi nhỡ nên bước 6 là lớn luôn.
+
+**Mười phút đầu**
+
+| Bước | Chuyện xảy ra | Bạn học được |
+|---|---|---|
+| 1 | Hai trứng: Rùa Rêu và Thỏ Lá. Chọn một quả, nó nở ngay trong nhà | Đặt tên |
+| 2 | Nó nhìn theo chuột, đợi bạn chạm | Vuốt |
+| 3 | Nó nhìn về đĩa, há miệng | Kéo đồ ăn |
+| 4 | Vụn bánh dính đầy mặt | Tắm |
+| 5 | Quả bóng lăn ra | Ném bóng |
+| 6 | Trên đĩa có món ngon sáng lên. Nó ăn hai món, rồi **lớn thành con nhỡ** | Việc thật làm nó lớn |
+| 7 | Nó ngáp | Tắt đèn, hoặc để nó chơi tiếp |
+
+**Sau đó**
 
 | Khi nào | Mở ra |
 |---|---|
-| Phút đầu | Hai trứng: Rùa Rêu và Thỏ Lá. Chọn một quả, nó nở ngay |
-| Con đầu tiên nở | Cho ăn, vuốt ve. Năng lượng mở đầu đủ nuôi nó lớn luôn |
-| Con đầu tiên lớn | Thám hiểm Đồng Lá Non |
+| Con đầu tiên nhỡ | Ra đảo, chuyến Dạo ở Đồng Lá Non, cho quả trứng thứ hai vào ổ |
 | Gửi chuyến đầu tiên | Cửa hàng, với tám món rẻ nhất. Xu mở đầu đủ mua Bụi cỏ mềm |
+| Con đầu tiên lớn, khoảng ngày thứ tư | Mọi cỡ chuyến ở Đồng Lá Non, trang dạng trong sổ |
 | Có hai thú lớn | Ghép đôi, ổ thứ hai. Lúc này chỉ hiện nét bên ngoài |
 | Trứng ghép đầu tiên nở | Xem được gen ẩn, và khả năng trước khi ấp |
 | Mua ô đất đầu tiên | Các món còn lại trong cửa hàng, góc và khách ghé |
 | Mở Rừng Đèn Lồng | Đội thứ hai, lời gợi về ghép đặc biệt, Sạp mỗi ngày |
 
-Nhờ vậy lần mở đầu tiên đi trọn một vòng trong vài phút: nở, ăn, lớn, đi, mua.
+Quà mở đầu **20** năng lượng đủ cho 8 món ngon của con đầu và để ấp quả thứ hai, còn dư 4.
 
 ## 5. Nội dung Gói 1: Đảo Nhỏ
 
@@ -294,14 +518,14 @@ Tìm đủ đồ lạ ở vùng trước thì thấy đường sang vùng sau, v
 
 *Tình trạng: nháp*
 
-| Mã | Tính | Hay làm gì | Lợi nhỏ |
-|---|---|---|---|
-| `to-mo` | Tò mò | Ngửi mọi món đồ mới | Khả năng gặp đồ lạ nhân **1,2** |
-| `ham-an` | Ham ăn | Ngồi cạnh bát | Lớn sau **7** lần ăn thay vì 8 |
-| `nhanh-chan` | Nhanh chân | Chạy vòng quanh đảo | Chuyến đi ngắn hơn **10%** |
-| `nghich` | Nghịch | Đẩy đồ xuống nước | Thêm **10%** xu mỗi chuyến |
-| `mo-mang` | Mơ màng | Nhìn trời | Thân nhanh hơn: ba chuyến tính thành bốn |
-| `nhat` | Nhát | Nấp sau cây | Khách quen quay lại thường hơn |
+| Mã | Tính | Ngoài đảo | Trong nhà | Lợi nhỏ |
+|---|---|---|---|---|
+| `to-mo` | Tò mò | Ngửi mọi món đồ mới | Dí mũi vào con trỏ chuột, bới đồ trong bếp | Khả năng gặp đồ lạ nhân **1,2** |
+| `ham-an` | Ham ăn | Ngồi cạnh bát | Liếm mép lúc bạn mở bếp, ăn nhanh gấp đôi | Lớn sau **7** món ngon thay vì 8 |
+| `nhanh-chan` | Nhanh chân | Chạy vòng quanh đảo | Tới phòng trước bạn, tha bóng về rất vội | Chuyến đi ngắn hơn **10%** |
+| `nghich` | Nghịch | Đẩy đồ xuống nước | Giấu xà phòng, tắt vòi sen lúc đang xả | Thêm **10%** xu mỗi chuyến |
+| `mo-mang` | Mơ màng | Nhìn trời | Ngẩn ra giữa chừng khi đang nhai | Thân nhanh hơn: ba ngày tính thành bốn |
+| `nhat` | Nhát | Nấp sau cây | Nấp sau rèm lúc bạn mới vào, thò ra dần | Khách quen quay lại thường hơn |
 
 Lợi cùng loại trong một đội chỉ tính một lần.
 
@@ -400,7 +624,7 @@ Hai nửa bản đồ là cửa vào Gói 2.
 
 ### 5.9. Thành tích
 
-*Tình trạng: nháp*
+*Tình trạng: trong app. Người dùng bảo viết code ngày 26/12/2026 mà chưa duyệt từng điều kiện. Món mở ra thì chưa có trên đảo, app ghi là "Khi đảo có món này, nó tự về với bạn".*
 
 **Đồ đeo** là món nhỏ đeo lên cổ con nào cũng được. **Trứng nét lạ** là trứng một loài bạn đã có, chắc chắn mang nét đó.
 
@@ -426,10 +650,19 @@ Hai nửa bản đồ là cửa vào Gói 2.
 | `project-1` | Khép lại | Khép 1 Project | Trang trí: Kệ kỷ vật |
 | `project-5` | Người làm xong | Khép 5 Project | Trứng nét lạ: Bóng bảy màu |
 | `don-10` | Nhẹ tay | Quyết xong 10 Cold task, chọn cách nào cũng tính | Trang trí: Chổi tre |
-| `nhin-lai-4` | Nhìn lại | Xong 4 Weekly review | Trang trí: Gương nước |
+| `nhin-lai-4` | Nhìn lại | Xong 4 Weekly review. Chưa đạt được, vì app chưa có Weekly review | Trang trí: Gương nước |
 | `tro-lai` | Mừng bạn về | Xong một việc sau ít nhất 3 ngày trọn nghỉ | Trang trí: Đèn đợi ở bến |
 | `hu-dau` | Hứa là làm | Nhận món đầu tiên từ Gift jar | Đồ đeo: Hộp quà nhỏ |
 | `level-10` | Level 10 | Tới Level 10 | Trứng nét lạ: Sáng đêm |
+
+**Bốn bí mật.** Chưa đạt thì chỉ hiện lời gợi. Đây là chuyện vui nên không cần việc thật, và không mở món nào.
+
+| Mã | Thành tích | Cần gì | Lời gợi |
+|---|---|---|---|
+| `chao-zet` | Bạn thân của Zét | Chào Zét 5 lần liền | Zét thích được chào. |
+| `egg-bia` | Mỗi ngày một bìa | Đổi ảnh bìa 5 lần liền | Ảnh bìa đổi được nhiều lần lắm. |
+| `egg-board` | Nét vẽ giấu | Vẽ 100 nét trên một board | Board cũng biết giữ bí mật. |
+| `egg-tet` | Đúng ngày đó | Mở app đúng mùng 1 Tết | Có một ngày trong năm app hơi khác. |
 
 ### 5.10. Chuyện nhỏ
 
@@ -450,29 +683,203 @@ Hai nửa bản đồ là cửa vào Gói 2.
 | Thỏ Trăng | Đêm trăng tròn nó không ngủ | Nó đang đếm xem trăng có thiếu miếng nào không | Nó giữ miếng thiếu, và trả lại mỗi tháng |
 | Sao La Sương | Chỉ thấy dấu chân, không thấy nó | Nó để lại lá tre trước cửa từng nhà | Một sáng nó ngồi đó, chờ bạn dậy |
 
+### 5.11. Món ăn
+
+*Tình trạng: nháp*
+
+| Loại | Mã | Món | Ăn vào thì |
+|---|---|---|---|
+| Món no | `com-nam` | Cơm nắm | Dính một hạt trên mũi |
+| | `khoai-nuong` | Khoai nướng | Vừa thổi vừa ăn |
+| | `la-non` | Lá non | Nhai rau ráu |
+| Đồ vặt | `hat-rang` | Hạt rang | Tung lên rồi đớp |
+| | `qua-mong` | Quả mọng | Miệng tím |
+| | `keo-mam` | Kẹo mầm | Kéo sợi dài |
+| Món ngon | `banh-mat` | Bánh mật | Nhắm tịt mắt |
+| | `nam-nuong` | Nấm nướng | Rưng rưng vì ngon |
+| | `dua-mat` | Dưa mát | Phun hạt |
+| | `che-dau` | Chè đậu | Húp sạch, úp bát lên đầu |
+| | `sup-bi` | Súp bí | Râu cam quanh miệng |
+| | `kem-tuyet` | Kem tuyết | Buốt đầu, nhăn mặt, ăn tiếp |
+
+- Món ưa và món chê bốc trong 12 món này, không trùng nhau. Món thèm hôm nay không bao giờ là món nó chê.
+- Vùng mới nào mở ra thì thêm một món ngon của vùng đó.
+
+### 5.12. Dạng trưởng thành
+
+*Tình trạng: nháp. Dạng Gốc là hình đang có trong app*
+
+| Mã | Dạng | Dáng, chung cho mọi loài | Cách sống |
+|---|---|---|---|
+| `goc` | Gốc | Như hình đang có | Mỗi thứ một chút |
+| `u` | Ú | Thân bè ra, má phính, chân ngắn | Đi lạch bạch, ngồi đâu lún đó |
+| `lanh` | Lanh | Thân thon, chân dài hơn, băng trán | Chạy thay vì đi, ngủ mà chân vẫn đạp |
+| `em` | Êm | Lông xù mềm, mắt lim dim | Hay dựa vào thứ gì đó, ngáp lây sang bạn |
+
+Mỗi dạng chỉ vẽ một lần trên khung thân chung, rồi mọi loài, màu và hoa văn đều dùng được. Mỗi loài thêm một câu riêng:
+
+| Loài | Ú | Lanh | Êm |
+|---|---|---|---|
+| Rùa Rêu | Mai phồng như cái bánh bao | Con rùa đầu tiên chạy thắng chính cái bóng của nó | Rêu trên mai nở hoa kín |
+| Thỏ Lá | Hai má lúc nào cũng còn để dành | Buộc hai tai ra sau cho khỏi vướng | Tai rũ xuống như hai tấm chăn |
+
+Mười loài sau viết câu riêng khi loài đó vào app.
+
+### 5.13. Nét mặt và dáng
+
+*Tình trạng: nháp*
+
+| Mã | Khi nào | Mặt và dáng |
+|---|---|---|
+| `thuong` | Đang ổn | Cười nhẹ, thở, nhìn quanh |
+| `vui` | Vừa được chơi, đúng món ưa | Mắt cong, nhún |
+| `them-an` | No còn 2 nấc trở xuống | Liếm mép, nhìn về phía bếp |
+| `them-choi` | Vui còn 2 nấc trở xuống | Đá sỏi, lăn quả bóng tưởng tượng |
+| `buon-ngu` | Khỏe còn 2 nấc trở xuống, hoặc sau 21 giờ | Mắt díp, ngáp, gật rồi giật mình |
+| `lam` | Sạch còn 2 nấc trở xuống | Vết lấm trên người, gãi, tự ngửi rồi nhăn mũi |
+| `ha-mieng` | Đồ ăn tới gần | Há miệng, rướn theo |
+| `nhai` | Đang ăn | Má phồng |
+| `no-cang` | No trên 90 | Ngậm miệng, xoa bụng |
+| `che` | Gặp món chê | Lè lưỡi, nhăn mặt |
+| `lim-dim` | Được vuốt | Mắt khép, nghiêng đầu |
+| `doi` | Bị chọc nhiều | Phồng má, quay lưng, hé mắt nhìn lại |
+| `ngac-nhien` | Bị bấm, bị nhấc | Mắt tròn, lông dựng |
+| `ngu` | Đang ngủ | Cuộn tròn, thở chậm |
+| `lam-viec` | Lượt làm Pomodoro | Đeo kính, ngồi bàn nhỏ |
+| `mung` | Bạn xong một việc, hoặc vừa quay lại | Nhảy lên, chạy tới |
+
+Tám đôi mắt và bảy cái miệng là đủ ghép ra cả bảng.
+
+### 5.14. Làm nũng
+
+*Tình trạng: nháp*
+
+| Mã | Nó giở trò gì | Bấm vào thì |
+|---|---|---|
+| `khoe-soi` | Khoe một viên sỏi rất bình thường | Nó cất đi như của quý |
+| `tron` | Nấp sau rèm, thò cái đuôi ra | Nó ùa ra, tưởng bạn không thấy |
+| `ngam-ban` | Ngồi nhìn bạn không chớp mắt | Nó chớp trước, thua, đòi chơi lại |
+| `nhai-day` | Nhai dây đèn | Nó làm như chưa có gì |
+| `duoi-bui` | Đuổi một hạt bụi | Nó bắt được, mở tay ra thì không có gì |
+| `doi-xo` | Đội cái xô lên đầu rồi đâm vào tường | Bạn nhấc xô ra giúp |
+| `xep-hang` | Xếp đồ ăn thành hàng, đếm lại | Nó đếm thiếu một, nhìn bạn |
+| `soi-guong` | Làm mặt với bóng mình trong cửa sổ | Nó giật mình vì có thêm bạn |
+
+### 5.15. Khoảnh khắc hiếm
+
+*Tình trạng: nháp*
+
+| Nhóm | Mã | Cảnh |
+|---|---|---|
+| Ăn | `hat-hoi` | Hắt hơi, thức ăn bay lên rồi rơi đúng miệng |
+| | `chia-ban` | Bẻ đôi miếng bánh, đẩy một nửa về phía bạn |
+| | `ngu-guc` | Ngủ gục vào bát |
+| | `bong-bong` | Ợ ra một cái bong bóng, nó đuổi theo |
+| Chơi | `bong-dinh` | Quả bóng kẹt trên đầu, nó tìm khắp nơi |
+| | `nga-dep` | Vấp, lộn một vòng, đứng dậy như cố ý |
+| | `tha-nham` | Tha về một thứ không phải quả bóng |
+| | `hai-bong` | Bóng nảy thành hai, chính nó cũng không hiểu |
+| Tắm và ngủ | `rau-bot` | Bọt thành bộ râu, nó vuốt râu |
+| | `vit-la` | Một con vịt lạ bơi ngang bồn tắm |
+| | `noi-mo` | Nói mơ tên một món ăn |
+| | `mong-du` | Mộng du đi một vòng rồi về đúng chỗ |
+| Vuốt | `ngu-tren-tay` | Ngủ luôn trong lúc được vuốt |
+| | `vuot-lai` | Giơ chân vuốt lại con trỏ chuột |
+| | `tang-la` | Đi lấy một chiếc lá, đặt cạnh con trỏ |
+| | `nam-ngua` | Lăn ngửa bụng ra, đợi |
+
+### 5.16. Trò học được
+
+*Tình trạng: nháp*
+
+| Số ngày bên nhau | Mã | Trò |
+|---|---|---|
+| 1 | `nho-ten` | Nhớ tên: rê chuột vào tên thì nó quay đầu |
+| 3 | `dap-tay` | Đập tay với con trỏ |
+| 7 | `lan-tron` | Vẽ một vòng tròn bằng chuột, nó lăn một vòng |
+| 14 | `gia-vo-ngu` | Giả vờ ngủ, hé một mắt |
+| 30 | `nhay-theo` | Nhảy theo nhạc đang mở, nếu widget nhạc đang bật |
+| 60 | `mang-do` | Tự mang quả bóng tới lúc bạn mở widget |
+| 100 | `ve-ban` | Vẽ chân dung bạn, treo lên tường |
+
+### 5.17. Trò chơi ngắn
+
+*Tình trạng: nháp*
+
+| Mã | Trò | Dài | Chơi thế nào | Hụt thì |
+|---|---|---|---|---|
+| `nem-bong` | Ném bóng | Tùy bạn | Quăng bóng bằng chuột, nó chạy theo tha về | Nó tha về thứ khác |
+| `hung-qua` | Hứng quả | **40** giây | Đưa chuột sang trái phải, nó chạy theo hứng quả rơi | Giày rơi trúng đầu, nó đội giày chạy tiếp |
+| `nhay-may` | Nhảy mây | **40** giây | Nó tự nhún, chuột lái trái phải để lên cao. Dọc đường có hạt sáng chỉ lối | Zét bay ra đỡ, hết ván |
+| `doan-ben` | Đoán bên | **10** giây | Nó sắp nhìn sang trái hay phải? Mỗi con có một tật nhỏ trước khi quay, chơi quen thì đoán ra | Nó cười |
+| `trao-vo` | Tráo vỏ ốc | **20** giây | Nó trốn dưới một vỏ ốc, theo dõi xem vỏ nào | Nó thò đầu ra ở chỗ khác |
+| `nho-tieng` | Nhớ tiếng | **30** giây | Nó hát vài nốt, bấm lại đúng thứ tự. Có cả ánh sáng nên không cần bật tiếng | Nó hát lại từ đầu |
+
+- Bản 0.2 có Ném bóng. Bản 0.3 thêm Hứng quả, Nhảy mây, Đoán bên. Hai trò cuối để sau.
+- Trò Nhảy mây giữ hạt sáng dọc đường vì một người chơi Pou thấy trò tương tự kém vui hẳn khi mất các đồng xu chỉ lối. Hạt sáng chỉ là điểm của ván đó.
+- Con thú vào trò với đúng dạng, màu và đồ đang mặc.
+
+### 5.18. Đồ mặc và đồ phòng
+
+*Tình trạng: nháp*
+
+Mỗi con mặc được một mũ, một kính, một món ở cổ, một món trên lưng. Mua một lần, con nào mặc cũng được. **Đồ đeo** từ thành tích (mục 5.9) nằm chung tủ này.
+
+| Chỗ | Mã | Món | Xu |
+|---|---|---|---|
+| Mũ | `mu-len` | Mũ len | 80 |
+| | `mu-phi-hanh` | Mũ phi hành | 320 |
+| Kính | `kinh-tron` | Kính tròn | 90 |
+| | `kinh-ram` | Kính râm | 140 |
+| Cổ | `khan-ke` | Khăn kẻ | 70 |
+| | `no-cham-bi` | Nơ chấm bi | 60 |
+| Lưng | `balo-la` | Ba lô lá | 160 |
+| | `ao-mua` | Áo mưa | 180 |
+| | `canh-giay` | Cánh giấy | 260 |
+| Tường | `tuong-soc` | Tường sọc | 100 |
+| | `tuong-may` | Tường mây | 120 |
+| | `tuong-dem-sao` | Tường đêm sao | 240 |
+| Sàn | `san-go` | Sàn gỗ sáng | 120 |
+| | `tham-tron` | Thảm tròn | 90 |
+| Đèn | `den-hinh-nam` | Đèn hình nấm | 110 |
+| Bóng | `bong-len` | Bóng len | 50 |
+| | `bong-bay` | Bóng bay | 80 |
+| Xà phòng | `xa-phong-bay-mau` | Xà phòng bảy màu | 60 |
+
+**Năm món không bán, mở bằng cách thử cho đủ kiểu.** Không cái nào cần làm liên tục.
+
+| Mã | Món | Mở khi |
+|---|---|---|
+| `mu-dau-bep` | Mũ đầu bếp | Cho ăn đủ 12 món, con nào ăn cũng tính |
+| `vit-bon-tam` | Vịt bồn tắm | Tắm 10 lần |
+| `bang-do` | Băng đô | Chơi mỗi trò một ván |
+| `mu-ngu` | Mũ ngủ | Tự tay tắt đèn 7 tối |
+| `khung-anh-nho` | Khung ảnh trên tường | Dán 12 khoảnh khắc vào sổ |
+
 ## 6. Gói 1 chơi được bao lâu
 
-Số này từ một mô phỏng: 30 lượt chơi ảo dài 3 năm cho mỗi nhịp làm việc, mỗi ngày mở đảo bốn lần. Số trong bảng là giá trị đứng giữa. Người chơi ảo chia đều năng lượng cho thám hiểm và nuôi thú, thấy đường mới thì để dành xu, còn lại mua món rẻ nhất trước. Hãy đọc nó như ước lượng về nhịp, không phải lời hứa về độ vui.
+Số này từ một mô phỏng viết lại ngày 26/12/2026 theo luật lớn mới: 60 lượt chơi ảo dài 3 năm cho mỗi nhịp làm việc, mỗi ngày mở đảo bốn lần. Số trong bảng là giá trị đứng giữa. Người chơi ảo chia đều năng lượng cho thám hiểm và nuôi thú, thấy đường mới thì để dành xu, còn lại mua món rẻ nhất trước. Hãy đọc nó như ước lượng về nhịp, không phải lời hứa về độ vui.
 
-| Mốc, tính bằng ngày | Nhịp nhẹ, 10 năng lượng một ngày thường | Nhịp vừa, 22 | Nhịp nặng, 34 |
+| Mốc, số ngày sau khi mở đảo | Nhịp nhẹ, 10 năng lượng một ngày thường | Nhịp vừa, 22 | Nhịp nặng, 34 |
 |---|---|---|---|
-| Mở Rừng Đèn Lồng | 11 | 6 | 4 |
-| Mở Bãi Thủy Triều | 73 | 32 | 22 |
-| Mở Đỉnh Mây Ngủ | 150 | 68 | 45 |
-| Đủ 24 đồ lạ | 190 | 93 | 59 |
-| Gặp đủ 12 loài | 240 | 114 | 72 |
-| Thấy đủ 8 hoa văn | 314 | 150 | 95 |
-| Thấy đủ 10 màu | 801 | 303 | 228 |
-| Mua hết mọi thứ | 647 | 303 | 191 |
-| Lấp nửa trang "loài nhân hoa văn", 48 trên 96 ô | 460 | 207 | 131 |
-| Xu có được sau một năm | 8.800 | 19.100 | 30.300 |
+| Con đầu tiên lớn | 3 | 3 | 3 |
+| Mở Rừng Đèn Lồng | 15 | 5 | 5 |
+| Mở Bãi Thủy Triều | 72 | 31 | 22 |
+| Mở Đỉnh Mây Ngủ | 170 | 77 | 50 |
+| Đủ 24 đồ lạ | 226 | 101 | 66 |
+| Gặp đủ 12 loài | 278 | 129 | 88 |
+| Thấy đủ 8 hoa văn | 361 | 163 | 93 |
+| Thấy đủ 10 màu | 676 | 254 | 162 |
+| Mua hết 36 món và 8 ô đất | 841 | 381 | 247 |
+| Lấp nửa trang "loài nhân hoa văn", 48 trên 96 ô | 530 | 236 | 156 |
+| Xu có được sau một năm | 8.100 | 17.700 | 27.400 |
 
+- **Luật lớn mới gần như không làm chậm game.** Chạy cùng người chơi ảo đó với luật cũ (cho ăn liền 8 lần là lớn) thì các mốc mở vùng, đồ lạ và xu lệch vài ngày trở lại. Riêng cách "chỉ con ở nhà mới lớn được" thì gặp đủ loài chậm gần gấp đôi ở nhịp vừa, nên con non ngoài đảo vẫn ăn món ngon được.
 - Nhịp vừa ứng với khoảng 5,5 giờ Task mỗi ngày, cùng con số đang dùng trong development note.
 - **Vùng, loài và đồ lạ cạn sau khoảng bốn tháng ở nhịp vừa.** Vì vậy cần một gói mới cỡ mỗi **ba** tháng. Nếu lâu không có gói mới thì phần ghép gen vẫn còn chỗ chơi.
-- Trang "loài nhân hoa văn" có 96 ô. Ở nhịp vừa, người chơi ảo lấp được khoảng 68 ô sau một năm, và ở cả ba nhịp, quá nửa số lượt không lấp hết trong ba năm. Nếu chơi thật mà thấy bế tắc thì làm sớm Phấn gen (mục 8).
-- Người chơi ảo chỉ mua đồ rẻ, không để dành cho đường, thì ở nhịp vừa mở Bãi Thủy Triều sau 81 ngày và Đỉnh Mây Ngủ sau 168 ngày. Chậm hơn, nhưng không kẹt.
-- Nhịp nặng dư khoảng 14.500 xu sau một năm. Khi đó chỉ còn nhuộm đồ, đêm hội và gói mới để tiêu.
-- Mô phỏng chưa tính nét lạ, tính, trứng ban đêm, thủy triều, khách, nhuộm đồ, đêm hội và quà từ thành tích.
+- **Vòng chăm cạn nhanh hơn:** 16 khoảnh khắc hết sau khoảng một tháng rưỡi, bảy trò học được hết sau 100 ngày với mỗi con. Đây là chỗ nên thêm nội dung trước tiên, vì mỗi cảnh nhỏ và rẻ hơn một vùng mới.
+- Trang "loài nhân hoa văn" có 96 ô. Ở nhịp vừa, người chơi ảo lấp được khoảng 64 ô sau một năm. Nếu chơi thật mà thấy bế tắc thì làm sớm Phấn gen (mục 8).
+- Mô phỏng chưa tính widget trong Shop, đồ mặc, món ngon cho thú đã lớn, nét lạ, tính, thủy triều, khách, nhuộm đồ, đêm hội và quà từ thành tích.
 
 ## 7. Cách thêm nội dung
 
@@ -510,28 +917,34 @@ Chưa thiết kế, chỉ ghi lại để không quên.
 | 4 | Vườn Gia Phả | **Dòng họ:** cây gia phả, đặt tên cho dòng, con đời thứ mười có dấu riêng |
 | 5 | Biển Dưới Đáy Mây | **Thuyền:** đảo đi được, ghé các đảo nhỏ khác nhau |
 
+- **Thú bước ra desktop:** con ở nhà đi dọc mép dưới màn hình như Zét, thả vào cửa sổ nào thì ngồi lên đó.
+- **Bạn tới chơi:** một con ngoài đảo gõ cửa, hai con chơi với nhau, mỗi cặp tính nết ra một cảnh khác.
+- **Nấu ăn:** ghép hai món thường ra một món lạ.
 - **Mùa:** Tết, hè, Trung thu, Giáng sinh. Đồ theo mùa ra nhiều hơn trong mùa, hết mùa vẫn gặp ở Sạp, và năm sau lại tới. Không có món nào "chỉ hôm nay".
-- **Máy ảnh:** chụp đảo, dán vào sổ.
-- **Trò chơi nhỏ trên đảo:** bắt lá rơi, xếp trứng, câu trăng. Chơi cho vui, không cho gì.
-- **Thú trên điện thoại:** một con đứng ở màn hình chính.
+- **Máy ảnh:** chụp nhà hay đảo, dán vào sổ.
+- **Thú trên điện thoại:** một con đứng ở màn hình chính. Chạm bằng ngón tay còn hợp với các động tác ở mục 2 hơn cả chuột.
 
 ## 9. Thứ tự dựng
 
-Người dùng đã chốt thứ tự: ba luật nhắc Habit, Gift jar, thành tích, rồi tới game. Thành tích có trước game thì món mở được nằm đợi trên đảo.
+Người dùng đã chốt thứ tự: ba luật nhắc Habit, Gift jar, thành tích, rồi tới game. Ngày 26/12/2026 người dùng chốt làm nhà của thú trước Rừng Đèn Lồng.
 
 | Bản | Có gì | Để biết điều gì |
 |---|---|---|
-| 0.1 | Năng lượng, hai loài đầu, ấp, cho ăn, vuốt; thám hiểm Đồng Lá Non với một đội và sáu đồ lạ, chưa có trứng; tám món cửa hàng; hai ô đất đầu | Có muốn liếc nhìn nó không? Nhịp cử đi, đón về có hợp ngày làm việc không? |
-| 0.2 | Rừng Đèn Lồng, trứng tìm được, đội 2, Hộp Level cho chọn món | Có cái mới thì có háo hức hơn không? |
-| 0.3 | Gen và ghép đôi, sổ | Vòng chính có cuốn không? |
-| 0.4 | Góc và khách, các ô đất còn lại, Sạp mỗi ngày, nhuộm đồ, đêm hội, món mở từ thành tích | Xu có chỗ tiêu đáng không? |
-| 0.5 | Hai vùng sau, ghép đặc biệt, chuyện nhỏ | Hết Gói 1 |
+| 0.1, đã có | Năng lượng, hai loài đầu, ấp, cho ăn bằng nút; thám hiểm Đồng Lá Non với một đội và sáu đồ lạ, chưa có trứng; tám món cửa hàng; hai ô đất đầu | **Đã có câu trả lời:** người dùng thấy chán. Thú đứng yên, không có gì để làm với nó |
+| **0.2, nhà của thú** | Bốn phòng, bốn thanh, kéo thả đồ ăn, tắm, tắt đèn, ném bóng, vuốt, mắt nhìn theo chuột, nét mặt, Zét trông hộ, ngồi làm cùng lúc Pomodoro. Thú ngoài đảo biết đi lại. Vẫn lớn sau 8 món ngon, chưa có tuổi nhỡ | Có tự nhiên muốn ghé nó không? Ghé xong có quay lại việc được không? |
+| **0.3, lớn theo cách chăm** | Tuổi nhỡ, nhiều nhất 2 món ngon mỗi ngày, bốn dạng, ba trò chơi ngắn, làm nũng, khoảnh khắc hiếm, thân và trò học được | Có tò mò nó lớn thành gì không? Sau hai tuần còn thấy cảnh mới không? |
+| **0.4, tủ đồ** | Đồ mặc, đồ phòng, năm món mở bằng cách thử, đồ đeo từ thành tích, nhại giọng | Xu có chỗ tiêu đáng không? |
+| 0.5 | Rừng Đèn Lồng, trứng tìm được, đội 2, Hộp Level cho chọn món | Có con mới thì có háo hức nuôi lại từ đầu không? |
+| 0.6 | Gen và ghép đôi, sổ đầy đủ | Vòng dài có cuốn không? |
+| 0.7 | Góc và khách, các ô đất còn lại, nhuộm đồ, đêm hội, món trang trí mở từ thành tích | Hòn đảo có thành chỗ của mình không? |
+| 0.8 | Hai vùng sau, ghép đặc biệt, chuyện nhỏ | Hết Gói 1 |
 
-Bản 0.1 dùng hai tuần ở nhịp vừa thì được khoảng 1.100 tới 1.300 xu, đủ mua cả tám món (600) và hai ô đất đầu (500). Nhịp nhẹ được khoảng 420 tới 570. Phần dư để dành cho bản 0.2.
+- **Nhại giọng ở bản 0.4:** nhấn giữ để nói tối đa **5** giây, nó nhại lại bằng giọng the thé. Tiếng thu chỉ nằm trong bộ nhớ, phát xong là xóa, không lưu và không gửi đi đâu.
+- **Mỗi bản dùng thật ít nhất hai tuần** rồi mới làm bản sau. Nếu 0.2 không làm người dùng muốn ghé thì dừng lại sửa cảm giác chạm, đừng thêm nội dung để che.
+- Bản 0.1 dùng hai tuần ở nhịp vừa thì được khoảng 1.100 tới 1.300 xu, nhịp nhẹ khoảng 420 tới 570. Phần dư để dành cho các bản sau và cho widget trong Shop.
+- Sạp mỗi ngày đã có từ 26/12/2026 cùng với Shop, sớm hơn dự tính.
 
-Mỗi bản dùng thật ít nhất **hai** tuần rồi mới làm bản sau. Nếu 0.3 không cuốn thì dừng lại sửa vòng chính, đừng thêm nội dung để che.
-
-**Hỏi lại sau 4 và 10 tuần:** "Đảo có làm bạn xao nhãng không?" Máy tự đếm số lần mở và số phút trên đảo để người dùng xem cùng câu hỏi đó; số này chỉ nằm trên máy của họ.
+**Hỏi lại sau 4 và 10 tuần:** "Con thú có làm bạn xao nhãng không?" Máy tự đếm số lần mở và số phút trong nhà và trên đảo để người dùng xem cùng câu hỏi đó; số này chỉ nằm trên máy của họ.
 
 ## 10. Cho người viết code
 
@@ -539,11 +952,24 @@ Mỗi bản dùng thật ít nhất **hai** tuần rồi mới làm bản sau. N
 
 - Lúc mở đảo lần đầu.
 - Trứng: từ đâu, cha mẹ nào, gen, tính, nét lạ, lúc đặt vào ổ. Gen là sự việc cố định của con đó, lưu lại chứ không bốc lại.
-- Từng lần cho ăn.
+- Từng món ngon đã ăn: con nào, món nào, lúc nào.
+- Con nào đang ở nhà, và từng lúc đổi.
+- Từng việc chăm: con nào, việc gì, lúc nào. Vuốt thì ghi nhiều nhất một lần mỗi giờ. Bốn thanh, ba số đếm và số ngày bên nhau đều tính lại từ đây.
+- Dạng của con đã lớn, ghi lại ngay lúc nó lớn. Sau này đổi luật thì con cũ vẫn giữ dạng của nó.
+- Khoảnh khắc đã thấy, món đã thử, đồ đang mặc, đồ đang bày trong phòng.
 - Từng chuyến: đội, vùng, độ dài, lúc đi, lúc nhận.
 - Từng lần mua, trả lại, nhuộm, mở vùng, mở đêm hội; đồ đang đặt ở đâu; món đang giữ ở Sạp.
 - Lựa chọn trong Hộp Level; thành tích đã nhận.
 - Tên người chơi đặt cho thú.
+
+**Riêng phần chăm thú**
+
+- Ước chừng 10 tới 15 việc chăm mỗi ngày, vài nghìn dòng mỗi năm. Backend chọn cách gọn hơn nếu cần, như gộp việc của những ngày đã qua thành một dòng cho mỗi con mỗi ngày. Các con đã lớn không cần việc chăm cũ để tính gì ngoài số ngày bên nhau.
+- Kỷ lục trò chơi ngắn chỉ nằm trên máy này.
+- Dữ liệu từ bản 0.1: mỗi lần cho ăn cũ là một món ngon. Con đã ăn đủ 8 lần vẫn là con lớn, dạng Gốc. Lần đầu mở bản mới thì con nở gần nhất vào nhà, và người chơi đổi được.
+- Việc nào làm bằng kéo thả thì cũng phải làm được bằng bấm hoặc bàn phím: bấm vào món thì nó tự tới ăn.
+- Widget nằm trên màn hình cả ngày, nên phải nhẹ: chuột ra khỏi widget thì mắt thôi nhìn theo, widget bị che hay thu nhỏ thì hoạt ảnh dừng.
+- Món ưa, món chê, chỗ thích gãi, món thèm hôm nay, lúc nào làm nũng, khoảnh khắc nào ra đều bốc từ mã của con thú và số thứ tự việc, để hai máy ra như nhau.
 
 **Hai Device cùng chơi lúc mất mạng**
 
@@ -568,6 +994,18 @@ Mỗi bản dùng thật ít nhất **hai** tuần rồi mới làm bản sau. N
 | Gặp đồ lạ ở vùng đã đủ sáu món | Thêm 8 xu |
 | Đi xa, ba con đúng sở trường, một con Nghịch | 26 × 1,4 = 36,4, được 37 xu |
 | Quả trứng đầu tiên | Nở ngay; quả thứ hai sau 12 giờ |
+| Thanh No đầy lúc 8 giờ, không làm gì tới 13 giờ | Còn 65, là 3 nấc |
+| Như trên, trong đó có 2 giờ chạy lượt làm Pomodoro | Còn 79, là 4 nấc |
+| Thanh No đầy lúc 8 giờ, không ai chăm tới 22 giờ | Còn 25, là 1 nấc, và đứng ở đó |
+| Không ai chăm suốt 25 giờ | Zét trông hộ: mọi thanh có ít nhất 3 nấc |
+| Không ai chăm suốt ba tháng | Y như dòng trên |
+| Thanh No đang 92, đưa món no | Nó quay mặt đi, không ghi gì |
+| Đưa món nó chê, là món ngon | Nó nhè ra, không mất năng lượng, không tính là đã ăn |
+| Con bé ăn 2 món ngon trong một ngày, đưa món thứ ba | Không nhận nữa tới 4 giờ sáng hôm sau |
+| Lúc ăn món ngon thứ 8: vặt 1, chơi 8, vuốt và tắt đèn 5 | Dạng Lanh |
+| Lúc ăn món ngon thứ 8: vặt 6, chơi 8, vuốt và tắt đèn 7 | Dạng Gốc |
+| Con non ngoài đảo ăn đủ 8 món ngon | Dạng Gốc |
+| Chăm nó 3 ngày rời nhau trong một năm | Số ngày bên nhau là 3, biết đập tay |
 | Có 4 đồ lạ ở Đồng Lá Non | Rừng Đèn Lồng và đội thứ hai mở luôn, không tốn xu |
 | Mua ở Sạp giá 75 xu rồi trả lại | Nhận 75 xu, và món đó không lên Sạp nữa |
 | Đội về lúc 10 giờ, ba tháng sau mới mở | Túi còn nguyên |
@@ -576,9 +1014,10 @@ Mỗi bản dùng thật ít nhất **hai** tuần rồi mới làm bản sau. N
 
 ## 11. Còn để ngỏ
 
-Không còn câu nào chặn bản 0.1. Các câu dưới đây hỏi sau:
-
-1. **Trước bản 0.2:** duyệt Rừng Đèn Lồng, ba loài và sáu đồ lạ của vùng đó.
-2. **Trước khi làm thành tích:** duyệt 24 thành tích ở mục 5.9, nhất là các điều kiện.
-3. **Trước bản 0.5:** duyệt ý của 36 chuyện nhỏ, rồi mới viết đủ.
-4. **Hình vẽ:** thú vẽ cùng kiểu với Zét. Thread Frontend trình vài phác thảo của Rùa Rêu và Thỏ Lá trước khi dựng.
+1. **Trước khi vẽ bản 0.2:** người dùng xem mục 2. Ba chỗ mình tự quyết, dễ có ý khác: chỉ một con ở nhà mỗi lúc; thanh Sạch chỉ vơi vì ăn, chơi và đi xa; có phân để dọn hay bỏ hẳn.
+2. **Trước bản 0.3:** duyệt bốn dạng, 8 trò làm nũng, 16 khoảnh khắc. Hướng đã chốt là ba dạng theo cách chăm; dạng Gốc cho người chăm đều là mình thêm, để dùng luôn hình đang có.
+3. **Trước bản 0.5:** duyệt Rừng Đèn Lồng, ba loài và sáu đồ lạ của vùng đó.
+4. **Lúc nào cũng được:** xem lại 24 thành tích và bốn bí mật ở mục 5.9. Đã có code, đổi điều kiện hay tên thì sửa ở `core/src/wins.rs`.
+5. **Trước bản 0.8:** duyệt ý của 36 chuyện nhỏ, rồi mới viết đủ.
+6. **Hình vẽ:** thread Frontend vẽ con thú cỡ lớn, mắt và miệng rời để ghép, bốn phòng, trước khi viết code bản 0.2.
+7. **Chưa đo được:** cảm giác kéo thả bằng chuột có vui không. Cách rẻ nhất để biết trước là chơi thử [bản web của Pou](https://www.coolmathgames.com/0-pou), bản đó cũng dùng chuột.

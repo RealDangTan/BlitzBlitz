@@ -86,7 +86,12 @@ fn seconds(s: State) {
     let live = Memo::new(move |_| {
         let runs = s.app.with(|d| d.pomo_now().is_some_and(|p| p.ends.is_some()));
         let others = [WidgetKind::Now, WidgetKind::Line, WidgetKind::Flow, WidgetKind::Mate];
-        runs && (s.open.get() || s.pin(WidgetKind::Pomo, 1).is_some() || others.into_iter().any(|kind| s.widget(kind).on))
+        // Cái nào chỉ nằm trong thanh thì chỉ cần giây khi thanh mở.
+        let seen = |kind: WidgetKind| {
+            let w = s.widget(kind);
+            w.on && (w.desk || kind.is_fixed())
+        };
+        runs && (s.open.get() || s.pin(WidgetKind::Pomo, 1).is_some() || others.into_iter().any(seen))
     });
     Effect::new(move |_| {
         if live.get() {

@@ -2,7 +2,7 @@
 //!
 //! Ở đây tính ra cả danh sách, còn `Reminders.kt` đặt giờ và hiện thẻ nhắc khi tới giờ. Mỗi lần giao là thay trọn lần
 //! trước. App đang mở thì [`plan`] giao qua plugin `ring`. App đã tắt mà widget hay thẻ nhắc vừa đổi dữ liệu thì [`cold`]
-//! tính ra, và `Widgets.kt` giao. Thẻ phủ màn hình vẽ ở `widget/card.rs`.
+//! tính ra, và `Widgets.kt` giao. Tấm nhắc ở đáy màn hình vẽ ở `widget/card.rs`.
 
 use blitz_core::t;
 use crate::home::Home;
@@ -44,8 +44,10 @@ pub fn plugin() -> TauriPlugin<Wry> {
 /// Danh sách giao cho Android.
 #[derive(Debug, serde::Serialize)]
 pub struct Bells {
-    /// Thẻ phủ cả màn hình, hay chỉ thông báo thường.
+    /// Hiện tấm nhắc đè lên màn hình, hay chỉ thông báo thường.
     full: bool,
+    /// Tiếng nhắc người dùng chọn, cùng tiếng với bản máy tính.
+    tune: blitz_core::model::Bell,
     /// Tên kênh thông báo trong Cài đặt của Android, và của kênh không kêu.
     channel: &'static str,
     quiet: &'static str,
@@ -59,7 +61,7 @@ struct Bell {
     at: Millis,
     what: What,
     id: Id,
-    /// Mở app ở đâu khi thẻ không phủ màn hình.
+    /// Mở app ở đâu khi không có tấm nhắc.
     go: Go,
     /// Tới trong giờ im lặng: hiện mà không kêu, không rung.
     silent: bool,
@@ -133,7 +135,8 @@ fn bells(home: &mut Home, coming: Vec<(Reminder, String, String)>, seen: bool) -
             Bell { title, body, at: r.at, what: r.what, id: r.id, go, silent }
         })
         .collect();
-    Ok(Bells { full: data.prefs().card, channel: t!("Nhắc giờ"), quiet: t!("Nhắc giờ, không kêu"), set })
+    let prefs = data.prefs();
+    Ok(Bells { full: prefs.card, tune: prefs.bell, channel: t!("Nhắc giờ"), quiet: t!("Nhắc giờ, không kêu"), set })
 }
 
 fn give(shell: &Shell) -> Result<(), Box<dyn std::error::Error>> {
@@ -151,13 +154,13 @@ fn give(shell: &Shell) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-/// Xin hai quyền để thẻ nhắc phủ được màn hình. App tự hỏi đúng một lần; `asked` là người dùng bấm "Cấp quyền" trong Cài
+/// Xin hai quyền để tấm nhắc hiện được trên app khác và trên màn hình khóa. App tự hỏi đúng một lần; `asked` là người dùng bấm "Cấp quyền" trong Cài
 /// đặt, khi đó mở thẳng trang của Android.
 pub fn allow(shell: &Shell, asked: bool) -> Result<(), Oops> {
     let words = serde_json::json!({
         "asked": asked,
-        "title": t!("Cho thẻ nhắc phủ màn hình"),
-        "text": t!("Tới giờ, thẻ nhắc hiện kín màn hình kể cả khi bạn đang dùng app khác. Android cần bạn bật quyền cho BlitzBlitz ở trang sắp mở."),
+        "title": t!("Cho thẻ nhắc hiện trên app khác"),
+        "text": t!("Tới giờ, thẻ nhắc trượt lên từ đáy màn hình kể cả khi bạn đang dùng app khác. Android cần bạn bật quyền cho BlitzBlitz ở trang sắp mở."),
         "yes": t!("Mở cài đặt"),
         "no": t!("Để sau"),
     });
@@ -166,7 +169,7 @@ pub fn allow(shell: &Shell, asked: bool) -> Result<(), Oops> {
     Ok(())
 }
 
-/// Danh sách mới ngay sau khi thẻ phủ màn hình được trả lời lúc app đang mở, để bên hỏi giao luôn, khỏi đợi [`plan`].
+/// Danh sách mới ngay sau khi tấm nhắc được trả lời lúc app đang mở, để bên hỏi giao luôn, khỏi đợi [`plan`].
 pub fn live(shell: &Shell, allowed: bool) -> Result<Bells, Oops> {
     let coming = coming(&shell.home(), &lock(&shell.again));
     bells(&mut shell.home(), coming, allowed)

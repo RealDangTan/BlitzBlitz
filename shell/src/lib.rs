@@ -290,6 +290,7 @@ pub fn run() {
             brain::door_renew,
             brain::ai_chat,
             brain::ai_draft,
+            brain::ai_myself,
             brain::ai_stop,
             brain::ai_traces,
             brain::quick,

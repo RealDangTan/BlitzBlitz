@@ -1,6 +1,6 @@
 //! D9. Sắp tới giờ: việc có giờ kế tiếp của hôm nay, đổi màu khi gần tới.
 
-use super::{Brief, Pinned};
+use super::{Brief, FrameTools, Pinned};
 use crate::desk::State;
 use crate::prelude::*;
 use blitz_core::fmt;
@@ -12,16 +12,14 @@ const KIND: WidgetKind = WidgetKind::Soon;
 /// Bản vẽ của widget này và của Vạch của ngày không có thanh đầu, nên hai nút chỉ hiện khi chuột hay con trỏ ở trong.
 const TOOLS: &str = "[data-tools]{opacity:0;transition:opacity .15s ease}[data-widget]:is(:hover,:focus-within) [data-tools]{opacity:1}";
 
-/// Nút thu nhỏ và nút tắt ở góc một widget không có thanh đầu. Khối bọc ngoài phải có `data-widget` và `position: relative`.
+/// Mấy nút ở góc một widget không có thanh đầu. Khối bọc ngoài phải có `data-widget` và `position: relative`.
 #[component]
 pub fn Tools(kind: WidgetKind) -> impl IntoView {
-    let head = State::here().head(kind);
     view! {
         <div>
             <style>{TOOLS}</style>
             <div data-tools style="position: absolute; z-index: 3; right: 7px; top: 7px; display: flex; border-radius: 11px; background: var(--paper); box-shadow: 0 0 0 2px var(--line-2)">
-                <IconButton icon="minus" label=t!("Thu nhỏ {}", kind.label()) kind="plain" size=32.0 glyph=16.0 w=3.0 on_press=head.fold />
-                <IconButton icon="x" label=t!("Bỏ ghim {}", kind.label()) kind="plain" size=32.0 glyph=16.0 w=2.6 on_press=head.off />
+                <FrameTools kind=kind size=32.0 />
             </div>
         </div>
     }
@@ -61,12 +59,13 @@ pub fn SoonPin() -> impl IntoView {
         let f = face.get();
         Brief { hue: f.hue, bright: f.hue != "sky", value: f.big, text: f.title, short: f.short, ..Brief::of(KIND) }
     });
-    let grab = s.head(KIND).grab;
+    let head = s.head(KIND);
+    let grab = head.grab;
     view! {
         <Pinned kind=KIND brief=brief shown=shown>
             <section data-widget=KIND.label() data-hue=at!(face.hue) style="position: relative; width: 100%; box-sizing: border-box; overflow: hidden; background: var(--paper); border: 2px solid var(--edge); border-bottom-width: 6px; border-radius: 22px; color: var(--ink); transition: border-color .4s ease">
                 <Tools kind=KIND />
-                <div on:pointerdown=fire!(grab) title=t!("Kéo để dời chỗ") style="padding: 11px 15px 10px; background: var(--face); color: var(--hink); cursor: grab; touch-action: none; transition: background .4s ease">
+                <div on:pointerdown=fire!(grab) title=head.how() style="padding: 11px 15px 10px; background: var(--face); color: var(--hink); cursor: grab; touch-action: none; transition: background .4s ease">
                     <div style="font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 27px; line-height: 34px; white-space: nowrap; font-variant-numeric: tabular-nums">
                         <span>{txt!(face.big)}</span>
                     </div>

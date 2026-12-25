@@ -143,7 +143,7 @@ pub fn JarPin() -> impl IntoView {
     let head = s.head(KIND);
     view! {
         <Pinned kind=KIND brief=brief>
-            <WidgetBox title=title icon="gift" hue="grape" tone=tone float=true on_fold=head.fold on_pin=head.off on_grab=head.grab>
+            <WidgetBox title=title icon="gift" hue="grape" tone=tone float=head.float pinned=head.pinned on_fold=head.fold on_pin=head.off on_grab=head.grab>
                 <Show when=yes!(seen)>
                     <svg role="img" aria-label=at!(say) width="170" height="196" viewBox="0 0 170 196" style="display: block; margin: 4px auto 0; overflow: visible" inner_html=move || art.get() />
                 </Show>

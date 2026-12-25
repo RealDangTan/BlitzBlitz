@@ -54,6 +54,8 @@ pub const FEELS: u8 = 5;
 pub const RESULT_WAIT_SECS: i64 = 60;
 /// Số Result hiện trên Main cùng lúc.
 pub const RESULTS_ON_MAIN: usize = 3;
+/// Số thành tích khoe trên Main cùng lúc.
+pub const WINS_ON_MAIN: usize = 3;
 /// Hỏi lại "Có kết quả gì thêm không?" sau bấy nhiêu ngày.
 pub const ASK_AGAIN_DAYS: i64 = 21;
 /// Số câu app tự hỏi mỗi ngày.
@@ -107,6 +109,9 @@ pub const MEADOW_PITY: i64 = 32;
 /// Số ô đất có sẵn, và giá các ô sau.
 pub const PLOTS_FREE: usize = 2;
 pub const PLOT_PRICES: [i64; 2] = [200, 300];
+/// Sạp hôm nay bày bấy nhiêu món, mỗi món bớt bấy nhiêu phần trăm.
+pub const STALL_SIZE: usize = 3;
+pub const SALE_OFF: i64 = 25;
 
 /// Một cỡ chuyến thám hiểm.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

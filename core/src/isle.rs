@@ -124,7 +124,7 @@ pub fn scene(data: &Data, clock: &Clock) -> Option<Scene> {
         .collect();
     pets.sort_by(|a, b| (a.pet.hatches, &a.pet.id).cmp(&(b.pet.hatches, &b.pet.id)));
     let trip = data.trips.values().filter(|t| t.opened.is_none()).min_by_key(|t| (t.back, &t.id)).cloned();
-    let mut decor: Vec<Decor> = data.decors.values().filter(|d| d.returned.is_none()).cloned().collect();
+    let mut decor: Vec<Decor> = data.decors.values().filter(|d| d.returned.is_none() && good(&d.item).is_some()).cloned().collect();
     decor.sort_by(|a, b| (a.created, &a.id).cmp(&(b.created, &b.id)));
     Some(Scene {
         energy: energy.max(0),

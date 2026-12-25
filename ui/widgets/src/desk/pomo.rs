@@ -22,11 +22,18 @@ pub enum Aim {
     Task(Id),
 }
 
-/// Đồng hồ nào trong cửa sổ này.
+/// Đồng hồ nào trong cửa sổ này. Các widget ở `more/` cũng dùng nó để biết mình đang nằm trong thanh hay ghim ngoài desktop.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Host {
     Bar,
     Pin,
+}
+
+impl Host {
+    /// Component đang dựng nằm ở đâu. Thanh thì tự báo, còn lại đều là ghim ngoài desktop.
+    pub fn here() -> Host {
+        use_context().unwrap_or(Host::Pin)
+    }
 }
 
 /// Bảng mở ra dưới đồng hồ.

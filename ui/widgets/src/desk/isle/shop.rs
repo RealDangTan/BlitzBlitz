@@ -1,12 +1,16 @@
-//! Cửa hàng của đảo: tám món đồ, giá không bao giờ đổi, trả lại lúc nào cũng được.
+//! Cửa hàng của đảo: tám món đồ, giá như ở Shop trong Profile, trả lại lúc nào cũng được.
 
 use super::*;
 use blitz_core::isle::GOODS;
+use blitz_core::shop;
 
 #[component]
 pub(super) fn Shop(v: Visit) -> impl IntoView {
     let wide = v.wide;
     let coins = Memo::new(move |_| v.see(|s| s.coins));
+    let wares = v.app.memo(|d, clock| shop::wares(d, clock, &[]));
+    // Món đang ở sạp hôm nay thì ở đây cũng bớt giá y vậy.
+    let price = move |code: &str| wares.with(|all| all.iter().find(|w| w.good.code == code).map_or(0, |w| w.price));
     let now = move || isle::good(v.good.get()).copied().unwrap_or(GOODS[0]);
     // Món này đã mua mà còn đang cất.
     let kept = Memo::new(move |_| {
@@ -14,7 +18,7 @@ pub(super) fn Shop(v: Visit) -> impl IntoView {
         v.see(|s| s.decor.iter().find(|d| d.item == code && d.at.is_none()).map(|d| d.id.clone()))
     });
     let owned = calc(move || kept.with(Option::is_some));
-    let lack = calc(move || now().price - coins.get());
+    let lack = calc(move || price(now().code) - coins.get());
     let can = calc(move || owned.get() || lack.get() <= 0);
     let art = calc(move || v.good.get().to_owned());
     let title = calc(move || t!(now().name));
@@ -34,7 +38,7 @@ pub(super) fn Shop(v: Visit) -> impl IntoView {
     };
     let cell = move |g: &isle::Good| {
         let code = g.code;
-        view! { <ShopItem title=t!(g.name) art=code price=g.price on=calc(move || v.good.get() == code) on_press=move |_| v.good.set(code) /> }
+        view! { <ShopItem title=t!(g.name) art=code price=calc(move || price(code)) on=calc(move || v.good.get() == code) on_press=move |_| v.good.set(code) /> }
     };
     let row = move |goods: &[isle::Good]| {
         view! {

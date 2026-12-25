@@ -167,8 +167,7 @@ impl State {
     /// ". Lên Level 9. Lần tới: Ngày mai". Trống khi không có gì để nói thêm.
     pub(super) fn done_more(self, r: &Reply) -> String {
         let next = r.next.map(|d| t!(". Lần tới: {}", fmt::day(d, self.app.now().today()))).unwrap_or_default();
-        let level = r.level_up.map(|n| t!(". Lên Level {n}", n)).unwrap_or_default();
-        level + &next
+        r.news() + &next
     }
 
     pub fn add(self, text: RwSignal<String>, e: ev::KeyboardEvent) {

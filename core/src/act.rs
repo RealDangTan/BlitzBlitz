@@ -233,7 +233,10 @@ pub enum Action {
     /// Viết và xếp các khối, nối sở thích với Habit, chọn Result để hiện.
     Main(MainEdit),
 
-    // ---- Đảo nhỏ
+    /// Tìm ra một thành tích bí mật, chọn thành tích để khoe.
+    Win(Winning),
+
+    // ---- Đảo nhỏ và Shop
     Isle(Play),
 
     // ---- Chung
@@ -243,6 +246,15 @@ pub enum Action {
     /// Việc dọn dẹp khi mở app và khi sang ngày mới.
     Roll,
     Many(Vec<Action>),
+}
+
+impl Reply {
+    /// Tin vui để nối sau câu báo: ". Lên Level 9. Thành tích mới: Mười giờ". Trống khi không có gì.
+    pub fn news(&self) -> String {
+        let level = self.level_up.map(|n| t!(". Lên Level {n}", n)).unwrap_or_default();
+        let wins = self.wins.join(", ");
+        if wins.is_empty() { level } else { level + &t!(". Thành tích mới: {wins}", wins) }
+    }
 }
 
 /// Điều giao diện cần biết sau một Action.
@@ -259,6 +271,8 @@ pub struct Reply {
     pub gains: Vec<(i64, String)>,
     /// Vừa lên Level này.
     pub level_up: Option<i64>,
+    /// Tên những thành tích vừa đạt.
+    pub wins: Vec<String>,
     /// Lượt kế tiếp của Repeating task vừa xong.
     pub next: Option<Day>,
     /// Việc này vừa bị dời lần thứ ba và app được phép hỏi.
@@ -273,6 +287,8 @@ pub enum Refused {
     NoName,
     #[error("{}", t!("Main đã đủ {RESULTS_ON_MAIN} kết quả. Gỡ bớt một cái rồi bật lại nhé", RESULTS_ON_MAIN))]
     MainFull,
+    #[error("{}", t!("Kệ đã đủ {WINS_ON_MAIN} cái. Chọn một cái để thay nhé", WINS_ON_MAIN))]
+    ShelfFull,
     #[error("{}", t!("Không tìm thấy, có thể nó vừa bị xóa ở máy khác"))]
     Missing,
     #[error("{}", t!("Hôm đó đã có đủ {PICKS_A_DAY} việc trọng tâm", PICKS_A_DAY))]
@@ -296,11 +312,13 @@ pub fn run(ledger: &mut Ledger, ctx: &mut Ctx, action: Action) -> Result<(Commit
     let now = ctx.clock.now;
     let before = progress::level(ledger.data()).level;
     let mut out = Run { ledger, ctx, batch: batch.clone(), commit: Commit::default(), reply: Reply::default(), dones: vec![] };
+    let rolling = action == Action::Roll;
     if let Err(no) = out.act(action) {
         let changes = std::mem::take(&mut out.commit.changes);
         out.ledger.undo(now, batch, &changes);
         return Err(no);
     }
+    out.notice(rolling);
     let Run { commit, mut reply, dones, ledger, .. } = out;
     for id in dones {
         reply.gains.extend(progress::gain_of(ledger.data(), &id).into_iter().map(|(xp, why)| (xp, why.label())));
@@ -616,6 +634,7 @@ impl Run<'_> {
                 self.act(Action::KeepSamples)
             }
             Action::Main(what) => self.main_edit(what),
+            Action::Win(what) => self.winning(what),
             Action::Isle(play) => self.play(play),
             Action::Save(records) => {
                 let now = self.now();
@@ -1640,11 +1659,13 @@ mod main_edit;
 mod piling;
 mod play;
 mod saving;
+mod winning;
 pub use jot::Jot;
 pub use main_edit::{MainEdit, Tile};
 pub use piling::Piling;
 pub use play::Play;
 pub use saving::Saving;
+pub use winning::Winning;
 
 #[cfg(test)]
 mod tests;

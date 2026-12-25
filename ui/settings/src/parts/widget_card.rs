@@ -24,11 +24,16 @@ pub fn WidgetCard(
     /// Có gì để tùy chỉnh không. Không thì bỏ nút, để không mở ra một bảng trống.
     #[prop(into, default = true.into())]
     can_tune: Signal<bool>,
+    /// Còn đang bán trong Shop: thay công tắc bằng nút sang Shop.
+    #[prop(into, optional)]
+    for_sale: Signal<bool>,
+    #[prop(into, optional)] on_shop: On,
     #[prop(into, optional)] phone: Signal<bool>,
 ) -> impl IntoView {
     let desk = calc(move || !phone.get());
     let live = on;
-    let off = calc(move || !on.get());
+    let off = calc(move || !on.get() && !for_sale.get());
+    let has_switch = calc(move || !for_sale.get());
     let seen = calc(move || if on.get() { 1.0 } else { 0.45 });
     let tune = calc(move || t!("Tùy chỉnh {}", title.get()));
     view! {
@@ -79,7 +84,9 @@ pub fn WidgetCard(
                             <h4 style="margin: 0; flex: 1; min-width: 0; font-size: 19px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
                                 <span>{txt!(title)}</span>
                             </h4>
-                            <Switch on=on what=title on_press=on_toggle />
+                            <Show when=yes!(has_switch)>
+                                <Switch on=on what=title on_press=on_toggle />
+                            </Show>
                         </div>
                         <p style="margin: 0; padding-right: 4px; font: 700 14px/1.4 Nunito, sans-serif; color: var(--ink-mid); text-wrap: pretty">
                             <span>{txt!(text)}</span>
@@ -94,6 +101,9 @@ pub fn WidgetCard(
                                 <Show when=yes!(can_tune)>
                                     <IconButton icon="sliders-horizontal" label=tune kind="plain" size=40.0 glyph=21.0 w=2.6 on_press=on_tune />
                                 </Show>
+                            </Show>
+                            <Show when=yes!(for_sale)>
+                                <Button label=t!("Xem trong Shop") icon="store" kind="soft" on_press=on_shop />
                             </Show>
                             <Show when=yes!(off)>
                                 <span style="font: 700 14px/1.3 Nunito, sans-serif; color: var(--ink-3)">

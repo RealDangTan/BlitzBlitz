@@ -130,9 +130,9 @@ pub fn Corner() -> impl IntoView {
                     on_media=tile(What::NewMedia, "Media", "coral", "image")
                     on_task=tile(What::NewTask, "Task", "mint", "square-check")
                     on_note=tile(What::NewNote, t!("Ghi chú"), "grape", "sticky-note")
-                    on_media_tap=tap(|s| s.add_media(Drop::First))
+                    on_media_tap=tap(|s| s.add_media(Drop::Home))
                     on_task_tap=tap(|s| s.focus_bar())
-                    on_note_tap=tap(|s| s.new_note(Drop::First)) />
+                    on_note_tap=tap(|s| s.new_note(Drop::Home)) />
             </div>
         </Show>
     }

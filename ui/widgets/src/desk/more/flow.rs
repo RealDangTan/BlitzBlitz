@@ -1,8 +1,8 @@
 //! D7. Đếm xuôi: làm tới lúc nào muốn nghỉ thì nghỉ, làm càng lâu nghỉ càng dài. Cùng một lượt với đồng hồ Pomodoro.
 
 use super::super::state::State;
-use super::now::{FrameTools, doing};
-use super::{Brief, Pinned};
+use super::now::doing;
+use super::{Brief, FrameTools, Pinned};
 use crate::prelude::*;
 use blitz_core::PomoKind;
 use blitz_core::act::flow_rest;
@@ -80,7 +80,7 @@ pub fn FlowPin() -> impl IntoView {
     view! {
         <Pinned kind=KIND brief=brief>
             <Show when=yes!(boxed)>
-                <WidgetBox title=KIND.label() icon="timer" hue="mint" float=true on_fold=head.fold on_pin=head.off on_grab=head.grab>
+                <WidgetBox title=KIND.label() icon="timer" hue="mint" float=head.float pinned=head.pinned on_fold=head.fold on_pin=head.off on_grab=head.grab>
                     <Show when=yes!(counts)>
                         <div style="display: flex; align-items: baseline; gap: 8px">
                             <span style="font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 46px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums">
@@ -100,7 +100,7 @@ pub fn FlowPin() -> impl IntoView {
                         <div style="margin-top: 7px; font: 800 14px/20px Nunito, sans-serif; color: var(--ink-3)">
                             <span>{t!("Mỗi ô là 10 phút, không giới hạn")}</span>
                         </div>
-                        <div style="margin-top: 11px; display: flex; gap: 8px">
+                        <div style="margin-top: 11px; display: flex; flex-wrap: wrap; gap: 8px">
                             <Button label=t!("Nghỉ tay") kind="color" icon="coffee" hue="mint" on_press=move |_: ev::MouseEvent| asking.set(true) />
                             <Button label=pause_label kind="soft" icon=pause_icon on_press=move |_: ev::MouseEvent| s.play() />
                         </div>

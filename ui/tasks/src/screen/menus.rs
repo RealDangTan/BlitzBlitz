@@ -87,12 +87,18 @@ impl State {
         self.menu_at(Anchor::button(&e, false), t!("Tùy chọn section"), 250.0, items);
     }
 
-    /// Nút cộng ở đầu một Section.
-    pub fn write_in_section(self, id: &str) {
+    /// Nhóm có nút cộng ở đầu: mọi Section, và nhóm "Chưa có section".
+    pub fn can_write_in(self, id: &str) -> bool {
+        matches!(self.lane_at(id), Some(Key::Section(_) | Key::Loose(_)))
+    }
+
+    /// Nút cộng ở đầu một nhóm.
+    pub fn write_in_lane(self, id: &str) {
+        let Some(key) = self.lane_at(id) else { return };
         self.folded.update(|f| {
             f.remove(id);
         });
-        self.write_in(Key::Section(id.to_owned()));
+        self.write_in(key);
         let css = format!("[data-sec=\"{id}\"] input");
         let see = move || self.show(self.find_in_board(&css));
         if self.touch {

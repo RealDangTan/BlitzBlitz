@@ -1,4 +1,4 @@
-//! Ba mươi widget D1 tới D30 trên bản vẽ. Mỗi file một widget, ai cần sửa cái nào thì mở đúng file đó.
+//! Ba mươi widget D1 tới D30 trên bản vẽ, thêm Tuần này và Bốc một việc bán trong Shop. Mỗi file một widget, ai cần sửa cái nào thì mở đúng file đó.
 //!
 //! Sáu điều chung cho mọi widget ở đây, theo `reports/Widget desktop giúp tập trung.md`:
 //!
@@ -10,6 +10,10 @@
 //! 6. Đọc được trên nền sáng lẫn nền tối.
 //!
 //! Widget đang tắt thì không được dựng, nên phần tính toán của nó không tốn gì.
+//!
+//! Hầu hết nằm được cả trong thanh lẫn ngoài desktop ([`WidgetKind::places`]), và bật cả hai chỗ thì được dựng hai lần.
+//! Vẫn là một component: [`Host::here`] cho nó biết đang ở đâu, [`State::head`] và [`Pinned`] lo phần khác nhau. Trong thanh
+//! thì rộng 314 px. Thứ gì dùng chung cả cửa sổ, như tên hẹn giờ, thì hai bản phải tách nhau ra.
 
 mod air;
 mod board;
@@ -17,6 +21,7 @@ mod breather;
 mod close;
 mod day;
 mod days;
+mod dice;
 mod done;
 mod flow;
 mod free;
@@ -39,13 +44,17 @@ mod shelf;
 mod soon;
 mod strip;
 mod three;
+mod week;
 mod weeks;
 mod year;
 
-use super::pins::{Holder, Tag};
+use super::bar::peek;
+use super::pins::{Holder, Tag, is_pinned};
+use super::pomo::Host;
 use super::state::{State, Thing, hosts};
 use crate::prelude::*;
 use blitz_core::wire::{WidgetGroup, WidgetKind};
+use leptos::context::Provider;
 
 /// Điều duy nhất cần biết khi widget đang nhỏ: chữ trên thẻ con, và trên cái tai ở mép màn hình.
 #[derive(Clone, Default, PartialEq)]
@@ -80,22 +89,74 @@ impl Brief {
     }
 }
 
-/// Ba việc ở đầu khung của mọi widget: thu nhỏ, tắt, và cầm để kéo.
+/// Các nút ở đầu khung của mọi widget, và chỗ cầm để kéo.
 #[derive(Clone, Copy)]
 pub struct Head {
+    /// Đang ghim ngoài desktop, chứ không phải nằm trong thanh.
+    pub float: bool,
+    /// Bản trong thanh: widget này cũng đang ghim ngoài desktop.
+    pub pinned: Signal<bool>,
+    /// Trong thanh thì không có nút này.
     pub fold: On,
+    /// Ngoài desktop là nút x, trong thanh là nút ghim.
     pub off: On,
     pub grab: On<ev::PointerEvent>,
 }
 
+impl Head {
+    /// Lời mách khi rê chuột vào chỗ cầm.
+    pub fn how(self) -> &'static str {
+        if self.float { t!("Kéo để dời chỗ") } else { t!("Kéo ra desktop để ghim") }
+    }
+
+    /// Tên hẹn giờ của bản này. Hai bản trong một cửa sổ mà trùng tên thì hẹn của bản này xóa mất hẹn của bản kia.
+    pub fn timer(self, pin: &'static str, bar: &'static str) -> &'static str {
+        if self.float { pin } else { bar }
+    }
+}
+
 impl State {
     pub fn head(self, kind: WidgetKind) -> Head {
+        let float = Host::here() == Host::Pin;
         Head {
-            fold: On::from(move |_: ev::MouseEvent| self.fold(kind, true)),
-            off: On::from(move |_: ev::MouseEvent| self.unpin(kind)),
-            grab: On::from(move |e: ev::PointerEvent| self.lift(Thing::Widget(kind), false, e)),
+            float,
+            pinned: if float { Signal::stored(false) } else { is_pinned(self, kind) },
+            fold: if float { On::from(move |_: ev::MouseEvent| self.fold(kind, true)) } else { On::default() },
+            off: On::from(move |_: ev::MouseEvent| if float { self.unpin(kind) } else { self.toggle_pin(kind) }),
+            grab: On::from(move |e: ev::PointerEvent| self.lift(Thing::Widget(kind), !float, e)),
         }
     }
+}
+
+/// Các nút của một khung không có đầu đề: thu nhỏ và tắt. Trong thanh thì chỉ còn nút ghim.
+#[component]
+pub fn FrameTools(kind: WidgetKind, #[prop(default = 30.0)] size: f64) -> impl IntoView {
+    let head = State::here().head(kind);
+    view! {
+        <div style="flex: none; display: flex">
+            <Show when=move || head.float>
+                <IconButton icon="minus" label=t!("Thu nhỏ {}", kind.label()) kind="plain" size=size glyph=glyph(size) w=3.0 on_press=head.fold />
+            </Show>
+            <PinTool kind=kind size=size />
+        </div>
+    }
+}
+
+/// Nút x của widget ghim ngoài desktop, hay nút ghim của widget nằm trong thanh.
+#[component]
+pub fn PinTool(kind: WidgetKind, #[prop(default = 30.0)] size: f64) -> impl IntoView {
+    let Head { float, pinned, off, .. } = State::here().head(kind);
+    let icon = if float { "x" } else { "pin" };
+    let look = calc(move || if pinned.get() { "box" } else { "plain" });
+    let label = calc(move || match float || pinned.get() {
+        true => t!("Bỏ ghim {}", kind.label()),
+        false => t!("Ghim {} ra desktop", kind.label()),
+    });
+    view! { <IconButton icon=icon label=label kind=look on=pinned size=size glyph=glyph(size) w=2.4 on_press=off /> }
+}
+
+fn glyph(size: f64) -> f64 {
+    (size / 2.0).max(16.0)
 }
 
 /// Vừa bấm Enter xong một chữ. Đang gõ dở một chữ có dấu thì Enter là của bộ gõ.
@@ -103,7 +164,8 @@ pub fn is_enter(e: &ev::KeyboardEvent) -> bool {
     e.key() == "Enter" && !e.is_composing()
 }
 
-/// Khung của một widget: đứng đâu, đang được kéo, nép vào mép hay thu nhỏ. `children` là hình lúc mở ra.
+/// Khung của một widget: đứng đâu, đang được kéo, nép vào mép hay thu nhỏ. `children` là hình lúc mở ra. Trong thanh thì
+/// chỉ có hình đó.
 #[component]
 pub fn Pinned(
     kind: WidgetKind,
@@ -114,6 +176,21 @@ pub fn Pinned(
     children: ChildrenFn,
 ) -> impl IntoView {
     let s = State::here();
+    let children = StoredValue::new(children);
+    if Host::here() == Host::Bar {
+        // Ô gõ vừa hiện ra có thể nằm khuất dưới đáy thanh.
+        let typing = move |e: ev::FocusEvent| {
+            if event_target::<web_sys::Element>(&e).tag_name() == "INPUT" {
+                in_view(s, kind);
+            }
+        };
+        return view! {
+            <Show when=yes!(shown)>
+                <div data-in-bar=kind.as_str() on:focusin=typing>{children.with_value(|c| c())}</div>
+            </Show>
+        }
+        .into_any();
+    }
     let seat = Memo::new(move |_| if shown.get() { s.pin(kind, 1) } else { None });
     let here = calc(move || seat.with(Option::is_some));
     let small = Memo::new(move |_| s.widget(kind).fold);
@@ -123,7 +200,6 @@ pub fn Pinned(
         Tag { icon: b.icon, hue: b.hue, say: b.say(kind), text: b.short, ring: b.ring }
     });
     let tone = calc(move || if brief.with(|b| b.bright) { "color" } else { "white" });
-    let children = StoredValue::new(children);
     // Hiện hay ẩn theo tình huống thì vùng nhận chuột phải đo lại.
     Effect::new(move |_| {
         here.track();
@@ -143,25 +219,62 @@ pub fn Pinned(
             </Holder>
         </Show>
     }
+    .into_any()
 }
 
-/// Mọi widget của nhóm này đang bật.
+/// Cuộn thanh cho thấy trọn widget này, sau khi nó vừa dài ra.
+fn in_view(s: State, kind: WidgetKind) {
+    s.later("peek", 40, move || peek(s, &format!("[data-in-bar=\"{}\"]", kind.as_str())));
+}
+
+/// Mọi widget của nhóm này đang ghim ngoài desktop, hay đang được kéo từ thanh ra.
 #[component]
 pub fn More() -> impl IntoView {
     let s = State::here();
+    air::speaker(s);
+    let carried = Memo::new(move |_| {
+        s.carry.with(|c| match c.as_ref().map(|c| &c.thing) {
+            Some(Thing::Widget(kind)) => Some(*kind),
+            _ => None,
+        })
+    });
     let list = Memo::new(move |_| {
         // Thứ tự chọn chỗ hiện thì mỗi máy chỉ có một cái, ở lớp trên cùng của màn hình chính.
         let first = s.stage.with(|stage| stage.primary && !stage.low);
         // Nhắc to phủ lên màn hình Zét đang đứng, cùng chỗ với thẻ nhắc.
         let zet = hosts(s.app, s.stage);
         let here = |kind: WidgetKind| if kind == WidgetKind::Loud { zet } else { first || !kind.is_fixed() };
-        let on = |kind: &WidgetKind| s.widget(*kind).on && kind.group() != WidgetGroup::Main && here(*kind);
+        let on = |kind: &WidgetKind| {
+            let w = s.widget(*kind);
+            let out = w.desk || kind.is_fixed() || carried.get() == Some(*kind);
+            w.on && out && kind.group() != WidgetGroup::Main && here(*kind)
+        };
         WidgetKind::ALL.into_iter().filter(on).collect::<Vec<_>>()
     });
     view! {
         <Each list=list key=|_, kind| *kind let:kind>
             {mount(kind.get_untracked())}
         </Each>
+    }
+}
+
+/// Mọi widget của nhóm này đang nằm trong thanh.
+#[component]
+pub fn MoreInBar() -> impl IntoView {
+    let s = State::here();
+    let list = Memo::new(move |_| {
+        let on = |kind: &WidgetKind| {
+            let w = s.widget(*kind);
+            w.on && w.bar && kind.places().0 && kind.group() != WidgetGroup::Main
+        };
+        WidgetKind::ALL.into_iter().filter(on).collect::<Vec<_>>()
+    });
+    view! {
+        <Provider value=Host::Bar>
+            <Each list=list key=|_, kind| *kind let:kind>
+                {mount(kind.get_untracked())}
+            </Each>
+        </Provider>
     }
 }
 
@@ -172,10 +285,12 @@ fn mount(kind: WidgetKind) -> AnyView {
         WidgetKind::Pile => view! { <pile::PilePin /> }.into_any(),
         WidgetKind::Three => view! { <three::ThreePin /> }.into_any(),
         WidgetKind::Free => view! { <free::FreePin /> }.into_any(),
+        WidgetKind::Dice => view! { <dice::DicePin /> }.into_any(),
         WidgetKind::Line => view! { <line::TimeLine /> }.into_any(),
         WidgetKind::Flow => view! { <flow::FlowPin /> }.into_any(),
         WidgetKind::Day => view! { <day::DayPin /> }.into_any(),
         WidgetKind::Soon => view! { <soon::SoonPin /> }.into_any(),
+        WidgetKind::Week => view! { <week::WeekPin /> }.into_any(),
         WidgetKind::Days => view! { <days::DaysPin /> }.into_any(),
         WidgetKind::Pace => view! { <pace::PacePin /> }.into_any(),
         WidgetKind::Loud => view! { <loud::LoudCall /> }.into_any(),

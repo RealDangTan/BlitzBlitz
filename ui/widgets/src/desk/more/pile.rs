@@ -2,8 +2,8 @@
 
 use super::super::pomo::Aim;
 use super::super::state::State;
-use super::now::{FrameTools, doing};
-use super::{Brief, Pinned, is_enter};
+use super::now::doing;
+use super::{Brief, FrameTools, Pinned, is_enter};
 use crate::prelude::*;
 use blitz_core::act::Piling;
 use blitz_core::wire::WidgetKind;
@@ -170,7 +170,7 @@ pub fn PilePin() -> impl IntoView {
                         </div>
                     </div>
                     <Show when=yes!(idle)>
-                        <div style="margin-top: 13px; display: flex; gap: 8px">
+                        <div style="margin-top: 13px; display: flex; flex-wrap: wrap; gap: 8px">
                             <Show when=yes!(cut)>
                                 <Button label=done kind="primary" icon="undo-2" on_press=back />
                                 <Button label=t!("Lại bị ngắt") kind="soft" on_press=ask />
@@ -183,7 +183,7 @@ pub fn PilePin() -> impl IntoView {
                     <Show when=yes!(asking)>
                         <div style="margin-top: 11px; padding-right: 8px">
                             <input node_ref=input aria-label=t!("Việc gì chen vào?") placeholder=t!("Việc gì chen vào? Để trống cũng được") prop:value=txt!(text) on:input=fire!(on_text) on:keydown=keys style="display: block; width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--line-2); border-radius: 13px; background: var(--page); font: 700 15px/1.3 Nunito, sans-serif; color: var(--ink); outline-offset: 2px" />
-                            <div style="margin-top: 10px; display: flex; gap: 6px">
+                            <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px">
                                 <Button label=t!("Gác việc này lại") kind="color" hue="coral" on_press=move |_: ev::MouseEvent| halt() />
                                 <Button label=t!("Thôi" @ "nút") kind="plain" on_press=move |_: ev::MouseEvent| cancel() />
                             </div>

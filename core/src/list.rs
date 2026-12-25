@@ -389,11 +389,7 @@ impl Key {
                 d.folder = data.sections.get(id).and_then(|s| s.folder.clone());
                 d.section = Some(id.clone());
             }
-            Key::Loose(f) => d.folder = f.clone(),
-            Key::Folder(f) => {
-                d.section = data.sections_of(f.as_deref()).first().map(|s| s.id.clone());
-                d.folder = f.clone();
-            }
+            Key::Loose(f) | Key::Folder(f) => d.folder = f.clone(),
             Key::Priority(p) => d.priority = *p,
             Key::Effort(e) => d.effort = Some(*e),
             Key::Tag(t) => d.tags = t.iter().cloned().collect(),

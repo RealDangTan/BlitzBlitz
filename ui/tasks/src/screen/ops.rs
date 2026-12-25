@@ -266,10 +266,10 @@ impl State {
 
     // ---- Thêm việc
 
-    /// Nơi để việc mới: nơi đã chọn, hoặc Section đầu của nơi đang mở. All, Hôm nay thì về Inbox.
+    /// Nơi để việc mới: nơi đã chọn, hoặc thư mục đang mở và chưa vào Section nào. All, Hôm nay thì về Inbox.
     pub fn home(self) -> Seat {
         let (seat, place) = (self.seat.get(), self.place.get());
-        self.app.with(|d| seat.filter(|s| seat_lives(d, s)).unwrap_or_else(|| first_seat(d, place.folder())))
+        self.app.with(|d| seat.filter(|s| seat_lives(d, s))).unwrap_or_else(|| Seat { folder: place.folder().map(Id::from), section: None })
     }
 
     /// Thêm một việc. `then` nhận id của việc mới.
@@ -445,8 +445,7 @@ fn done_text(reply: &Reply, today: Day) -> String {
 pub fn gains_text(reply: &Reply) -> String {
     let gains = reply.gains.iter().map(|(xp, why)| format!("+{xp} XP, {why}")).collect::<Vec<_>>().join(", ");
     let gains = if gains.is_empty() { gains } else { format!(". {gains}") };
-    let level = reply.level_up.map(|n| t!(". Lên Level {n}", n)).unwrap_or_default();
-    gains + &level
+    gains + &reply.news()
 }
 
 /// Mục ở dock đang chứa một việc.
@@ -474,6 +473,7 @@ pub fn seat_lives(d: &Data, seat: &Seat) -> bool {
     folder && section
 }
 
+/// Nơi để một việc đã có khi nó được chuyển sang thư mục khác. Việc mới thì theo [`State::home`].
 pub fn first_seat(d: &Data, folder: Option<&str>) -> Seat {
     Seat { folder: folder.map(str::to_owned), section: d.sections_of(folder).first().map(|s| s.id.clone()) }
 }
