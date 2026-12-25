@@ -1,0 +1,64 @@
+# Mở exe thật trên máy của GitHub rồi tự bấm: nhắc giờ, báo lại, dữ liệu cũ, Shop, thanh widget. Máy người dùng khỏi phải
+# mở app thử. Bấm tay ở tab Actions, hay: gh workflow run thu-app.yml -f run=<số lượt build>
+name: thử app thật
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Số của lượt build có exe cần thử
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  thu:
+    name: ${{ matrix.bai }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - bai: nhac-ky
+            cu: ''
+          - bai: bao-lai
+            cu: ''
+          - bai: cu-moi
+            cu: v0.1.0
+          - bai: shop-thanh
+            cu: v0.2.1
+    steps:
+      - uses: actions/checkout@v4
+      # Giờ Việt Nam, vì lỗi lệch ngày chỉ lộ ra đúng múi giờ.
+      - run: tzutil //s "SE Asia Standard Time" && date
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: moi
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - if: matrix.cu != ''
+        run: gh release download ${{ matrix.cu }} -R ${{ github.repository }} -p BlitzBlitz.exe -D cu
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm install --prefix .tools/pw --no-audit --no-fund
+      - run: |
+          moi=$(find moi -name BlitzBlitz.exe | head -1)
+          node .tools/test-gop/${{ matrix.bai }}.mjs ${{ matrix.cu != '' && 'cu/BlitzBlitz.exe' || '' }} "$moi"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-${{ matrix.bai }}
+          path: |
+            .tools/tmp/**/*.png
+            .tools/test-gop/*.png
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

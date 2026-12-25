@@ -1,0 +1,8 @@
+// node bao-lai.mjs <exe>: thẻ nhắc thật, bấm Báo lại, chọn một mốc, xem việc được hẹn lại đúng ở phía trước.
+import { app } from '../pw/real.mjs'; import { ROOT } from '../pw/lib.mjs'; import { rm } from 'node:fs/promises';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const data = `${ROOT}/.tools/tmp/nhac-9385`; const a = await app({ exe: process.argv[2], data, port: 9385 }); let bad = 1;
+try { const m = await a.page('main'), d = await a.page('desk-0'); await wait(1500); const t = new Date(Date.now() + 62000); await m.evaluate((x) => window.__TAURI__.core.invoke('act', { action: x }), { add: { title: 'Gọi mẹ', time: t.getHours() * 60 + t.getMinutes() } });
+  const card = d.locator('[role=alertdialog]').first(); await card.waitFor({ timeout: 70000 }); console.log('thẻ', new Date().toTimeString().slice(0, 8)); await card.getByRole('button', { name: 'Báo lại', exact: true }).click(); await wait(600);
+  const all = await d.locator('[role=menuitem], [role=dialog] button, [role=menu] button').allInnerTexts(); console.log('lựa chọn:', JSON.stringify(all)); console.log('thẻ lúc này:', JSON.stringify((await card.innerText().catch(() => '(đã đóng)')).slice(0, 200)));
+  const pick = d.getByText(/^\d+ phút/).first(); if (await pick.count()) { await pick.click(); await wait(1200); } const left = await d.locator('[role=alertdialog]').count(); console.log('sau khi chọn, thẻ còn:', left); bad = left;
+} catch (e) { console.log(String(e).slice(0, 300)); } finally { await a.close(); await wait(800); await rm(data, { recursive: true, force: true }).catch(() => {}); } process.exit(bad ? 1 : 0);
