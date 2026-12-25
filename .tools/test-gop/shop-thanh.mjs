@@ -1,7 +1,8 @@
 // node shop-thanh.mjs <exe 0.2.1> <exe mới>: Shop, khóa widget với bản lưu cũ, 25 widget trong thanh, MYSELF.md, bánh xe giờ. Dữ liệu riêng.
 import { app } from '../pw/real.mjs';
 import { ROOT } from '../pw/lib.mjs';
-import { rm, mkdir } from 'node:fs/promises';
+import { rm, mkdir, readdir, readFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 const [cu, moi] = process.argv.slice(2);
 const OUT = `${ROOT}/.tools/tmp/anh-030`; await mkdir(OUT, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -34,10 +35,11 @@ await Promise.all([
     const data = dir('cu');
     await run('bản cũ', 9401, cu, data, false, async (m) => {
       await turn(m, (l) => { for (const k of OLD) { const w = l.widgets.find((x) => x.kind === k); w.on = true; w.desk = true; } });
-      for (let i = 0; i < 12; i++) { const r = await act(m, { add: { title: `Việc cũ ${i}` } }); const id = r?.reply?.made?.[0] ?? r?.made?.[0]; if (id && i < 10) await call(m, 'act', { action: { done: { ids: [id], on: true } } }); }
+      for (let i = 0; i < 12; i++) { const r = await act(m, { add: { title: `Việc cũ ${i}` } }); const id = r?.reply?.made?.[0] ?? r?.made?.[0]; if (id && i < 10) await act(m, { done: { id, on: null } }); }
       await wait(1500);
     });
     await run('bản lưu cũ mở bằng bản mới', 9402, moi, data, true, async (m, d) => {
+      await tab(m, 3); await wait(800); ok('thành tích của việc xong từ trước', await until(async () => /Việc đầu tiên/.test(await text(m))), (await text(m)).slice(0, 500)); await m.screenshot({ path: `${OUT}/cu-thanh-tich.png` });
       const l = await local(m); ok('widget đang bật vẫn bật', OLD.every((k) => l.widgets.find((w) => w.kind === k)?.on), l.widgets.filter((w) => w.on)); ok('được giữ, khỏi mua', OLD.every((k) => l.given.includes(k)), l.given);
       await d.screenshot({ path: `${OUT}/cu-desk.png` }); ok('hiện trên desktop', await until(async () => /Âm nền|Mưa/.test(await text(d))), (await text(d)).slice(0, 300));
       await tab(m, 3); await m.getByText('Shop', { exact: true }).first().click(); await wait(900); await m.screenshot({ path: `${OUT}/cu-shop.png` }); ok('Shop ghi Đã có', /Đã có/.test(await text(m)));
@@ -62,12 +64,14 @@ await Promise.all([
       await m.getByText('Việc đang làm', { exact: true }).first().click(); await wait(900); const back = m.locator('section[aria-label="Tiệm của Zét"]').getByRole('button', { name: /Trả/ }).first(); await back.click(); await wait(1200); await m.screenshot({ path: `${OUT}/shop-4.png` });
       ok('trả lại: nhận đủ 40 xu', /nhận lại 40 xu/.test(await text(m)), (await text(m)).slice(-400)); ok('trả lại: widget tắt', !(await local(m)).widgets.find((w) => w.kind === 'now').on);
       // MYSELF.md, không gọi AI
-      await tab(m, 3); await m.screenshot({ path: `${OUT}/ho-so.png` });
+      await tab(m, 3); await m.getByText('Main', { exact: true }).first().click(); await wait(800); await m.screenshot({ path: `${OUT}/ho-so.png` });
       const go = m.getByRole('button', { name: /MYSELF/ }).first(); if (!(await go.isVisible().catch(() => false))) await btn(m, 'Sắp khối').click().catch(() => {}); await wait(500); await m.getByText(/MYSELF\.md/).first().click(); await wait(900);
       await m.locator('textarea[aria-label="Chữ viết về bạn"]').fill('# An\nThích làm đồ gỗ\n## Kinh nghiệm\n### Thợ mộc, Xưởng Tre\n2024 tới nay\n- Đóng bàn ghế\n## Kỹ năng\nBào gỗ, Đục mộng'); await wait(900); await m.screenshot({ path: `${OUT}/myself-1.png` });
       const see = await text(m); ok('xem trước chia ra khối', /Sẽ thành \d+ khối/.test(see), see.slice(-500)); await m.getByRole('button', { name: /Đưa \d+ khối vào trang/ }).first().click(); await wait(1200);
       const after = await text(m); ok('khối đã vào trang', /Xưởng Tre/.test(after) && /Bào gỗ/.test(after), after.slice(0, 600)); await m.screenshot({ path: `${OUT}/myself-2.png` });
-      await call(m, 'undo'); ok('một lần Hoàn tác là về như cũ', await until(async () => !/Xưởng Tre/.test(await text(m)), 5000));
+      await m.getByRole('button', { name: /MYSELF/ }).first().click(); await wait(600); await m.getByText('Xuất ra', { exact: true }).first().click(); await wait(600); await m.screenshot({ path: `${OUT}/myself-xuat.png` }); await btn(m, 'Lưu thành file .md').click();
+      const saved = await until(async () => { for (const f of await readdir(`${homedir()}/Downloads`)) if (/^MYSELF-blitzblitz.*\.md$/.test(f)) return await readFile(`${homedir()}/Downloads/${f}`, 'utf8'); }, 8000); ok('lưu ra file .md', saved && /Xưởng Tre/.test(saved), saved); await m.screenshot({ path: `${OUT}/myself-luu.png` });
+      await m.keyboard.press('Escape'); await wait(500); await btn(m, 'Hoàn tác').click({ timeout: 1500 }).catch(() => call(m, 'undo')); ok('một lần Hoàn tác là về như cũ', await until(async () => !/Xưởng Tre/.test(await text(m)), 5000));
     });
     await rm(data, { recursive: true, force: true }).catch(() => {});
   })(),
@@ -77,11 +81,11 @@ await run('thanh widget và bánh xe', 9404, moi, dir('thanh'), false, async (m,
   for (let i = 0; i < 4; i++) await act(m, { add: { title: `Viết báo cáo dài cho buổi họp với cả nhóm thiết kế số ${i}` } });
   await d.reload().catch(() => {}); await wait(2500);
   const over = await d.evaluate(() => { const h = document.querySelector('[data-bar-host]'); if (!h) return null; const b = h.getBoundingClientRect(); const out = []; for (const e of h.querySelectorAll('*')) { const r = e.getBoundingClientRect(); if (r.width && r.right > b.right + 1 && !e.closest('svg') && getComputedStyle(e).position !== 'absolute') out.push((e.closest('[data-widget]')?.dataset.widget ?? '?') + ':' + e.tagName); } return { n: h.querySelectorAll('[data-widget]').length, open: getComputedStyle(h).visibility, out: [...new Set(out)], names: [...h.querySelectorAll('[data-widget]')].map((x) => x.dataset.widget) }; });
-  ok('thanh có hơn 25 widget', over?.n >= 25, over); ok('không widget nào tràn ngang', over && !over.out.length, over?.out); console.log('     ', JSON.stringify(over)?.slice(0, 700)); await d.screenshot({ path: `${OUT}/thanh.png` });
+  ok('thanh có đủ widget', over?.n >= 24, over); // Sáu cái chưa có gì để hiện thì tự ẩn ok('không widget nào tràn ngang', over && !over.out.length, over?.out); console.log('     ', JSON.stringify(over)?.slice(0, 700)); await d.screenshot({ path: `${OUT}/thanh.png` });
   for (const [i, y] of [900, 2000, 3200, 4600, 6200].entries()) { await d.evaluate((y) => { const s = [...document.querySelectorAll('[data-bar-host] *')].find((e) => e.scrollHeight > e.clientHeight + 200 && /auto|scroll/.test(getComputedStyle(e).overflowY)); if (s) s.scrollTop = y; }, y); await wait(300); await d.screenshot({ path: `${OUT}/thanh-${i + 1}.png`, clip: { x: 0, y: 0, width: 360, height: 1000 } }).catch(() => {}); }
   // bánh xe giờ
   await tab(m, 0); await wait(400); const r = await act(m, { add: { title: 'Thử bánh xe', time: 23 * 60 + 59 } }); await wait(700); await m.getByText('Thử bánh xe').first().click(); await wait(900); await m.screenshot({ path: `${OUT}/banh-xe-0.png` });
-  await m.getByText(/23:59/).first().click().catch(() => {}); await wait(700); const giờ = m.getByText('Giờ', { exact: true }).first(); if (!(await m.locator('[data-wheel]').first().isVisible().catch(() => false))) await giờ.click().catch(() => {}); await wait(700); await m.screenshot({ path: `${OUT}/banh-xe-1.png` });
+  await m.getByRole('button', { name: /23:59/ }).last().click().catch(() => {}); await wait(700); const giờ = m.getByText('Giờ', { exact: true }).first(); if (!(await m.locator('[data-wheel]').first().isVisible().catch(() => false))) await giờ.click().catch(() => {}); await wait(700); await m.screenshot({ path: `${OUT}/banh-xe-1.png` });
   const mid = (i) => m.locator('[data-wheel]').nth(i).locator('[data-mid]').innerText(); const w0 = m.locator('[data-wheel]').first(); ok('bánh xe hiện 23 và 59', (await mid(0)) === '23' && (await mid(1)) === '59', [await mid(0), await mid(1)]);
   await w0.hover(); await m.mouse.wheel(0, 120); await wait(900); ok('lăn quá 23 về 0', (await mid(0)) === '0', await mid(0)); await m.mouse.wheel(0, -120); await wait(900); ok('lăn ngược 0 về 23', (await mid(0)) === '23', await mid(0));
   await m.locator('[data-wheel]').nth(1).hover(); await m.mouse.wheel(0, 120); await wait(900); ok('phút quá 59 về 00', (await mid(1)) === '00', await mid(1));

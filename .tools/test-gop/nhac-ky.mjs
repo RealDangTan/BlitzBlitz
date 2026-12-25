@@ -7,7 +7,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const two = (n) => String(n).padStart(2, '0');
 const iso = (t) => `${t.getFullYear()}-${two(t.getMonth() + 1)}-${two(t.getDate())}`;
 const day = (n = 0) => { const t = new Date(); t.setDate(t.getDate() + n); return { start: iso(t), end: iso(t) }; };
-const ours = () => day(new Date().getHours() < 4 ? -1 : 0); // "Hôm nay" theo app
+const ours = () => day(); // "Hôm nay" theo app: từ bản 0.3.0 ngày mới bắt đầu lúc 0:00
 const T0 = new Date(Math.ceil((Date.now() + 25000) / 60000) * 60000);
 const at = (n) => new Date(+T0 + n * 60000);
 const min = (n) => at(n).getHours() * 60 + at(n).getMinutes();
@@ -45,7 +45,7 @@ await Promise.all([
     let first = null; while (!first && Date.now() < +at(0) + 12000) { const s = await t.card(); first = ['Chỉ chọn giờ', 'Bấm Hôm nay'].find((x) => s.includes(x)); await wait(300); }
     ok('hẹn chỉ có giờ / bấm Hôm nay: có thẻ', first, `${first} ${hm(new Date())}`);
     await wait(1200); ok('có kêu', (await t.keu()) > 0);
-    if (first) { await t.press('Xong'); const other = first === 'Chỉ chọn giờ' ? 'Bấm Hôm nay' : 'Chỉ chọn giờ'; ok('hai việc cùng giờ: bấm Xong thì tới việc kia', await t.until(0, other, 30000), other); await t.press('Báo lại').then(() => t.d.getByRole('button', { name: '10 phút' }).click({ timeout: 3000 })).catch(() => ok('bấm Báo lại', false)); await wait(1500); ok('Báo lại xong thì thẻ đóng', !(await t.card()).includes(other)); }
+    if (first) { await t.press('Xong'); const other = first === 'Chỉ chọn giờ' ? 'Bấm Hôm nay' : 'Chỉ chọn giờ'; ok('hai việc cùng giờ: bấm Xong thì tới việc kia', await t.until(0, other, 30000), other); await t.press('Báo lại').then(() => t.d.getByText(/^\d+ phút/).first().click({ timeout: 3000 })).catch(() => ok('bấm Báo lại', false)); await wait(1500); ok('Báo lại xong thì thẻ đóng', !(await t.card()).includes(other)); }
     const b = await t.until(1, 'Đổi sang Hôm nay'); ok('việc có giờ đổi sang Hôm nay: có thẻ', b, hm(b)); if (b) await t.press('Xong');
     await t.m.evaluate(() => window.__TAURI__.window.getCurrentWindow().close()).catch(() => {});
     await wait(1500); await t.keu();
