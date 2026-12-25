@@ -124,7 +124,7 @@ fn screen(p: &Props) -> AnyView {
             "Trí óc" => Hue::Sky,
             _ => Hue::Coral,
         };
-        Form { step: FormStep::What, title: text("title"), icon: text("icon"), hue, own: false, group, at: None, goal, daily: 1, cue: CueDraft::None, who: String::new(), least: String::new(), full: String::new(), journal: false }
+        Form { step: FormStep::What, title: text("title"), icon: text("icon"), hue, own: false, group, at: None, goal, weekdays: vec![], daily: 1, cue: CueDraft::None, who: String::new(), least: String::new(), full: String::new(), journal: false }
     }));
     let stored = demo::stored(records);
     bridge::web::seed(clock, stored.clone(), Local::default(), Default::default());

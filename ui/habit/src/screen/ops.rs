@@ -505,6 +505,7 @@ impl State {
                 full: f.full.trim().into(),
                 identity: f.who.trim().into(),
                 weekly_goal: f.goal,
+                weekdays: f.weekdays,
                 daily_goal: f.daily,
                 journal: f.journal,
                 ..Habit::default()
@@ -795,6 +796,7 @@ impl Form {
             group: g.id.clone(),
             at: None,
             goal: None,
+            weekdays: vec![],
             daily: 1,
             cue: CueDraft::None,
             who: String::new(),

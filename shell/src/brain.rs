@@ -9,9 +9,10 @@ use blitz_ai::{Api, Around, Stop, Tool};
 use blitz_core::act::{Action, Draft};
 use blitz_core::wire::{
     AiLogin, AiModel, AiState, AiTool, ApiSet, Door, DoorFor, Event, Link, LinkCall, LinkTool, Local, Oops, Plan, Turn, VoicePack, is_near,
-    origin, tidy_base,
+    Trace, Tracing, origin, tidy_base,
 };
 use blitz_core::{Clock, Data, Id};
+use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -19,12 +20,16 @@ use tauri::ipc::Request;
 
 /// Đợi người dùng đăng nhập trong cửa sổ của công cụ tối đa chừng này.
 const LOGIN_WAIT: Duration = Duration::from_secs(300);
+/// Số lần gọi AI gần nhất còn giữ cho bảng Tracing. Chỉ nằm trong bộ nhớ, tắt app là hết.
+const TRACES: usize = 30;
 
 pub struct Brain {
     dir: PathBuf,
     pack: Pack,
     asking: Mutex<Stop>,
     loading: Mutex<Option<Stop>>,
+    /// Lần mới nhất đứng trước.
+    traces: Mutex<VecDeque<Trace>>,
 }
 
 impl Brain {
@@ -34,6 +39,7 @@ impl Brain {
             pack: Pack::new(places.data.join("voice")),
             asking: Mutex::new(Stop::new()),
             loading: Mutex::default(),
+            traces: Mutex::default(),
         }
     }
 
@@ -67,13 +73,29 @@ fn paid(shell: &Shell, api: &Api, heard: f64) {
     }
 }
 
-/// Đưa AI mà người dùng đã chọn cho `f`.
-fn think<T>(shell: &Shell, local: &Local, f: impl FnOnce(&dyn blitz_ai::Brain) -> T) -> T {
+/// Cất những lần gọi vừa xong cho bảng Tracing.
+fn note(shell: &Shell, job: &str, calls: Vec<Trace>) {
+    let at = crate::home::now().now;
+    let mut all = lock(&shell.brain.traces);
+    for call in calls {
+        all.push_front(Trace { at, job: job.into(), ..call });
+    }
+    all.truncate(TRACES);
+}
+
+/// Đưa AI mà người dùng đã chọn cho `f`. `job` là tên việc được nhờ, cho bảng Tracing.
+fn think<T>(shell: &Shell, local: &Local, job: &str, f: impl FnOnce(&dyn blitz_ai::Brain) -> T) -> T {
     match local.ai.tool() {
-        Some(tool) => f(&Tool::new(tool, &shell.brain.dir)),
+        Some(tool) => {
+            let tool = Tool::new(tool, &shell.brain.dir);
+            let out = f(&tool);
+            note(shell, job, tool.traces());
+            out
+        }
         None => {
             let api = api(&local.api);
             let out = f(&api);
+            note(shell, job, api.traces());
             paid(shell, &api, 0.0);
             out
         }
@@ -143,7 +165,7 @@ pub async fn ai_chat(shell: Me<'_>, turns: Vec<Turn>, board: Option<Id>, calls: 
             blitz_ai::mcp::use_tool(link, vault::get(&secret_of(&link.id, &link.at)).as_deref(), call, &stop)
         };
         let around = Around { board: board.as_deref(), links: &links, agreed: &calls, use_tool: &use_tool };
-        think(&me, &local, |brain| blitz_ai::chat(brain, &turns, &data, &clock, &around, &stop))
+        think(&me, &local, "chat", |brain| blitz_ai::chat(brain, &turns, &data, &clock, &around, &stop))
     })
     .await
 }
@@ -155,7 +177,7 @@ pub async fn ai_draft(shell: Me<'_>, said: String) -> Result<Plan, Oops> {
     let stop = me.brain.ask();
     away(move || {
         let (data, clock, local) = copy(&me);
-        let draft = think(&me, &local, |brain| blitz_ai::draft(brain, &said, &data, &clock, &stop));
+        let draft = think(&me, &local, "draft", |brain| blitz_ai::draft(brain, &said, &data, &clock, &stop));
         Ok(Plan { actions: vec![Action::Add(draft)], ..Plan::default() })
     })
     .await
@@ -164,6 +186,13 @@ pub async fn ai_draft(shell: Me<'_>, said: String) -> Result<Plan, Oops> {
 #[tauri::command]
 pub fn ai_stop(shell: Me<'_>) {
     shell.brain.ask();
+}
+
+/// Những lần gọi AI gần đây và tiền API đã trả, cho bảng Tracing.
+#[tauri::command]
+pub fn ai_traces(shell: Me<'_>) -> Tracing {
+    let calls = lock(&shell.brain.traces).iter().cloned().collect();
+    Tracing { spent: shell.home().spent(), calls }
 }
 
 /// Đọc ngày, giờ, tag trong một câu gõ nhanh, không cần AI.
@@ -236,6 +265,7 @@ pub async fn voice_hear(shell: Me<'_>, request: Request<'_>) -> Result<String, O
         if set.hears {
             let api = api(&set);
             let heard = blitz_ai::voice::hear(&api, &wav, &stop);
+            note(&me, "hear", api.traces());
             paid(&me, &api, heard.as_ref().map_or(0.0, |h| h.1));
             match heard {
                 // Mất mạng hay hết tiền mà máy có gói nghe thì nghe bằng gói đó, để người dùng khỏi phải nói lại.
@@ -248,9 +278,17 @@ pub async fn voice_hear(shell: Me<'_>, request: Request<'_>) -> Result<String, O
         std::fs::create_dir_all(&dir).map_err(odd)?;
         let file = dir.join(format!("{}.wav", crate::home::now().now));
         std::fs::write(&file, wav).map_err(odd)?;
+        let since = Instant::now();
         let text = me.brain.pack.transcribe(&file, &stop);
         // Giọng nói của người dùng không nằm lại trên máy.
         let _ = std::fs::remove_file(&file);
+        let (reply, error) = match &text {
+            Ok(heard) => (heard.clone(), String::new()),
+            Err(why) => (String::new(), why.0.clone()),
+        };
+        let ms = u64::try_from(since.elapsed().as_millis()).unwrap_or(u64::MAX);
+        let here = Trace { tool: t!("Whisper trên máy").into(), model: "ggml-small".into(), ms, dollars: Some(0.0), reply, error, ..Trace::default() };
+        note(&me, "hear", vec![here]);
         text
     })
     .await

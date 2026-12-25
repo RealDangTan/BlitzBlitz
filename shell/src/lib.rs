@@ -7,7 +7,7 @@
 //! - [`peer`]: nối đồng bộ với dữ liệu
 //! - chỉ trên máy tính: [`desk`] (lớp trong suốt trên desktop), [`tray`], [`keys`], [`music`] (app nghe nhạc của máy), [`brain`] (AI và giọng nói), [`door`]
 //!   (cửa MCP cho hệ thống khác gọi vào), [`vault`] (khóa API và mã truy cập)
-//! - chỉ trên điện thoại: [`phone`] (thông báo đặt giờ trước), [`widget`] (widget ở màn hình chính của Android)
+//! - chỉ trên Android: [`phone`] (lời nhắc đặt giờ trước), [`widget`] (widget ở màn hình chính và thẻ nhắc phủ màn hình)
 
 mod commands;
 mod home;
@@ -33,7 +33,7 @@ mod tray;
 #[cfg(desktop)]
 mod vault;
 
-#[cfg(mobile)]
+#[cfg(target_os = "android")]
 mod phone;
 #[cfg(mobile)]
 #[path = "brain_off.rs"]
@@ -129,7 +129,7 @@ impl Shell {
         if let Some(sync) = lock(&self.sync).as_ref() {
             sync.nudge();
         }
-        #[cfg(mobile)]
+        #[cfg(target_os = "android")]
         phone::plan(self);
     }
 
@@ -187,6 +187,11 @@ fn start(app: &AppHandle) -> Result<Arc<Shell>, Box<dyn std::error::Error>> {
     #[cfg(target_os = "android")]
     let mut live = lock(&widget::bridge::LIVE);
     let home = Home::open(&places.data, &places.data.join("backups"))?;
+    // Android hay tắt app, nên những lần "Báo lại" còn đợi phải lấy lại từ dữ liệu.
+    #[cfg(target_os = "android")]
+    let again = home.snoozed_habits();
+    #[cfg(not(target_os = "android"))]
+    let again = Vec::new();
     let shell = Arc::new_cyclic(|me: &std::sync::Weak<Shell>| {
         let me = me.clone();
         let watcher = blitz_files::Watcher::new(move |id| {
@@ -205,7 +210,7 @@ fn start(app: &AppHandle) -> Result<Arc<Shell>, Box<dyn std::error::Error>> {
             watcher: Mutex::new(watcher.ok()),
             imports: Mutex::default(),
             due: Mutex::default(),
-            again: Mutex::default(),
+            again: Mutex::new(again),
             go: Mutex::default(),
             #[cfg(desktop)]
             door: door::Doorway::default(),
@@ -241,8 +246,8 @@ pub fn run() {
             .plugin(tauri_plugin_global_shortcut::Builder::new().build())
             .plugin(tauri_plugin_autostart::Builder::new().arg("--tray").build())
     };
-    #[cfg(mobile)]
-    let builder = builder.plugin(tauri_plugin_notification::init());
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(tauri_plugin_notification::init()).plugin(phone::plugin());
 
     let app = builder
         // Người dùng đã bấm nút micro trong app rồi, trình duyệt khỏi hỏi lại. Windows vẫn có công tắc quyền riêng của nó.
@@ -259,6 +264,9 @@ pub fn run() {
             commands::act,
             commands::undo,
             commands::set_local,
+            commands::chats,
+            commands::chat_keep,
+            commands::chat_forget,
             commands::roots,
             commands::dirs,
             commands::link,
@@ -283,6 +291,7 @@ pub fn run() {
             brain::ai_chat,
             brain::ai_draft,
             brain::ai_stop,
+            brain::ai_traces,
             brain::quick,
             brain::voice_pack,
             brain::voice_get,
@@ -315,6 +324,7 @@ pub fn run() {
             commands::due,
             commands::due_close,
             commands::habit_later,
+            commands::ring_allow,
         ])
         .setup(|app| {
             let shell = start(app.handle())?;
@@ -330,7 +340,7 @@ pub fn run() {
                 door::set(&shell);
             }
             peer::start(&shell);
-            #[cfg(mobile)]
+            #[cfg(target_os = "android")]
             phone::plan(&shell);
             tick::start(shell);
             Ok(())

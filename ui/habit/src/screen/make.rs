@@ -44,7 +44,7 @@ fn Make(#[prop(optional)] box_ref: NodeRef<html::Form>) -> impl IntoView {
         let Some(f) = s.form.get() else { return old.cloned().unwrap_or_default() };
         let sections = s.scene.with(|x| x.groups.iter().map(|g| Choice { id: g.id.clone(), label: named(&g.name), hue: g.hue.as_str(), on: g.id == f.group }).collect());
         let when = all.with(|all| f.cue.phrase(all));
-        let sched = Sched::from_goal(f.goal, f.daily);
+        let sched = Sched::from_goal(f.goal, f.daily).on_days(&f.weekdays);
         FormView { step: f.step, title: f.title, when, who: f.who, icon: f.icon, hue: f.hue.as_str(), sched, sections, least: f.least, full: f.full, journal: f.journal }
     });
     let group = move |id: Id| {
@@ -60,7 +60,7 @@ fn Make(#[prop(optional)] box_ref: NodeRef<html::Form>) -> impl IntoView {
     view! {
         <HabitForm d=view phone=s.phone goal=true box_ref=box_ref name_ref=s.name_in cue=cue
             on_title=On::from(move |t| set(s, |f| f.title = t)) on_who=On::from(move |t| set(s, |f| f.who = t))
-            on_group=On::from(group) on_sched=On::from(move |v: Sched| set(s, |f| (f.goal, f.daily) = (v.goal(), v.daily)))
+            on_group=On::from(group) on_sched=On::from(move |v: Sched| set(s, |f| (f.goal, f.weekdays, f.daily) = (v.goal(), v.weekdays(), v.daily)))
             on_icon=On::from(move |i| set(s, |f| f.icon = i)) on_hue=On::from(move |h| set(s, |f| (f.hue, f.own) = (to_hue(h), true)))
             on_least=On::from(move |t| set(s, |f| f.least = t)) on_full=On::from(move |t| set(s, |f| f.full = t)) on_journal=On::from(move |_| set(s, |f| f.journal = !f.journal))
             on_step=On::from(move |to| s.to_step(to)) on_next=On::from(move |()| s.next_step()) on_cancel=On::from(move |_| s.form.set(None)) />

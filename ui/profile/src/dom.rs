@@ -24,17 +24,6 @@ pub fn focus_input(input: NodeRef<html::Input>) {
     });
 }
 
-pub fn focus_area(area: NodeRef<html::Textarea>) {
-    Effect::new(move |_| {
-        let Some(el) = area.get() else { return };
-        request_animation_frame(move || {
-            focus(&el);
-            let end = el.value().encode_utf16().count() as u32;
-            let _ = el.set_selection_range(end, end);
-        });
-    });
-}
-
 /// Đang gõ dở một chữ có dấu (bộ gõ tiếng Việt), nên Enter và Esc là của bộ gõ.
 pub fn typing(e: &ev::KeyboardEvent) -> bool {
     e.is_composing() || e.key_code() == 229

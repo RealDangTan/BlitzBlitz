@@ -36,9 +36,9 @@ Góp ý lẻ trên app nháp thì sửa code trước, rồi cập nhật bản 
 
 Đợt sửa ngày 24/12/2026 không gửi lên: người dùng bảo không cần cập nhật bản vẽ trên mạng. Vì vậy `.tools/design/` đang mới hơn bản trên mạng, và `art-diff.py` sẽ báo khác ở các file đó.
 
-Ngày 25/12/2026 đã gửi lên phần Profile: Main xếp bằng khối (`Profile-main`, `Profile-khoi`) và Shop (`Profile-shop`) thay cho trang Skill, cả bản điện thoại. `ui/profile` chưa có code phần này.
+Ngày 25/12/2026 đã gửi lên phần Profile: Main xếp bằng khối (`Profile-main`, `Profile-khoi`) và Shop (`Profile-shop`) thay cho trang Skill, cả bản điện thoại.
 
-Sau bảy góp ý cùng ngày, phần này đã vẽ lại, gửi lên và được người dùng duyệt. `ProfileHero`, `HobbyTile`, `ResultCard`, `CvSwitch` trong `ui/profile` còn theo bản vẽ cũ, nên `same.mjs` báo khác cho tới khi dựng xong. Thêm sáu màn (`Profile-bia`, `Profile-sua`, `Profile-myself`, `Profile-thanh-tich`, `Profile-ket-qua`, `Profile-shop-mua`, có cả bản `M-`) và các component `Dialog`, `Banner`, `BannerPick`, `WinMedal`, `WinShelf`, `WinDetail`, `WinsView`, `ResultDetail`, `ResultsView`, `BlockForm`, `MyselfPanel`, `SaleTag`, `ShopCard`, `ShopGot`. `Shop` thôi dùng `ShopItem`; `PetGame` vẫn dùng. Vì `bz.css` trên mạng chưa có đủ biến, các file này được đổi `var(--…)` thành mã màu sáng lúc gửi, nên `art-diff.py` sẽ báo khác dù nội dung giống nhau.
+Sau bảy góp ý cùng ngày, phần này đã vẽ lại, gửi lên và được người dùng duyệt. Cùng ngày `ui/profile` đã có code của Main và trang Kết quả nổi bật (`Block`, `BlockChip`, `BlockForm`, `MeSection`, `Dialog`, `Banner`, `BannerPick`, `ResultDetail`, `ResultsView`, và `ProfileHero`, `HobbyTile`, `ResultCard` viết lại), chưa so bằng `same.mjs`. Phần Thành tích (`Win*`), `MyselfPanel` và Shop thì chưa có code. Thêm sáu màn (`Profile-bia`, `Profile-sua`, `Profile-myself`, `Profile-thanh-tich`, `Profile-ket-qua`, `Profile-shop-mua`, có cả bản `M-`) và các component `Dialog`, `Banner`, `BannerPick`, `WinMedal`, `WinShelf`, `WinDetail`, `WinsView`, `ResultDetail`, `ResultsView`, `BlockForm`, `MyselfPanel`, `SaleTag`, `ShopCard`, `ShopGot`. `Shop` thôi dùng `ShopItem`; `PetGame` vẫn dùng. Vì `bz.css` trên mạng chưa có đủ biến, các file này được đổi `var(--…)` thành mã màu sáng lúc gửi, nên `art-diff.py` sẽ báo khác dù nội dung giống nhau.
 
 Cùng ngày đã gửi lên 30 mẫu widget desktop để chọn (`Dw*`), ba cảnh ghép (`Widget-dang-lam`, `Widget-ban-trong`, `Widget-cuoi-ngay`) và bốn mảnh dùng chung (`WidgetMini`, `DeskCut`, `EdgeBar`, `IsleStrip`). `WidgetBox` có thêm `onFold`. Cùng ngày người dùng bảo code cả 30 mẫu: code nằm trong `widgets/src/desk/more/`, mỗi mẫu một file, bảng tên ở đầu `more/mod.rs`. Ba cảnh ghép thì không có code, chúng chỉ để xem thử.
 
@@ -55,6 +55,8 @@ Cùng ngày, `HabitScreen` và `BoardScreen` đổi theo góp ý về canvas: th
 `SettingsScreen` (trang AI) và `BoardScreen` có thêm phần AI qua API, nghe qua API, MCP và góc của Zét trên Board (25/12/2026), cũng chưa gửi lên mạng. Ba bảng nhập khóa, chọn model và nối hệ thống chỉ có trong code (`settings/src/screen/remote.rs`, `links.rs`), chưa có trên bản vẽ. Chưa chạy `same.mjs`.
 
 Ngày 25/12/2026, `MarkdownDoc` đổi theo góp ý: bấm ảnh là mở `PhotoViewer` (xem to, phóng, kéo), nút "Bỏ ảnh" chuyển vào đó. Chưa gửi lên mạng, chưa chạy `same.mjs`. Trên bản vẽ, `PhotoViewer` chỉ phóng bằng nút và bấm đúp; bánh lăn, kéo và chụm hai ngón chỉ có trong code.
+
+`ZetChat` có thêm nút lịch sử, nút Tracing, nút nói và Zét nhảy trong lúc chờ (25/12/2026), cũng chưa gửi lên mạng, chưa chạy `same.mjs`. Bảng lịch sử, bảng Tracing (`ChatPast`, `ChatTrace`) và hiệu ứng đóng khung chat chỉ có trong code.
 
 Riêng `app/assets/bz.css` là bản sao của `bz.css` trên bản vẽ.
 
@@ -165,13 +167,13 @@ Các bài thử cả app, chạy trong `.tools/pw`:
 | `node go-try.mjs` | Phím tắt mở app từ mọi màn: con trỏ phải vào đúng ô |
 | `node pair-try.mjs <exe>` | Ghép hai app thật qua server chạy trên máy này |
 | `node desk-try.mjs <exe>` | Lớp desktop, phím tắt, khay, nhắc giờ. Bài này dời chuột thật nên chỉ chạy khi không ai dùng máy, và chạy sau `use-try` |
-| `node keys-try.mjs <exe>` | Thẻ nhắc trên app thật mà không đụng chuột phím: Zét nhảy lên và xuống, phím ` chỉ bị giữ khi đang có thẻ. `<exe>` nên là bản chép, đừng chạy thẳng file của app nháp |
+| `node keys-try.mjs <exe>` | Thẻ nhắc trên app thật mà không đụng chuột phím: thẻ ở góc phải dưới, không gọi Zét ra, kéo được, phím ` chỉ bị giữ khi đang có thẻ. `<exe>` nên là bản chép, đừng chạy thẳng file của app nháp |
 
 Bài nào mở exe cũng dùng dữ liệu riêng trong `.tools/tmp`, không đụng dữ liệu thật.
 
 ## Chỗ khác bản vẽ
 
-Tài liệu thắng bản vẽ, nên vài màn cố ý khác: trong Profile, trang Project có thêm dòng "N việc đã xong, N kết quả" và nút "Xong project", Main có thêm ô Level và dòng nhắc việc cũ; màn tạo Habit trên bản vẽ chỉ chọn được một giờ, không giữ Cue sau khi thêm và không tự cuộn tới phần vừa mở, còn bảng chi tiết Habit có thêm phần luật ở `docs/development-note.md`. Khung màn trên bản vẽ có cỡ tối thiểu 1100×700; `app/assets/app.css` bỏ giới hạn đó để cửa sổ nhỏ không bị cắt.
+Tài liệu thắng bản vẽ, nên vài màn cố ý khác: trong Profile, trang Project có thêm dòng "N việc đã xong, N kết quả" và nút "Xong project", Main có thêm ô Level và dòng nhắc việc cũ; màn tạo Habit trên bản vẽ chỉ chọn được một giờ, không giữ Cue sau khi thêm và không tự cuộn tới phần vừa mở, còn bảng chi tiết Habit có thêm phần luật ở `docs/development-note.md`. Khung màn trên bản vẽ có cỡ tối thiểu 1100×700; `app/assets/app.css` bỏ giới hạn đó để cửa sổ nhỏ không bị cắt. Nút "Chọn ngày cụ thể" trong `HabitSchedule` (25/12/2026) mới có trong code, chưa có trên bản vẽ.
 
 ## Cửa sổ hẹp
 

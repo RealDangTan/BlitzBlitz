@@ -930,6 +930,8 @@ Hết tuần mà đủ {m} ngày thì chuỗi thêm 1 tuần.	Reach {m} {m:day|d
 Ngày nào đủ {n} lần mới tính. Hết tuần đủ {m} ngày thì chuỗi thêm 1 tuần.	A day counts once you do it {n} times. Reach {m} {m:day|days} by the end of the week to add 1 week to your streak.
 Chọn thứ	Pick weekdays
 Vài ngày một tuần	A few days a week
+Chọn ngày cụ thể	Pick specific days
+{days}, mỗi ngày {n} lần	{days}, {n} times a day
 Mấy lần một tuần	How many times a week
 Bớt một ngày mỗi tuần	One less day a week
 Bớt một lần mỗi tuần	One less time a week
@@ -1118,11 +1120,8 @@ Tua	Seek
 Tên của bạn	Your name
 Đổi avatar	Change avatar
 Chào Zét	Say hi to Zét
-Sửa tên và giới thiệu	Edit name and intro
-Giới thiệu một dòng	One-line intro
 Mở project {}	Open project {}
 Bấm để sửa	Click to edit
-Sửa kết quả	Edit result
 Đã lưu {name}	Saved {name}
 Đã thêm {name}. File vẫn nằm yên chỗ cũ	Added {name}. Your files stay where they are
 Đã có trong Profile	Already in Profile
@@ -1184,25 +1183,15 @@ Bấm dấu cộng để chép file vào thư mục.	Press the plus button to co
 Kéo file vào đây để chép vào thư mục.	Drag files here to copy them into the folder.
 Chọn thư mục	Choose folder
 Trang của bạn	Your page
-Bấm bút chì để thêm một dòng giới thiệu	Press the pencil to add a one-line intro
-còn {} XP tới Level {}	{} XP to Level {}
 việc đã xong	tasks done
 project	projects
 habit đang giữ	active habits
-Chưa chọn kết quả nào cho CV	No results picked for your CV yet
-{n} kết quả sẽ vào CV	{n} {n:result|results} will go into your CV
-Thu gọn	Show less
-Xem cả {} kết quả	Show all {} results
 Kết quả nổi bật	Highlights
-Làm xong một việc lớn trong Tasks, Zét sẽ hỏi kết quả và cất vào đây.	Finish something big in Tasks, and Zét will ask for the result and keep it here.
 Xong {}	Finished {}
 Chọn một thư mục trên máy, file trong đó hiện ra ở đây.	Choose a folder on this device and its files show up here.
 Thêm project	Add project
 Sở thích	Hobbies
-Sở thích mới	New hobby
-Tên sở thích, rồi Enter	Hobby name, then Enter
 Đã bỏ {name}	Removed {name}
-Bỏ sở thích này	Remove this hobby
 Không đọc được ảnh này. Bạn chọn ảnh khác nhé.	Couldn't read this photo. Try another one.
 Ảnh đại diện	Profile photo
 Đóng bảng avatar	Close avatar picker
@@ -1935,7 +1924,6 @@ Nghỉ bao lâu	How long each break is
 {m} phút	{m} {m:minute|minutes}
 Nơi khác	Elsewhere
 Bấm để mở Inbox, kéo để dời chỗ, chuột phải để chỉnh	Click to open Inbox, drag to move, right-click for options
-Bấm để đóng lời nhắc	Click to close the reminder
 Đã tắt Zét. Bật lại trong Cài đặt, mục Widget	Zét is off. Turn it back on in Settings, under Widgets
 Đi dạo	Go for strolls
 Mở Inbox	Open Inbox
@@ -3859,3 +3847,154 @@ Hệ thống đã bỏ	Removed system
 Đã gửi cho {}	Sent to {}
 Đã vẽ “{name}” lên Board	Drew “{name}” on Board
 Máy chưa nghe được tiếng Việt. Bạn tải gói nghe, hoặc bật nghe qua API trong Cài đặt nhé.	The app can't hear Vietnamese yet. Download the voice pack, or turn on listening through the API in Settings.
+Cho thẻ nhắc phủ màn hình	Let reminder cards cover the screen
+Tới giờ, thẻ nhắc hiện kín màn hình kể cả khi bạn đang dùng app khác. Android cần bạn bật quyền cho BlitzBlitz ở trang sắp mở.	When it's time, the reminder card fills the screen even while you use another app. Android needs you to allow BlitzBlitz on the next page.
+Mở cài đặt	Open settings
+Cấp quyền	Allow
+Thẻ nhắc phủ cả màn hình, kể cả khi máy đang tắt màn hình. Tắt đi thì chỉ còn thông báo thường	The reminder card fills the screen, even when the screen is off. Turn this off to get a normal notification only
+Phủ cả khi đang dùng app khác	Cover other apps too
+Đặt tên trước đã nhé	Give it a name first
+Main đã đủ {RESULTS_ON_MAIN} kết quả. Gỡ bớt một cái rồi bật lại nhé	Main already shows {RESULTS_ON_MAIN} results. Take one off, then try again
+Đồi xanh	Green hills
+Biển	Sea
+Đêm	Night
+Phố	City
+Giấy vẽ	Sketch paper
+Hoa	Flowers
+Mẫu có sẵn	Ready-made covers
+Chọn ảnh bìa từ máy	Choose a cover from this device
+Zét đứng trên ảnh bìa	Show Zét on the cover
+Kéo ảnh trên bìa để chọn phần muốn thấy	Drag the cover photo to choose the part you want to see
+Rộng một cột	One column wide
+Rộng hai cột	Two columns wide
+Rộng cả hàng	Full width
+Sửa {}	Edit {}
+Độ rộng của {}	Width of {}
+Cất {} xuống khay	Put {} in the tray
+Kéo để dời	Drag to move
+Cất	Put away
+Đặt {} lên trang	Put {} on the page
+Mốc thời gian	Timeline
+Việc đã làm, trường đã học	Jobs you've had, schools you went to
+Nhóm thẻ	Groups of tags
+Design: Figma, Icon	Design: Figma, Icons
+Ô nhỏ	Small tiles
+Sở thích, nối được với habit	Hobbies, can be linked to habits
+Hai cột	Two columns
+Tiếng Anh: đọc và viết tốt	English: reads and writes well
+Đoạn chữ	Text
+Vài câu về bạn	A few lines about you
+Tên khối	Block name
+Một câu về bạn	One line about you
+Thêm mốc	Add an entry
+Thêm ô	Add a tile
+Thêm nhóm	Add a group
+Thêm dòng	Add a line
+Bấm vào nhãn có ngọn lửa để đổi habit được nối.	Press the flame label to change the linked habit.
+Chữ nằm giữa hai cặp dấu ** thì in đậm.	Text between two pairs of ** is bold.
+Khối này sẽ chứa gì?	What goes in this block?
+Ví dụ: Giải thưởng	For example: Awards
+Xóa khối	Delete block
+Mốc mới	New entry
+Xóa mốc này	Delete this entry
+Vị trí	Role
+Vị trí, ví dụ Product Designer	Role, for example Product Designer
+Nơi làm	Where
+Từ khi nào	When
+6/2026 tới nay	6/2026 to now
+Đã làm được gì, mỗi dòng một ý	What you got done, one point per line
+Email, Web, Nơi ở	Email, Web, Location
+Tên nhóm	Group name
+Các thẻ, cách nhau bằng dấu phẩy	Tags, separated by commas
+Liên hệ	Contact
+Nối habit	Link a habit
+Xóa {n}	Delete {n}
+Tạo habit	New habit
+Mở habit {habit}, tháng này {n} ngày	Open habit {habit}, {n} {n:day|days} this month
+Tạo habit cho {}	New habit for {}
+Số ngày đã làm trong tháng này, lấy từ Habit.	Days done this month, from Habit.
+Sửa phần đầu trang	Edit the page header
+Sắp khối	Arrange blocks
+Đổi ảnh bìa	Change cover
+Xong một việc từ nửa ngày trở lên, hoặc khép một project, mình sẽ hỏi bạn một câu rồi cất vào đây.	When you finish something that took half a day or more, or close a project, I'll ask you one question and keep the answer here.
+Kết quả đang xem	Open result
+Chưa viết câu nào	Nothing written yet
+Xem kết quả: {}	Open result: {}
+Trên Main	On Main
+Trong CV	In CV
+Mấy bước chính	The main steps
+Vướng ở đâu, gỡ thế nào	What got in the way, how you solved it
+Để trống nếu làm một mình	Leave blank if you did it alone
+Bạn đã làm được gì	What you achieved
+Bạn đã làm được gì? Một câu thôi.	What did you achieve? Just one sentence.
+Chuyện phía sau	The story behind it
+Hiện trên Main	Show on Main
+Main có chỗ cho {RESULTS_ON_MAIN} kết quả	Main has room for {RESULTS_ON_MAIN} results
+Để dành câu này cho lúc viết CV	Keep this sentence for your CV
+Xóa kết quả này	Delete this result
+Đã cất {title}	{title} put away
+Khối đang cất	Blocks put away
+Kéo khối nào chưa cần xuống đây.	Drag blocks you don't need yet down here.
+Ảnh bìa	Cover
+Chưa lưu những gì vừa viết	What you just wrote isn't saved
+Viết tiếp	Keep writing
+Đã sửa phần đầu trang	Page header updated
+Đã thêm khối {title}	Block {title} added
+Đã lưu {title}	{title} saved
+Đã xóa khối {}	Block {} deleted
+Thêm khối	Add a block
+Kinh nghiệm	Experience
+Kỹ năng	Skills
+Học vấn	Education
+Đã xếp lại như lúc đầu	Blocks are back to the original layout
+Kéo khối để dời, bấm vạch để đổi độ rộng. Mỗi núm trên đầu là một cột.	Drag a block to move it, press the bars to change its width. Each stud on top is one column.
+Kể về bạn ở đây	Tell your story here
+Chọn một khối rồi viết vài dòng. Sau này thêm, sửa hay xếp lại lúc nào cũng được.	Pick a block and write a few lines. You can add, edit or rearrange anytime.
+Xem tất cả	See all
+Mở Habit	Open Habit
+Kéo tay nắm để đổi thứ tự.	Drag the handle to change the order.
+Còn {} XP tới Level {}	{} XP to Level {}
+Việc lớn làm xong thì kể lại bằng một câu. Bấm vào để xem cả câu chuyện.	Your big wins, one sentence each. Press one to read the whole story.
+Xong một việc lớn, Zét hỏi bạn một câu rồi cất vào đây, để dành cho CV và những lần phải kể về mình.	When you finish something big, Zét asks you one question and keeps the answer here, ready for your CV and for whenever you have to talk about yourself.
+Tạo habit {name}	New habit {name}
+Nối với habit có sẵn	Link to an existing habit
+Chọn habit	Choose a habit
+Đã nối {name} với habit {habit}	{name} linked to habit {habit}
+Đã tạo habit {name}	Habit {name} created
+Viết một câu trước đã nhé	Write a sentence first
+Đã xóa kết quả	Result deleted
+Tất cả, {}	All, {}
+Trên Main, {}	On Main, {}
+Trong CV, {}	In CV, {}
+Về Main	Back to Main
+Mỗi kết quả là một câu về việc bạn làm được, để dành cho CV và những lần phải kể về mình.	Each result is one sentence about something you achieved, ready for your CV and for whenever you have to talk about yourself.
+Khối trên Main	Block on Main
+Whisper trên máy	Whisper on this computer
+Cuộc trò chuyện mới	New chat
+Chưa có cuộc nào. Nói chuyện với Zét rồi quay lại đây nhé.	No chats yet. Talk to Zét, then come back here.
+Xóa cuộc trò chuyện	Delete chat
+Chưa có lần gọi nào từ lúc mở app.	No calls since the app opened.
+Lời nhắc đã gửi	Prompt sent
+AI trả về	AI reply
+Nói thay vì gõ	Talk instead of typing
+Thôi nghe	Stop listening
+Đang nghe…	Listening…
+Lịch sử	History
+Lịch sử trò chuyện	Chat history
+Đợi mình nghe xong câu này đã nhé.	Let me finish hearing this first.
+Chưa làm	Not done
+Mình không đọc được cuộc trò chuyện này.	I can't read this chat.
+Đã xóa cuộc trò chuyện	Chat deleted
+Đang dùng Codex, gói ChatGPT	Using Codex on your ChatGPT plan
+Đang dùng Claude Code, gói Claude	Using Claude Code on your Claude plan
+Đang dùng API {}, model {}	Using the {} API, model {}
+Tiền API tháng này: {money}	API spend this month: {money}
+Tách việc	Task draft
+Nghe giọng nói	Speech to text
+model mặc định	default model
+mất {} giây	took {} s
+vào {n} token	{n} tokens in
+{n} token vào lấy từ đệm	{n} input tokens from cache
+ra {n} token	{n} tokens out
+{} giây tiếng	{} s of audio
+giá quy đổi {money}, gói tháng không bị trừ	{money} list price, not charged on your plan

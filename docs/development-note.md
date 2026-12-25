@@ -120,7 +120,7 @@ Dành cho thread Khung và backend. Thiếu những thứ này thì sau không d
 
 **Gift jar** (`Jar`, cho G1): tên món quà, giá tính bằng giờ, lúc đặt, lúc nhận, lúc bỏ. Không lưu "đã đầy bao nhiêu"; con số đó tính lại từ XP.
 
-**Result:** gắn với Completion hoặc với Project; lần hỏi lại đã xảy ra chưa.
+**Result:** gắn với Completion hoặc với Project; lần hỏi lại đã xảy ra chưa; ba dòng phía sau (đã làm gì, chỗ khó, làm cùng ai); có hiện trên Main không, hay người dùng chưa chọn.
 
 ## 4. Luật của Task
 

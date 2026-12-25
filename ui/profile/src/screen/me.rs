@@ -1,31 +1,15 @@
-//! Tên, lời giới thiệu, Avatar, Result và Sở thích: những thứ sửa ngay trên Main.
+//! Tên, Avatar và Sở thích trên Main.
 use super::menus::Anchor;
 use crate::prelude::*;
-use blitz_core::wire::Oops;
-use blitz_core::{Hobby, Me, Outcome};
+use blitz_core::Me;
+use blitz_core::act::MainEdit;
+use blitz_core::wire::{Go, Oops};
 use web_sys::{Blob, BlobPropertyBag};
 
 impl State {
-    /// Tên đang gõ dở cũng hiện ngay ở dock.
     pub fn my_name(self) -> String {
-        let name = self.me.with(|m| m.as_ref().map(|m| m.0.clone())).unwrap_or_else(|| self.app.with(|d| d.me().name));
-        if name.trim().is_empty() && self.me.with(Option::is_none) { t!("Tên của bạn").into() } else { name }
-    }
-
-    pub fn edit_me(self) {
-        let me = self.app.peek(|d| d.me());
-        self.me.set(Some((me.name, me.intro)));
-    }
-
-    /// Bỏ trống tên thì giữ tên cũ.
-    pub fn save_me(self) {
-        let Some(Some((name, intro))) = self.me.try_update(Option::take) else { return };
-        let me = self.app.peek(|d| d.me());
-        let (name, intro) = (name.trim().to_owned(), intro.trim().to_owned());
-        let name = if name.is_empty() { me.name.clone() } else { name };
-        if (&name, &intro) != (&me.name, &me.intro) {
-            self.app.send(Action::Save(vec![Me { name, intro, ..me }.into()]));
-        }
+        let name = self.app.with(|d| d.me().name);
+        if name.trim().is_empty() { t!("Tên của bạn").into() } else { name }
     }
 
     pub fn pick_face(self, face: Face) {
@@ -42,48 +26,37 @@ impl State {
         });
     }
 
-    pub fn edit_result(self, o: &Outcome) {
-        self.save_result();
-        self.result.set(Some((o.id.clone(), o.text.clone())));
-    }
-
-    /// Xóa hết chữ thì giữ câu cũ; muốn bỏ hẳn thì có nút riêng.
-    pub fn save_result(self) {
-        let Some(Some((id, text))) = self.result.try_update(Option::take) else { return };
-        let Some(old) = self.app.peek(|d| d.outcomes.get(&id).cloned()) else { return };
-        let text = text.trim().to_owned();
-        if !text.is_empty() && text != old.text {
-            self.app.send(Action::Save(vec![Outcome { text, ..old }.into()]));
+    /// Sở thích đã nối thì mở Habit của nó. Chưa nối thì hỏi nên nối với cái nào.
+    pub(super) fn press_hobby(self, h: HobbyLook, e: &ev::MouseEvent) {
+        if let Some((habit, ..)) = h.habit {
+            self.app.go.set(Some(Go::Habit(habit)));
+            return self.to_tab.call("habit");
         }
-    }
-
-    /// "Đưa vào CV", bấm lần nữa thì bỏ ra.
-    pub fn toggle_cv(self, id: &str) {
-        let Some(o) = self.app.peek(|d| d.outcomes.get(id).cloned()) else { return };
-        if !o.cv {
-            self.react("jump");
+        let from = Anchor::button(e);
+        let habits = self.app.peek(|d| d.live_habits().into_iter().map(|h| (h.id.clone(), h.name.clone())).collect::<Vec<_>>());
+        let (new, name) = (h.clone(), h.name.clone());
+        let mut items = vec![MenuItem::new(t!("Tạo habit {name}", name), "plus", move |_| self.tie_hobby(&new, None))];
+        if !habits.is_empty() {
+            let from = from.clone();
+            items.push(MenuItem::new(t!("Nối với habit có sẵn"), "link", move |_| {
+                let pick = |habit: &(Id, String)| {
+                    let (h, habit) = (h.clone(), habit.clone());
+                    MenuItem::new(habit.1.clone(), "flame", move |_| self.tie_hobby(&h, Some(habit.clone())))
+                };
+                self.menu_at(from.clone(), t!("Chọn habit"), habits.iter().map(pick).collect());
+            }));
         }
-        self.app.send(Action::Save(vec![Outcome { cv: !o.cv, ..o }.into()]));
+        self.menu_at(from, name, items);
     }
 
-    pub fn add_hobby(self) {
-        let Some(name) = self.hobby.get_untracked().map(|t| t.trim().to_owned()) else { return };
-        self.hobby.set(None);
-        if name.is_empty() {
-            return;
-        }
-        let (count, last) = self.app.peek(|d| (d.hobbies.len(), d.hobbies.values().map(|h| h.order).fold(0.0, f64::max)));
-        let hue = [Hue::Yellow, Hue::Mint, Hue::Coral][count % 3];
-        self.app.send(Action::Save(vec![Hobby { name, icon: "star".into(), hue, order: last + 1.0, ..Hobby::default() }.into()]));
-    }
-
-    pub fn hobby_menu(self, id: Id, name: String, from: Anchor) {
-        let text = t!("Đã bỏ {name}", name);
-        let drop = MenuItem::new(t!("Bỏ sở thích này"), "x", move |_| {
-            let text = text.clone();
-            self.app.send_undoable(Action::Remove { items: vec![(Kind::Hobby, id.clone())] }, move |_| text);
-        });
-        self.menu_at(from, name, vec![drop]);
+    fn tie_hobby(self, h: &HobbyLook, habit: Option<(Id, String)>) {
+        let name = h.name.clone();
+        let text = match &habit {
+            Some((_, habit)) => t!("Đã nối {name} với habit {habit}", name, habit),
+            None => t!("Đã tạo habit {name}", name),
+        };
+        let tie = MainEdit::Tie { hobby: h.id.clone(), habit: habit.map(|h| h.0) };
+        self.app.send_undoable(Action::Main(tie), move |_| text);
     }
 }
 

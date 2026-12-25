@@ -61,9 +61,9 @@ pub(crate) fn list(of: Value) -> Value {
 pub(crate) const RULES: &str = "\
 - title: tên việc ngắn gọn, đúng chính tả, bằng đúng ngôn ngữ người dùng đã nói, giữ tên riêng. Bỏ những phần đã đưa sang ô khác và các từ như \"nhắc mình\", \"nhé\".
 - note: chi tiết quan trọng mà title không chứa hết. Không có thì null.
-- start, end: ngày định làm, dạng YYYY-MM-DD, tra trong Lịch. Một ngày thì end là null. Không nói ngày thì null.
-- time, until: giờ bắt đầu và kết thúc, dạng HH:MM theo 24 giờ. Không nói thì null.
-- deadline: CHỈ điền khi người dùng nói rõ là hạn, như \"hạn\", \"chậm nhất\", \"phải nộp\". Còn lại luôn là null. Chỉ nói hạn mà không nói làm hôm nào thì start là null.
+- start, end: ngày định làm, dạng YYYY-MM-DD, tra trong Lịch. Một ngày thì end là null. Không nói ngày hay giờ thì null.
+- time, until: giờ bắt đầu và kết thúc, dạng HH:MM theo 24 giờ. Người dùng nói một giờ nào thì phải điền, kể cả \"30 phút nữa\": tính từ \"Bây giờ\", và start là ngày của giờ đó. App nhắc đúng giờ time. Không nói thì null.
+- deadline: CHỈ điền khi người dùng nói rõ là hạn, như \"hạn\", \"chậm nhất\", \"phải nộp\". Còn lại luôn là null. Hạn chỉ là một ngày YYYY-MM-DD, app không có giờ hạn: hạn kèm giờ thì deadline là ngày đó, còn start và time ghi đúng ngày giờ ấy. Chỉ nói ngày hạn, không nói giờ hay làm hôm nào, thì start là null.
 - priority: \"high\" khi nói gấp hoặc rất quan trọng, \"medium\" khi nói khá quan trọng, \"low\" khi nói không gấp. Không nói thì null.
 - effort: thời gian cần để làm, chọn mức gần nhất: \"15m\", \"1h\", \"half\" (nửa ngày), \"day\" (cả ngày). Không nói thì null, đừng tự đoán.
 - repeat: chỉ khi nói lặp lại mỗi ngày, tuần, tháng hoặc năm.
@@ -109,7 +109,9 @@ impl Fields {
             deadline = None;
         }
         let (folder, section) = names.place(self.folder.as_deref(), self.section.as_deref()).unwrap_or_default();
-        let time = self.time();
+        let time = self.time().or_else(|| split(self.deadline.as_deref()?).1);
+        // Giờ đi cùng hạn mà không nói làm hôm nào thì thuộc về ngày hạn, không phải hôm nay.
+        plan = plan.or(time.and(deadline).map(Plan::on));
         Draft {
             title: self.title(),
             note: self.note.as_deref().unwrap_or_default().trim().to_owned(),
@@ -140,8 +142,10 @@ impl Fields {
         }
     }
 
+    /// Có khi AI ghi giờ dính sau ngày ("2026-12-25T21:05"), ở ô giờ hay ở ô ngày.
     pub fn time(&self) -> Option<Minute> {
-        self.time.as_deref().and_then(fmt::parse_time)
+        let own = self.time.as_deref().and_then(fmt::parse_time);
+        own.or_else(|| [&self.time, &self.start].into_iter().find_map(|s| split(s.as_deref()?).1))
     }
 
     pub fn until(&self, time: Option<Minute>) -> Option<Minute> {
@@ -170,7 +174,19 @@ fn bare(v: &mut Value) {
 /// Một ngày có thật, chưa qua và không quá xa.
 fn day(s: &str, clock: &Clock) -> Option<Day> {
     let today = clock.today();
-    s.trim().parse::<Day>().ok().filter(|d| *d >= today && *d <= add_months(today, 60))
+    split(s).0.parse::<Day>().ok().filter(|d| *d >= today && *d <= add_months(today, 60))
+}
+
+/// "2026-12-25T21:05:00" thành phần ngày và phút trong ngày.
+fn split(s: &str) -> (&str, Option<Minute>) {
+    let s = s.trim();
+    let Some((day, rest)) = s.split_once(['T', ' ']) else { return (s, None) };
+    let mut parts = rest.splitn(3, ':');
+    let time = parts.next().zip(parts.next()).and_then(|(h, m)| {
+        let m: String = m.chars().take_while(char::is_ascii_digit).collect();
+        fmt::parse_time(&format!("{h}:{m}"))
+    });
+    (day, time)
 }
 
 /// Giá trị của một ô chọn một trong vài chữ, theo đúng tên mà `core` dùng khi lưu.
@@ -255,6 +271,17 @@ mod tests {
         assert_eq!((made_up.deadline, made_up.plan), (None, Some(Plan::on(d("2026-12-28")))));
         let said = told("báo cáo hạn thứ hai", answer);
         assert_eq!((said.deadline, said.plan), (Some(d("2026-12-28")), None));
+    }
+
+    #[test]
+    fn an_hour_is_kept_however_the_ai_writes_it() {
+        let got = told("tạo việc hạn 5 phút nữa", json!({"title": "Test", "deadline": "2026-12-24T10:05"}));
+        assert_eq!((got.deadline, got.plan, got.time), (Some(d("2026-12-24")), Some(Plan::on(d("2026-12-24"))), Some(605)));
+        let got = told("gọi khách mai 9 giờ tối", json!({"title": "Gọi khách", "start": "2026-12-25 21:00:00"}));
+        assert_eq!((got.plan, got.time), (Some(Plan::on(d("2026-12-25"))), Some(1260)));
+        // Hạn tuần sau kèm giờ thì giờ đó thuộc về ngày hạn, không phải hôm nay.
+        let got = told("nộp bài hạn thứ hai 17 giờ", json!({"title": "Nộp bài", "deadline": "2026-12-28", "time": "17:00"}));
+        assert_eq!((got.plan, got.deadline, got.time), (Some(Plan::on(d("2026-12-28"))), Some(d("2026-12-28")), Some(1020)));
     }
 
     #[test]

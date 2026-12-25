@@ -30,8 +30,11 @@ fn apply(s: State, set: &Props) {
     });
     match set.text("view").as_str() {
         "main" => s.view.set(Area::Main),
+        "results" => s.view.set(Area::Results),
         _ => {}
     }
+    s.arrange.set(set.flag("arrange"));
+    s.cover_open.set(set.flag("coverOpen"));
     let file = set.text("file");
     if !file.is_empty() {
         // Cây thư mục đọc xong thì mới biết file nào mang tên đó.

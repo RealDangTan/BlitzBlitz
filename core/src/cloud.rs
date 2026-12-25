@@ -1,7 +1,7 @@
 //! Thứ gì được rời máy này để lên cloud.
 //!
-//! Board và thư mục board nằm trên máy cho tới khi người dùng đưa nó lên cloud. Profile (Project và dấu trên file) luôn ở
-//! lại máy. Ảnh và file đi theo thứ dùng tới nó. Mọi thứ khác đồng bộ như thường (ADR 0002).
+//! Board và thư mục board nằm trên máy cho tới khi người dùng đưa nó lên cloud. Profile (Project, dấu trên file, khối và
+//! phần đầu trang Main) luôn ở lại máy. Ảnh và file đi theo thứ dùng tới nó. Mọi thứ khác đồng bộ như thường (ADR 0002).
 //!
 //! Luật được hỏi ở đúng một chỗ: lúc sắp gửi. Thay đổi phải ở lại thì ra khỏi hộp gửi, và [`freed`] đưa nó vào lại khi
 //! đường mở ra.
@@ -32,7 +32,8 @@ impl<'a> Gate<'a> {
     fn cell(&self, kind: Kind, id: &str, field: &str, value: &Value) -> bool {
         // Máy khác có thể còn giữ một bản từ trước, nên việc tắt cloud hay xóa vẫn phải tới được đó.
         let news = matches!(field, "cloud" | "trashed") || (field == "created" && value.is_null());
-        self.open(kind, id) || (news && kind != Kind::BoardItem)
+        let never = matches!(kind, Kind::BoardItem | Kind::Block | Kind::Front);
+        self.open(kind, id) || (news && !never)
     }
 
     /// Chỉ những ô được gửi của một bản ghi.
@@ -52,7 +53,7 @@ impl<'a> Gate<'a> {
             Kind::BoardFolder => d.board_folders.get(id).is_some_and(|f| f.cloud) || d.boards.values().any(|b| b.cloud && b.folder == id),
             // Đọc từ sổ, vì món vừa xóa không còn trong dữ liệu nữa.
             Kind::BoardItem => self.ledger.cell(kind, id, "board").and_then(Value::as_str).is_some_and(shared),
-            Kind::Project | Kind::FileMark => false,
+            Kind::Project | Kind::FileMark | Kind::Block | Kind::Front => false,
             Kind::Media => self.used().contains(id),
             _ => true,
         }
@@ -231,5 +232,19 @@ mod tests {
         let gate = Gate::new(&l);
         assert!(!first.iter().chain(&mark).any(|c| gate.lets(c)));
         assert!(binned.iter().all(|c| gate.lets(c)));
+    }
+
+    #[test]
+    fn the_blocks_of_main_stay_with_everything_about_them() {
+        let mut l = Ledger::new("pc");
+        put(&mut l, Media { id: PIC.into(), created: Some(1), name: "bia.png".into(), ..Media::default() });
+        let block = Block { id: "k".into(), created: Some(1), title: "Kinh nghiệm".into(), ..Block::default() };
+        let cover = Cover { photo: format!("media:{PIC}"), ..Cover::default() };
+        let mut all = put(&mut l, block.clone());
+        all.extend(put(&mut l, Front { id: crate::FRONT.into(), created: Some(1), cover, ..Front::default() }));
+        all.extend(put(&mut l, Block { trashed: Some(5), ..block }));
+        let gate = Gate::new(&l);
+        assert!(!all.iter().any(|c| gate.lets(c)));
+        assert!(freed(&l, &all).is_empty(), "ảnh bìa cũng ở lại");
     }
 }

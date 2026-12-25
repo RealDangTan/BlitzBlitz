@@ -1,80 +1,65 @@
-//! Từ ResultCard.dc.html của bản vẽ.
+//! Từ ResultCard.dc.html của bản vẽ. Một kết quả trong danh sách. Bấm vào thì mở cả câu chuyện.
 use crate::prelude::*;
 
 #[component]
 pub fn ResultCard(
-    #[prop(into, default = "Khách giữ chỗ trong 30 giây, không phải gọi điện nữa".into())] text: Signal<String>,
-    #[prop(into, default = "App đặt bàn cà phê, tháng 12/2026".into())] from: Signal<String>,
+    #[prop(into)] text: Signal<String>,
+    /// Project và lúc làm xong: "App đặt bàn cà phê, 12/2026".
+    #[prop(into)]
+    from: Signal<String>,
     #[prop(into, default = true.into())] big: Signal<bool>,
-    #[prop(into, default = true.into())] cv: Signal<bool>,
-    #[prop(into, optional)] editing: Signal<bool>,
+    /// Đã đưa vào CV.
+    #[prop(into, optional)]
+    cv: Signal<bool>,
+    /// Đang hiện trên Main.
+    #[prop(into, optional)]
+    pin: Signal<bool>,
+    /// Đang mở ở bên cạnh.
+    #[prop(into, optional)]
+    on: Signal<bool>,
     #[prop(into, optional)] look: Signal<Look>,
-    #[prop(into, optional)] input_ref: NodeRef<html::Textarea>,
-    #[prop(into, optional)] on_cv: On,
-    #[prop(into, optional)] on_edit: On,
-    #[prop(into, optional)] on_text: On<String>,
-    #[prop(into, optional)] on_key: On<ev::KeyboardEvent>,
-    #[prop(into, optional)] on_done: On<ev::FocusEvent>,
-    #[prop(into, optional)] phone: Signal<bool>,
+    /// Chỗ đứng hẹp, nên ảnh của thẻ to nằm trên chữ.
+    #[prop(into, optional)]
+    phone: Signal<bool>,
+    #[prop(into, optional)] on_press: On,
 ) -> impl IntoView {
-    let way = calc(move || if phone.get() { "column" } else { "row" });
-    let pic = calc(move || if phone.get() { "height: 218px; border-bottom: 2px solid var(--line)" } else { "width: 38%; border-right: 2px solid var(--line)" });
-    let room = calc(move || if phone.get() { "13px 16px 10px" } else { "20px 22px 16px" });
-    let big1 = calc(move || if phone.get() { 22 } else { 26 });
-    let small = calc(move || !big.get());
-    let still = calc(move || !editing.get());
+    let said = calc(move || if text.with(|t| t.trim().is_empty()) { t!("Chưa viết câu nào").to_owned() } else { text.get() });
+    let say = calc(move || t!("Xem kết quả: {}", said.get()));
+    let bg = calc(move || if on.get() { "var(--pick)" } else { "transparent" });
+    let v = calc(move || match (big.get(), phone.get()) {
+        (true, true) => ("column", "stretch", 16, "height: 180px", "22px/1.22 'Baloo 2', Nunito, sans-serif"),
+        (true, false) => ("row", "center", 16, "width: 38%; height: 172px", "24px/1.22 'Baloo 2', Nunito, sans-serif"),
+        (false, _) => ("row", "center", 13, "width: 66px; height: 66px", "16px/1.32 Nunito, sans-serif"),
+    });
+    let shape = move || {
+        let (way, align, gap, ..) = v.get();
+        format!("width: 100%; box-sizing: border-box; padding: 8px; border: 0; border-radius: 18px; background: {}; display: flex; flex-direction: {way}; align-items: {align}; gap: {gap}px; color: var(--ink); text-align: left; cursor: pointer", bg.get())
+    };
     view! {
         <div>
-            <div style="height: 100%">
-                <Show when=yes!(big)>
-                    <article style=css!("width: 100%; min-height: 216px; box-sizing: border-box; background: var(--paper); border: 2px solid var(--line); border-bottom: 7px solid var(--line); border-radius: 24px; overflow: hidden; display: flex; flex-direction: {}", way)>
-                        <div style=css!("flex: none; {}", pic)>
-                            <FileThumb f={look} {..} style="height: 100%" />
-                        </div>
-                        <div style=css!("flex: 1; min-width: 0; padding: {}; display: flex; flex-direction: column; gap: 8px", room)>
-                            <Show when=yes!(still)>
-                                <button type="button" on:click=fire!(on_edit) title=t!("Bấm để sửa") style=css!("width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); font-size: {}px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.22; text-align: left; text-wrap: pretty; cursor: text", big1)>
-                                    <span>{txt!(text)}</span>
-                                </button>
-                            </Show>
-                            <Show when=yes!(editing)>
-                                <textarea aria-label=t!("Sửa kết quả") rows="1" node_ref=input_ref prop:value=txt!(text) on:input=fire!(on_text) on:keydown=fire!(on_key) on:focusout=fire!(on_done) style=css!("display: block; field-sizing: content; width: calc(100% + 20px); box-sizing: border-box; padding: 6px 10px; margin: -6px -10px; border: 0; border-radius: 10px; outline: 2px solid #4cc3ff; resize: none; background: var(--wash); color: var(--ink); font-size: {}px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.22", big1) />
-                            </Show>
-                            <span style="font-size: 14px; line-height: 1.35; font-weight: 700; color: var(--ink-3)">
-                                <span>{txt!(from)}</span>
+            <button type="button" aria-label=at!(say) aria-pressed=move || on.get().then_some("true") on:click=fire!(on_press) style=shape>
+                <span style=move || format!("flex: none; display: block; {}; border-radius: 14px; overflow: hidden", v.get().3)>
+                    <FileThumb f={look} {..} style="display: block; height: 100%" />
+                </span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+                    <span style=move || format!("font: 800 {}; text-wrap: pretty; overflow-wrap: anywhere", v.get().4)>
+                        {txt!(said)}
+                    </span>
+                    <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; font: 700 14px/1.35 Nunito, sans-serif; color: var(--ink-2)">
+                        <span>{txt!(from)}</span>
+                        <Show when=yes!(pin)>
+                            <span data-hue="yellow" style="padding: 2px 8px 3px; border-radius: 8px; background: var(--halo); color: var(--tink); font-weight: 800">
+                                {t!("Trên Main")}
                             </span>
-                            <div style="margin-top: auto; padding-top: 6px">
-                                <CvSwitch on=cv what=text on_press=on_cv />
-                            </div>
-                        </div>
-                    </article>
-                </Show>
-                <Show when=yes!(small)>
-                    <article style="width: 100%; height: 100%; box-sizing: border-box; background: var(--paper); border: 2px solid var(--line); border-bottom: 6px solid var(--line); border-radius: 20px; padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 10px">
-                        <div style="display: flex; align-items: flex-start; gap: 13px">
-                            <span style="flex: none; display: block; width: 66px; height: 66px; border-radius: 14px; overflow: hidden">
-                                <FileThumb f={look} {..} style="height: 100%" />
+                        </Show>
+                        <Show when=yes!(cv)>
+                            <span data-hue="mint" style="padding: 2px 8px 3px; border-radius: 8px; background: var(--halo); color: var(--tink); font-weight: 800">
+                                {t!("Trong CV")}
                             </span>
-                            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-                                <Show when=yes!(still)>
-                                    <button type="button" on:click=fire!(on_edit) title=t!("Bấm để sửa") style="width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); font: 800 16px/1.32 Nunito, sans-serif; text-align: left; text-wrap: pretty; cursor: text">
-                                        <span>{txt!(text)}</span>
-                                    </button>
-                                </Show>
-                                <Show when=yes!(editing)>
-                                    <textarea aria-label=t!("Sửa kết quả") rows="1" node_ref=input_ref prop:value=txt!(text) on:input=fire!(on_text) on:keydown=fire!(on_key) on:focusout=fire!(on_done) style="display: block; field-sizing: content; width: calc(100% + 20px); box-sizing: border-box; padding: 6px 10px; margin: -6px -10px; border: 0; border-radius: 10px; outline: 2px solid #4cc3ff; resize: none; background: var(--wash); color: var(--ink); font: 800 16px/1.32 Nunito, sans-serif" />
-                                </Show>
-                                <span style="font-size: 14px; line-height: 1.35; font-weight: 700; color: var(--ink-3)">
-                                    <span>{txt!(from)}</span>
-                                </span>
-                            </div>
-                        </div>
-                        <div style="margin-top: auto">
-                            <CvSwitch on=cv what=text on_press=on_cv />
-                        </div>
-                    </article>
-                </Show>
-            </div>
+                        </Show>
+                    </span>
+                </span>
+            </button>
         </div>
     }
 }

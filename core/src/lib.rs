@@ -8,6 +8,7 @@
 
 pub mod act;
 pub mod ask;
+pub mod blocks;
 pub mod cloud;
 pub mod count;
 pub mod data;
@@ -37,6 +38,6 @@ pub mod today;
 pub mod wire;
 
 pub use lang::Lang;
-pub use data::{Data, INBOX, Kind, ME, PREFS, Record};
+pub use data::{Data, FRONT, INBOX, Kind, ME, PREFS, Record};
 pub use model::*;
 pub use time::{Clock, Day, Millis, Minute};

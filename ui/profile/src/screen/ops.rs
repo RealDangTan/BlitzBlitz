@@ -1,4 +1,5 @@
 //! Đi tới đâu, mở gì, và những việc gửi sang phần nền.
+use super::arrange::fit_blocks;
 use crate::dom::center_in_strip;
 use crate::prelude::*;
 use blitz_core::wire::Go;
@@ -8,7 +9,7 @@ use web_sys::{Element, File};
 impl State {
     // ---- Đi lại
 
-    fn scroller(self) -> Option<Element> {
+    pub(super) fn scroller(self) -> Option<Element> {
         self.main.get_untracked()?.query_selector("[data-scroll]").ok().flatten()
     }
 
@@ -67,6 +68,7 @@ impl State {
         if self.phone && moved {
             request_animation_frame(move || {
                 if let Some(b) = self.scroller() {
+                    fit_blocks(&b);
                     b.set_scroll_top(scroll);
                 }
             });
@@ -75,16 +77,16 @@ impl State {
 
     /// Đóng mọi thứ đang mở dở trên chỗ này. Chữ đang gõ thì cất lại chứ không bỏ.
     pub(crate) fn leave(self) {
-        self.save_me();
-        self.save_result();
+        self.close_result();
         self.save_closing();
-        self.add_hobby();
         self.stop_tape();
         self.stop_adding();
         self.never("hold");
         batch(|| {
             self.file.set(None);
             self.menu.set(None);
+            self.stop_arrange();
+            self.cover_open.set(false);
             self.zoom.set(100.0);
             self.fresh.set(vec![]);
             self.dropping.set(false);

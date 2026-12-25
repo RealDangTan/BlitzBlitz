@@ -8,13 +8,14 @@ use blitz_core::t;
 use crate::Stop;
 use crate::run::{Broke, Ran, run};
 use blitz_core::id::derived;
-use blitz_core::wire::{AiLogin, AiTool, Oops};
+use blitz_core::wire::{AiLogin, AiTool, Oops, Trace};
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::Duration;
+use std::sync::{Mutex, PoisonError};
+use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
 /// Một AI trả lời được theo mẫu JSON: [`Tool`], [`crate::Api`], và bản giả trong test.
@@ -23,11 +24,13 @@ pub trait Brain: Send + Sync {
 }
 
 /// AI trả lời qua một công cụ trên máy này.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct Tool {
     kind: AiTool,
     /// Thư mục riêng của app, để đặt file mẫu JSON và một thư mục rỗng cho công cụ đứng làm việc.
     dir: PathBuf,
+    /// Những lần hỏi từ lúc tạo ra, cho bảng Tracing.
+    seen: Mutex<Vec<Trace>>,
 }
 
 const CHECK: Duration = Duration::from_secs(20);
@@ -35,11 +38,15 @@ const THINK: Duration = Duration::from_secs(120);
 
 impl Tool {
     pub fn new(kind: AiTool, dir: impl Into<PathBuf>) -> Self {
-        Self { kind, dir: dir.into() }
+        Self { kind, dir: dir.into(), seen: Mutex::default() }
+    }
+
+    pub fn traces(&self) -> Vec<Trace> {
+        std::mem::take(&mut *self.seen.lock().unwrap_or_else(PoisonError::into_inner))
     }
 
     /// `off` là những khả năng cần tắt, xem [`idle_features`].
-    fn ask_with(&self, exe: &Path, off: &[&str], prompt: &str, shape: &Value, stop: &Stop) -> Result<Value, Oops> {
+    fn ask_with(&self, exe: &Path, off: &[&str], prompt: &str, shape: &Value, stop: &Stop, trace: &mut Trace) -> Result<Value, Oops> {
         let desk = self.dir.join("trong");
         fs::create_dir_all(&desk).map_err(|_| unwritable())?;
         let mut cmd = command(exe);
@@ -61,11 +68,36 @@ impl Tool {
             }
         }
         let ran = run(cmd, prompt.as_bytes().to_vec(), THINK, stop).map_err(|b| broke(self.kind, b))?;
+        used(self.kind, &ran.out, trace);
         let answer = match self.kind {
             AiTool::Codex => codex_answer(&ran.out),
             AiTool::Claude => claude_answer(&ran.out),
         };
-        answer.map_err(|why| explain(self.kind, &why, &ran))
+        match answer {
+            Ok(answer) => {
+                trace.reply = answer.to_string();
+                Ok(answer)
+            }
+            Err(why) => {
+                // Bảng Tracing cần lời gốc của công cụ, người dùng thì nhận câu dễ hiểu.
+                trace.error = format!("{why}\n{}", ran.err).trim().chars().take(2000).collect();
+                Err(explain(self.kind, &why, &ran))
+            }
+        }
+    }
+
+    fn ready_then_ask(&self, prompt: &str, shape: &Value, stop: &Stop, trace: &mut Trace) -> Result<Value, Oops> {
+        let exe = find(self.kind).ok_or_else(|| refused(self.kind, AiLogin::Missing))?;
+        // Hỏi lại trước mỗi lần chạy: người dùng có thể vừa đổi sang API key, và khi đó mỗi câu là mất tiền.
+        let (login, off) = thread::scope(|s| {
+            let off = s.spawn(|| idle_features(self.kind, &exe, stop));
+            (status_of(self.kind, &exe, stop), off.join().unwrap_or_default())
+        });
+        match login {
+            _ if stop.is_on() => Err(broke(self.kind, Broke::Stopped)),
+            AiLogin::In => self.ask_with(&exe, &off, prompt, shape, stop, trace),
+            other => Err(refused(self.kind, other)),
+        }
     }
 
     /// Tên file đi theo nội dung, nên hai câu hỏi chạy cùng lúc không ghi đè mẫu của nhau.
@@ -81,17 +113,17 @@ impl Tool {
 
 impl Brain for Tool {
     fn ask(&self, prompt: &str, shape: &Value, stop: &Stop) -> Result<Value, Oops> {
-        let exe = find(self.kind).ok_or_else(|| refused(self.kind, AiLogin::Missing))?;
-        // Hỏi lại trước mỗi lần chạy: người dùng có thể vừa đổi sang API key, và khi đó mỗi câu là mất tiền.
-        let (login, off) = thread::scope(|s| {
-            let off = s.spawn(|| idle_features(self.kind, &exe, stop));
-            (status_of(self.kind, &exe, stop), off.join().unwrap_or_default())
-        });
-        match login {
-            _ if stop.is_on() => Err(broke(self.kind, Broke::Stopped)),
-            AiLogin::In => self.ask_with(&exe, &off, prompt, shape, stop),
-            other => Err(refused(self.kind, other)),
+        let since = Instant::now();
+        let mut trace = Trace { tool: names(self.kind).1.into(), prompt: prompt.into(), ..Trace::default() };
+        let out = self.ready_then_ask(prompt, shape, stop, &mut trace);
+        trace.ms = u64::try_from(since.elapsed().as_millis()).unwrap_or(u64::MAX);
+        if let Err(why) = &out
+            && trace.error.is_empty()
+        {
+            trace.error = why.0.clone();
         }
+        self.seen.lock().unwrap_or_else(PoisonError::into_inner).push(trace);
+        out
     }
 }
 
@@ -279,6 +311,30 @@ fn claude_answer(out: &str) -> Result<Value, String> {
     }
 }
 
+/// Số token, model và giá mà công cụ báo về, cho bảng Tracing. Codex không nói model. Claude báo giá quy đổi, gói tháng
+/// không bị trừ.
+fn used(kind: AiTool, out: &str, t: &mut Trace) {
+    match kind {
+        AiTool::Codex => {
+            let mut events = out.lines().rev().filter_map(|l| serde_json::from_str::<Value>(l).ok());
+            if let Some(v) = events.find(|v| v["type"] == "turn.completed") {
+                let n = |key: &str| v["usage"][key].as_u64();
+                (t.tokens_in, t.tokens_out, t.cached) = (n("input_tokens"), n("output_tokens"), n("cached_input_tokens"));
+            }
+        }
+        AiTool::Claude => {
+            let v: Value = serde_json::from_str(out.trim()).unwrap_or_default();
+            let n = |key: &str| v["usage"][key].as_u64();
+            t.cached = n("cache_read_input_tokens");
+            t.tokens_in = n("input_tokens").map(|new| new + n("cache_creation_input_tokens").unwrap_or(0) + t.cached.unwrap_or(0));
+            t.tokens_out = n("output_tokens");
+            t.dollars = v["total_cost_usd"].as_f64();
+            t.estimate = t.dollars.is_some();
+            t.model = v["modelUsage"].as_object().map(|m| m.keys().cloned().collect::<Vec<_>>().join(", ")).unwrap_or_default();
+        }
+    }
+}
+
 /// Object JSON nằm trong câu trả lời, kể cả khi AI bọc nó trong khối ```json.
 pub(crate) fn object_in(text: &str) -> Result<Value, String> {
     let from = text.find('{').ok_or_else(String::new)?;
@@ -443,6 +499,22 @@ không phải JSON
     }
 
     #[test]
+    fn tokens_and_price_are_read_for_tracing() {
+        let seen = |kind: AiTool, out: &str| {
+            let mut t = Trace::default();
+            used(kind, out, &mut t);
+            t
+        };
+        let codex = seen(AiTool::Codex, r#"{"type":"turn.completed","usage":{"input_tokens":900,"cached_input_tokens":400,"output_tokens":50}}"#);
+        assert_eq!((codex.tokens_in, codex.tokens_out, codex.cached, codex.dollars), (Some(900), Some(50), Some(400), None));
+        let out = json!({"total_cost_usd": 0.01, "modelUsage": {"claude-x": {}},
+            "usage": {"input_tokens": 3, "cache_creation_input_tokens": 10, "cache_read_input_tokens": 20, "output_tokens": 7}});
+        let claude = seen(AiTool::Claude, &out.to_string());
+        assert_eq!((claude.tokens_in, claude.tokens_out, claude.cached), (Some(33), Some(7), Some(20)));
+        assert_eq!((claude.model.as_str(), claude.dollars, claude.estimate), ("claude-x", Some(0.01), true));
+    }
+
+    #[test]
     fn claude_answers_are_read_from_either_place() {
         let read = |v: Value| claude_answer(&v.to_string());
         let ok = json!({"type": "result", "subtype": "success", "is_error": false, "result": "", "structured_output": {"a": 1}});
@@ -486,7 +558,7 @@ không phải JSON
 
         let tool = Tool::new(AiTool::Codex, &dir);
         let off = idle_features(AiTool::Codex, &exe, &Stop::new());
-        let got = tool.ask_with(&exe, &off, "Chào \"bạn\" & %PATH%\n", &json!({"type": "object"}), &Stop::new());
+        let got = tool.ask_with(&exe, &off, "Chào \"bạn\" & %PATH%\n", &json!({"type": "object"}), &Stop::new(), &mut Trace::default());
         assert_eq!(got, Ok(json!({"say": "xin chào"})));
         let args = fs::read_to_string(dir.join("args.txt")).unwrap();
         assert!(args.contains("--disable shell_tool") && !args.contains("--disable apps"), "{args}");

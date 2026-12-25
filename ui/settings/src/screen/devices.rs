@@ -1,7 +1,8 @@
 //! Trang Máy và sao lưu.
 
-use super::ui::{Card, Near, Ui, ago, capital, stamp};
+use super::ui::{Card, Near, Ui, ago, capital};
 use crate::prelude::*;
+use blitz_core::fmt::stamp;
 use wasm_bindgen_futures::JsFuture;
 
 /// Chỗ chứa của gói miễn phí trên server, tính cả chữ lẫn ảnh.

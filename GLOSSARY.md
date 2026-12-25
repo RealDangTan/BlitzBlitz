@@ -101,7 +101,7 @@ Các **Habit** nối nhau bằng **Cue** "sau một Habit khác", làm lần lư
 _Tránh_: chuỗi (đã dùng cho **Streak**), nhóm habit (dễ lẫn với section)
 
 **Weekly goal**:
-Số ngày người dùng muốn làm một **Habit** trong một tuần lịch. Đủ thì tuần đó được tính vào **Streak**.
+Số ngày người dùng muốn làm một **Habit** trong một tuần lịch. Đủ thì tuần đó được tính vào **Streak**. Chọn được những thứ cụ thể: khi đó số ngày bằng số thứ đã chọn, **Habit** chỉ hiện trong Today và nhắc vào các thứ đó, còn làm bù ngày khác vẫn tính.
 _Tránh_: chỉ tiêu
 
 **Daily goal**:
@@ -287,6 +287,14 @@ _Tránh_: Synced, backup, upload, share
 **Zét**:
 Mascot của app, cũng là tên của AI mà người dùng trò chuyện. Tên tạm.
 _Tránh_: bot, trợ lý, agent (trên màn hình)
+
+**Cuộc trò chuyện**:
+Một lần nói chuyện với **Zét**, cất trên máy này để mở lại. Danh sách các cuộc trên màn hình gọi là "Lịch sử". Trong code là `ChatSaved`.
+_Tránh_: phiên, session (trên màn hình)
+
+**Tracing**:
+Bảng trong khung chat cho người lập trình xem từng lần gọi AI. Trong code, một lần gọi là `Trace`, cả bảng là `Tracing`.
+_Tránh_: log, nhật ký
 
 **API**:
 Cách gọi AI hoặc nghe giọng nói bằng khóa của người dùng, qua OpenRouter hay một máy chủ khác. Khác với ChatGPT và Claude, là gói tháng chạy qua công cụ có sẵn trên máy. Trong code là `ApiSet`.

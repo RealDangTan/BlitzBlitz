@@ -60,15 +60,12 @@ impl State {
     }
 
     pub fn tap_zet(self) {
-        if self.moved.get_value() {
+        // Đang nhảy xuống để đi thì bấm không làm gì nữa.
+        if self.moved.get_value() || !untrack(|| self.has_zet()) {
             return;
         }
-        if untrack(|| self.has_zet()) {
-            self.halt();
-            self.toggle_inbox();
-        } else {
-            self.shut_card();
-        }
+        self.halt();
+        self.toggle_inbox();
     }
 
     /// Đang đi dạo thì đứng lại ngay tại chỗ.
@@ -128,7 +125,7 @@ impl State {
         });
     }
 
-    /// Chỗ hai chân Zét. Zét đang tắt thì là góc phải dưới, nơi nó nhảy lên để nhắc.
+    /// Chỗ hai chân Zét. Zét đang tắt thì là góc phải dưới.
     pub fn feet(self) -> Point {
         let zet = self.widget(WidgetKind::Zet);
         let at = zet.at.filter(|_| zet.on && zet.desk);
@@ -244,7 +241,7 @@ impl State {
         match c.what {
             What::Habit => self.press(&c.id),
             What::Task if untrack(|| self.has_zet()) => self.flip(&c.id),
-            // Zét đang tắt: nó nhảy xuống là hết, không để câu nào ở lại trên desktop.
+            // Zét đang tắt: thẻ đóng là hết, không để câu nào ở lại trên desktop.
             What::Task => self.app.send(Action::Done { id: c.id.clone(), on: None }),
         }
     }

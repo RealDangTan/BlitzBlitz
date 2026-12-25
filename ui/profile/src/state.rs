@@ -2,6 +2,8 @@
 //! Dữ liệu thật nằm trong [`App`]; ở đây chỉ có thứ đang mở, đang gõ, và cây thư mục đã đọc.
 
 use crate::prelude::*;
+use blitz_core::Outcome;
+use blitz_core::blocks::Slot;
 use blitz_core::wire::{DirInfo, Root, Tree};
 use leptos::leptos_dom::helpers::TimeoutHandle;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -13,6 +15,8 @@ pub enum Area {
     #[default]
     Main,
     Files,
+    /// Trang Kết quả nổi bật, mở ra từ Main.
+    Results,
 }
 
 /// Điện thoại: mở sâu vào từ một thẻ thì có nút quay lại đúng chỗ cũ.
@@ -117,13 +121,26 @@ pub struct State {
     pub dirs: RwSignal<Option<Result<Vec<DirInfo>, String>>>,
     pub(crate) turn: StoredValue<u32>,
 
-    /// Tên và lời giới thiệu đang gõ dở.
-    pub me: RwSignal<Option<(String, String)>>,
     pub face: RwSignal<bool>,
-    pub all_results: RwSignal<bool>,
-    /// Result đang sửa và chữ đang gõ.
-    pub result: RwSignal<Option<(Id, String)>>,
-    pub hobby: RwSignal<Option<String>>,
+    /// Bảng chọn ảnh bìa đang mở, ảnh vừa đưa vào từ máy, và phần ảnh đang kéo dở.
+    pub cover_open: RwSignal<bool>,
+    pub cover_new: RwSignal<String>,
+    pub cover_y: RwSignal<Option<f64>>,
+    /// Khối đang viết dở, và lúc mới mở ô sửa thì nó ra sao.
+    pub draft: RwSignal<Option<BlockDraft>>,
+    pub(crate) draft_was: StoredValue<Option<BlockDraft>>,
+    pub(crate) saving: StoredValue<bool>,
+    /// Đang sắp khối trên Main.
+    pub arrange: RwSignal<bool>,
+    /// Những khối trên trang trong lúc đang kéo, và cho tới khi thứ tự mới đã được ghi lại.
+    pub lay: RwSignal<Option<Vec<Id>>>,
+    pub drag: RwSignal<Option<Slot>>,
+    pub drag_at: RwSignal<(f64, f64)>,
+    pub over_tray: RwSignal<bool>,
+    /// Result đang mở, và những gì đang gõ dở trong nó.
+    pub result: RwSignal<Option<Id>>,
+    pub typed: RwSignal<Option<Outcome>>,
+    pub result_tab: RwSignal<usize>,
     /// Danh sách việc đã xong: gom theo Project thay vì theo tuần, và những nhóm đang mở.
     pub by_project: RwSignal<bool>,
     pub done_open: RwSignal<BTreeSet<String>>,
@@ -196,11 +213,21 @@ impl State {
             roots: RwSignal::default(),
             dirs: RwSignal::default(),
             turn: StoredValue::default(),
-            me: RwSignal::default(),
             face: RwSignal::default(),
-            all_results: RwSignal::default(),
+            cover_open: RwSignal::default(),
+            cover_new: RwSignal::default(),
+            cover_y: RwSignal::default(),
+            draft: RwSignal::default(),
+            draft_was: StoredValue::default(),
+            saving: StoredValue::new(false),
+            arrange: RwSignal::default(),
+            lay: RwSignal::default(),
+            drag: RwSignal::default(),
+            drag_at: RwSignal::default(),
+            over_tray: RwSignal::default(),
             result: RwSignal::default(),
-            hobby: RwSignal::default(),
+            typed: RwSignal::default(),
+            result_tab: RwSignal::default(),
             by_project: RwSignal::default(),
             done_open: RwSignal::default(),
             just: RwSignal::default(),
@@ -230,7 +257,10 @@ impl State {
             batch(|| {
                 self.nav.set(false);
                 self.menu.set(None);
-                self.back.set(vec![]);
+                self.arrange.set(false);
+                // Trang Kết quả chỉ mở ra từ Main, nên quay lại luôn là về đó.
+                let main = Back { view: Area::Main, place: self.place.get_untracked(), scroll: 0 };
+                self.back.set(if phone && self.view.get_untracked() == Area::Results { vec![main] } else { vec![] });
             });
         }
         State { phone, ..self }

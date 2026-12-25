@@ -4,6 +4,7 @@ mod draw;
 mod forms;
 mod isle;
 mod jot;
+mod main_edit;
 mod piling;
 mod saving;
 

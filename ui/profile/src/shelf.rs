@@ -136,6 +136,22 @@ impl State {
         three.into_iter().map(|(_, l)| l).collect()
     }
 
+    /// Vài tấm ảnh trong các Project, để chọn làm ảnh bìa.
+    pub fn pictures(self, most: usize) -> Vec<OwnPic> {
+        let projects = self.app.with(|d| main_projects(d, &self.app.paths.get()));
+        let mut all: Vec<(usize, OwnPic)> = vec![];
+        for p in projects {
+            let mine = self.all_items(&p.id).into_iter().filter(|i| i.kind == FileKind::Image).filter_map(|i| {
+                let src = format!("file:{}/{}", i.project, i.path()?);
+                Some(OwnPic { src, look: self.look(&i), title: i.title })
+            });
+            all.extend(mine.take(most).enumerate());
+        }
+        // Mỗi Project góp một tấm trước, để không phải cả dãy là ảnh của một nơi.
+        all.sort_by_key(|(turn, _)| *turn);
+        all.into_iter().take(most).map(|(_, p)| p).collect()
+    }
+
     /// "6 file", hoặc vì sao chưa đếm được.
     pub fn count_note(self, id: &str) -> String {
         // Board và bản sao trong app cũng nằm ở đây, dù không có trong thư mục.

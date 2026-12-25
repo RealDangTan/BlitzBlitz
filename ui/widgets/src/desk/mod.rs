@@ -4,6 +4,7 @@
 
 mod acts;
 mod bar;
+mod due;
 mod hold;
 mod inbox;
 mod isle;
@@ -170,6 +171,7 @@ pub fn Layer(s: State, #[prop(default = LOOK)] look: &'static str, #[prop(option
                 <Show when=yes!(high)>
                     <bar::HotCorner />
                     <bar::BarHost />
+                    <due::DuePop />
                 </Show>
                 <Words />
             </div>

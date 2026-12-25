@@ -6,6 +6,7 @@
 //!
 //! - [`serve`]: một lần Kotlin hỏi, gồm cả bấm và vẽ lại
 //! - [`faces`]: mười hai widget, theo các mẫu W1 tới W12 của bản vẽ
+//! - [`card`]: thẻ nhắc phủ cả màn hình khi tới giờ, dùng chung đường hỏi đáp và bộ vẽ
 //! - [`paint`]: nét vẽ, màu, icon
 //! - `bridge`: cửa nối với Kotlin, chỉ có trên Android
 //!
@@ -14,6 +15,7 @@
 mod board;
 #[cfg(target_os = "android")]
 pub mod bridge;
+mod card;
 mod faces;
 mod paint;
 
@@ -23,7 +25,7 @@ mod icons;
 
 use crate::Shell;
 use crate::home::Home;
-use blitz_core::act::Action;
+use blitz_core::act::{Action, Later};
 use blitz_core::time::add_days;
 use blitz_core::wire::{Done, Go, Oops};
 use blitz_core::{Clock, Data, Day, Id, Millis};
@@ -83,6 +85,12 @@ pub enum Tap {
     Zone(usize),
     /// Xem món này: đếm ngày, ảnh, hoặc việc vừa bốc.
     Show(Id),
+    /// Mở các lựa chọn "Báo lại" trên thẻ nhắc. `RemindActivity.kt` tự lo, không về tới đây.
+    Pick,
+    /// "Báo lại" trên thẻ nhắc.
+    Snooze(Later),
+    /// Đóng thẻ nhắc, không đổi gì ở việc đó.
+    Close,
 }
 
 /// Điều một widget nhớ giữa hai lần vẽ. Nằm trong máy này, không đồng bộ.
@@ -131,6 +139,8 @@ pub struct Ask {
     pub allowed: bool,
     /// Máy vừa khởi động lại, nên Android đã quên các lời nhắc đặt giờ.
     pub lost: bool,
+    /// Vẽ thẻ nhắc phủ màn hình, hoặc trả lời nó.
+    pub card: Option<card::Ask>,
     pub draw: Vec<Slot>,
 }
 
@@ -142,7 +152,9 @@ pub struct Reply {
     /// Lúc cần vẽ lại dù không ai đổi gì.
     pub next: Option<Millis>,
     pub habits: Vec<(Id, String)>,
-    /// Lời nhắc cần đặt giờ lại, khi app không chạy để tự làm.
+    /// Thẻ nhắc phủ màn hình. Được hỏi mà trống thì không còn gì để hiện.
+    pub card: Option<card::Shown>,
+    /// Lời nhắc cần đặt giờ lại, khi app không chạy để tự làm hoặc thẻ phủ màn hình vừa được trả lời.
     #[cfg(target_os = "android")]
     pub bells: Option<crate::phone::Bells>,
 }
@@ -215,6 +227,9 @@ pub fn serve(house: &House, ask: Ask) -> Result<Reply, Oops> {
         }
     }
     let mut out = Reply::default();
+    if let Some(ask) = ask.card {
+        out.card = card::serve(house, ask)?;
+    }
     let stays = ask.draw.iter().map(|s| house.stay(s.id)).collect::<Result<Vec<_>, _>>()?;
     house.with(|home| {
         let (data, clock) = (home.data(), home.clock());
@@ -242,7 +257,8 @@ fn hit(house: &House, id: i32, tap: Tap) -> Result<(), Oops> {
     // Bấm hai lần liền thì lần sau không đổi gì, và không được xóa mất chỗ để hoàn tác lần đầu.
     let last = |id: Id, done: Done| Some(Last { id, batch: done.reply.batch, at: clock.now }).filter(|l| !l.batch.is_empty());
     match tap {
-        Tap::Open(_) => return Ok(()),
+        // Ba cái sau chỉ có trên thẻ nhắc, xem `card`.
+        Tap::Open(_) | Tap::Pick | Tap::Snooze(_) | Tap::Close => return Ok(()),
         Tap::Done(task) => {
             let done = act(Action::Done { id: task.clone(), on: None })?;
             stay.last = last(task, done).or(stay.last);

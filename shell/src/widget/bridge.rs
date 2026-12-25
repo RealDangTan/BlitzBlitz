@@ -25,12 +25,20 @@ pub fn go() -> Option<Go> {
 fn answer(dir: &str, ask: &str) -> Result<Reply, Oops> {
     blitz_core::lang::load(include_str!("../../../core/src/en.tsv"));
     let ask: Ask = serde_json::from_str(ask).map_err(|e| Oops(e.to_string()))?;
+    let (allowed, lost) = (ask.allowed, ask.lost);
     let live = lock(&LIVE);
     if let Some(shell) = live.upgrade() {
         drop(live);
-        return serve(&House::Live(shell), ask);
+        // App đang mở vẫn tự giao lại lời nhắc, nhưng cửa sổ chính có thể đã bị Android hủy. Nên trả lời thẻ xong thì
+        // đưa luôn danh sách mới cho bên hỏi.
+        let answered = ask.card.as_ref().is_some_and(|c| c.tap.is_some());
+        let mut reply = serve(&House::Live(shell.clone()), ask)?;
+        if answered {
+            reply.bells = Some(phone::live(&shell, allowed)?);
+        }
+        return Ok(reply);
     }
-    let (dir, allowed, lost) = (Path::new(dir), ask.allowed, ask.lost);
+    let dir = Path::new(dir);
     let house = House::Cold(Box::new(RefCell::new(Home::open(dir, &dir.join("backups"))?)));
     let mut reply = serve(&house, ask)?;
     if let House::Cold(home) = &house {

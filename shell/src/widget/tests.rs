@@ -1,4 +1,5 @@
 use super::*;
+use blitz_core::remind::{Reminder, What};
 use blitz_core::{Board, BoardFolder, BoardItem, Completion, Count, Did, Effort, Form, Habit, Hue, ItemKind, Media, Plan, Priority, Task};
 use paint::{Area, Ink};
 
@@ -201,6 +202,13 @@ fn gallery() {
             for kind in ALL {
                 let (w, h) = kind.size();
                 page += &svg(&see(data, stay, |l| draw(l, kind, (w, h), 0.0)), dark);
+            }
+        }
+        // Thẻ nhắc phủ màn hình, lúc thường và lúc đang chọn giờ "Báo lại".
+        for picking in [false, true] {
+            let r = Reminder { at: clock().now, what: What::Task, id: "a".into() };
+            if let Some(shown) = card::draw(&some_day(), &clock(), &r, (412.0, 640.0), picking, 1) {
+                page += &svg(&shown.face, dark);
             }
         }
         page += "</section>";

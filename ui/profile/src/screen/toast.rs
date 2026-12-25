@@ -44,6 +44,9 @@ pub fn SaidToast(phone: bool) -> impl IntoView {
         None => press(),
     };
     let at = move || match (phone, s.ask.with(Option::is_some)) {
+        // Đang sắp khối thì đáy màn là khay, nên thông báo lên trên.
+        (false, _) if s.arrange.get() => "position: absolute; left: 26px; top: 100px; z-index: 8; width: max-content; max-width: calc(100% - 52px); animation: bz-rise .22s ease".to_owned(),
+        (true, _) if s.arrange.get() => "position: absolute; left: 12px; top: 68px; z-index: 60; width: max-content; max-width: calc(100% - 24px); animation: bz-rise .22s ease".to_owned(),
         (false, _) => "position: absolute; left: 22px; bottom: 22px; z-index: 8; width: max-content; max-width: calc(100% - 44px); animation: bz-rise .22s ease".to_owned(),
         (true, true) => "position: absolute; left: 12px; top: 100px; z-index: 60; width: max-content; max-width: calc(100% - 24px); animation: bz-rise .22s ease".to_owned(),
         (true, false) => {

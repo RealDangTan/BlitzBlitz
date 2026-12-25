@@ -1,4 +1,5 @@
-//! Nói để thêm việc: thu tiếng, đổi thành chữ, tách thành bản nháp, rồi cho xem lại trước khi thêm.
+//! Nói để thêm việc: thu tiếng, đổi thành chữ, tách thành bản nháp, rồi cho xem lại trước khi thêm. Khung chat cũng nói
+//! được, nhưng chỉ đổi thành chữ trong ô gõ.
 use super::chat::feel_net;
 use super::mic::Mic;
 use crate::prelude::*;
@@ -46,37 +47,120 @@ pub fn listen(s: State) {
         return;
     }
     let turn = next_turn();
+    drop_dictation(s);
     spawn_local(async move {
-        let pack = match api::voice_pack().await {
-            Ok(pack) => pack,
-            Err(e) => return s.app.say(e.0),
+        let Some(mic) = mic_for(s, turn).await else { return };
+        MIC.set(Some(mic));
+        turn_to(s, Some(Voice::default()));
+        s.later("voice", LONGEST_MS, move || think(s));
+    });
+}
+
+/// Micro đã mở cho lượt `turn`. `None` là lượt đã bị bỏ, hoặc không mở được và người dùng đã được báo.
+async fn mic_for(s: State, turn: u32) -> Option<Mic> {
+    let pack = api::voice_pack().await;
+    if over(turn) {
+        return None;
+    }
+    let pack = match pack {
+        Ok(pack) => pack,
+        Err(e) => {
+            close_voice(s);
+            s.app.say(e.0);
+            return None;
+        }
+    };
+    if !pack.ready && !pack.far {
+        close_voice(s);
+        let text = match pack.part {
+            Some(p) => t!("Gói nghe tiếng Việt đang tải, được {p}%.", p),
+            None => t!("Máy chưa nghe được tiếng Việt. Bạn tải gói nghe, hoặc bật nghe qua API trong Cài đặt nhé.").into(),
         };
+        s.app.say_button(text, t!("Mở Cài đặt"), move |()| s.app.go.set(Some(Go::Settings("ai".into()))));
+        return None;
+    }
+    let id = s.app.local.with_untracked(|l| l.mic.clone());
+    let mic = Mic::open(&id).await;
+    // Người dùng đóng trong lúc máy còn hỏi quyền micro thì micro tự tắt ở đây.
+    if over(turn) {
+        return None;
+    }
+    match mic {
+        Ok(mic) => Some(mic),
+        Err(e) => {
+            close_voice(s);
+            s.app.say(e.0);
+            None
+        }
+    }
+}
+
+/// Nút micro của khung chat: bấm để nói, bấm nữa là xong. Chữ nghe được vào ô gõ, người dùng đọc lại rồi mới gửi.
+pub(super) fn dictate(s: State) {
+    match s.chat_mic.get_untracked() {
+        "listen" => write_down(s),
+        // Đang đợi Zét trả lời thì chưa nói được: hai câu hỏi cùng lúc thì câu sau cắt câu trước.
+        "" if s.chat_busy.get_untracked() => {}
+        "" => {
+            let turn = next_turn();
+            s.chat_mic.set("open");
+            spawn_local(async move {
+                let Some(mic) = mic_for(s, turn).await else { return };
+                MIC.set(Some(mic));
+                s.chat_mic.set("listen");
+                s.later("voice", LONGEST_MS, move || write_down(s));
+            });
+        }
+        // Bấm lúc còn đang mở micro hay đang đổi tiếng thành chữ là thôi.
+        _ => close_voice(s),
+    }
+}
+
+/// Đổi đoạn vừa nói thành chữ, nối vào sau những gì đã gõ.
+fn write_down(s: State) {
+    let Some(sound) = MIC.take().map(Mic::finish) else { return };
+    let turn = next_turn();
+    s.never("voice");
+    s.chat_mic.set("think");
+    s.never("mood");
+    s.mood.set("dance");
+    feel_net(s);
+    spawn_local(async move {
+        let heard = api::voice_hear(&sound).await;
         if over(turn) {
             return;
         }
-        if !pack.ready && !pack.far {
-            close_voice(s);
-            let text = match pack.part {
-                Some(p) => t!("Gói nghe tiếng Việt đang tải, được {p}%.", p),
-                None => t!("Máy chưa nghe được tiếng Việt. Bạn tải gói nghe, hoặc bật nghe qua API trong Cài đặt nhé.").into(),
-            };
-            s.app.say_button(text, t!("Mở Cài đặt"), move |()| s.app.go.set(Some(Go::Settings("ai".into()))));
-            return;
+        s.chat_mic.set("");
+        s.mood.set("idle");
+        match heard.map(|t| t.trim().to_owned()) {
+            Ok(said) if said.is_empty() => s.app.say(t!("Mình chưa nghe rõ câu nào.")),
+            Ok(said) => s.chat_text.update(|typed| {
+                if !typed.is_empty() && !typed.ends_with(char::is_whitespace) {
+                    typed.push(' ');
+                }
+                typed.push_str(&said);
+            }),
+            Err(e) => s.app.say(e.0),
         }
-        let id = s.app.local.with_untracked(|l| l.mic.clone());
-        match Mic::open(&id).await {
-            // Người dùng đóng thẻ trong lúc máy còn hỏi quyền micro.
-            Ok(mic) if over(turn) => drop(mic),
-            Ok(mic) => {
-                MIC.set(Some(mic));
-                turn_to(s, Some(Voice::default()));
-                s.later("voice", LONGEST_MS, move || think(s));
-            }
-            Err(e) => {
-                close_voice(s);
-                s.app.say(e.0);
-            }
-        }
+    });
+}
+
+/// Bỏ lượt nói của khung chat, nếu đang có.
+fn drop_dictation(s: State) {
+    let was = s.chat_mic.get_untracked();
+    if was.is_empty() {
+        return;
+    }
+    s.chat_mic.set("");
+    if was == "think" {
+        s.mood.set("idle");
+        stop_ai();
+    }
+}
+
+fn stop_ai() {
+    spawn_local(async {
+        let _ = api::ai_stop().await;
     });
 }
 
@@ -86,7 +170,8 @@ fn think(s: State) {
     let turn = next_turn();
     s.never("voice");
     turn_to(s, Some(Voice { step: VoiceStep::Think, ..Voice::default() }));
-    s.mood.set("think");
+    s.never("mood");
+    s.mood.set("dance");
     feel_net(s);
     spawn_local(async move {
         let text = match api::voice_hear(&sound).await {
@@ -127,13 +212,12 @@ async fn draft_of(said: &str) -> Option<Draft> {
 pub fn close_voice(s: State) {
     next_turn();
     s.never("voice");
+    drop_dictation(s);
     let Some(v) = s.voice.get_untracked() else { return };
     turn_to(s, None);
     s.mood.set("idle");
     if v.step == VoiceStep::Think {
-        spawn_local(async {
-            let _ = api::ai_stop().await;
-        });
+        stop_ai();
     }
 }
 

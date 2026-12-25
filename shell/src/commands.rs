@@ -8,7 +8,7 @@ use crate::{Import, Shell, lock};
 use blitz_core::act::{Action, Later};
 use blitz_core::remind::{Reminder, What};
 use blitz_core::time::Millis;
-use blitz_core::wire::{Backup, DirInfo, Done, Event, Local, Oops, Root, Snapshot, TextFile, Tree};
+use blitz_core::wire::{Backup, ChatSaved, DirInfo, Done, Event, Local, Oops, Root, Snapshot, TextFile, Tree};
 use blitz_core::Id;
 use data_encoding::BASE64;
 use serde_json::Value;
@@ -76,6 +76,23 @@ pub fn set_local(shell: Me<'_>, local: Local) -> Result<Vec<String>, Oops> {
     }
     let _ = old;
     Ok(Vec::new())
+}
+
+// ---- Lịch sử trò chuyện với Zét. Ghi chạy lần lượt trên luồng chính, nên bản sau luôn đè bản trước.
+
+#[tauri::command]
+pub fn chats(shell: Me<'_>) -> Vec<ChatSaved> {
+    shell.home().chats()
+}
+
+#[tauri::command]
+pub fn chat_keep(shell: Me<'_>, chat: ChatSaved) -> Result<(), Oops> {
+    shell.home().keep_chat(chat)
+}
+
+#[tauri::command]
+pub fn chat_forget(shell: Me<'_>, id: Id) -> Result<(), Oops> {
+    shell.home().forget_chat(&id)
 }
 
 #[tauri::command]
@@ -372,14 +389,18 @@ pub fn due_close(shell: Me<'_>, id: Id) {
     answered(&shell, id);
 }
 
-fn answered(shell: &Shell, id: Id) {
+pub(crate) fn answered(shell: &Shell, id: Id) {
     lock(&shell.due).retain(|r| r.id != id);
     shell.tell(Event::Answered(id));
 }
 
-/// "Báo lại" ở thẻ nhắc của một Habit. Trả về giờ sẽ nhắc. Tắt app thì thôi: mai Habit lại tới giờ của nó.
+/// "Báo lại" ở thẻ nhắc của một Habit. Trả về giờ sẽ nhắc. Trên PC, tắt app thì thôi: mai Habit lại tới giờ của nó.
 #[tauri::command]
 pub fn habit_later(shell: Me<'_>, id: Id, to: Later) -> Millis {
+    later_habit(&shell, id, to)
+}
+
+pub(crate) fn later_habit(shell: &Shell, id: Id, to: Later) -> Millis {
     let at = {
         let home = shell.home();
         to.at(&home.data().prefs(), &home.clock())
@@ -389,10 +410,23 @@ pub fn habit_later(shell: Me<'_>, id: Id, to: Later) -> Millis {
         again.retain(|r| r.id != id);
         again.push(Reminder { at, what: What::Habit, id: id.clone() });
     }
-    answered(&shell, id);
-    #[cfg(mobile)]
-    crate::phone::plan(&shell);
+    #[cfg(target_os = "android")]
+    if let Err(e) = shell.home().snooze_habit(&id, at) {
+        eprintln!("nhớ Báo lại: {}", e.0);
+    }
+    answered(shell, id);
+    #[cfg(target_os = "android")]
+    crate::phone::plan(shell);
     at
+}
+
+/// "Cấp quyền" để thẻ nhắc phủ được màn hình Android. Nơi khác thì không có gì để xin.
+#[tauri::command]
+pub async fn ring_allow(shell: Me<'_>) -> Result<(), Oops> {
+    #[cfg(target_os = "android")]
+    crate::phone::allow(&shell, true)?;
+    let _ = shell;
+    Ok(())
 }
 
 /// Dọn các file kéo vào dở dang và các bản chép để mở, từ lần chạy trước.

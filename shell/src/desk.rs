@@ -275,6 +275,8 @@ fn wanted(shell: &Shell, screens: &[Monitor], main: Option<&Monitor>) -> BTreeMa
     let mut pins: Vec<((i32, i32), bool)> =
         local.widgets.iter().filter(on).filter_map(|w| Some((w.at?, w.options.top))).collect();
     pins.extend(local.pins.values().map(|at| (*at, note_top)));
+    // Thẻ nhắc bị kéo sang màn nào thì màn đó cần cửa sổ. Thẻ luôn nằm trên các app.
+    pins.extend(local.card_at.iter().map(|(.., at)| (*at, true)));
     // Thứ chưa có chỗ, hoặc từng nằm trên màn đã rút, thì màn hình chính nhận.
     let homeless_low = local.widgets.iter().filter(on).any(|w| w.at.is_none() && !w.options.top)
         || pins.iter().any(|((x, y), top)| !top && !screens.iter().any(|m| whole(m).holds(*x, *y)));

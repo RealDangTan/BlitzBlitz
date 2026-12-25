@@ -114,6 +114,12 @@ pub fn days_done(data: &Data, habit: &Habit, today: Day) -> u32 {
     full_days(data, habit, today).len() as u32
 }
 
+/// Số ngày đã làm đủ trong tháng này.
+pub fn days_this_month(data: &Data, habit: &Habit, today: Day) -> u32 {
+    use chrono::Datelike;
+    full_days(data, habit, today).iter().filter(|d| (d.year(), d.month()) == (today.year(), today.month())).count() as u32
+}
+
 pub fn is_rest(data: &Data, habit: &str, day: Day) -> bool {
     data.rest_days.contains_key(&rest_id(habit, day))
 }
@@ -236,11 +242,20 @@ pub fn streak(data: &Data, habit: &Habit, today: Day) -> Streak {
     Streak { long, weeks: true }
 }
 
-/// Habit có hiện trong Today không: chưa đủ Daily goal, không nghỉ, chưa thành nếp, và tuần này chưa đủ Weekly goal.
+/// Hôm đó có phải ngày đã chọn không. Chỉ xét khi đặt Weekly goal kèm những thứ cụ thể. Ngày khác vẫn ghi được và vẫn
+/// tính vào tuần, chỉ là không hiện trong Today và không nhắc.
+fn is_planned(habit: &Habit, day: Day) -> bool {
+    use chrono::Datelike;
+    habit.weekly_goal.is_none() || habit.weekdays.is_empty() || habit.weekdays.contains(&(day.weekday().num_days_from_monday() as u8))
+}
+
+/// Habit có hiện trong Today không: đúng ngày đã chọn, chưa đủ Daily goal, không nghỉ, chưa thành nếp, và tuần này chưa
+/// đủ Weekly goal.
 pub fn wants_today(data: &Data, habit: &Habit, clock: &Clock) -> bool {
     let today = clock.today();
     habit.is_live()
         && habit.settled.is_none()
+        && is_planned(habit, today)
         && !is_full(data, habit, today)
         && !is_rest(data, &habit.id, today)
         && !week(data, habit, today).is_some_and(Week::met)
@@ -391,6 +406,16 @@ mod tests {
     fn rest_days_lower_the_goal() {
         let (data, h) = with(Some(5), &[], &["2026-12-21", "2026-12-22", "2026-12-23"]);
         assert_eq!(week(&data, &h, d("2026-12-25")), Some(Week { days: 0, goal: 4 }));
+    }
+
+    #[test]
+    fn chosen_weekdays_hide_the_other_days_but_still_count_them() {
+        let (data, h) = with(Some(2), &["2026-12-22"], &[]);
+        // 24/12/2026 là thứ Năm, 25 là thứ Sáu.
+        let h = Habit { weekdays: vec![0, 4], ..h };
+        assert!(!wants_today(&data, &h, &clock("2026-12-24")));
+        assert!(wants_today(&data, &h, &clock("2026-12-25")));
+        assert_eq!(week(&data, &h, d("2026-12-25")), Some(Week { days: 1, goal: 2 }));
     }
 
     #[test]

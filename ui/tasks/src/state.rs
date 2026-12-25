@@ -305,6 +305,8 @@ pub enum OfferState {
     Done,
     No,
     Undone,
+    /// Đề nghị chưa làm của một cuộc lấy lại từ lịch sử: chỉ để xem, vì dữ liệu đã đổi từ lúc đó.
+    Past,
 }
 
 #[derive(Clone, Copy)]
@@ -400,6 +402,16 @@ pub struct State {
     pub chat_text: RwSignal<String>,
     pub chat_busy: RwSignal<bool>,
     pub chat_focus: RwSignal<bool>,
+    /// Id trong lịch sử của cuộc trò chuyện đang mở. Trống là chưa cất lần nào.
+    pub chat_id: StoredValue<Id>,
+    /// Id đã cấp cho tin gần nhất. Không quay lại khi đổi cuộc, nên câu trả lời tới muộn không sửa nhầm tin của cuộc khác.
+    pub chat_seq: StoredValue<u32>,
+    /// Bảng đang đè lên khung chat: `""` là không, `past` là lịch sử, `trace` là Tracing.
+    pub chat_panel: RwSignal<&'static str>,
+    pub chat_past: RwSignal<Vec<blitz_core::wire::ChatSaved>>,
+    pub chat_trace: RwSignal<blitz_core::wire::Tracing>,
+    /// Micro của khung chat: `""` là nghỉ, `open` đang xin micro, `listen` đang nghe, `think` đang đổi thành chữ.
+    pub chat_mic: RwSignal<&'static str>,
     pub voice: RwSignal<Option<Voice>>,
     /// Không gọi được AI (mất mạng hoặc chưa đăng nhập). Khung chat và giọng nói khi đó chỉ ghi lại thành việc.
     pub offline: RwSignal<bool>,
@@ -533,6 +545,12 @@ impl State {
             chat_text: RwSignal::default(),
             chat_busy: RwSignal::default(),
             chat_focus: RwSignal::default(),
+            chat_id: StoredValue::default(),
+            chat_seq: StoredValue::default(),
+            chat_panel: RwSignal::default(),
+            chat_past: RwSignal::default(),
+            chat_trace: RwSignal::default(),
+            chat_mic: RwSignal::default(),
             voice: RwSignal::default(),
             offline: RwSignal::default(),
             menu: RwSignal::default(),

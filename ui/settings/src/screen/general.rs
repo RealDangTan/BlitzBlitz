@@ -73,7 +73,8 @@ impl Ui {
         let popup = self.app.local.with(|l| l.popup);
         let card = if self.touch {
             let name = t!("Hiện thông báo trên màn hình khóa");
-            Line::new(name, [Ctl::switch(name, p.card, self.on_prefs(|p| p.card = !p.card))])
+            let note = t!("Thẻ nhắc phủ cả màn hình, kể cả khi máy đang tắt màn hình. Tắt đi thì chỉ còn thông báo thường");
+            Line::new(name, [Ctl::switch(name, p.card, self.on_prefs(|p| p.card = !p.card))]).note(note)
         } else {
             let name = t!("Hiện thẻ nhắc ra ngoài desktop");
             let note = if popup {
@@ -132,19 +133,29 @@ impl Ui {
         }
         ask.push(Ctl::switch(t!("Hỏi kết quả"), p.ask_result.is_some(), toggle));
 
-        vec![
-            Card::new(
-                t!("Khi tới giờ"),
-                [
-                    card,
-                    Line::new(t!("Tiếng nhắc"), [self.pick(t!("Tiếng nhắc"), bells, p.bell, ring)]),
-                    Line::new(
-                        t!("Task mới có giờ thì nhắc"),
-                        [self.pick(t!("Task mới có giờ thì nhắc"), leads, p.lead, move |m| self.prefs(|p| p.lead = m))],
-                    ),
-                    Line::new(night, hush).note(night_note),
-                ],
+        let mut due = vec![card];
+        // Thẻ phủ lên app khác cần một quyền riêng của Android, nên có chỗ để mở lại trang cấp quyền đó.
+        if self.touch && p.card {
+            let open = move |_: ev::MouseEvent| {
+                spawn_local(async move {
+                    if let Err(e) = api::ring_allow().await {
+                        self.app.say(e.0);
+                    }
+                });
+            };
+            due.push(Line::new(t!("Phủ cả khi đang dùng app khác"), [Ctl::button(t!("Cấp quyền"), "soft", "", open)]));
+        }
+        due.extend([
+            Line::new(t!("Tiếng nhắc"), [self.pick(t!("Tiếng nhắc"), bells, p.bell, ring)]),
+            Line::new(
+                t!("Task mới có giờ thì nhắc"),
+                [self.pick(t!("Task mới có giờ thì nhắc"), leads, p.lead, move |m| self.prefs(|p| p.lead = m))],
             ),
+            Line::new(night, hush).note(night_note),
+        ]);
+
+        vec![
+            Card::new(t!("Khi tới giờ"), due),
             Card::new(
                 t!("Khi bấm Báo lại"),
                 [

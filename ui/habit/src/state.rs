@@ -25,6 +25,7 @@ pub struct Form {
     /// Chỗ người dùng đã chọn cho habit này trên canvas. Trống thì app tự tìm chỗ cạnh section.
     pub at: Option<(f64, f64)>,
     pub goal: Option<u8>,
+    pub weekdays: Vec<u8>,
     pub daily: u8,
     pub cue: CueDraft,
     /// "đọc sách mỗi ngày", đứng sau "Mình là người".

@@ -39,7 +39,7 @@ const STEP: f64 = 28.0;
 /// Từ Zét tới thứ nổi lên cạnh nó.
 pub const AIR: f64 = 22.0;
 /// Thứ nổi lên hay trượt ra thì cách mép màn hình chừng này.
-const EDGE: f64 = 8.0;
+pub const EDGE: f64 = 8.0;
 
 /// Cái tai của thứ nép vào mép: dày bao nhiêu, và dài bao nhiêu ở mép dựng đứng, mép nằm ngang.
 const THICK: f64 = 42.0;

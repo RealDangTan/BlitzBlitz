@@ -7,6 +7,10 @@
     <!-- Nhắc đúng phút. Android 12 dùng dòng đầu, Android 13 trở lên dùng dòng sau -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Thẻ nhắc phủ màn hình: dòng đầu cho lúc máy đang khóa hay tắt màn hình, dòng sau cho lúc đang dùng app khác -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:icon="@mipmap/ic_launcher"
@@ -36,6 +40,19 @@
             android:name="android.support.FILE_PROVIDER_PATHS"
             android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Lời nhắc tới giờ và thẻ phủ màn hình, xem Reminders.kt -->
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".RemindActivity"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:theme="@style/Theme.blitz_shell" />
 
         <!-- Widget ở màn hình chính, xem Widgets.kt. Đổi tên lớp thì widget người dùng đã đặt sẽ mất. -->
         <receiver

@@ -214,7 +214,8 @@ fn prompt(turns: &[Turn], asked: &str, check: &Check, results: &[String]) -> Str
          tasks: id những việc bạn nhắc tới, việc nên xem trước đứng trước. Không có thì để trống.\n\
          changes: thay đổi bạn đề nghị khi người dùng nhờ. Chỉ hỏi thì để trống. App đợi người dùng bấm đồng ý rồi mới \
          làm, nên trong say hãy hỏi \"... nhé?\", đừng nói là đã làm xong. Không rõ người dùng nói việc nào thì hỏi \
-         lại và để changes trống.\n\
+         lại và để changes trống. App chỉ ghi điều nằm trong các ô, nên ngày, giờ và hạn nhắc trong say phải đúng như \
+         đã điền; đừng hứa điều không có ô nào giữ.\n\
          - do \"add\": thêm một việc, ids để trống, điền các ô bên dưới.\n\
          - do \"edit\": sửa các việc trong ids. Chỉ điền ô cần đổi, ô khác là null. Sửa được title, start, end, time, \
          until, priority (\"none\" là bỏ mức), effort, folder (\"inbox\" là Inbox), section, add_tags, remove_tags. \

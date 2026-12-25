@@ -52,6 +52,8 @@ pub const FEELS: u8 = 5;
 
 /// Xong việc lớn thì đợi bấy nhiêu giây không tick thêm gì rồi mới hỏi Result.
 pub const RESULT_WAIT_SECS: i64 = 60;
+/// Số Result hiện trên Main cùng lúc.
+pub const RESULTS_ON_MAIN: usize = 3;
 /// Hỏi lại "Có kết quả gì thêm không?" sau bấy nhiêu ngày.
 pub const ASK_AGAIN_DAYS: i64 = 21;
 /// Số câu app tự hỏi mỗi ngày.

@@ -35,11 +35,11 @@ pub(crate) fn Amounts(least: Signal<String>, full: Signal<String>, on_least: On<
     let look = "flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px";
     view! {
         <div role="group" aria-label=t!("Ngày thường và ngày bận") style="display: flex; gap: 8px">
-            <label style=look>
+            <label data-caption style=look>
                 <span style=CAPTION>{t!("Ngày thường làm gì")}</span>
                 <input placeholder=t!("đọc 20 phút") autocomplete="off" prop:value=txt!(full) on:input=fire!(on_full) style=FIELD />
             </label>
-            <label style=look>
+            <label data-caption style=look>
                 <span style=CAPTION>{t!("Ngày bận làm gì")}</span>
                 <input placeholder=t!("đọc 1 trang") autocomplete="off" prop:value=txt!(least) on:input=fire!(on_least) style=FIELD />
             </label>

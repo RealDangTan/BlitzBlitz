@@ -1,7 +1,7 @@
 //! Đầu trang của một Project: đang ở thư mục con nào, đã làm được gì, và bốn dòng ghi lại khi khép nó.
-use super::main_page::{OneResult, Told, results, told};
+use super::results::{Told, told};
 use crate::prelude::*;
-use blitz_core::{Completion, Project};
+use blitz_core::{Completion, Project, blocks};
 
 const CARD: &str = "margin-bottom: 18px; box-sizing: border-box; background: var(--paper); border: 2px solid var(--line); border-bottom-width: 7px; border-radius: 24px";
 
@@ -95,8 +95,8 @@ pub fn ProjectHead() -> impl IntoView {
     let project = Memo::new(move |_| s.project(&id.get()));
     let work = s.app.memo(move |d, _| work_of(d, &id.get()).len());
     let told_list = Memo::new(move |_| {
-        let mine: Vec<_> = s.app.with(results).into_iter().filter(|o| o.project == Some(id.get())).collect();
-        mine.into_iter().map(|o| told(s, o, false)).collect::<Vec<Told>>()
+        let mine: Vec<_> = s.app.with(|d| blocks::results(d).into_iter().filter(|o| o.project == Some(id.get())).cloned().collect());
+        mine.into_iter().map(|o| told(s, o)).collect::<Vec<Told>>()
     });
     let closed = calc(move || project.with(|p| p.as_ref().and_then(|p| p.closed)));
     let writing = calc(move || s.closing.with(|c| c.as_ref().is_some_and(|c| id.with(|id| *id == c.project))));
@@ -144,7 +144,7 @@ pub fn ProjectHead() -> impl IntoView {
                     <Story project=project />
                     <div style=format!("display: grid; grid-template-columns: repeat({cols}, minmax(0, 1fr)); gap: {gap}px")>
                         <Each list=told_list key=|_, r| r.id.clone() let:r>
-                            <OneResult r=r />
+                            <ResultCard big=false text=sig!(r.text) from=sig!(r.from) cv=sig!(r.cv) look=sig!(r.look) on_press=move |_| s.open_result(r.with_untracked(|r| r.id.clone())) />
                         </Each>
                     </div>
                 </Show>
@@ -249,7 +249,7 @@ fn ClosingForm() -> impl IntoView {
         let text = move || s.closing.with(|c| c.clone().map(|mut c| std::mem::take(slot(&mut c, i))).unwrap_or_default());
         let typed = move |t: String| s.closing.update(|c| if let Some(c) = c { *slot(c, i) = t });
         view! {
-            <label style="display: flex; flex-direction: column; gap: 5px; font-size: 15px; font-weight: 800; color: var(--ink-2)">
+            <label data-caption style="display: flex; flex-direction: column; gap: 5px; font-size: 15px; font-weight: 800; color: var(--ink-2)">
                 {label}
                 <textarea rows=if i == 0 { "3" } else { "1" } placeholder=hint prop:value=text on:input:target=move |e| typed(e.target().value()) style="width: 100%; min-height: 46px; box-sizing: border-box; padding: 9px 14px; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 14px; outline-color: var(--blue); background: var(--paper); color: var(--ink); font: 700 16px/1.5 Nunito, sans-serif; resize: none; field-sizing: content" />
             </label>

@@ -1,122 +1,268 @@
-//! Main: bạn là ai và làm được gì.
+//! Main: bạn là ai và làm được gì, xếp thành từng khối.
+use super::arrange::{keep_fit, walls};
+use super::cover::CoverBox;
 use super::done::{DoneList, Memory};
 use super::gifts::Gifts;
 use super::menus::Anchor;
-use crate::dom::{near, typing};
+use super::results::{Told, told};
 use crate::prelude::*;
+use blitz_core::act::MainEdit;
+use blitz_core::blocks::{self, HOBBIES, LEVEL, PROJECTS, RESULTS, Slot};
 use blitz_core::model::Did;
-use blitz_core::{note, progress};
+use blitz_core::{BlockKind, progress};
 
-/// Chưa bấm "Xem cả" thì hiện bấy nhiêu Result.
-const FIRST: usize = 3;
-const TILTS: [f64; 6] = [-3.0, 2.0, -2.0, 3.0, -2.0, 2.0];
-
-#[derive(Clone, PartialEq)]
-pub(super) struct Told {
-    pub id: Id,
-    text: String,
-    from: String,
-    cv: bool,
-    look: Look,
-    big: bool,
-}
-
-/// Mọi Result, mới nhất trước.
-pub(super) fn results(d: &blitz_core::Data) -> Vec<blitz_core::Outcome> {
-    let mut all: Vec<_> = d.outcomes.values().filter(|o| o.trashed.is_none()).cloned().collect();
-    all.sort_by_key(|o| std::cmp::Reverse((o.day, o.created)));
-    all
-}
-
-/// Hình của một Result: ảnh đầu tiên trong mô tả của việc đó, không có thì ảnh bìa của Project.
-fn look_of_result(s: State, o: &blitz_core::Outcome) -> Look {
-    let pic = s.app.with(|d| {
-        let of = d.completions.get(o.completion.as_ref()?)?.of.clone();
-        note::cover(&d.tasks.get(&of)?.note)
-    });
-    match (pic, &o.project) {
-        (Some(src), _) => look_at(&src),
-        (_, Some(p)) => s.cover_of(&Place::root(p.clone())).into_iter().next().unwrap_or(Look { kind: "MD".into(), ..Look::default() }),
-        _ => Look { kind: "MD".into(), ..Look::default() },
-    }
-}
-
-pub(super) fn told(s: State, o: blitz_core::Outcome, big: bool) -> Told {
-    let today = s.app.clock.get().today();
-    let project = o.project.as_ref().and_then(|id| s.app.with(|d| d.projects.get(id).map(|p| p.name.clone())));
-    let when = o.day.map(|d| month_of(d, today));
-    Told { from: [project, when].into_iter().flatten().collect::<Vec<_>>().join(", "), look: look_of_result(s, &o), id: o.id, text: o.text, cv: o.cv, big }
-}
+/// Những khối mời viết đầu tiên.
+const STARTS: [(&str, BlockKind); 4] = [
+    (vi!("Kinh nghiệm"), BlockKind::Stops),
+    (vi!("Kỹ năng"), BlockKind::Chips),
+    (vi!("Học vấn"), BlockKind::Stops),
+    (vi!("Sở thích"), BlockKind::Tiles),
+];
 
 #[component]
 pub fn MainPage() -> impl IntoView {
     let s = State::here();
     let phone = s.phone;
-    let (room, pad, gap, main_w) = if phone { ("56px 0 0", "20px 14px 88px", "28px", "100%") } else { ("0", "26px 30px 40px", "34px 32px", "600px") };
+    let (room, pad, gap) = if phone { ("56px 0 0", "0 14px 100px", 28) } else { ("0", "0 26px 44px", 34) };
+    let arrange = calc(move || s.arrange.get());
+    let reading = calc(move || !s.arrange.get());
+    let arrange_desk = calc(move || s.arrange.get() && !phone);
+    let arrange_phone = calc(move || s.arrange.get() && phone);
+    let wall = calc(move || !s.arrange.get() || !phone);
+    let own = has_own(s);
+    let first = calc(move || !own.get() && !s.arrange.get());
+    let can_add = calc(move || own.get());
     view! {
-        <section data-scroll aria-label=t!("Trang của bạn") style=format!("position: absolute; inset: {room}; overflow: auto")>
-            <Hero />
-            <div style=format!("padding: {pad}; display: flex; flex-wrap: wrap; align-items: flex-start; gap: {gap}")>
-                <div style=format!("flex: 1 1 {main_w}; min-width: 0; display: flex; flex-direction: column; gap: {gap}")>
-                    <Results />
+        <section data-scroll aria-label=t!("Trang của bạn") style=format!("position: absolute; inset: {room}; overflow: auto; background: var(--dock)")>
+            <Show when=yes!(reading)>
+                <Hero own=own />
+            </Show>
+            <Show when=yes!(arrange_desk)>
+                <ArrangeHead />
+            </Show>
+            <Show when=yes!(first)>
+                <FirstDay />
+            </Show>
+            <Show when=yes!(wall)>
+                <Wall />
+            </Show>
+            <Show when=yes!(arrange_phone)>
+                <Rows />
+            </Show>
+            <Show when=yes!(reading)>
+                <div style=format!("padding: {pad}; display: flex; flex-direction: column; gap: {gap}px")>
+                    <Show when=yes!(can_add)>
+                        <button type="button" on:click=move |_| s.add_block() style="width: 100%; min-height: 64px; box-sizing: border-box; border: 3px dashed var(--dash); border-radius: 20px; background: transparent; display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--ink-2); font: 800 17px/1.2 Nunito, sans-serif; cursor: pointer">
+                            <Icon icon="plus" size=21.0 fill="none" stroke="var(--ink-2)" w=3.0 />
+                            {t!("Thêm khối")}
+                        </button>
+                    </Show>
                     <Memory />
-                    <Projects />
                     <Gifts />
                     <DoneList />
                 </div>
-                <div style=format!("flex: 1 1 290px; min-width: 0; display: flex; flex-wrap: wrap; gap: {gap}")>
-                    <Hobbies />
-                </div>
-            </div>
+            </Show>
+            <CoverBox />
+            // Nút Back của máy cũng thôi sắp khối.
+            {move || (phone && arrange.get()).then(|| back_closes(move |()| s.stop_arrange()))}
         </section>
     }
 }
 
+/// Người dùng đã có khối nào của riêng mình chưa, kể cả khối đang cất.
+fn has_own(s: State) -> Memo<bool> {
+    s.app.memo(|d, _| blocks::slots(d).iter().any(|b| !blocks::is_auto(&b.block.id)))
+}
+
 #[component]
-fn Hero() -> impl IntoView {
+fn Hero(own: Memo<bool>) -> impl IntoView {
     let s = State::here();
-    let input = NodeRef::<html::Input>::new();
-    crate::dom::focus_input(input);
-    let editing = calc(move || s.me.with(Option::is_some));
     let title = calc(move || s.my_name());
-    let intro = calc(move || match s.me.get() {
-        Some((_, intro)) => intro,
-        None => Some(s.app.with(|d| d.me().intro)).filter(|i| !i.is_empty()).unwrap_or_else(|| t!("Bấm bút chì để thêm một dòng giới thiệu").into()),
-    });
+    let intro = s.app.memo(|d, _| d.me().intro);
+    let links = s.app.memo(|d, _| d.front().links);
+    let me = my_face(s.app);
     let mood = calc(move || match s.mood.get() {
         "idle" => "happy",
         mood => mood,
     });
-    let done = s.app.memo(|d, _| d.completions.values().filter(|c| c.what == Did::Task).count().to_string());
-    let projects = calc(move || s.app.with(|d| main_projects(d, &s.app.paths.get()).len()).to_string());
-    let habits = s.app.memo(|d, _| d.live_habits().len().to_string());
-    // Người mới chưa có XP thì chưa nói gì về Level.
-    let level = s.app.memo(|d, _| Some(progress::level(d)).filter(|l| l.xp > 0));
-    let level_name = calc(move || level.with(|l| l.as_ref().map(|l| format!("Level {}", l.level)).unwrap_or_default()));
-    let level_text = calc(move || level.with(|l| l.as_ref().map(|l| t!("còn {} XP tới Level {}", l.need - l.into, l.level + 1)).unwrap_or_default()));
-    let on_key = move |e: ev::KeyboardEvent| match e.key().as_str() {
-        "Enter" if !typing(&e) => s.save_me(),
-        "Escape" if !typing(&e) => {
-            e.stop_propagation();
-            s.me.set(None);
-        }
-        _ => {}
-    };
+    let done = s.app.memo(|d, _| d.completions.values().filter(|c| c.what == Did::Task).count());
+    let habits = s.app.memo(|d, _| d.live_habits().len());
+    let stats = calc(move || {
+        let projects = s.app.with(|d| main_projects(d, &s.app.paths.get()).len());
+        [(done.get(), t!("việc đã xong")), (projects, t!("project")), (habits.get(), t!("habit đang giữ"))].map(|(n, text)| (n.to_string(), text.to_owned())).to_vec()
+    });
+    let grab = calc(move || s.cover_open.get() && !s.phone && s.app.with(|d| !d.front().cover.photo.is_empty()));
     view! {
-        <ProfileHero phone=s.phone title=title intro=intro mood=mood
-            done=done done_text=t!("việc đã xong") projects=projects projects_text=t!("project") habits=habits habits_text=t!("habit đang giữ") level=level_name level_text=level_text
-            editing=editing input_ref=input
+        <ProfileHero phone=s.phone title=title intro=intro face=me links=links stats=stats cover=s.cover() grab=grab mood=mood can_arrange=own
             on_zet=move |_| s.react("wave")
-            on_edit=move |_| s.edit_me()
-            on_title=move |t| s.me.update(|m| if let Some(m) = m { m.0 = t })
-            on_intro=move |t| s.me.update(|m| if let Some(m) = m { m.1 = t })
-            on_key=on_key
-            on_save=move |_| s.save_me()
+            on_banner=move |_| s.cover_open.update(|c| *c = !*c)
+            on_cover=move |e| s.slide_cover(e)
+            on_face=move |_| s.face.set(true)
+            on_edit=move |_| s.edit_hero()
+            on_arrange=move |_| s.start_arrange()
         />
     }
 }
 
-/// Tên một phần của Main.
+/// Đầu trang lúc đang sắp khối.
+#[component]
+fn ArrangeHead() -> impl IntoView {
+    let s = State::here();
+    let reset = move |_: ev::MouseEvent| s.app.send_undoable(Action::Main(MainEdit::Reset), |_| t!("Đã xếp lại như lúc đầu").into());
+    view! {
+        <header style="position: sticky; top: 0; z-index: 4; min-height: 86px; box-sizing: border-box; padding: 12px 26px; border-bottom: 2px solid var(--line); background: var(--paper); display: flex; align-items: center; gap: 8px">
+            <div style="flex: 1; min-width: 0">
+                <h1 style="margin: 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 27px; line-height: 1.2">
+                    {t!("Sắp khối")}
+                </h1>
+                <p style="margin: 0; font-size: 16px; line-height: 1.4; color: var(--ink-2)">
+                    {t!("Kéo khối để dời, bấm vạch để đổi độ rộng. Mỗi núm trên đầu là một cột.")}
+                </p>
+            </div>
+            <Button label=t!("Về như lúc đầu") kind="plain" on_press=reset />
+            <Button label=t!("Xong") on_press=move |_| s.stop_arrange() />
+        </header>
+    }
+}
+
+/// Chưa có khối nào của riêng mình: mời viết khối đầu tiên.
+#[component]
+fn FirstDay() -> impl IntoView {
+    let s = State::here();
+    let (margin, pad, size) = if s.phone { ("16px 14px 0", "18px 16px", 23) } else { ("24px 26px 0", "24px 28px", 25) };
+    let starts = STARTS.into_iter().map(|(title, kind)| {
+        let title = t!(title);
+        let (icon, hue) = blocks::look(title);
+        view! { <BlockChip title=title icon=icon hue=hue.as_str() on_press=move |_| s.start_block(title, kind) /> }
+    });
+    let starts = starts.collect_view();
+    view! {
+        <div style=format!("margin: {margin}; box-sizing: border-box; padding: {pad}; border: 3px dashed var(--line-2); border-radius: 24px; background: var(--paper); display: flex; flex-wrap: wrap; align-items: center; gap: 20px 34px")>
+            <div style="flex: 1 1 300px; min-width: 0">
+                <h2 style=format!("margin: 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: {size}px; line-height: 1.2")>
+                    {t!("Kể về bạn ở đây")}
+                </h2>
+                <p style="margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty">
+                    {t!("Chọn một khối rồi viết vài dòng. Sau này thêm, sửa hay xếp lại lúc nào cũng được.")}
+                </p>
+            </div>
+            <div style="flex: 0 1 380px; min-width: 0; display: flex; flex-wrap: wrap; gap: 12px">
+                {starts}
+            </div>
+        </div>
+    }
+}
+
+/// Bức tường khối: khối nhỏ tự chui vào chỗ trống cạnh khối to.
+#[component]
+fn Wall() -> impl IntoView {
+    let s = State::here();
+    let phone = s.phone;
+    let gap = if phone { 16 } else { 18 };
+    let cols = Memo::new(move |_| match s.w.get() {
+        _ if phone => 1_u8,
+        w if w >= 900.0 => 3,
+        w if w >= 600.0 => 2,
+        _ => 1,
+    });
+    let pad = calc(move || match (phone, s.arrange.get()) {
+        (true, _) => "16px 14px 0",
+        (_, true) => "22px 26px 124px",
+        _ => "22px 26px 0",
+    });
+    let (page, _) = walls(s);
+    let node = NodeRef::<html::Div>::new();
+    keep_fit(s, node, move || {
+        page.track();
+        cols.track();
+        s.arrange.track();
+    });
+    view! {
+        <div node_ref=node style=css!("position: relative; padding: {}; display: grid; grid-template-columns: repeat({}, minmax(0, 1fr)); grid-auto-rows: 4px; grid-auto-flow: row dense; column-gap: {gap}px", pad, cols)>
+            <Each list=page key=|_, b| b.block.id.clone() let:b>
+                {
+                    let id = b.with_untracked(|b| b.block.id.clone());
+                    let span = calc(move || b.with(|b| b.span).min(cols.get()));
+                    view! {
+                        <div data-block=id style=css!("grid-column: span {}; min-width: 0", span)>
+                            <div data-fit style=format!("padding-bottom: {gap}px")>
+                                <OneBlock b=b span=span />
+                            </div>
+                        </div>
+                    }
+                }
+            </Each>
+        </div>
+    }
+}
+
+#[component]
+fn OneBlock(b: Signal<Slot>, span: Signal<u8>) -> impl IntoView {
+    let s = State::here();
+    let id = b.with_untracked(|b| b.block.id.clone());
+    let auto = blocks::is_auto(&id);
+    let is_tiles = calc(move || b.with(|b| b.block.kind == BlockKind::Tiles));
+    let tiles = hobbies(s, id.clone());
+    let results = id == RESULTS;
+    let told_any = s.app.memo(|d, _| !blocks::results(d).is_empty());
+    let act = calc(move || {
+        let text = match results {
+            true if told_any.get() => t!("Xem tất cả"),
+            false if is_tiles.get() && tiles.with(|t| t.iter().any(|t| t.habit.is_some())) => t!("Mở Habit"),
+            _ => "",
+        };
+        text.to_owned()
+    });
+    let on_act = move |_: ev::MouseEvent| if results { s.go_into(Area::Results, None) } else { s.to_tab.call("habit") };
+    let on_edit = if auto {
+        On::default()
+    } else {
+        let id = id.clone();
+        On::from(move |_: ev::MouseEvent| s.edit_block(&id))
+    };
+    let which = id.clone();
+    let body = move || match which.as_str() {
+        LEVEL => view! { <LevelBody /> }.into_any(),
+        RESULTS => view! { <ResultsBody span=span /> }.into_any(),
+        PROJECTS => view! { <ProjectsBody span=span /> }.into_any(),
+        _ => view! { <MeSection block=sig!(b.block) tiles=tiles on_hobby=move |(h, e): (HobbyLook, ev::MouseEvent)| s.press_hobby(h, &e) /> }.into_any(),
+    };
+    view! {
+        <Block phone=s.phone title=sig!(b.title) icon=calc(move || b.with(|b| b.icon.to_owned())) hue=calc(move || b.with(|b| b.hue.as_str())) span=span
+            edit=s.arrange lifted=calc(move || s.drag.with(|d| d.as_ref().is_some_and(|d| b.with(|b| b.block.id == d.block.id))))
+            act=act on_act=on_act on_edit=on_edit
+            on_size=move |n| s.size_block(&id, n)
+            on_hide=move |_| s.hide_block(&b.get_untracked())
+            on_grab=move |e| s.grab_block(b.get_untracked(), e)>
+            {body()}
+        </Block>
+    }
+}
+
+/// Điện thoại sắp khối bằng một danh sách dòng nhỏ, vì khối thật cao hơn cả màn.
+#[component]
+fn Rows() -> impl IntoView {
+    let s = State::here();
+    let (page, _) = walls(s);
+    let node = NodeRef::<html::Div>::new();
+    keep_fit(s, node, move || page.track());
+    view! {
+        <div node_ref=node style="position: relative; padding: 14px 14px 240px; display: flex; flex-direction: column; gap: 9px">
+            <p style="margin: 0 0 2px; font-size: 15px; line-height: 1.45; color: var(--ink-2)">
+                {t!("Kéo tay nắm để đổi thứ tự.")}
+            </p>
+            <Each list=page key=|_, b| b.block.id.clone() let:b>
+                <div data-block=b.with_untracked(|b| b.block.id.clone()) style=move || if s.drag.with(|d| d.as_ref().is_some_and(|d| b.with(|b| b.block.id == d.block.id))) { "opacity: .35" } else { "" }>
+                    <BlockChip row=true title=sig!(b.title) icon=calc(move || b.with(|b| b.icon.to_owned())) hue=calc(move || b.with(|b| b.hue.as_str()))
+                        on_grab=move |e| s.grab_block(b.get_untracked(), e)
+                        on_hide=move |_| s.hide_block(&b.get_untracked()) />
+                </div>
+            </Each>
+        </div>
+    }
+}
+
+/// Tên một phần nằm dưới các khối.
 #[component]
 pub(super) fn Head(text: &'static str) -> impl IntoView {
     let size = if State::here().phone { 23 } else { 25 };
@@ -127,114 +273,70 @@ pub(super) fn Head(text: &'static str) -> impl IntoView {
     }
 }
 
+// ---- Ruột của từng khối
+
 #[component]
-fn Results() -> impl IntoView {
+fn LevelBody() -> impl IntoView {
     let s = State::here();
-    let phone = s.phone;
-    let (row, cv_at, hs, cols, gap) = if phone {
-        ("flex-wrap: wrap; justify-content: space-between; margin-bottom: -4px; column-gap: 10px", "order: 1; flex: 1 1 100%; margin-top: -5px", 23, 1, 12)
-    } else {
-        ("height: 29px; gap: 14px", "flex: 1", 25, 2, 14)
-    };
-    let all = s.app.memo(|d, _| results(d));
-    let cv = calc(move || match all.with(|a| (a.len(), a.iter().filter(|o| o.cv).count())) {
-        (0, _) => String::new(),
-        (_, 0) => t!("Chưa chọn kết quả nào cho CV").into(),
-        (_, n) => t!("{n} kết quả sẽ vào CV", n),
-    });
-    let more = calc(move || all.with(Vec::len) > FIRST);
-    let more_text = calc(move || if s.all_results.get() { t!("Thu gọn").into() } else { t!("Xem cả {} kết quả", all.with(Vec::len)) });
-    let none = calc(move || all.with(Vec::is_empty));
-    let list = Memo::new(move |_| {
-        let most = if s.all_results.get() { usize::MAX } else { FIRST };
-        all.get().into_iter().take(most).enumerate().map(|(i, o)| told(s, o, i == 0)).collect::<Vec<_>>()
-    });
+    let level = s.app.memo(|d, _| progress::level(d));
+    let n = calc(move || level.with(|l| l.level));
+    let left = calc(move || level.with(|l| t!("Còn {} XP tới Level {}", l.need - l.into, l.level + 1)));
+    let part = calc(move || level.with(|l| l.into as f64 * 100.0 / l.need.max(1) as f64));
     view! {
-        <div style="display: flex; flex-direction: column; gap: 14px">
-            <div style=format!("{row}; display: flex; align-items: center")>
-                <h2 style=format!("margin: 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: {hs}px; line-height: 1.15; white-space: nowrap")>
-                    {t!("Kết quả nổi bật")}
-                </h2>
-                <span aria-live="polite" style=format!("{cv_at}; min-width: 0; font-size: 15px; font-weight: 800; color: var(--green-2)")>
-                    <span>{txt!(cv)}</span>
+        <div style="display: flex; align-items: center; gap: 16px">
+            <span style="position: relative; flex: none; width: 74px; height: 74px; display: flex; align-items: center; justify-content: center">
+                <span aria-hidden="true" style="position: absolute; inset: 0">
+                    <Icon icon="star" size=74.0 fill="var(--face)" stroke="var(--edge)" w=1.6 />
                 </span>
-                <Show when=yes!(more)>
-                    <div style="flex: none; margin-right: -10px">
-                        <Button label=more_text kind="plain" on_press=move |_| s.all_results.update(|a| *a = !*a) />
-                    </div>
-                </Show>
-            </div>
-            <Show when=yes!(none)>
-                <div style="padding: 18px 22px; border: 3px dashed var(--line-2); border-radius: 22px; background: var(--paper); display: flex; align-items: center; gap: 18px; color: var(--ink-2); font-size: 16px; line-height: 1.45">
-                    <Zet size=76.0 mood="idle" />
-                    {t!("Làm xong một việc lớn trong Tasks, Zét sẽ hỏi kết quả và cất vào đây.")}
+                <span style="position: relative; padding-top: 5px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 27px; line-height: 1; color: var(--hink)">
+                    {txt!(n)}
+                </span>
+            </span>
+            <div style="flex: 1; min-width: 0">
+                <div style="font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 24px; line-height: 1.2">
+                    "Level " {txt!(n)}
                 </div>
-            </Show>
-            <div style=format!("display: grid; grid-template-columns: repeat({cols}, minmax(0, 1fr)); gap: {gap}px")>
-                <Each list=list key=|_, r| r.id.clone() let:r>
-                    <div style=move || if r.with(|r| r.big) { "grid-column: 1 / -1" } else { "grid-column: auto" }>
-                        <OneResult r=r />
-                    </div>
-                </Each>
+                <div style="margin: 1px 0 8px; font-size: 15px; font-weight: 700; color: var(--ink-2)">
+                    {txt!(left)}
+                </div>
+                <Meter label=left value=part hue="yellow" fill=true />
             </div>
         </div>
     }
 }
 
 #[component]
-pub(super) fn OneResult(r: Signal<Told>) -> impl IntoView {
+fn ResultsBody(span: Signal<u8>) -> impl IntoView {
     let s = State::here();
-    let area = NodeRef::<html::Textarea>::new();
-    crate::dom::focus_area(area);
-    let id = move || r.with_untracked(|r| r.id.clone());
-    let editing = calc(move || s.result.with(|x| x.as_ref().is_some_and(|x| r.with(|r| r.id == x.0))));
-    let text = calc(move || match s.result.get() {
-        Some((id, text)) if r.with(|r| r.id == id) => text,
-        _ => r.with(|r| r.text.clone()),
+    let slim = calc(move || s.phone || span.get() == 1);
+    let any = s.app.memo(|d, _| !blocks::results(d).is_empty());
+    let shown = s.app.memo(|d, _| blocks::on_main(d).into_iter().cloned().collect::<Vec<_>>());
+    let list = Memo::new(move |_| shown.get().into_iter().map(|o| told(s, o)).enumerate().collect::<Vec<(usize, Told)>>());
+    let lead = calc(move || {
+        if any.get() {
+            t!("Việc lớn làm xong thì kể lại bằng một câu. Bấm vào để xem cả câu chuyện.")
+        } else {
+            t!("Xong một việc lớn, Zét hỏi bạn một câu rồi cất vào đây, để dành cho CV và những lần phải kể về mình.")
+        }
     });
-    let on_key = move |e: ev::KeyboardEvent| {
-        if matches!(e.key().as_str(), "Enter" | "Escape") && !typing(&e) {
-            e.prevent_default();
-            e.stop_propagation();
-            s.save_result();
-        }
-    };
-    let edit = move |_: ev::MouseEvent| {
-        if let Some(o) = s.app.peek(|d| d.outcomes.get(&id()).cloned()) {
-            s.edit_result(&o);
-        }
-    };
-    // Nút bút chì vừa bấm cũng mất con trỏ khi ô chữ hiện ra, nên chỉ nghe ô chữ. Nghe ở thẻ ngoài vì lúc ô chữ bị
-    // gỡ đi, hàm trao cho component đã bị dọn.
-    let leave = move |e: ev::FocusEvent| {
-        if near(&e, "textarea").is_some() {
-            s.save_result();
-        }
-    };
     view! {
-        <ResultCard phone=s.phone text=text from=sig!(r.from) big=sig!(r.big) cv=sig!(r.cv) look=sig!(r.look) editing=editing input_ref=area
-            on_cv=move |_| s.toggle_cv(&id())
-            on_edit=edit
-            on_text=move |t: String| s.result.update(|x| if let Some(x) = x { x.1 = t.replace('\n', " ") })
-            on_key={on_key}
-            {..} on:focusout=leave style="height: 100%"
-        />
-    }
-}
-
-/// Khung mời thêm thứ đầu tiên.
-#[component]
-fn Invite(text: &'static str, button: &'static str, #[prop(into)] on_press: On) -> impl IntoView {
-    view! {
-        <div style="padding: 18px 22px; border: 3px dashed var(--line-2); border-radius: 22px; background: var(--paper); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; color: var(--ink-2); font-size: 16px; line-height: 1.45">
-            <span>{text}</span>
-            <Button label=button icon="plus" kind="soft" on_press=on_press />
+        <div style="margin: -4px -8px -8px">
+            <p style="margin: 0 8px 8px; font-size: 16px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty">
+                {txt!(lead)}
+            </p>
+            <Each list=list key=|_, (_, r)| r.id.clone() let:r>
+                <ResultCard phone=slim big=calc(move || r.with(|r| r.0 == 0)) text=calc(move || r.with(|r| r.1.text.clone())) from=calc(move || r.with(|r| r.1.from.clone())) cv=calc(move || r.with(|r| r.1.cv)) look=calc(move || r.with(|r| r.1.look.clone()))
+                    on_press=move |_| s.open_result(r.with_untracked(|r| r.1.id.clone())) />
+            </Each>
+            <div style="padding: 6px 8px 0">
+                <Button label=t!("Thêm kết quả") icon="plus" kind="soft" on_press=move |_| s.add_result() />
+            </div>
         </div>
     }
 }
 
 #[derive(Clone, PartialEq)]
-struct Tile {
+struct ProjectTile {
     id: Id,
     title: String,
     note: String,
@@ -244,14 +346,15 @@ struct Tile {
 }
 
 #[component]
-fn Projects() -> impl IntoView {
+fn ProjectsBody(span: Signal<u8>) -> impl IntoView {
     let s = State::here();
     let phone = s.phone;
-    let (cols, gap) = if phone { (2, 12) } else { (3, 14) };
+    let gap = if phone { 12 } else { 14 };
+    let cols = calc(move || if phone { 2 } else { span.get() });
     let list = Memo::new(move |_| {
         let all = s.app.with(|d| main_projects(d, &s.app.paths.get()));
         all.into_iter()
-            .map(|p| Tile {
+            .map(|p| ProjectTile {
                 note: p.closed.map_or_else(|| s.count_note(&p.id), |day| t!("Xong {}", month_of(day, s.app.clock.get().today()))),
                 icon: if p.icon.is_empty() { "folder".into() } else { p.icon },
                 hue: p.hue.as_str(),
@@ -262,77 +365,43 @@ fn Projects() -> impl IntoView {
             .collect::<Vec<_>>()
     });
     let none = calc(move || list.with(Vec::is_empty));
-    let hold = move |p: Signal<Tile>, e: ev::PointerEvent| {
+    let hold = move |p: Signal<ProjectTile>, e: ev::PointerEvent| {
         let id = p.with_untracked(|p| p.id.clone());
         s.hold(e, move |at| s.project_menu(&id, at));
     };
-    let right = move |p: Signal<Tile>, e: ev::MouseEvent| {
+    let right = move |p: Signal<ProjectTile>, e: ev::MouseEvent| {
         e.prevent_default();
         if !s.touch {
             s.project_menu(&p.with_untracked(|p| p.id.clone()), Anchor::mouse(&e));
         }
     };
     view! {
-        <div style="display: flex; flex-direction: column; gap: 14px">
-            <Head text="Project" />
-            <Show when=yes!(none)>
-                <Invite text=t!("Chọn một thư mục trên máy, file trong đó hiện ra ở đây.") button=t!("Thêm project") on_press=move |_| s.start_adding() />
-            </Show>
-            <div style=format!("display: grid; grid-template-columns: repeat({cols}, minmax(0, 1fr)); gap: {gap}px")>
-                <Each list=list key=|_, p| p.id.clone() let:p>
-                    <ProjectCard phone=phone title=sig!(p.title) note=sig!(p.note) icon=sig!(p.icon) hue=sig!(p.hue) cover=sig!(p.cover)
-                        on_press=move |_| s.go_into(Area::Files, Some(Place::root(p.with_untracked(|p| p.id.clone()))))
-                        {..} on:pointerdown=move |e| hold(p, e) on:contextmenu=move |e| right(p, e) />
-                </Each>
+        <Show when=yes!(none)>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; color: var(--ink-2); font-size: 16px; line-height: 1.45">
+                <span style="flex: 1 1 200px">{t!("Chọn một thư mục trên máy, file trong đó hiện ra ở đây.")}</span>
+                <Button label=t!("Thêm project") icon="plus" kind="soft" on_press=move |_| s.start_adding() />
             </div>
+        </Show>
+        <div style=css!("display: grid; grid-template-columns: repeat({}, minmax(0, 1fr)); gap: {gap}px", cols)>
+            <Each list=list key=|_, p| p.id.clone() let:p>
+                <ProjectCard phone=phone title=sig!(p.title) note=sig!(p.note) icon=sig!(p.icon) hue=sig!(p.hue) cover=sig!(p.cover)
+                    on_press=move |_| s.go_into(Area::Files, Some(Place::root(p.with_untracked(|p| p.id.clone()))))
+                    {..} on:pointerdown=move |e| hold(p, e) on:contextmenu=move |e| right(p, e) />
+            </Each>
         </div>
     }
 }
 
-#[component]
-fn Hobbies() -> impl IntoView {
-    let s = State::here();
-    let list = s.app.memo(|d, _| {
-        let mut all: Vec<_> = d.hobbies.values().cloned().collect();
-        all.sort_by(|a, b| a.order.total_cmp(&b.order));
-        all
-    });
-    let input = NodeRef::<html::Input>::new();
-    crate::dom::focus_input(input);
-    let idle = calc(move || s.hobby.with(Option::is_none));
-    let open = calc(move || s.hobby.with(Option::is_some));
-    let text = calc(move || s.hobby.get().unwrap_or_default());
-    let on_key = move |e: ev::KeyboardEvent| match e.key().as_str() {
-        "Enter" if !typing(&e) => s.add_hobby(),
-        "Escape" if !typing(&e) => {
-            e.stop_propagation();
-            s.hobby.set(None);
+/// Các ô trong một khối ô nhỏ. Khối kiểu khác thì trống.
+fn hobbies(s: State, block: Id) -> Memo<Vec<HobbyLook>> {
+    s.app.memo(move |d, clock| {
+        if blocks::is_auto(&block) || (block != HOBBIES && d.blocks.get(&block).is_none_or(|b| b.kind != BlockKind::Tiles)) {
+            return vec![];
         }
-        _ => {}
-    };
-    // Bấm ra ngoài là lưu chữ đã gõ. Muốn bỏ thì Esc.
-    let on_blur = move |_: ev::FocusEvent| s.add_hobby();
-    view! {
-        <div style="flex: 1 1 290px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
-            <Head text=t!("Sở thích") />
-            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px">
-                <Each list=list key=|_, h| h.id.clone() let:h>
-                    <HobbyTile label=sig!(h.name) icon=sig!(h.icon) hue=calc(move || h.with(|h| h.hue.as_str())) tilt=calc(move || list.with(|l| h.with(|h| TILTS[l.iter().position(|x| x.id == h.id).unwrap_or(0) % TILTS.len()])))
-                        on_press=move |e: ev::MouseEvent| {
-                            let (id, name) = h.with_untracked(|h| (h.id.clone(), h.name.clone()));
-                            s.hobby_menu(id, name, Anchor::button(&e));
-                        } />
-                </Each>
-                <Show when=yes!(idle)>
-                    <button type="button" on:click=move |_| s.hobby.set(Some(String::new())) style="height: 86px; padding: 0; border: 3px dashed var(--line-2); border-radius: 18px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: var(--ink-2); font: 800 14px/1.15 Nunito, sans-serif; cursor: pointer">
-                        <Icon icon="plus" size=26.0 fill="none" stroke="var(--ink-2)" w=3.0 />
-                        {t!("Thêm")}
-                    </button>
-                </Show>
-            </div>
-            <Show when=yes!(open)>
-                <input aria-label=t!("Sở thích mới") placeholder=t!("Tên sở thích, rồi Enter") node_ref=input prop:value=txt!(text) on:input:target=move |e| s.hobby.set(Some(e.target().value())) on:keydown=on_key on:focusout=on_blur style="width: 100%; height: 46px; box-sizing: border-box; padding: 0 14px; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 14px; outline-color: var(--blue); background: var(--paper); color: var(--ink); font: 700 16px Nunito, sans-serif" />
-            </Show>
-        </div>
-    }
+        let look = |h: &blitz_core::Hobby| {
+            let habit = blocks::tie(d, h, clock.today()).map(|(x, days)| (x.id.clone(), x.name.clone(), days));
+            HobbyLook { id: h.id.clone(), name: h.name.clone(), icon: h.icon.clone(), hue: h.hue.as_str(), habit }
+        };
+        blocks::hobbies_in(d, &block).into_iter().map(look).collect()
+    })
 }

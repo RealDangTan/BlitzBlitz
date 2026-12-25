@@ -7,20 +7,13 @@ use super::panels::PanelBox;
 use super::ui::Ui;
 use crate::join::Field;
 use crate::prelude::*;
-use blitz_core::fmt::fold;
-use blitz_core::lang::english;
+use blitz_core::fmt::{dollars, fold};
 use blitz_core::wire::{is_near, is_openrouter, origin, tidy_base};
 
 /// OpenRouter có hàng trăm model, nên danh sách chỉ hiện chừng này; gõ để tìm tiếp.
 const SHOWN: usize = 60;
 
 /// "$0,027". Giá của API nhỏ nên giữ tới bốn số lẻ.
-fn dollars(n: f64) -> String {
-    let text = if n >= 1.0 { format!("{n:.2}") } else { format!("{n:.4}") };
-    let text = text.trim_end_matches('0').trim_end_matches('.');
-    format!("${}", if english() { text.to_owned() } else { text.replace('.', ",") })
-}
-
 fn price(p: Price) -> String {
     match p {
         Price::Unknown => t!("Chưa rõ giá, có thể mất tiền").into(),
@@ -308,7 +301,6 @@ mod tests {
 
     #[test]
     fn small_prices_keep_their_digits() {
-        assert_eq!([dollars(0.027), dollars(0.0), dollars(1.5), dollars(12.0)], ["$0,027", "$0", "$1,5", "$12"]);
         assert_eq!(price(Price::Hour(0.012)), "$0,012 cho một giờ nói");
     }
 

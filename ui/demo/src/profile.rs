@@ -6,8 +6,8 @@
 use blitz_core::time::{DAY_MS, HOUR_MS, add_days};
 use blitz_core::wire::{DirInfo, FileInfo, FileKind, Root};
 use blitz_core::{
-    Board, BoardItem, Completion, Day, Effort, FileMark, Folder, Habit, Hobby, Hue, ItemKind, Me, Minute, Outcome, Plan, Priority, Project, Record, Skill, Task,
-    Then, fmt,
+    Block, BlockKind, Board, BoardItem, Completion, Day, Effort, FRONT, FileMark, Folder, Front, Habit, Hobby, Hue, ItemKind, Me, Minute, Outcome, Pair, Plan,
+    Priority, Project, Record, Skill, Stop, Task, Then, fmt,
 };
 use std::collections::BTreeMap;
 
@@ -348,13 +348,44 @@ pub fn records() -> Vec<Record> {
     // Board đứng giữa các file theo lúc sửa gần nhất.
     out.extend(board("pc-y", "Brainstorm", "pc", clock.now - HOUR_MS - 25_000));
     out.extend(board("ban-y", "Sơ đồ ý tưởng", "ban", clock.now - HOUR_MS - 15_000));
-    let hobbies = [("Chụp ảnh", "camera", Hue::Coral), ("Vẽ tay", "brush", Hue::Grape), ("Trồng cây", "leaf", Hue::Mint), ("Đi bộ", "footprints", Hue::Sky), ("Đọc sách", "book-open", Hue::Pink)];
-    for (i, (name, icon, hue)) in hobbies.into_iter().enumerate() {
-        out.push(Hobby { id: format!("so-thich-{i}"), created: now, name: name.into(), icon: icon.into(), hue, order: i as f64 }.into());
+    // Habit mà từng sở thích nối tới nằm trong `habits.rs`.
+    let hobbies = [
+        ("Chụp ảnh", "camera", Hue::Coral, "h6"),
+        ("Vẽ tay", "brush", Hue::Grape, "h5"),
+        ("Trồng cây", "leaf", Hue::Mint, ""),
+        ("Đi bộ", "footprints", Hue::Sky, "h4"),
+        ("Đọc sách", "book-open", Hue::Pink, "h7"),
+    ];
+    for (i, (name, icon, hue, habit)) in hobbies.into_iter().enumerate() {
+        let habit = Some(habit.to_owned()).filter(|h| !h.is_empty());
+        out.push(Hobby { id: format!("so-thich-{i}"), created: now, name: name.into(), icon: icon.into(), hue, order: i as f64, habit, ..Hobby::default() }.into());
     }
+    out.extend(blocks(clock.now));
     out.extend(results(today));
     out.extend(older(today));
     out
+}
+
+/// Phần đầu trang và các khối người dùng tự viết trên Main.
+fn blocks(now: i64) -> Vec<Record> {
+    let pairs = |all: &[(&str, &str)]| all.iter().map(|(name, text)| Pair { name: (*name).into(), text: (*text).into() }).collect::<Vec<_>>();
+    let stop = |title: &str, place: &str, when: &str, text: &str| Stop { title: title.into(), place: place.into(), when: when.into(), text: text.into() };
+    let block = |i: i64, title: &str, kind| Block { id: format!("khoi-{i}"), created: Some(now + i), title: title.into(), kind, ..Block::default() };
+    let about = "Mình vẽ giao diện cho app nhỏ, loại mở ra là dùng được ngay. Thích nói chuyện với người dùng trước, vẽ sau.\nĐang tự học **Rust** để tự làm được thứ mình vẽ.";
+    let jobs = vec![
+        stop("Product Designer", "Quán Gió", "6/2026 tới nay", "Vẽ lại luồng giữ chỗ, khách đặt bàn trong **30 giây**\nLàm bản bấm thử, quán đồng ý làm thật sau một buổi họp"),
+        stop("Thực tập thiết kế", "Company A", "1/2026 tới 5/2026", "Gom nút và ô nhập thành **một bộ dùng chung**\nVẽ banner và bộ icon cho trang chủ"),
+    ];
+    let skills = [("Design", "Figma, Prototype, Icon, Nhận diện"), ("Code", "Rust, HTML, CSS"), ("Viết", "Study case, Phỏng vấn")];
+    vec![
+        Front { id: FRONT.into(), created: Some(now), links: pairs(&[("Email", "ban@example.com"), ("Web", "example.com"), ("Nơi ở", "Đà Lạt")]), ..Front::default() }.into(),
+        Block { text: about.into(), ..block(0, "Giới thiệu", BlockKind::Text) }.into(),
+        Block { stops: jobs, ..block(1, "Kinh nghiệm", BlockKind::Stops) }.into(),
+        Block { pairs: pairs(&skills), ..block(2, "Kỹ năng", BlockKind::Chips) }.into(),
+        Block { stops: vec![stop("Thiết kế đồ họa", "Đại học", "2022 tới 2026", "")], ..block(3, "Học vấn", BlockKind::Stops) }.into(),
+        Block { pairs: pairs(&[("Tiếng Việt", "Tiếng mẹ đẻ"), ("Tiếng Anh", "Đọc và viết tốt")]), ..block(4, "Ngôn ngữ", BlockKind::Pairs) }.into(),
+        Block { pairs: pairs(&[("Thiết kế trải nghiệm", "2025"), ("Tiếng Anh", "2026")]), ..block(5, "Chứng chỉ", BlockKind::Pairs) }.into(),
+    ]
 }
 
 fn board(id: &str, name: &str, project: &str, touched: i64) -> [Record; 2] {
@@ -403,8 +434,17 @@ fn results(today: Day) -> Vec<Record> {
         ("r5", "Viết xong máy tính bỏ túi đầu tiên bằng Rust", "", day(2026, 9, 12), "", false),
     ];
     let titles = ["Làm luồng giữ chỗ mới", "Giao bộ nhận diện gốm", "", "Cho quán xem bản bấm thử", ""];
+    // Đã làm gì, chỗ khó, làm cùng ai.
+    let stories = [
+        ["Phỏng vấn 5 khách quen, vẽ lại luồng giữ chỗ, thử với quán đầu tiên", "Quán quen ghi sổ tay, ngại đổi sang app", ""],
+        ["Vẽ 4 phương án logo, chọn cùng xưởng", "Hoa văn phải in được trên giấy nhám", "Xưởng gốm"],
+        ["", "", ""],
+        ["", "", "Chủ quán"],
+        ["", "", ""],
+    ];
     let mut out: Vec<Record> = vec![];
     for (i, (id, text, project, on, pic, cv)) in rows.into_iter().enumerate() {
+        let [did, hard, with] = stories[i].map(str::to_owned);
         let done = (!pic.is_empty()).then(|| finished(format!("p-c{i}"), titles[i], on, Effort::HalfDay, project));
         if let Some(c) = &done {
             let task = Task {
@@ -429,6 +469,9 @@ fn results(today: Day) -> Vec<Record> {
             text: text.into(),
             cv,
             day: Some(on),
+            did,
+            hard,
+            with,
             ..Outcome::default()
         };
         out.push(outcome.into());

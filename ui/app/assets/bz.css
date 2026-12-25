@@ -50,6 +50,9 @@ svg[data-i]{overflow:visible}
 [data-lift="true"]{opacity:.35}
 [data-bar]:focus-within{border-color:var(--blue)!important}
 label[data-quiet]:focus-within{outline:0}
+/* nhãn đứng trên ô: viền quanh ô, không quanh cả nhãn */
+label[data-caption]:focus-within{outline:0}
+label[data-caption] :is(input,textarea):focus{outline:3px solid var(--blue)!important;outline-offset:2px}
 [data-cover]:is(:hover,:active){filter:none;transform:none}
 [data-grab]{touch-action:pan-y}
 /* calendar: hover a task and grips show on the edges that can be pulled */
@@ -81,12 +84,26 @@ label[data-quiet]:focus-within{outline:0}
 @keyframes bz-jump-b{0%{transform:none}18%{transform:scale(1.14,.82)}42%{transform:translateY(-34px) scale(.92,1.1) rotate(8deg)}62%{transform:translateY(-10px) rotate(-6deg)}76%{transform:scale(1.12,.86)}90%{transform:scale(.97,1.04)}}
 @keyframes bz-wave{0%,100%{transform:none}20%,60%{transform:translate(-4px,-9px)}40%,80%{transform:translate(5px,3px)}}
 @keyframes bz-think{50%{transform:translateY(-4px) rotate(-3deg)}}
+@keyframes bz-dance{0%,100%{transform:none}12%{transform:translateY(-9px) rotate(-10deg) scale(.96,1.05)}25%{transform:rotate(-4deg) scale(1.1,.9)}38%{transform:translateY(-9px) rotate(10deg) scale(.96,1.05)}50%{transform:rotate(4deg) scale(1.1,.9)}66%{transform:rotate(-12deg)}82%{transform:rotate(12deg)}}
+@keyframes bz-sink{to{transform:translateY(14px) scale(.96);opacity:0}}
+@keyframes bz-down{to{transform:translateY(100%)}}
+@keyframes bz-fade-out{to{opacity:0}}
 @keyframes bz-bar{50%{transform:scaleY(.25)}}
 [data-mood]{transform-origin:50% 100%}
 [data-mood="jump-a"]{animation:bz-jump-a .72s ease}
 [data-mood="jump-b"]{animation:bz-jump-b .72s ease}
 [data-mood="think"]{animation:bz-think 1s ease-in-out infinite}
 [data-mood="wave"] [data-hand="r"]{animation:bz-wave 1.1s ease 2}
+/* đang đợi AI: Zét nhảy lò cò, lắc người, vẫy tay */
+[data-mood="dance"]{animation:bz-dance 1.7s ease-in-out infinite}
+[data-mood="dance"] [data-hand="r"]{animation:bz-wave .85s ease infinite}
+/* khung đang đóng: chạy đường ra rồi mới gỡ, trong lúc đó không nhận bấm */
+.bz-leave *{pointer-events:none!important}
+@media (prefers-reduced-motion: no-preference){
+  .bz-leave [data-leave]{animation:bz-sink .18s ease forwards!important}
+  .bz-leave [data-cover]{animation:bz-fade-out .18s ease forwards!important}
+  .bz-leave .sheet{animation:bz-down .18s ease forwards!important}
+}
 @keyframes bob{from{translate:0 -2px}to{translate:0 2px}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 [data-mood="happy"]{translate:0 -12px;rotate:-7deg;animation:bz-jump-a .72s ease}

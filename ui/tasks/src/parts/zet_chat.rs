@@ -27,7 +27,7 @@ pub struct ChatPlan {
     pub undo: bool,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ChatRow {
     pub title: String,
     pub was: String,
@@ -35,12 +35,19 @@ pub struct ChatRow {
     pub bits: Vec<ChatBit>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ChatBit {
     pub icon: String,
     /// Màu của icon. Trống là xám.
+    #[serde(deserialize_with = "hue_word")]
     pub hue: Word,
     pub label: String,
+}
+
+/// Màu đọc lại từ lịch sử, chỉ nhận đúng những màu app có.
+fn hue_word<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Word, D::Error> {
+    let read = <String as serde::Deserialize>::deserialize(d)?;
+    Ok(blitz_core::Hue::parse(&read).map_or("", blitz_core::Hue::as_str))
 }
 
 impl ChatBit {
@@ -88,7 +95,52 @@ pub fn ZetChat(
     #[prop(into, optional)] on_toggle: On<Id>,
     #[prop(into, optional)] on_open: On<Id>,
     #[prop(into, optional)] on_grab: On<(Id, ev::PointerEvent)>,
+    /// Bảng đang che cuộc trò chuyện: "past", "trace", trống là không có.
+    #[prop(into, optional)]
+    panel: Signal<&'static str>,
+    /// Bấm nút của một bảng trên đầu khung.
+    #[prop(into, optional)]
+    on_panel: On<&'static str>,
+    /// Nội dung của bảng.
+    #[prop(into, optional)]
+    side: ViewFn,
+    /// Có nút Tracing cho người lập trình.
+    #[prop(into, optional)]
+    tracing: Signal<bool>,
+    /// Có nút nói.
+    #[prop(into, optional)]
+    voice: Signal<bool>,
+    /// "open" đang mở micro, "listen" đang nghe, "think" đang đổi thành chữ, trống là không nói.
+    #[prop(into, optional)]
+    mic: Signal<&'static str>,
+    #[prop(into, optional)]
+    on_mic: On<()>,
 ) -> impl IntoView {
+    let hearing = calc(move || mic.get() == "listen");
+    let mic_icon = calc(move || if hearing.get() { "square" } else { "mic" }.to_owned());
+    let mic_label = calc(move || match mic.get() {
+        "" => t!("Nói thay vì gõ"),
+        "listen" => t!("Nói xong"),
+        _ => t!("Thôi nghe"),
+    });
+    let mic_face = calc(move || if hearing.get() { "var(--face)" } else { "var(--paper)" });
+    let mic_edge = calc(move || if hearing.get() { "var(--edge)" } else { "var(--line-2)" });
+    let mic_ink = calc(move || if hearing.get() { "var(--hink)" } else { "var(--ink-2)" });
+    let mic_move = calc(move || if matches!(mic.get(), "open" | "think") { "bz-think .9s ease-in-out infinite" } else { "none" });
+    let ask = calc(move || match mic.get() {
+        "listen" => t!("Đang nghe…"),
+        "think" => t!("Đang đổi giọng nói thành chữ…"),
+        _ => t!("Nhắn cho Zét"),
+    });
+    let panel_body = StoredValue::new(side);
+    let paneled = calc(move || !panel.get().is_empty());
+    // Ẩn chứ không gỡ, để khung chat giữ nguyên chỗ đang cuộn.
+    let talking = calc(move || if paneled.get() { "none" } else { "contents" });
+    let title = calc(move || match panel.get() {
+        "past" => t!("Lịch sử"),
+        "trace" => "Tracing",
+        _ => t!("Zét"),
+    });
     let desk = calc(move || !phone.get());
     let shell = calc(move || if phone.get() { "min-height: 0" } else { "min-height: 300px; border: 3px solid #ffd21f; border-radius: 24px" });
     let head_look = calc(move || if phone.get() { "padding: 0 8px 0 16px; border-bottom: 2px solid var(--line)" } else { "padding: 0 8px 0 14px; border-radius: 20px 20px 0 0; background: var(--sun)" });
@@ -107,7 +159,7 @@ pub fn ZetChat(
     let rise = |m: Row| if m.fresh { "animation: bz-rise .22s ease" } else { "" };
     let round = |m: Row| if m.line.me { "16px 16px 5px 16px" } else { "16px 16px 16px 5px" };
     let paper = |m: Row| if m.line.me { "var(--mine)" } else { "var(--soft)" };
-    let idle = calc(move || busy.get() || value.with(|v| v.trim().is_empty()));
+    let idle = calc(move || busy.get() || !mic.get().is_empty() || value.with(|v| v.trim().is_empty()));
     let mood = calc(move || if busy.get() { "think" } else { "idle" });
     let send_face = calc(move || if idle.get() { "var(--idle)" } else { "#2560f0" });
     let send_edge = calc(move || if idle.get() { "var(--ink-4)" } else { "#1a3fa8" });
@@ -161,7 +213,11 @@ pub fn ZetChat(
     let on_key = move |e: ev::KeyboardEvent| {
         if e.key() == "Escape" && !typing(&e) && on_close.is_set() {
             e.stop_propagation();
-            on_close.call(());
+            // Đang xem một bảng thì Escape đưa về cuộc trò chuyện trước.
+            match panel.get_untracked() {
+                "" => on_close.call(()),
+                open => on_panel.call(open),
+            }
         }
     };
     let on_type = move |e: ev::KeyboardEvent| {
@@ -189,10 +245,17 @@ pub fn ZetChat(
                 <div style=css!("flex: none; height: 54px; box-sizing: border-box; {}; display: flex; align-items: center; gap: 10px", head_look)>
                     <Zet size=36.0 hands=false mood=mood />
                     <div style="flex: 1; min-width: 0; font-size: 21px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15">
-                        {t!("Zét")}
+                        <span>{txt!(title)}</span>
                     </div>
-                    <IconButton icon="x" label=t!("Đóng chat") kind="plain" size=tap glyph=sign w=3.0 on_press=move |_| on_close.call(()) />
+                    <div style="flex: none; display: flex; align-items: center">
+                        <Show when=yes!(tracing)>
+                            <IconButton icon="activity" label="Tracing" kind="plain" size=tap glyph=sign w=2.6 on_press=move |_| on_panel.call("trace") />
+                        </Show>
+                        <IconButton icon="history" label=t!("Lịch sử trò chuyện") kind="plain" size=tap glyph=sign w=2.6 on_press=move |_| on_panel.call("past") />
+                        <IconButton icon="x" label=t!("Đóng chat") kind="plain" size=tap glyph=sign w=3.0 on_press=move |_| on_close.call(()) />
+                    </div>
                 </div>
+                <div style=css!("display: {}", talking)>
                 <div role="log" aria-live="polite" aria-label=t!("Tin nhắn") node_ref=log_ref on:scroll=on_scroll on:click=on_log_click style="flex: 1; min-height: 0; position: relative; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--dash) transparent; user-select: text; -webkit-user-select: text">
                     <div node_ref=inner_ref style="padding: 14px 14px 8px; display: flex; flex-direction: column; gap: 14px">
                         <Each list=rows key=|_, m| m.line.id.clone() let:m>
@@ -281,10 +344,13 @@ pub fn ZetChat(
                             </div>
                         </Each>
                         <Show when=yes!(busy)>
-                            <div role="img" aria-label=t!("Zét đang nghĩ") style="align-self: flex-start; height: 39px; box-sizing: border-box; padding: 0 15px; border-radius: 16px 16px 16px 5px; background: var(--soft); display: flex; align-items: center; gap: 6px">
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); animation: bz-think .9s ease-in-out infinite" />
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); animation: bz-think .9s ease-in-out .15s infinite" />
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); animation: bz-think .9s ease-in-out .3s infinite" />
+                            <div role="img" aria-label=t!("Zét đang nghĩ") style="align-self: flex-start; padding-top: 10px; display: flex; align-items: flex-end; gap: 8px">
+                                <Zet size=48.0 mood="dance" />
+                                <div style="height: 39px; box-sizing: border-box; padding: 0 15px; border-radius: 16px 16px 16px 5px; background: var(--soft); display: flex; align-items: center; gap: 6px">
+                                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); animation: bz-think .9s ease-in-out infinite" />
+                                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); animation: bz-think .9s ease-in-out .15s infinite" />
+                                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); animation: bz-think .9s ease-in-out .3s infinite" />
+                                </div>
                             </div>
                         </Show>
                     </div>
@@ -299,12 +365,25 @@ pub fn ZetChat(
                 </Show>
                 <div style=css!("flex: none; padding: 6px 12px {}", low)>
                     <div data-bar style="box-sizing: border-box; border: 2px solid var(--line-2); border-bottom-width: 5px; border-radius: 18px; padding: 4px 5px 4px 12px; display: flex; align-items: flex-end; gap: 8px; background: var(--paper)">
-                        <textarea rows="1" node_ref=box_ref aria-label=t!("Nhắn cho Zét") placeholder=t!("Nhắn cho Zét") prop:value=txt!(value) on:input=move |e| on_text.call(event_target_value(&e)) on:keydown=on_type style="flex: 1; min-width: 0; min-height: 40px; max-height: 104px; box-sizing: border-box; padding: 9px 0; border: 0; outline: 0; resize: none; field-sizing: content; background: transparent; color: var(--ink); font: 700 15px/22px Nunito, sans-serif; scrollbar-width: thin" />
+                        <textarea rows="1" node_ref=box_ref aria-label=t!("Nhắn cho Zét") placeholder=at!(ask) prop:value=txt!(value) on:input=move |e| on_text.call(event_target_value(&e)) on:keydown=on_type style="flex: 1; min-width: 0; min-height: 40px; max-height: 104px; box-sizing: border-box; padding: 9px 0; border: 0; outline: 0; resize: none; field-sizing: content; background: transparent; color: var(--ink); font: 700 15px/22px Nunito, sans-serif; scrollbar-width: thin" />
+                        <Show when=yes!(voice)>
+                            <button type="button" aria-label=at!(mic_label) title=at!(mic_label) aria-pressed=move || hearing.get().then_some("true") data-hue=move || hearing.get().then_some("coral") on:click=move |_| on_mic.call(()) style=css!("flex: none; width: 40px; height: 40px; box-sizing: border-box; padding: 0; border: 2px solid {}; border-bottom-width: 5px; border-radius: 50%; background: {}; display: flex; align-items: center; justify-content: center; cursor: pointer", mic_edge, mic_face)>
+                                <span style=css!("display: flex; animation: {}", mic_move)>
+                                    <Icon icon=mic_icon size=20.0 fill="none" stroke=mic_ink w=2.6 />
+                                </span>
+                            </button>
+                        </Show>
                         <button type="button" aria-label=t!("Gửi") title=t!("Gửi") aria-disabled=at!(idle) on:click=move |_| send() style=css!("flex: none; width: 40px; height: 40px; box-sizing: border-box; padding: 0; border: 2px solid {}; border-bottom-width: 5px; border-radius: 50%; background: {}; display: flex; align-items: center; justify-content: center; cursor: pointer", send_edge, send_face)>
                             <Icon icon="arrow-up" size=20.0 fill="none" stroke="#ffffff" w=3.2 />
                         </button>
                     </div>
                 </div>
+                </div>
+                <Show when=yes!(paneled)>
+                    <div style=css!("flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--dash) transparent; padding-bottom: {}", low)>
+                        {move || panel_body.with_value(ViewFn::run)}
+                    </div>
+                </Show>
                 <Show when=yes!(desk)>
                     <span aria-hidden="true" style=css!("position: absolute; right: {}px; bottom: -13px; width: 20px; height: 20px; box-sizing: border-box; background: var(--paper); border-right: 3px solid #ffd21f; border-bottom: 3px solid #ffd21f; rotate: 45deg", tail) />
                 </Show>

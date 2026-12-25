@@ -30,9 +30,9 @@ pub fn all() -> Vec<Value> {
         "section_id": or_null("Section id from list_places. It brings its own folder."),
         "start": or_null("Day to do it, YYYY-MM-DD. Not the deadline."),
         "end": or_null("Last day, for a task that runs several days."),
-        "time": or_null("Start time, HH:MM, 24-hour."),
+        "time": or_null("Start time, HH:MM, 24-hour. The app reminds the user at this time. A new task with a time and no start is planned today."),
         "until": or_null("End time, HH:MM, later than time."),
-        "deadline": or_null("Day it is due, YYYY-MM-DD. Only when there is a real due date."),
+        "deadline": or_null("Day it is due, YYYY-MM-DD. Only when there is a real due date. It has no hour: put the hour in `time` and that day in `start`."),
         "priority": one_of(&["none", "low", "medium", "high"], "Priority."),
         "effort": one_of(&["15m", "1h", "half", "day"], "Work it takes: 15 minutes, 1 hour, half a day, a full day."),
         "repeat": one_of(&["day", "week", "month", "year"], "How often it repeats."),
@@ -414,7 +414,7 @@ fn list_habits(home: &Home) -> Value {
     let one = |h: &blitz_core::Habit| {
         json!({
             "id": h.id, "name": h.name, "done_today": habits::times_on(data, &h.id, today), "daily_goal": h.per_day(),
-            "weekly_goal": h.weekly_goal, "streak": habits::streak(data, h, today).long, "settled": h.settled.is_some(),
+            "weekly_goal": h.weekly_goal, "weekdays": h.weekdays, "streak": habits::streak(data, h, today).long, "settled": h.settled.is_some(),
         })
     };
     json!({"today": today, "habits": data.live_habits().into_iter().map(one).collect::<Vec<_>>()})

@@ -78,7 +78,7 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.lifecycle:lifecycle-process:2.10.0")
-    // Plugin thông báo cần nó để đọc lịch. Widget gọi plugin đó trực tiếp nên phải thấy nó, và phải cùng bản.
+    // Plugin thông báo cần nó để đọc lịch. `Reminders.kt` gọi thẳng plugin đó để gỡ giờ bản cũ đã đặt, nên phải thấy nó, và phải cùng bản.
     implementation("com.fasterxml.jackson.core:jackson-databind:2.15.3")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.4")

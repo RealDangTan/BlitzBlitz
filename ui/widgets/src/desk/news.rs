@@ -174,6 +174,16 @@ fn reminders(s: State) {
             sound::bell(app.peek(|d| d.prefs().bell));
         }
     });
+    // Lời nhắc của thẻ đã kéo đi mà xong rồi, trả lời ở đâu cũng vậy, thì quên chỗ đó, để phần nền không giữ mãi một cửa
+    // sổ ở màn hình kia.
+    if s.stage.get_untracked().primary {
+        Effect::new(move |_| {
+            let Some((id, at, _)) = app.local.with(|l| l.card_at.clone()) else { return };
+            if !app.due.with(|l| l.iter().any(|r| r.id == id && r.at == at)) {
+                app.set_local(|l| l.card_at = None);
+            }
+        });
+    }
     let showing = Memo::new(move |_| s.loud.get().or_else(|| s.card.get()).map(|c| (c.id, c.at)));
     // Thẻ nào hiện ra cũng báo, vì bấm phím ` là phần nền trả phím ngay, thẻ kế tiếp phải xin lại. Lần đầu cũng báo, vì
     // trang có thể vừa được nạp lại khi phần nền còn giữ phím cho thẻ cũ.

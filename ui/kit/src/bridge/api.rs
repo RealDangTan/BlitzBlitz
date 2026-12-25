@@ -113,6 +113,24 @@ pub async fn ai_stop() -> Got<()> {
     call("ai_stop", json!({})).await
 }
 
+/// Những cuộc trò chuyện với Zét đã cất trên máy này, cuộc vừa nói đứng trước.
+pub async fn chats() -> Got<Vec<ChatSaved>> {
+    call("chats", json!({})).await
+}
+
+pub async fn chat_keep(chat: &ChatSaved) -> Got<()> {
+    call("chat_keep", json!({ "chat": chat })).await
+}
+
+pub async fn chat_forget(id: &str) -> Got<()> {
+    call("chat_forget", json!({ "id": id })).await
+}
+
+/// Những lần gọi AI gần đây, cho nút Tracing.
+pub async fn ai_traces() -> Got<Tracing> {
+    call("ai_traces", json!({})).await
+}
+
 // ---- AI qua API
 
 /// Thử khóa với máy chủ rồi cất vào kho mật khẩu của Windows. Khóa trống là bỏ khóa đang có.
@@ -291,6 +309,11 @@ pub async fn due() -> Got<Vec<Reminder>> {
 /// Người dùng đã trả lời hoặc đóng thẻ nhắc này.
 pub async fn due_close(id: &str) -> Got<()> {
     call("due_close", json!({ "id": id })).await
+}
+
+/// Mở trang của Android để cho thẻ nhắc phủ màn hình. Máy tính không cần.
+pub async fn ring_allow() -> Got<()> {
+    call("ring_allow", json!({})).await
 }
 
 /// Báo lại một Habit. Trả về giờ sẽ nhắc. Lời nhắc đang hiện của nó coi như đã trả lời.

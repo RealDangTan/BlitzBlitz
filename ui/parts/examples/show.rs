@@ -50,7 +50,7 @@ fn show(name: &str, p: &Props) -> Option<AnyView> {
         .into_any(),
         "NoteChip" => view! { <NoteChip title=p.text("title") hue=p.word("hue") icon=p.text("icon") date=p.text("date") selected=p.flag("selected") lifted=p.flag("lifted") on_open=p.on("onOpen") on_grab=p.on("onGrab") /> }.into_any(),
         "ReminderCard" => view! {
-            <ReminderCard title=p.text("title") line=p.text("line") icon=p.text("icon") hue=p.word("hue") seen=p.flag("seen") more=p.num("more") as usize tail=p.num("tail") under=p.flag("under") keys=p.flag("keys") on_open=p.on("onOpen") on_done=p.on("onDone") on_close=p.on("onClose") on_later=p.on("onLater") phone=phone />
+            <ReminderCard title=p.text("title") line=p.text("line") icon=p.text("icon") hue=p.word("hue") seen=p.flag("seen") more=p.num("more") as usize tail=p.num("tail") keys=p.flag("keys") on_open=p.on("onOpen") on_done=p.on("onDone") on_close=p.on("onClose") on_later=p.on("onLater") phone=phone />
         }
         .into_any(),
         "Grip" => view! { <Grip label=p.text("label") /> }.into_any(),

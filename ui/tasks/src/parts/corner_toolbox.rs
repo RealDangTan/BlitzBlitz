@@ -5,7 +5,7 @@ use crate::prelude::*;
 pub fn CornerToolbox(
     #[prop(into, optional)] compact: Signal<bool>,
     #[prop(into, optional)] open: Signal<bool>,
-    #[prop(into, default = "idle".into())] mood: Signal<&'static str>, // ["idle","jump-a","jump-b","wave","think"]
+    #[prop(into, default = "idle".into())] mood: Signal<&'static str>, // ["idle","jump-a","jump-b","wave","think","dance"]
     #[prop(into, optional)] on_zet: On,
     #[prop(into, optional)] on_media: On<ev::PointerEvent>,
     #[prop(into, optional)] on_task: On<ev::PointerEvent>,

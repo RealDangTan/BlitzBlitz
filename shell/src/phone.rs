@@ -1,7 +1,8 @@
 //! Trên điện thoại app không chạy ngầm được lâu, nên lời nhắc được giao trước cho Android đặt giờ.
 //!
-//! App đang mở thì [`plan`] giao qua plugin thông báo. App đã tắt mà widget vừa đổi dữ liệu thì `cold` tính ra, và
-//! `Widgets.kt` giao.
+//! Ở đây tính ra cả danh sách, còn `Reminders.kt` đặt giờ và hiện thẻ nhắc khi tới giờ. Mỗi lần giao là thay trọn lần
+//! trước. App đang mở thì [`plan`] giao qua plugin `ring`. App đã tắt mà widget hay thẻ nhắc vừa đổi dữ liệu thì [`cold`]
+//! tính ra, và `Widgets.kt` giao. Thẻ phủ màn hình vẽ ở `widget/card.rs`.
 
 use blitz_core::t;
 use crate::home::Home;
@@ -9,12 +10,15 @@ use crate::{Shell, lock};
 use blitz_core::act::Action;
 use blitz_core::remind::{self, Reminder, What};
 use blitz_core::time::DAY_MS;
-use blitz_core::wire::Oops;
+use blitz_core::wire::{Go, Oops};
+use blitz_core::{Id, Millis};
+use serde::de::IgnoredAny;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
-use tauri::Manager;
-use tauri_plugin_notification::{NotificationExt, PermissionState, Schedule};
+use tauri::plugin::{PluginHandle, TauriPlugin};
+use tauri::{Manager, Wry};
+use tauri_plugin_notification::{NotificationExt, PermissionState};
 
 /// Giao trước bao nhiêu ngày, và tối đa bao nhiêu lời nhắc. Mở app lần nào thì giao lại lần đó.
 const AHEAD: i64 = 14 * DAY_MS;
@@ -23,10 +27,40 @@ const MOST: usize = 120;
 /// Những lời nhắc Android đang giữ, để lần sau biết thẻ nào đã hiện lúc app đang tắt.
 const GIVEN: &str = "given";
 
-/// Lần trước đã dùng bao nhiêu số thẻ, tính từ 1. Lần này dùng ít hơn thì phải gỡ những số thừa.
-const USED: &str = "bells";
-
 static WAITING: AtomicBool = AtomicBool::new(false);
+
+/// Cửa sang `RingPlugin` trong `Reminders.kt`.
+struct Ring(PluginHandle<Wry>);
+
+pub fn plugin() -> TauriPlugin<Wry> {
+    tauri::plugin::Builder::new("ring")
+        .setup(|app, api| {
+            app.manage(Ring(api.register_android_plugin("app.blitzblitz", "RingPlugin")?));
+            Ok(())
+        })
+        .build()
+}
+
+/// Danh sách giao cho Android.
+#[derive(Debug, serde::Serialize)]
+pub struct Bells {
+    /// Thẻ phủ cả màn hình, hay chỉ thông báo thường.
+    full: bool,
+    /// Tên kênh thông báo trong Cài đặt của Android.
+    channel: &'static str,
+    set: Vec<Bell>,
+}
+
+#[derive(Debug, serde::Serialize)]
+struct Bell {
+    title: String,
+    body: String,
+    at: Millis,
+    what: What,
+    id: Id,
+    /// Mở app ở đâu khi thẻ không phủ màn hình.
+    go: Go,
+}
 
 /// Giao lại toàn bộ lời nhắc sắp tới. Đổi liên tục thì chỉ giao một lần sau khi ngớt.
 pub fn plan(shell: &Shell) {
@@ -80,78 +114,70 @@ fn coming(home: &Home, again: &[Reminder]) -> Vec<(Reminder, String, String)> {
     all.into_iter().filter_map(|r| title(&r).map(|(t, body)| (r, t, body))).take(MOST).collect()
 }
 
-/// Những số thẻ lần trước đã đặt mà lần này không dùng tới. Không gỡ thì chúng vẫn kêu, vì plugin chỉ tự thay thẻ cùng số.
-fn spare(home: &Home, now: usize) -> Vec<i32> {
-    let old = home.store.get::<usize>(USED).ok().flatten().unwrap_or(MOST);
-    if let Err(e) = home.store.set(USED, &now) {
-        eprintln!("nhớ số thẻ nhắc: {e}");
-    }
-    (now..old).map(|i| i as i32 + 1).collect()
+/// Gói danh sách lại để giao. `seen` là người dùng sẽ thấy được thẻ, để lần sau biết thẻ nào đã hiện.
+fn bells(home: &mut Home, coming: Vec<(Reminder, String, String)>, seen: bool) -> Result<Bells, Oops> {
+    let given: Vec<&Reminder> = coming.iter().filter(|_| seen).map(|(r, ..)| r).collect();
+    home.store.set(GIVEN, &given)?;
+    let set = coming
+        .into_iter()
+        .map(|(r, title, body)| {
+            let go = match r.what {
+                What::Task => Go::Task(r.id.clone()),
+                What::Habit => Go::Habit(r.id.clone()),
+            };
+            Bell { title, body, at: r.at, what: r.what, id: r.id, go }
+        })
+        .collect();
+    Ok(Bells { full: home.data().prefs().card, channel: t!("Nhắc giờ"), set })
 }
 
-fn give(shell: &Shell) -> tauri_plugin_notification::Result<()> {
-    let (coming, spare) = {
-        let home = shell.home();
-        let coming = coming(&home, &lock(&shell.again));
-        let spare = spare(&home, coming.len());
-        (coming, spare)
-    };
+fn give(shell: &Shell) -> Result<(), Box<dyn std::error::Error>> {
+    let coming = coming(&shell.home(), &lock(&shell.again));
     let bell = shell.app.notification();
-    bell.cancel(spare)?;
-    // Hỏi quyền đúng lúc có lời nhắc đầu tiên, không hỏi ngay khi mở app. Chưa có quyền thì không thẻ nào hiện được.
+    // Hỏi quyền đúng lúc có lời nhắc đầu tiên, không hỏi ngay khi mở app. Chưa có quyền thì không thông báo nào hiện được.
     let allowed = |state| state == PermissionState::Granted;
     let seen = !coming.is_empty() && (allowed(bell.permission_state()?) || allowed(bell.request_permission()?));
-    let given: Vec<&Reminder> = coming.iter().filter(|_| seen).map(|(r, ..)| r).collect();
-    if let Err(e) = shell.home().store.set(GIVEN, &given) {
-        eprintln!("nhớ lời nhắc đã giao: {e}");
-    }
-    for (i, (r, title, body)) in coming.into_iter().enumerate() {
-        let Ok(date) = time::OffsetDateTime::from_unix_timestamp(r.at / 1000) else { continue };
-        let when = Schedule::At { date, repeating: false, allow_while_idle: true };
-        bell.builder().id(i as i32 + 1).title(title).body(body).schedule(when).show()?;
+    let bells = bells(&mut shell.home(), coming, seen)?;
+    let cover = bells.full && !bells.set.is_empty();
+    shell.app.state::<Ring>().0.run_mobile_plugin::<IgnoredAny>("set", bells)?;
+    if cover {
+        allow(shell, false)?;
     }
     Ok(())
 }
 
-/// Lời nhắc để `Widgets.kt` giao cho Android.
-#[cfg(target_os = "android")]
-#[derive(Debug, serde::Serialize)]
-pub struct Bells {
-    /// Gỡ những số thẻ này.
-    cancel: Vec<i32>,
-    set: Vec<Bell>,
+/// Xin hai quyền để thẻ nhắc phủ được màn hình. App tự hỏi đúng một lần; `asked` là người dùng bấm "Cấp quyền" trong Cài
+/// đặt, khi đó mở thẳng trang của Android.
+pub fn allow(shell: &Shell, asked: bool) -> Result<(), Oops> {
+    let words = serde_json::json!({
+        "asked": asked,
+        "title": t!("Cho thẻ nhắc phủ màn hình"),
+        "text": t!("Tới giờ, thẻ nhắc hiện kín màn hình kể cả khi bạn đang dùng app khác. Android cần bạn bật quyền cho BlitzBlitz ở trang sắp mở."),
+        "yes": t!("Mở cài đặt"),
+        "no": t!("Để sau"),
+    });
+    let ring = shell.app.state::<Ring>();
+    ring.0.run_mobile_plugin::<IgnoredAny>("allow", words).map_err(|e| Oops(e.to_string()))?;
+    Ok(())
 }
 
-#[cfg(target_os = "android")]
-#[derive(Debug, serde::Serialize)]
-struct Bell {
-    id: i32,
-    title: String,
-    body: String,
-    at: blitz_core::Millis,
+/// Danh sách mới ngay sau khi thẻ phủ màn hình được trả lời lúc app đang mở, để bên hỏi giao luôn, khỏi đợi [`plan`].
+pub fn live(shell: &Shell, allowed: bool) -> Result<Bells, Oops> {
+    let coming = coming(&shell.home(), &lock(&shell.again));
+    bells(&mut shell.home(), coming, allowed)
 }
 
-/// Lời nhắc sau khi widget chạy mà app đang tắt. `allowed` là app được hiện thông báo, `lost` là Android vừa khởi động
-/// lại nên đã quên mọi giờ hẹn. `None` là không có gì phải đặt lại.
-#[cfg(target_os = "android")]
+/// Lời nhắc sau khi widget hay thẻ nhắc chạy mà app đang tắt. `allowed` là app được hiện thông báo, `lost` là Android vừa
+/// khởi động lại nên đã quên mọi giờ hẹn. `None` là không có gì phải đặt lại.
 pub fn cold(home: &mut Home, allowed: bool, lost: bool) -> Result<Option<Bells>, Oops> {
     let shown = shown(home)?;
     home.act(shown)?;
     let clock = home.clock();
     let given: Vec<Reminder> = home.store.get(GIVEN)?.unwrap_or_default();
     let left: Vec<Reminder> = given.into_iter().filter(|r| r.at > clock.now).collect();
-    // App tắt thì danh sách "Báo lại" đã mất, nhưng lời nhắc của nó vẫn nằm trong những gì đã giao cho hôm nay.
-    let waits = |r: &&Reminder| {
-        let habit = home.data().habits.get(&r.id).filter(|_| r.what == What::Habit && clock.day_of(r.at) == clock.today());
-        habit.is_some_and(|h| blitz_core::habits::wants_today(home.data(), h, &clock))
-    };
-    let again: Vec<Reminder> = left.iter().filter(waits).cloned().collect();
-    let coming = if allowed { coming(home, &again) } else { Vec::new() };
+    let coming = if allowed { coming(home, &home.snoozed_habits()) } else { Vec::new() };
     if !lost && coming.iter().map(|(r, ..)| r).eq(&left) {
         return Ok(None);
     }
-    home.store.set(GIVEN, &coming.iter().map(|(r, ..)| r).collect::<Vec<_>>())?;
-    let cancel = spare(home, coming.len());
-    let set = coming.into_iter().enumerate().map(|(i, (r, title, body))| Bell { id: i as i32 + 1, title, body, at: r.at }).collect();
-    Ok(Some(Bells { cancel, set }))
+    bells(home, coming, true).map(Some)
 }

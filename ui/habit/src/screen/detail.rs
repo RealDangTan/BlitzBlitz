@@ -74,7 +74,7 @@ fn panel(d: &Data, h: &Habit, scene: &Scene, today: Day, month: Day, editing: bo
         year_title: if month.year() == today.year() { t!("Cả năm").into() } else { t!("Năm {}", month.year()) },
         year_text: t!("{year} ngày", year),
         counts,
-        sched: Sched::from_goal(h.weekly_goal, h.daily_goal),
+        sched: Sched::from_goal(h.weekly_goal, h.daily_goal).on_days(&h.weekdays),
         note: h.note.clone(),
     }
 }
@@ -169,7 +169,7 @@ fn Panel(view: Memo<PanelView>, more: Memo<Extra>) -> impl IntoView {
             on_title=On::from(move |t| s.type_in(Field::Name(me()), t)) on_edit=On::from(move |_| s.editing.update(|e| *e = !*e)) on_close=On::from(move |_| s.close())
             on_group=On::from(move |to: Id| s.move_to(&me(), &to, false)) on_icon=edit(|h, i| h.icon = i) on_hue=On::from(move |c| s.edit(&me(), move |h| h.hue = to_hue(c)))
             on_less=On::from(move |_| s.undo_one(me())) on_add=On::from(move |_| s.press(me())) on_day=On::from(day) on_month=On::from(month) on_year=On::from(year)
-            on_sched=On::from(move |v: Sched| s.edit(&me(), move |h| (h.weekly_goal, h.daily_goal) = (v.goal(), v.daily))) on_note=On::from(move |(id, t): (Id, String)| s.edit(&id, move |h| h.note = t))
+            on_sched=On::from(move |v: Sched| s.edit(&me(), move |h| (h.weekly_goal, h.weekdays, h.daily_goal) = (v.goal(), v.weekdays(), v.daily))) on_note=On::from(move |(id, t): (Id, String)| s.edit(&id, move |h| h.note = t))
             on_stow=On::from(move |_| s.stow(me())) on_delete=On::from(move |_| s.trash(me())) {..} style="display: block; height: 100%" />
     }
 }

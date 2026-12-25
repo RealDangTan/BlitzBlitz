@@ -2,7 +2,7 @@
 
 File tạm. Session viết code ghi vào đây cách kiểm phần của mình; test xong phần nào thì xóa phần đó.
 
-Đợt ngày 25/12/2026 đã test và ra bản v0.1.0, kết quả ở [reports/test-gop-25-12-2026.md](../reports/test-gop-25-12-2026.md). Hai mục "Widget trên điện thoại" và "AI qua API" còn lại đây vì phần cần điện thoại thật và khóa thật chưa thử. **Mục "Thẻ nhắc phủ màn hình" là của đợt sau, chưa có trong v0.1.0.**
+Hai đợt ngày 25/12/2026 đã test: v0.1.0 ([kết quả](../reports/test-gop-25-12-2026.md)) và v0.2.0 ([kết quả](../reports/test-gop-0.2.0.md)). Những mục còn lại ở đây là phần cần điện thoại thật, micro hoặc khóa thật, chưa thử được.
 
 ## Giữ cho máy không quá tải
 
@@ -214,7 +214,7 @@ Sửa:  core/src/{wire,act}.rs, core/src/en.tsv
 
 ## Thẻ nhắc phủ màn hình trên điện thoại
 
-Viết ngày 25/12/2026. **Chưa biên dịch, chưa chạy test**, chỉ soát bằng mắt. Hành vi đã chốt: [context.md](context.md), phần nhắc giờ.
+Có trong v0.2.0. Test bằng lệnh và ảnh mẫu đã qua, **chưa thử trên điện thoại thật**. Hành vi đã chốt: [context.md](context.md), phần nhắc giờ.
 
 ```text
 Mới:  shell/src/widget/card.rs, Reminders.kt, RemindActivity.kt, res/drawable/ic_bell.xml
@@ -237,6 +237,26 @@ Sửa:  shell/src/{phone,lib,commands,home}.rs, shell/src/widget/{mod,bridge,tes
 8. Sáng, tối, tiếng Anh, xoay ngang máy: chữ không cắt, chỗ bấm khớp nút.
 
 **Dễ lỗi:** tên hàm Android trong `Reminders.kt`, `RemindActivity.kt`; lời gọi thẳng vào `TauriNotificationManager` (gỡ giờ bản cũ); bản release có rút gọn code nên thử `RingPlugin` trên chính APK; Xiaomi và vài hãng phải bật thêm quyền cửa sổ bật lên.
+
+## Khung chat Zét: nói, lịch sử, Tracing, sửa rơi giờ (25/12/2026)
+
+Có trong v0.2.0. Test bằng lệnh đã qua; mở, đóng, gửi câu, Lịch sử và Tracing đã bấm trên bản demo. **Chưa thử với micro và AI thật.**
+
+**Kiểm bằng lệnh,** mỗi lúc một lệnh: `bash .tools/check.sh core`, `ai`, `shell`, rồi `bash .tools/ui-check.sh tasks`, `settings`, `app`. `shell/src/brain_off.rs` chỉ được biên dịch khi build APK.
+
+**Bấm thử trong app thật:**
+
+1. **Nói.** Bấm micro, nói, bấm nút vuông: chữ vào ô gõ, chưa tự gửi. Đang đổi tiếng thành chữ mà bấm nữa thì thôi. Đóng khung hay mở bảng Lịch sử lúc đang nghe: micro tắt. Chưa có gói nghe: có câu nhắc và nút Mở Cài đặt.
+2. **Lịch sử.** Nói vài câu, tắt app mở lại: cuộc còn đó. Mở lại, nói tiếp. Đề nghị chưa làm ghi "Chưa làm", không còn nút. "Cuộc trò chuyện mới". Xóa rồi Hoàn tác.
+3. **Tracing.** Sau một câu có model, token vào ra, tiền, thời gian, lời nhắc và câu trả lời. Thử đủ Codex, Claude, API, và một lần hỏng (tắt mạng). Không chỗ nào hiện khóa.
+4. **Chuyển động.** Zét nhảy trong lúc chờ. Đóng khung chat thì lặn xuống rồi mới mất: máy tính ở Tasks và Board, điện thoại là tấm trượt. Đóng rồi mở ngay không bị kẹt. Bật giảm chuyển động thì không chạy.
+5. **Giờ hạn.** Nhờ Zét "thêm việc test 30 phút nữa" và "thêm việc nộp bài hạn 21:05 hôm nay": bản nháp và việc đều có giờ, tới giờ thì nhắc.
+6. **Điện thoại:** không có nút nói và nút Tracing, có Lịch sử. Xem thêm bản tối và tiếng Anh.
+
+**Dễ lỗi:**
+
+- Tên các ô token và giá của Codex, Claude Code trong `used()` (`ai/src/tool.rs`) viết theo hiểu biết, chưa so với bản đang cài. Ô nào trống thì so lại với dòng JSON công cụ in ra.
+- `AnimatedShow` bọc thêm một `div` quanh khung chat: coi góc Board và tấm trượt có lệch không.
 
 ## Trước khi kết thúc
 

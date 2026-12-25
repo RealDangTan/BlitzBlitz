@@ -121,7 +121,7 @@ pub fn ProfileDock() -> impl IntoView {
     let phone = s.phone;
     let me = my_face(s.app);
     let name = calc(move || s.my_name());
-    let main = calc(move || s.view.get() == Area::Main && s.adding.with(Option::is_none));
+    let main = calc(move || s.view.get() != Area::Files && s.adding.with(Option::is_none));
     let all = Memo::new(move |_| groups(s));
     let can_add = calc(move || s.adding.with(Option::is_none));
     // Đang chọn thư mục: cho thấy trước nó sẽ đứng ở đâu trong dock.

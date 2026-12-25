@@ -6,10 +6,10 @@ use crate::Stop;
 use crate::net::{Ask, Cut, Got, send};
 use crate::tool::{Brain, PLACE, object_in};
 use blitz_core::t;
-use blitz_core::wire::{AiLogin, AiModel, ApiSet, Oops, Price, is_near, is_openrouter, origin};
+use blitz_core::wire::{AiLogin, AiModel, ApiSet, Oops, Price, Trace, is_near, is_openrouter, origin};
 use serde_json::{Value, json};
 use std::sync::{Mutex, PoisonError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const CHECK: Duration = Duration::from_secs(20);
 const THINK: Duration = Duration::from_secs(120);
@@ -19,6 +19,8 @@ pub struct Api {
     key: Option<String>,
     /// Số đô la máy chủ báo đã tính, cộng dồn từ lúc tạo ra.
     spent: Mutex<f64>,
+    /// Những lần gọi model từ lúc tạo ra, cho bảng Tracing. Không bao giờ có khóa trong đó.
+    seen: Mutex<Vec<Trace>>,
 }
 
 /// Một câu trả lời của máy chủ không dùng được.
@@ -30,11 +32,35 @@ struct Bad {
 
 impl Api {
     pub fn new(set: &ApiSet, key: Option<String>) -> Self {
-        Self { set: set.clone(), key, spent: Mutex::new(0.0) }
+        Self { set: set.clone(), key, spent: Mutex::new(0.0), seen: Mutex::default() }
     }
 
     pub fn spent(&self) -> f64 {
         *self.spent.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn traces(&self) -> Vec<Trace> {
+        std::mem::take(&mut *self.seen.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+
+    fn note(&self, model: &str, asked: &str, since: Instant, got: &Result<Result<Value, Bad>, Oops>) {
+        let ms = u64::try_from(since.elapsed().as_millis()).unwrap_or(u64::MAX);
+        let mut t = Trace { tool: self.set.name(), model: model.into(), ms, prompt: asked.into(), ..Trace::default() };
+        match got {
+            Ok(Ok(v)) => {
+                let used = &v["usage"];
+                t.model = v["model"].as_str().unwrap_or(model).into();
+                t.tokens_in = used["prompt_tokens"].as_u64();
+                t.tokens_out = used["completion_tokens"].as_u64();
+                t.cached = used["prompt_tokens_details"]["cached_tokens"].as_u64();
+                t.seconds = used["seconds"].as_f64();
+                t.dollars = used["cost"].as_f64();
+                t.reply = v["choices"][0]["message"]["content"].as_str().or(v["text"].as_str()).unwrap_or_default().into();
+            }
+            Ok(Err(bad)) => t.error = format!("HTTP {}: {}", bad.status, bad.why),
+            Err(why) => t.error = why.0.clone(),
+        }
+        self.seen.lock().unwrap_or_else(PoisonError::into_inner).push(t);
     }
 
     fn call(&self, path: &str, body: Option<(&str, Vec<u8>)>, limit: Duration, stop: &Stop) -> Result<Got, Oops> {
@@ -131,8 +157,10 @@ impl Api {
         body.extend(wav);
         body.extend(format!("\r\n--{mark}--\r\n").bytes());
         let kind = format!("multipart/form-data; boundary={mark}");
-        let got = self.call("/audio/transcriptions", Some((&kind, body)), limit, stop)?;
-        let v = self.read(&got).map_err(|bad| self.explain(bad, model))?;
+        let since = Instant::now();
+        let got = self.call("/audio/transcriptions", Some((&kind, body)), limit, stop).map(|got| self.read(&got));
+        self.note(model, "", since, &got);
+        let v = got?.map_err(|bad| self.explain(bad, model))?;
         let text = v["text"].as_str().map(str::to_owned);
         text.ok_or_else(|| Oops(t!("Mình nghe chưa ra. Bạn nói lại giúp mình nhé.").into()))
     }
@@ -157,8 +185,11 @@ impl Brain for Api {
             "response_format": {"type": "json_schema", "json_schema": {"name": "tra_loi", "strict": true, "schema": shape}},
         });
         let ask = |body: &Value| {
-            let got = self.call("/chat/completions", Some(("application/json", body.to_string().into_bytes())), THINK, stop)?;
-            Ok::<_, Oops>(self.read(&got))
+            let since = Instant::now();
+            let got = self.call("/chat/completions", Some(("application/json", body.to_string().into_bytes())), THINK, stop);
+            let answer = got.map(|got| self.read(&got));
+            self.note(model, prompt, since, &answer);
+            answer
         };
         let mut answer = ask(&body)?;
         if matches!(&answer, Err(bad) if matches!(bad.status, 400 | 404 | 422)) {
@@ -223,6 +254,9 @@ mod tests {
         assert!(heard.line.starts_with("POST /v1/chat/completions "));
         assert!(heard.head.contains("authorization: bearer sk-thu"));
         assert!(heard.body.contains("json_schema") && heard.body.contains("nho/mot"));
+        let seen = api.traces();
+        assert_eq!((seen.len(), seen[0].model.as_str(), seen[0].dollars, seen[0].prompt.as_str()), (2, "nho/mot", Some(0.25), "Chào"));
+        assert!(api.traces().is_empty());
     }
 
     #[test]

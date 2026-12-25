@@ -4,7 +4,7 @@ use blitz_core::t;
 use crate::Places;
 use blitz_core::Id;
 use blitz_core::act::Draft;
-use blitz_core::wire::{AiLogin, AiModel, AiState, AiTool, Door, DoorFor, LinkCall, LinkTool, Oops, Plan, Turn, VoicePack};
+use blitz_core::wire::{AiLogin, AiModel, AiState, AiTool, Door, DoorFor, LinkCall, LinkTool, Oops, Plan, Tracing, Turn, VoicePack};
 
 pub struct Brain;
 
@@ -75,6 +75,11 @@ pub fn ai_draft(_said: String) -> Result<Plan, Oops> {
 
 #[tauri::command]
 pub fn ai_stop() {}
+
+#[tauri::command]
+pub fn ai_traces() -> Tracing {
+    Tracing::default()
+}
 
 #[tauri::command]
 pub fn quick(text: String) -> Draft {

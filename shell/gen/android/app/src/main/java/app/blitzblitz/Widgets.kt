@@ -15,12 +15,6 @@ import android.util.Log
 import android.util.SizeF
 import android.widget.RemoteViews
 import androidx.core.app.NotificationManagerCompat
-import app.tauri.notification.Notification
-import app.tauri.notification.NotificationSchedule
-import app.tauri.notification.NotificationStorage
-import app.tauri.notification.TauriNotificationManager
-import com.fasterxml.jackson.databind.ObjectMapper
-import java.util.Date
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.min
@@ -125,9 +119,20 @@ object Widgets {
   fun work(context: Context, ask: JSONObject, pending: BroadcastReceiver.PendingResult? = null) =
     run(pending) { serve(context.applicationContext, ask) }
 
+  /** Như [work], nhưng đưa lại câu trả lời của Rust, `null` là hỏi không được. */
+  fun ask(context: Context, ask: JSONObject, then: (JSONObject?) -> Unit) = run(null) {
+    val reply = try {
+      serve(context.applicationContext, ask)
+    } catch (e: Exception) {
+      Log.w(LOG, e)
+      null
+    }
+    then(reply)
+  }
+
   /** Các habit để chọn: id và tên. */
-  fun habits(context: Context, then: (List<Pair<String, String>>) -> Unit) = run(null) {
-    val all = serve(context.applicationContext, JSONObject().put("habits", true))?.getJSONArray("habits") ?: JSONArray()
+  fun habits(context: Context, then: (List<Pair<String, String>>) -> Unit) = ask(context, JSONObject().put("habits", true)) { reply ->
+    val all = reply?.getJSONArray("habits") ?: JSONArray()
     then(all.arrays().map { it.getString(0) to it.getString(1) })
   }
 
@@ -168,7 +173,7 @@ object Widgets {
       return null
     }
 
-    reply.optJSONObject("bells")?.let { ring(context, it) }
+    reply.optJSONObject("bells")?.let { Reminders.set(context, it) }
     if (lost) prefs.edit().putInt("boot", boot).apply()
     val themes = when (reply.getString("theme")) {
       "light" -> listOf(0)
@@ -234,15 +239,18 @@ object Widgets {
   private fun press(context: Context, slot: Slot, n: Int, tap: Any): PendingIntent {
     val code = slot.id * 200 + n
     val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    if (tap is JSONObject && tap.has("open")) {
-      val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      if (!tap.isNull("open")) open.putExtra(GO, json(tap.get("open")))
-      return PendingIntent.getActivity(context, code, open, flags)
-    }
+    if (tap is JSONObject && tap.has("open")) return PendingIntent.getActivity(context, code, open(context, tap.opt("open")), flags)
     val hit = Intent(context, KINDS.getValue(slot.kind)).setAction(TAP)
       .putExtra(TAP, json(tap))
       .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, slot.id)
     return PendingIntent.getBroadcast(context, code, hit, flags)
+  }
+
+  /** Mở app, ở đúng chỗ `to` nếu có. */
+  fun open(context: Context, to: Any?): Intent {
+    val app = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (to != null && to != JSONObject.NULL) app.putExtra(GO, json(to))
+    return app
   }
 
   private fun json(value: Any) = if (value is String) JSONObject.quote(value) else value.toString()
@@ -256,24 +264,6 @@ object Widgets {
       alarms.setExact(AlarmManager.RTC, at, then)
     } else {
       alarms.set(AlarmManager.RTC, at, then)
-    }
-  }
-
-  /** Đặt giờ các lời nhắc thay cho app đang tắt, bằng chính bộ máy của plugin thông báo. Xem `phone::cold`. */
-  private fun ring(context: Context, bells: JSONObject) {
-    val manager = TauriNotificationManager(NotificationStorage(context, ObjectMapper()), null, context, null)
-    val spare = bells.getJSONArray("cancel")
-    manager.cancel((0 until spare.length()).map { spare.getInt(it) })
-    for (bell in bells.getJSONArray("set").objects()) {
-      val at = NotificationSchedule.At()
-      at.date = Date(bell.getLong("at"))
-      at.allowWhileIdle = true
-      val card = Notification()
-      card.id = bell.getInt("id")
-      card.title = bell.getString("title")
-      card.body = bell.getString("body")
-      card.schedule = at
-      manager.schedule(card)
     }
   }
 }

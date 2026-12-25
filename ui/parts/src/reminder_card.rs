@@ -21,12 +21,9 @@ pub fn ReminderCard(
     /// Còn bao nhiêu lời nhắc đợi sau thẻ này.
     #[prop(into, optional)]
     more: Signal<usize>,
-    /// Mũi nhọn cách mép phải bao nhiêu px, để chỉ đúng vào Zét. 0 là không có mũi nhọn.
+    /// Mũi nhọn ở mép dưới cách mép phải bao nhiêu px, để chỉ đúng vào Zét. 0 là không có mũi nhọn.
     #[prop(into, default = 44.0.into())]
     tail: Signal<f64>,
-    /// Thẻ nằm dưới Zét, nên mũi nhọn ở mép trên.
-    #[prop(into, optional)]
-    under: Signal<bool>,
     /// Có bàn phím để bấm ` không.
     #[prop(into, default = true.into())]
     keys: Signal<bool>,
@@ -46,16 +43,15 @@ pub fn ReminderCard(
     let shut_label = calc(move || if keys.get() { t!("Đóng, chưa đổi gì (phím `)") } else { t!("Đóng, chưa đổi gì") }.to_owned());
     let rest = calc(move || format!("+{}", more.get()));
     let rest_label = calc(move || t!("Còn {} lời nhắc nữa", more.get()));
-    let point = calc(move || match (tail.get(), under.get()) {
-        (0.0, _) => String::new(),
-        (x, false) => format!("right: {x}px; bottom: -12px; border-right: 3px solid #ffd21f; border-bottom: 3px solid #ffd21f"),
-        (x, true) => format!("right: {x}px; top: -12px; border-left: 3px solid #ffd21f; border-top: 3px solid #ffd21f"),
+    let point = calc(move || match tail.get() {
+        0.0 => String::new(),
+        x => format!("right: {x}px; bottom: -12px; border-right: 3px solid #ffd21f; border-bottom: 3px solid #ffd21f"),
     });
     view! {
         <div>
             <div role="alertdialog" aria-label=at!(name) data-hue=at!(hue) style=css!("position: relative; width: 100%; box-sizing: border-box; background: var(--paper); border: 3px solid #ffd21f; border-radius: 18px; padding: {}; display: flex; flex-direction: column; gap: 8px", pad)>
                 <div style="display: flex; align-items: flex-start; gap: 6px">
-                    <button type="button" data-tap on:click=fire!(on_open) title=t!("Mở trong BlitzBlitz") style=css!("flex: 1; min-width: 0; min-height: {}px; margin-top: 3px; padding: 0; border: 0; background: transparent; display: flex; align-items: flex-start; gap: 9px; color: var(--ink); text-align: left; cursor: pointer", tap)>
+                    <button type="button" data-tap data-grab on:click=fire!(on_open) title=t!("Mở trong BlitzBlitz") style=css!("flex: 1; min-width: 0; min-height: {}px; margin-top: 3px; padding: 0; border: 0; background: transparent; display: flex; align-items: flex-start; gap: 9px; color: var(--ink); text-align: left; cursor: pointer", tap)>
                         <Show when=yes!(icon)>
                             <Icon icon=icon size=22.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
                         </Show>

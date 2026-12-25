@@ -132,7 +132,12 @@ fn is_loud(app: App, d: &Data, r: &Reminder) -> bool {
     r.what == What::Task && d.tasks.get(&r.id).is_some_and(|t| t.loud) && app.local.with(|l| widget(l, WidgetKind::Loud).on)
 }
 
-/// Cửa sổ này có phải chỗ của Zét không. Zét đang tắt thì là màn hình chính, nơi nó nhảy lên mỗi khi có lời nhắc.
+/// Chỗ người dùng đã kéo thẻ của lời nhắc này tới, nếu có.
+pub(super) fn card_spot(l: &Local, c: &Card) -> Option<(i32, i32)> {
+    l.card_at.as_ref().filter(|(id, at, _)| *id == c.id && *at == c.at).map(|(.., spot)| *spot)
+}
+
+/// Cửa sổ này có phải chỗ của Zét không. Zét đang tắt thì là màn hình chính. Thẻ nhắc chưa ai kéo cũng hiện ở đây.
 pub(super) fn hosts(app: App, stage: RwSignal<Stage>) -> bool {
     let zet = app.local.with(|l| widget(l, WidgetKind::Zet));
     stage.with(|s| !s.low && s.owns(zet.at.filter(|_| zet.on && zet.desk)))
@@ -161,7 +166,15 @@ impl State {
         let waiting = move |d: &Data, loud: bool| app.due.with(|l| l.iter().filter(|r| is_loud(app, d, r) == loud).cloned().collect::<Vec<_>>());
         // Người dùng không cho hiện ra desktop thì lời nhắc nào cũng chỉ nằm trong cửa sổ chính, kể cả "Nhắc to".
         let shown = move || pops(app) && hosts(app, stage);
-        let card = app.memo(move |d, clock| if shown() { remind::card(d, clock, &waiting(d, false)) } else { None });
+        let card = app.memo(move |d, clock| {
+            let c = remind::card(d, clock, &waiting(d, false))?;
+            // Thẻ đã bị kéo đi thì theo chỗ đó, kể cả khi đó là màn hình khác.
+            let here = match app.local.with(|l| card_spot(l, &c)) {
+                Some(spot) => pops(app) && stage.with(|s| !s.low && s.owns(Some(spot))),
+                None => shown(),
+            };
+            here.then_some(c)
+        });
         let loud = app.memo(move |d, clock| if shown() { remind::card(d, clock, &waiting(d, true)) } else { None });
         State {
             app,

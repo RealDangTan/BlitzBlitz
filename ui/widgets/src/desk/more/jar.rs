@@ -163,11 +163,11 @@ pub fn JarPin() -> impl IntoView {
                 </Show>
                 <Show when=yes!(asking)>
                     <div on:keydown=on_key style="display: flex; flex-direction: column; gap: 9px; font: 800 14px/20px Nunito, sans-serif; color: var(--ink-2)">
-                        <label style="display: block">
+                        <label data-caption style="display: block">
                             <span>{t!("Món quà")}</span>
                             <input node_ref=name_ref autocomplete="off" maxlength="60" placeholder=t!("Ví dụ: tai nghe mới") prop:value=txt!(name) on:input=move |e| name.set(event_target_value(&e)) style=FIELD />
                         </label>
-                        <label style="display: block">
+                        <label data-caption style="display: block">
                             <span>{t!("Giá, tính bằng giờ công sức")}</span>
                             <input node_ref=hours_ref inputmode="numeric" autocomplete="off" maxlength="4" prop:value=txt!(hours) on:input=on_hours style=FIELD />
                         </label>

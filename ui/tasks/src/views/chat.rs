@@ -1,7 +1,9 @@
 //! Khung chat với Zét. Zét chỉ đề nghị; bấm "Làm đi" thì app mới ghi, và trả lại như cũ được. Riêng hình vẽ trên Board
 //! thì vẽ luôn, vì nó không đụng tới thứ gì đang có và Hoàn tác được ngay trong khung chat.
 use super::offer::{asks_today, call_rows, calls_said, due, note_down, rows, said, today_text};
-use super::voice::close_voice;
+use super::past::{forget, next_id, open_saved, past_lines, save, start_new, turn_panel};
+use super::trace::{trace_lines, trace_now, trace_spent};
+use super::voice::{close_voice, dictate};
 use crate::prelude::*;
 use crate::screen::cards::line;
 use blitz_core::act::Action;
@@ -9,12 +11,15 @@ use blitz_core::fmt::fold;
 use blitz_core::list::Place;
 use blitz_core::wire::{Go, Link, LinkCall, Plan as Answer, Turn};
 use kit::bridge::{api, is_native};
+use std::time::Duration;
 
 const HINTS: [&str; 4] = [vi!("Hôm nay làm gì trước?"), vi!("Dời việc hôm nay sang mai"), vi!("Thêm việc: gọi cho Linh chiều mai"), vi!("Tuần này có gì nặng?")];
 /// Trên màn Board, nơi Zét biết vẽ sơ đồ.
 const DRAW_HINTS: [&str; 2] = [vi!("Vẽ user flow đăng nhập"), vi!("Vẽ quy trình duyệt bài viết")];
 /// Tin chào không nằm trong lịch sử, chỉ hiện khi chưa nói gì.
-const HELLO: u32 = 0;
+pub(super) const HELLO: u32 = 0;
+/// Khung chat đóng thì lặn xuống chừng này rồi mới gỡ. Khớp với `.bz-leave` trong bz.css.
+const LEAVE: Duration = Duration::from_millis(180);
 /// Mỗi tin hiện chừng này việc rồi mới tới "Xem thêm".
 const SHOWN: usize = 4;
 
@@ -29,6 +34,7 @@ pub fn open_chat(s: State) {
         s.talk.set(None);
         s.bar.set(false);
         s.pop.set(Pop::Shut);
+        s.chat_panel.set("");
         s.chat_focus.set(true);
         s.zet.set(true);
     });
@@ -36,6 +42,10 @@ pub fn open_chat(s: State) {
 
 /// Đóng khung chat và trả con trỏ về Zét.
 pub fn close_chat(s: State) {
+    // Tắt micro ngay, không đợi khung chạy xong đường ra.
+    if !s.chat_mic.get_untracked().is_empty() {
+        close_voice(s);
+    }
     s.zet.set(false);
     // Tìm trong cả trang, vì khung chat này còn mở trên màn Board.
     s.later("zet", 40, move || {
@@ -89,14 +99,14 @@ fn log(s: State) -> Vec<Msg> {
 /// Ghi lại cuộc trò chuyện. Nút vừa bấm có thể mất theo, nên giữ con trỏ lại trong màn cho Escape còn chạy.
 fn keep(s: State, all: Vec<Msg>) {
     s.chat.set(all);
+    save(s);
     s.stay();
 }
 
 /// Thêm một tin vào cuối, giữ lại tin chào nếu đây là tin đầu tiên.
 fn push(s: State, msg: Msg) {
     let mut all = untrack(|| log(s));
-    let id = all.iter().map(|m| m.id).max().unwrap_or(HELLO) + 1;
-    all.push(Msg { id, ..msg });
+    all.push(Msg { id: next_id(s), ..msg });
     keep(s, all);
 }
 
@@ -142,7 +152,7 @@ fn starts(text: &str, words: &[&str]) -> bool {
 /// Người dùng nói một câu. Đang có bản nháp chờ thì "ok" và "thôi" là câu trả lời cho nó.
 fn tell(s: State, text: String, hint: Option<Hint>) {
     let said = text.trim().to_owned();
-    if said.is_empty() || s.chat_busy.get_untracked() {
+    if said.is_empty() || s.chat_busy.get_untracked() || !s.chat_mic.get_untracked().is_empty() {
         return;
     }
     feel_net(s);
@@ -188,16 +198,19 @@ fn turns_to(s: State, id: u32) -> Vec<Turn> {
 /// Gửi cho AI. `calls` là những lần dùng công cụ ngoài mà người dùng vừa cho phép.
 fn ask(s: State, turns: Vec<Turn>, calls: Vec<LinkCall>) {
     s.chat_busy.set(true);
-    s.mood.set("think");
+    // Cú nhảy đang dở không được cắt ngang điệu chờ.
+    s.never("mood");
+    s.mood.set("dance");
     let board = s.app.board.get_untracked().filter(|id| !id.is_empty());
     spawn_local(async move {
         let got = api::ai_chat(&turns, board.as_deref(), &calls).await;
-        s.chat_busy.set(false);
         s.mood.set("idle");
         match got {
             Ok(answer) => take(s, answer).await,
             Err(e) => reply(s, e.0),
         }
+        // Còn bận cho tới khi câu trả lời nằm trong khung, kẻo đổi cuộc giữa chừng thì nó rơi sang cuộc khác.
+        s.chat_busy.set(false);
     });
 }
 
@@ -249,6 +262,10 @@ fn agree(s: State, id: u32) {
             let why = if s.offline.get_untracked() { t!("Đang mất mạng nên chưa gửi được. Có mạng thì bấm lại nhé.") } else { t!("Đợi mình trả lời xong câu này đã nhé.") };
             return s.app.say(why);
         }
+        // Đổi tiếng thành chữ cũng là một câu hỏi cho AI, hai câu cùng lúc thì câu sau cắt câu trước.
+        if !s.chat_mic.get_untracked().is_empty() {
+            return s.app.say(t!("Đợi mình nghe xong câu này đã nhé."));
+        }
     }
     let links = s.app.local.with_untracked(|l| l.links.clone());
     let before = s.app.peek(|d| rows_of(d, s.today(), &links, &plan));
@@ -279,9 +296,11 @@ fn agree(s: State, id: u32) {
                 p.batch = reply.batch.clone();
             }
         });
-        s.app.say_button(plan.said, t!("Hoàn tác"), move |()| undo(s, id));
+        // Đã sang cuộc khác thì tin không còn, nhưng lần ghi này vẫn trả lại được.
+        let batch = reply.batch.clone();
+        s.app.say_button(plan.said, t!("Hoàn tác"), move |()| take_back(s, id, batch.clone()));
         s.react("jump");
-        if !plan.calls.is_empty() {
+        if !plan.calls.is_empty() && s.chat.with_untracked(|l| l.iter().any(|m| m.id == id)) {
             ask(s, turns_to(s, id), plan.calls);
         }
         if let Some(task) = reply.made.first().cloned().or(first).filter(|_| !on_board(s)) {
@@ -293,7 +312,12 @@ fn agree(s: State, id: u32) {
 
 fn undo(s: State, id: u32) {
     let batch = s.chat.with_untracked(|l| l.iter().find(|m| m.id == id).and_then(|m| m.plan.as_ref()).filter(|p| p.state == OfferState::Done).map(|p| p.batch.clone()));
-    let Some(batch) = batch.filter(|b| !b.is_empty()) else { return };
+    if let Some(batch) = batch.filter(|b| !b.is_empty()) {
+        take_back(s, id, batch);
+    }
+}
+
+fn take_back(s: State, id: u32, batch: Id) {
     s.app.said.set(None);
     spawn_local(async move {
         match s.app.undo_seen(&batch).await {
@@ -307,16 +331,16 @@ fn rows_of(d: &Data, today: Day, links: &[Link], p: &Offer) -> Vec<ChatRow> {
     rows(d, today, &p.actions).into_iter().chain(call_rows(links, &p.calls)).collect()
 }
 
-fn plan_of(d: &Data, today: Day, links: &[Link], p: &Offer) -> ChatPlan {
+pub(super) fn plan_of(d: &Data, today: Day, links: &[Link], p: &Offer) -> ChatPlan {
     let adds = p.calls.is_empty() && p.actions.iter().all(|a| matches!(a, Action::Add(_)));
     let said = match p.state {
         OfferState::No if adds => t!("Không thêm nữa").into(),
         OfferState::No => t!("Giữ nguyên như cũ").into(),
         OfferState::Undone => t!("Đã trả lại như cũ").into(),
-        OfferState::Ask | OfferState::Done => p.said.clone(),
+        OfferState::Ask | OfferState::Done | OfferState::Past => p.said.clone(),
     };
     let done = p.state == OfferState::Done;
-    let kept = matches!(p.state, OfferState::Done | OfferState::Undone);
+    let kept = matches!(p.state, OfferState::Done | OfferState::Undone | OfferState::Past);
     ChatPlan {
         rows: if kept { p.rows.clone() } else { rows_of(d, today, links, p) },
         open: p.state == OfferState::Ask,
@@ -329,6 +353,12 @@ fn plan_of(d: &Data, today: Day, links: &[Link], p: &Offer) -> ChatPlan {
 #[component]
 fn Chat() -> impl IntoView {
     let s = State::here();
+    // Khung không còn trên màn thì micro cũng phải tắt.
+    on_cleanup(move || {
+        if s.chat_mic.try_get_untracked().is_some_and(|m| !m.is_empty()) {
+            close_voice(s);
+        }
+    });
     let lines = calc(move || {
         let (all, today, sel, busy) = (log(s), s.app.clock.get().today(), s.sel.get(), s.chat_busy.get());
         let end = all.last().map(|m| m.id);
@@ -360,8 +390,16 @@ fn Chat() -> impl IntoView {
         }
     };
     let note = calc(move || if s.offline.get() { t!("Mất mạng rồi. Mình vẫn thêm việc và xem việc hôm nay cho bạn được.") } else { "" }.to_owned());
+    let side = move || match s.chat_panel.get() {
+        "past" => view! { <ChatPast lines=calc(move || past_lines(s)) on_open=move |id: Id| open_saved(s, &id) on_forget=move |id: Id| forget(s, &id) on_new=move |()| start_new(s) /> }.into_any(),
+        "trace" => view! { <ChatTrace now=calc(move || trace_now(s)) spent=calc(move || trace_spent(s)) calls=calc(move || trace_lines(s)) /> }.into_any(),
+        _ => ().into_any(),
+    };
     view! {
         <ZetChat log=lines phone=s.phone busy=s.chat_busy note=note value=s.chat_text focused=calc(move || s.chat_focus.get() && !s.touch)
+            panel=s.chat_panel on_panel=move |to| turn_panel(s, to) side=side
+            tracing=calc(move || !(s.touch && is_native()))
+            voice=calc(move || !(s.touch && is_native())) mic=s.chat_mic on_mic=move |()| dictate(s)
             on_text=move |t: String| s.chat_text.set(t)
             on_send=move |()| tell(s, s.chat_text.get_untracked(), None)
             on_close=move |()| close_chat(s)
@@ -385,13 +423,13 @@ pub fn ChatPop() -> impl IntoView {
     // Màn hẹp thì câu báo nằm ngay dưới khung chat, nên khung nhường chỗ.
     let low = calc(move || if s.app.said.with(Option::is_some) && s.w.get() < 1040.0 { 164 } else { 102 });
     view! {
-        <Show when=yes!(on)>
+        <AnimatedShow when=on hide_class="bz-leave" hide_delay=LEAVE>
             <div style=css!("position: absolute; right: 16px; top: 12px; bottom: {}px; z-index: 7; width: 380px; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none", low)>
-                <div style="height: 100%; max-height: 520px; pointer-events: auto; transform-origin: 90% 100%; animation: bz-rise .22s ease">
+                <div data-leave style="height: 100%; max-height: 520px; pointer-events: auto; transform-origin: 90% 100%; animation: bz-rise .22s ease">
                     <Chat />
                 </div>
             </div>
-        </Show>
+        </AnimatedShow>
     }
 }
 
@@ -422,13 +460,13 @@ pub fn BoardZet(#[prop(into)] lift: Signal<f64>) -> impl IntoView {
                 <Zet size=60.0 mood=mood />
             </button>
         </Show>
-        <Show when=yes!(on)>
+        <AnimatedShow when=on hide_class="bz-leave" hide_delay=LEAVE>
             <div style=css!("position: absolute; right: 16px; top: 84px; bottom: {}px; z-index: 7; width: 380px; max-width: calc(100% - 32px); display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none", low)>
-                <div style="height: 100%; max-height: 520px; pointer-events: auto; transform-origin: 90% 100%; animation: bz-rise .22s ease">
+                <div data-leave style="height: 100%; max-height: 520px; pointer-events: auto; transform-origin: 90% 100%; animation: bz-rise .22s ease">
                     <Chat />
                 </div>
             </div>
-        </Show>
+        </AnimatedShow>
     }
 }
 
@@ -437,10 +475,10 @@ pub fn ChatSheet() -> impl IntoView {
     let s = State::here();
     let on = Memo::new(move |_| s.phone && chat_on(s) && s.sel.with(Option::is_none));
     view! {
-        <Show when=yes!(on)>
+        <AnimatedShow when=on hide_class="bz-leave" hide_delay=LEAVE>
             <Sheet title="" label=t!("Hỏi Zét") tall="min(620px, calc(100% - var(--kb, 0px) - 46px))" pad="0" on_close=move |_| close_chat(s)>
                 <Chat />
             </Sheet>
-        </Show>
+        </AnimatedShow>
     }
 }

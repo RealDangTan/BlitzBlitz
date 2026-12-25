@@ -6,7 +6,7 @@ use blitz_core::cloud::{self, Gate};
 use blitz_core::id::Ctx;
 use blitz_core::ledger::{Change, Commit, Ledger, Stamp, Stored, Touched, Write};
 use blitz_core::model::Media;
-use blitz_core::wire::{Done, Local, Oops, Snapshot, Spent};
+use blitz_core::wire::{ChatSaved, Done, Local, Oops, Snapshot, Spent};
 use blitz_core::{Clock, Data, Id, Kind, lang};
 use blitz_store::Store;
 use std::collections::BTreeMap;
@@ -15,6 +15,9 @@ use std::path::{Path, PathBuf};
 const LOCAL: &str = "local";
 const PATHS: &str = "paths";
 const SPENT: &str = "spent";
+const CHATS: &str = "chats";
+/// Giữ nhiều nhất bấy nhiêu cuộc trò chuyện với Zét, cuộc lâu không đụng tới bị bỏ trước.
+const CHATS_MAX: usize = 50;
 
 pub struct Home {
     ledger: Ledger,
@@ -35,6 +38,28 @@ pub fn now() -> Clock {
 
 fn seed() -> Result<u64, Oops> {
     getrandom::u64().map_err(|e| Oops(t!("Máy không cấp được số ngẫu nhiên: {e}", e)))
+}
+
+/// Những Habit được bấm "Báo lại". Android hay tắt app, nên trên điện thoại danh sách này phải nằm cùng dữ liệu.
+#[cfg(any(target_os = "android", test))]
+const AGAIN: &str = "again";
+
+#[cfg(any(target_os = "android", test))]
+impl Home {
+    /// Những lần "Báo lại" còn đợi: chưa tới giờ, và tới giờ đó Habit vẫn còn cần nhắc.
+    pub fn snoozed_habits(&self) -> Vec<blitz_core::remind::Reminder> {
+        let clock = self.clock();
+        let all: Vec<blitz_core::remind::Reminder> = self.store.get(AGAIN).ok().flatten().unwrap_or_default();
+        all.into_iter().filter(|r| r.at > clock.now && r.still_due(self.data(), &Clock { now: r.at, ..clock })).collect()
+    }
+
+    /// Nhớ một lần "Báo lại", thay lần cũ của cùng Habit.
+    pub fn snooze_habit(&self, id: &str, at: blitz_core::Millis) -> Result<(), Oops> {
+        let mut all = self.snoozed_habits();
+        all.retain(|r| r.id != id);
+        all.push(blitz_core::remind::Reminder { at, what: blitz_core::remind::What::Habit, id: id.to_owned() });
+        Ok(self.store.set(AGAIN, &all)?)
+    }
 }
 
 impl Home {
@@ -234,6 +259,26 @@ impl Home {
         Ok(self.store.set(SPENT, &Spent { dollars: old.dollars + dollars, heard: old.heard + heard, ..old })?)
     }
 
+    /// Các cuộc trò chuyện đã cất, cuộc vừa nói đứng trước.
+    pub fn chats(&self) -> Vec<ChatSaved> {
+        self.store.get(CHATS).ok().flatten().unwrap_or_default()
+    }
+
+    /// Cất một cuộc trò chuyện, thay bản cũ cùng id.
+    pub fn keep_chat(&self, chat: ChatSaved) -> Result<(), Oops> {
+        let mut all: Vec<ChatSaved> = self.store.get(CHATS)?.unwrap_or_default();
+        all.retain(|c| c.id != chat.id);
+        all.insert(0, chat);
+        all.truncate(CHATS_MAX);
+        Ok(self.store.set(CHATS, &all)?)
+    }
+
+    pub fn forget_chat(&self, id: &str) -> Result<(), Oops> {
+        let mut all: Vec<ChatSaved> = self.store.get(CHATS)?.unwrap_or_default();
+        all.retain(|c| c.id != id);
+        Ok(self.store.set(CHATS, &all)?)
+    }
+
     /// Nối hoặc bỏ nối Linked folder của một Project trên máy này.
     pub fn link(&mut self, project: &str, path: Option<String>) -> Result<(), Oops> {
         let mut paths = self.paths.clone();
@@ -375,6 +420,24 @@ mod tests {
         assert_eq!((home.spent().dollars, home.spent().heard), (0.75, 30.0));
         home.store.set(SPENT, &Spent { month: "2020-01".into(), dollars: 9.0, heard: 9.0 }).unwrap();
         assert_eq!(home.spent().dollars, 0.0);
+        drop(home);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn chats_are_kept_newest_first_and_only_the_latest_stay() {
+        let d = dir("chat");
+        let home = Home::open(&d, &d.join("backups")).unwrap();
+        let chat = |id: &str, title: &str| ChatSaved { id: id.into(), title: title.into(), ..ChatSaved::default() };
+        for n in 0..CHATS_MAX + 2 {
+            home.keep_chat(chat(&n.to_string(), "cũ")).unwrap();
+        }
+        home.keep_chat(chat("5", "nói tiếp")).unwrap();
+        let all = home.chats();
+        assert_eq!((all.len(), all[0].id.as_str(), all[0].title.as_str()), (CHATS_MAX, "5", "nói tiếp"));
+        assert!(!all.iter().any(|c| c.id == "0"));
+        home.forget_chat("5").unwrap();
+        assert!(home.chats().iter().all(|c| c.id != "5"));
         drop(home);
         std::fs::remove_dir_all(&d).unwrap();
     }

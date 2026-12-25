@@ -5,7 +5,7 @@ use crate::prelude::*;
 pub fn Zet(
     #[prop(into, default = 102.0.into())] size: Signal<f64>,
     #[prop(into, default = true.into())] hands: Signal<bool>,
-    #[prop(into, default = "idle".into())] mood: Signal<&'static str>, // ["idle","happy","jump-a","jump-b","wave","think"]
+    #[prop(into, default = "idle".into())] mood: Signal<&'static str>, // ["idle","happy","jump-a","jump-b","wave","think","dance"]
 ) -> impl IntoView {
     let happy = calc(move || mood.get() == "happy");
     let calm = calc(move || !happy.get());

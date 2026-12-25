@@ -12,13 +12,15 @@ pub struct Sched {
     /// Thứ trong tuần, 0 là thứ Hai.
     pub days: Vec<u8>,
     pub times: u8,
+    /// Với `times`: đã chọn những thứ cụ thể trong `days`, và `times` bằng số thứ đó.
+    pub pick: bool,
     /// Mỗi ngày mấy lần.
     pub daily: u8,
 }
 
 impl Default for Sched {
     fn default() -> Self {
-        Sched { kind: "days", days: vec![0, 2, 4], times: 3, daily: 1 }
+        Sched { kind: "days", days: vec![0, 2, 4], times: 3, pick: false, daily: 1 }
     }
 }
 
@@ -32,8 +34,32 @@ impl Sched {
         (self.kind == "times").then_some(self.times)
     }
 
+    /// Đặt thêm những thứ đã chọn cho Weekly goal. Trống là ngày nào cũng được.
+    pub fn on_days(mut self, days: &[u8]) -> Sched {
+        if !days.is_empty() {
+            (self.pick, self.days) = (true, days.to_vec());
+        }
+        self
+    }
+
+    /// Những thứ đã chọn, để lưu. Trống khi không chọn thứ.
+    pub fn weekdays(&self) -> Vec<u8> {
+        let mut days = if self.kind == "times" && self.pick { self.days.clone() } else { vec![] };
+        days.sort_unstable();
+        days
+    }
+
     /// Nói gọn đang đặt gì: "Mỗi ngày", "3 ngày một tuần".
     pub(crate) fn say(&self) -> String {
+        let picked = self.weekdays();
+        if !picked.is_empty() {
+            let names = week_names();
+            let days = picked.iter().filter_map(|d| names.get(usize::from(*d))).map(|n| n.0).collect::<Vec<_>>().join(", ");
+            return match self.daily {
+                0 | 1 => days,
+                n => t!("{days}, mỗi ngày {n} lần", days, n),
+            };
+        }
         match (self.kind, self.daily, self.times) {
             ("every", 0 | 1, _) => t!("Mỗi ngày").into(),
             ("every", n, _) => t!("Mỗi ngày {n} lần", n),
@@ -89,9 +115,13 @@ pub fn HabitSchedule(
         let press = |k: &'static str| On::from(move |_| put(&|v| v.kind = k));
         shown.map(|(k, label)| Pick { label, say: "", on: k == now, look: String::new(), press: press(k) }).collect::<Vec<_>>()
     });
-    let days = calc(move || value.with(|v| v.kind == "days"));
     let times = calc(move || value.with(|v| v.kind == "times"));
     let count = calc(move || value.with(|v| v.times));
+    let pick = calc(move || value.with(|v| v.pick));
+    let turn_pick = On::from(move |_: ev::MouseEvent| put(&turn_picking));
+    // Hàng thứ trong tuần hiện cho "Chọn thứ", và cho Weekly goal đã bật chọn ngày.
+    let picking = calc(move || value.with(|v| v.kind == "days" || (goal && v.kind == "times" && v.pick)));
+    let counting = calc(move || value.with(|v| v.kind == "times" && !(goal && v.pick)));
     let less = move |_| put(&|v| v.times = (v.times - 1).max(1));
     let plus = move |_| put(&|v| v.times = (v.times + 1).min(7));
     let daily = calc(move || value.with(|v| v.daily));
@@ -103,7 +133,6 @@ pub fn HabitSchedule(
     let plus_daily = move |_| put(&|v| v.daily = v.daily.saturating_add(1).min(DAILY_GOAL_MOST));
     let week = calc(move || {
         let on = value.with(|v| v.days.clone());
-        let names = [(t!("T2"), t!("Thứ hai")), (t!("T3"), t!("Thứ ba")), (t!("T4"), t!("Thứ tư")), (t!("T5"), t!("Thứ năm")), (t!("T6"), t!("Thứ sáu")), (t!("T7"), t!("Thứ bảy")), (t!("CN"), t!("Chủ nhật"))];
         let cell = |(i, (label, say)): (u8, (&'static str, &'static str))| {
             let on = on.contains(&i);
             let look = if on {
@@ -114,7 +143,7 @@ pub fn HabitSchedule(
             let press = On::from(move |_| put(&|v| turn(v, i)));
             Pick { label, say, on, look: format!("box-sizing: border-box; border-radius: 12px; {look}"), press }
         };
-        (0..).zip(names).map(cell).collect::<Vec<_>>()
+        (0..).zip(week_names()).map(cell).collect::<Vec<_>>()
     });
     let title = if goal { t!("Mục tiêu") } else { t!("Lịch" @ "habit") };
     let less_label = if goal { t!("Bớt một ngày mỗi tuần") } else { t!("Bớt một lần mỗi tuần") };
@@ -129,7 +158,12 @@ pub fn HabitSchedule(
                     </Each>
                     <Chip label=t!("Nhiều lần một ngày") icon="" hue=hue on=many on_press=turn_many />
                 </div>
-                <Show when=yes!(days)>
+                <Show when=move || goal && times.get()>
+                    <div style="display: flex">
+                        <Chip label=t!("Chọn ngày cụ thể") icon="" hue=hue on=pick on_press=turn_pick />
+                    </div>
+                </Show>
+                <Show when=yes!(picking)>
                     <div role="group" aria-label=t!("Những thứ trong tuần") data-hue=at!(hue) style="display: flex; justify-content: space-between">
                         <Each list=week key=|i, _| i let:w>
                             <button type="button" aria-label=at!(w.say) aria-pressed=at!(w.on) on:click=fire!(w.press) style=css!("width: {}px; height: 40px; padding: 0; {}; font: 800 14px/1 Nunito, sans-serif; cursor: pointer", day, w.look)>
@@ -138,7 +172,7 @@ pub fn HabitSchedule(
                         </Each>
                     </div>
                 </Show>
-                <Show when=yes!(times)>
+                <Show when=yes!(counting)>
                     <div style="display: flex; align-items: center; gap: 8px">
                         <IconButton icon="minus" label=less_label size=40.0 glyph=18.0 w=3.2 on_press=less />
                         <span style="min-width: 26px; text-align: center; font-size: 22px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15">
@@ -172,12 +206,28 @@ pub fn HabitSchedule(
     }
 }
 
+/// Ngắn và đầy đủ, từ thứ Hai.
+fn week_names() -> [(&'static str, &'static str); 7] {
+    [(t!("T2"), t!("Thứ hai")), (t!("T3"), t!("Thứ ba")), (t!("T4"), t!("Thứ tư")), (t!("T5"), t!("Thứ năm")), (t!("T6"), t!("Thứ sáu")), (t!("T7"), t!("Thứ bảy")), (t!("CN"), t!("Chủ nhật"))]
+}
+
+/// Bật hoặc tắt việc chọn thứ. Bật lên thì số thứ giữ bằng số ngày đang đặt, tính từ thứ Hai nếu chưa khớp.
+fn turn_picking(v: &mut Sched) {
+    v.pick = !v.pick;
+    if v.pick && v.days.len() != usize::from(v.times) {
+        v.days = (0..v.times).collect();
+    }
+}
+
 /// Bật hoặc tắt một thứ. Luôn còn ít nhất một thứ.
 fn turn(v: &mut Sched, day: u8) {
     if !v.days.contains(&day) {
         v.days.push(day);
     } else if v.days.len() > 1 {
         v.days.retain(|d| *d != day);
+    }
+    if v.pick {
+        v.times = v.days.len() as u8;
     }
 }
 
@@ -199,5 +249,15 @@ mod tests {
         let say = |goal, daily| Sched::from_goal(goal, daily).say();
         assert_eq!([say(None, 1), say(None, 6), say(Some(3), 1)], ["Mỗi ngày", "Mỗi ngày 6 lần", "3 ngày một tuần"]);
         assert_eq!(say(Some(3), 2), "3 ngày một tuần, mỗi ngày 2 lần");
+        assert_eq!(Sched::from_goal(Some(2), 1).on_days(&[4, 1]).say(), "T3, T6");
+    }
+
+    #[test]
+    fn picked_days_set_the_weekly_goal() {
+        let mut v = Sched::from_goal(Some(5), 1);
+        turn_picking(&mut v);
+        assert_eq!(v.weekdays(), [0, 1, 2, 3, 4]);
+        turn(&mut v, 4);
+        assert_eq!((v.goal(), v.weekdays()), (Some(4), vec![0, 1, 2, 3]));
     }
 }

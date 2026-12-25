@@ -103,6 +103,8 @@ records! {
     BoardItem => board_items: "board_item",
     Me => me: "me",
     Hobby => hobbies: "hobby",
+    Block => blocks: "block",
+    Front => fronts: "front",
     Sticky => stickies: "sticky",
     Pomo => pomos: "pomo",
     Halt => halts: "halt",
@@ -147,6 +149,7 @@ fn read<T: for<'a> Deserialize<'a>>(id: &str, fields: &Fields) -> Option<T> {
 pub const INBOX: &str = "inbox";
 pub const ME: &str = "me";
 pub const PREFS: &str = "prefs";
+pub const FRONT: &str = "front";
 
 impl Data {
     pub fn prefs(&self) -> Prefs {
@@ -155,6 +158,10 @@ impl Data {
 
     pub fn me(&self) -> Me {
         self.me.get(ME).cloned().unwrap_or_else(|| Me { id: ME.into(), face: "meo".into(), ..Me::default() })
+    }
+
+    pub fn front(&self) -> Front {
+        self.fronts.get(FRONT).cloned().unwrap_or_else(|| Front { id: FRONT.into(), ..Front::default() })
     }
 
     /// Mọi Task không nằm trong Thùng rác, kể cả Sub-task, việc đã xong, Someday và Dropped.

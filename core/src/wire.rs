@@ -50,6 +50,9 @@ pub struct Local {
     /// thẻ nhắc chỉ hiện trong cửa sổ chính và chỉ còn tiếng, để lúc họp hay chia sẻ màn hình không ai thấy. Mỗi máy một
     /// kiểu, nên không nằm trong Prefs.
     pub popup: bool,
+    /// Người dùng đã kéo thẻ nhắc đang hiện đi đâu: lời nhắc nào (id và giờ tới), và góc trên trái (px thật của màn hình).
+    /// Lời nhắc khác thì vẫn nảy lên ở góc phải dưới. Lời nhắc này xong thì phần giao diện xóa đi.
+    pub card_at: Option<(Id, Millis, (i32, i32))>,
     pub keys: Keys,
     pub bar: Bar,
     pub widgets: Vec<Widget>,
@@ -90,6 +93,7 @@ impl Default for Local {
             boot: true,
             tray: true,
             popup: true,
+            card_at: None,
             keys: Keys::default(),
             bar: Bar::default(),
             widgets: WidgetKind::ALL.map(Widget::new).into(),
@@ -1169,6 +1173,59 @@ pub struct Turn {
     /// `true` là người dùng nói.
     pub mine: bool,
     pub text: String,
+}
+
+/// Một cuộc trò chuyện với Zét, cất riêng trên máy này, không đồng bộ.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ChatSaved {
+    pub id: Id,
+    /// Lần cuối có tin mới.
+    pub at: Millis,
+    /// Câu đầu tiên người dùng nói.
+    pub title: String,
+    /// Các tin, do giao diện viết và đọc lại. Phần nền chỉ cất.
+    pub lines: String,
+}
+
+/// Một lần gọi AI hoặc nghe giọng nói, để người lập trình soát lỗi. Chỉ giữ trong bộ nhớ, tắt app là mất.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Trace {
+    pub at: Millis,
+    /// Việc được nhờ: `chat`, `draft` hay `hear`.
+    pub job: String,
+    /// Đi đường nào: "Codex", "Claude Code", tên máy chủ API, hoặc gói nghe trên máy.
+    pub tool: String,
+    /// Model đã trả lời. Trống là công cụ không nói.
+    pub model: String,
+    pub ms: u64,
+    /// Token gửi đi, kể cả phần lấy từ bộ nhớ đệm.
+    pub tokens_in: Option<u64>,
+    /// Token nhận về.
+    pub tokens_out: Option<u64>,
+    /// Phần của `tokens_in` lấy từ bộ nhớ đệm.
+    pub cached: Option<u64>,
+    /// Số giây tiếng đã nghe.
+    pub seconds: Option<f64>,
+    /// Số đô la công cụ báo. `None` là không biết.
+    pub dollars: Option<f64>,
+    /// `dollars` chỉ là giá quy đổi theo bảng giá, vì đang dùng gói tháng nên không bị trừ.
+    pub estimate: bool,
+    /// Vì sao hỏng. Trống là xong.
+    pub error: String,
+    pub prompt: String,
+    pub reply: String,
+}
+
+/// Những gì nút Tracing xem.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Tracing {
+    /// Tiền API tháng này.
+    pub spent: Spent,
+    /// Lần mới nhất đứng trước.
+    pub calls: Vec<Trace>,
 }
 
 /// Điều AI đề nghị. App chỉ làm khi người dùng bấm đồng ý, trừ phần `now`.

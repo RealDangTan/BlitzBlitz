@@ -5,6 +5,7 @@
 
 use crate::t;
 use crate::ask;
+use crate::blocks;
 use crate::data::{Data, Kind, ME, Record};
 use crate::flow::Flow;
 use crate::habits;
@@ -228,6 +229,10 @@ pub enum Action {
     KeepSamples,
     ClearSamples,
 
+    // ---- Main của Profile
+    /// Viết và xếp các khối, nối sở thích với Habit, chọn Result để hiện.
+    Main(MainEdit),
+
     // ---- Đảo nhỏ
     Isle(Play),
 
@@ -264,6 +269,10 @@ pub struct Reply {
 pub enum Refused {
     #[error("{}", t!("Việc này cần có tên"))]
     NoTitle,
+    #[error("{}", t!("Đặt tên trước đã nhé"))]
+    NoName,
+    #[error("{}", t!("Main đã đủ {RESULTS_ON_MAIN} kết quả. Gỡ bớt một cái rồi bật lại nhé", RESULTS_ON_MAIN))]
+    MainFull,
     #[error("{}", t!("Không tìm thấy, có thể nó vừa bị xóa ở máy khác"))]
     Missing,
     #[error("{}", t!("Hôm đó đã có đủ {PICKS_A_DAY} việc trọng tâm", PICKS_A_DAY))]
@@ -606,6 +615,7 @@ impl Run<'_> {
                 }
                 self.act(Action::KeepSamples)
             }
+            Action::Main(what) => self.main_edit(what),
             Action::Isle(play) => self.play(play),
             Action::Save(records) => {
                 let now = self.now();
@@ -1422,7 +1432,8 @@ impl Run<'_> {
                 self.put(Habit { cue: Some(Cue::Text(name.clone())), ..h });
             }
         }
-        let r = self.data().get(kind, id).ok_or(Refused::Missing)?;
+        // Khối "Sở thích" có sẵn chưa có bản ghi cho tới khi người dùng đụng vào nó.
+        let r = if kind == Kind::Block { self.block(id)?.into() } else { self.data().get(kind, id).ok_or(Refused::Missing)? };
         self.put(with_trashed(r, Some(now)));
         if kind == Kind::Task {
             self.sync_line(id);
@@ -1445,6 +1456,7 @@ impl Run<'_> {
             .flat_map(|(kind, id)| match kind {
                 Kind::Task => self.data().tasks.values().filter(|t| t.parent.as_ref() == Some(id)).map(|t| (Kind::Task, t.id.clone())).collect(),
                 Kind::Board => self.data().items_of(id).into_iter().map(|i| (Kind::BoardItem, i.id.clone())).collect(),
+                Kind::Block => blocks::gone_with(self.data(), id).into_iter().map(|h| (Kind::Hobby, h.id.clone())).collect(),
                 Kind::Habit => {
                     let logs = habits::logs(self.data(), id).into_iter().map(|l| (Kind::HabitLog, l.id.clone()));
                     let nudges = self.data().nudges.values().filter(|n| &n.habit == id).map(|n| (Kind::Nudge, n.id.clone()));
@@ -1588,7 +1600,7 @@ macro_rules! trashable {
         }
     };
 }
-trashable!(Task, Folder, Section, Skill, Habit, HabitGroup, Outcome, Project, BoardFolder, Board, Sticky);
+trashable!(Task, Folder, Section, Skill, Habit, HabitGroup, Outcome, Project, BoardFolder, Board, Sticky, Block);
 
 /// Những gì đang nằm trong Thùng rác, mới xóa trước. Sub-task theo việc mẹ nên không hiện riêng.
 pub fn bin(data: &Data) -> Vec<(Record, Millis)> {
@@ -1605,10 +1617,12 @@ pub fn bin(data: &Data) -> Vec<(Record, Millis)> {
 mod draw;
 mod forms;
 mod jot;
+mod main_edit;
 mod piling;
 mod play;
 mod saving;
 pub use jot::Jot;
+pub use main_edit::{MainEdit, Tile};
 pub use piling::Piling;
 pub use play::Play;
 pub use saving::Saving;

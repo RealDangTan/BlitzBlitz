@@ -105,7 +105,7 @@ pub fn ResumePin() -> impl IntoView {
                     <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 800 14px/20px Nunito, sans-serif; color: var(--ink-3)">
                         <span>{txt!(title)}</span>
                     </div>
-                    <label style="display: block; margin-top: 8px">
+                    <label data-caption style="display: block; margin-top: 8px">
                         <span style="font: 800 14px/20px Nunito, sans-serif; color: var(--ink-2)">{t!("Lần sau bắt đầu từ…")}</span>
                         <input node_ref=input prop:value=txt!(text) on:input=fire!(on_text) on:keydown=keys style="display: block; margin-top: 4px; width: 100%; height: 50px; box-sizing: border-box; padding: 0 13px; border: 2px solid var(--line-2); border-radius: 13px; background: var(--page); font: 400 22px/26px 'Patrick Hand', 'Segoe Print', cursive; color: var(--ink); outline-offset: 2px" />
                     </label>

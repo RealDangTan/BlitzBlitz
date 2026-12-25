@@ -4,6 +4,7 @@ use super::ui::{Card, Ui};
 use crate::prelude::*;
 use blitz_core::Form;
 use blitz_core::act::bin;
+use blitz_core::blocks;
 use blitz_core::rules::TRASH_DAYS;
 use blitz_core::time::days_between;
 
@@ -58,6 +59,7 @@ fn describe<'a>(data: &Data, r: &'a Record) -> Option<(String, String, &'a str, 
         Record::Habit(h) => (named(&h.name), "Habit".into(), "leaf", hue(h.hue)),
         Record::HabitGroup(g) => (named(&g.name), t!("Nhóm habit").into(), "folder", hue(g.hue)),
         Record::Outcome(o) => (named(&o.text), t!("Kết quả trong Profile").into(), "award", "yellow"),
+        Record::Block(b) => (blocks::title(b), t!("Khối trên Main").into(), "toy-brick", "coral"),
         Record::Project(p) => (named(&p.name), t!("Project trong Profile").into(), "briefcase", hue(p.hue)),
         Record::BoardFolder(f) => (named(&f.name), t!("Thư mục board").into(), "folder", f.hue.map_or("sky", hue)),
         Record::Board(b) => {
@@ -81,6 +83,7 @@ fn whole(data: &Data, kind: Kind, id: &str) -> Vec<(Kind, Id)> {
     match kind {
         Kind::Task => out.extend(data.tasks.values().filter(|t| t.parent.as_deref() == Some(id)).map(|t| (Kind::Task, t.id.clone()))),
         Kind::Board => out.extend(data.items_of(id).into_iter().map(|i| (Kind::BoardItem, i.id.clone()))),
+        Kind::Block => out.extend(blocks::gone_with(data, id).into_iter().map(|h| (Kind::Hobby, h.id.clone()))),
         _ => {}
     }
     out

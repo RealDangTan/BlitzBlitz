@@ -24,7 +24,9 @@ mod chat;
 mod matrix;
 mod mic;
 mod offer;
+mod past;
 mod pull;
+mod trace;
 mod voice;
 
 pub use calendar::*;

@@ -26,7 +26,7 @@ Người dùng muốn tự duyệt board nào được lên cloud, và Profile t
 |---|---|
 | Board, và các món trên đó | Chỉ khi board đang trên cloud |
 | Thư mục board | Khi thư mục, hoặc một board trong đó, đang trên cloud |
-| Project, dấu trên file của Profile | Không bao giờ |
+| Project, dấu trên file của Profile, các khối và phần đầu trang (ảnh bìa, liên hệ) của Main | Không bao giờ |
 | Ảnh và file | Khi một thứ được gửi đang dùng tới nó |
 | Mọi thứ khác | Luôn gửi |
 

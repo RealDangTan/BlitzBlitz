@@ -591,6 +591,8 @@ pub struct Habit {
     pub full: String,
     /// Số ngày muốn làm trong một tuần.
     pub weekly_goal: Option<u8>,
+    /// Những thứ muốn làm khi có Weekly goal, 0 là thứ Hai. Trống là ngày nào cũng được.
+    pub weekdays: Vec<u8>,
     /// Số lần muốn làm trong một ngày. Đọc qua [`Habit::per_day`].
     pub daily_goal: u8,
     /// "Làm kiểu nào thì bạn thấy vui?"
@@ -629,6 +631,7 @@ impl Default for Habit {
             least: String::new(),
             full: String::new(),
             weekly_goal: None,
+            weekdays: vec![],
             daily_goal: 1,
             fun: String::new(),
             identity: String::new(),
@@ -766,6 +769,12 @@ pub struct Outcome {
     pub asked_again: bool,
     /// Câu trả lời của lần hỏi lại.
     pub later: String,
+    /// Chuyện phía sau: đã làm gì, khó ở đâu, làm cùng ai. Dòng nào trống cũng được.
+    pub did: String,
+    pub hard: String,
+    pub with: String,
+    /// Người dùng muốn nó đứng trên Main hay không. `None` là chưa nói gì, xem [`crate::blocks::on_main`].
+    pub main: Option<bool>,
     pub trashed: Option<Millis>,
 }
 
@@ -976,6 +985,102 @@ pub struct Hobby {
     pub icon: String,
     pub hue: Hue,
     pub order: f64,
+    /// Habit mà nó nối tới, để hiện số ngày đã làm.
+    pub habit: Option<Id>,
+    /// Nằm trong [`Block`] nào. Trống là khối "Sở thích" có sẵn.
+    pub block: Option<Id>,
+}
+
+/// Một khối trên Main. Khối do app tự điền (Level, Kết quả nổi bật, Project) chỉ có bản ghi khi người dùng đã đổi chỗ, đổi
+/// độ rộng hay cất nó. Cách xếp và những khối có sẵn nằm ở [`crate::blocks`].
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Block {
+    pub id: Id,
+    pub created: Option<Millis>,
+    /// Trống thì dùng tên có sẵn của khối.
+    pub title: String,
+    pub kind: BlockKind,
+    /// Đoạn chữ, mỗi dòng một đoạn. `**đậm**` thì in đậm.
+    pub text: String,
+    /// Các mốc thời gian, mới nhất trước.
+    pub stops: Vec<Stop>,
+    /// Nhóm thẻ ("Design" và "Figma, Icon") hoặc hai cột ("Tiếng Anh" và "đọc tốt").
+    pub pairs: Vec<Pair>,
+    /// Chỗ đứng người dùng đã xếp. `None` là theo thứ tự mặc định.
+    pub order: Option<f64>,
+    /// Rộng mấy cột, từ 1 tới 3. `None` là theo mặc định.
+    pub span: Option<u8>,
+    /// Đang cất trong khay, không hiện trên Main.
+    pub hidden: bool,
+    pub trashed: Option<Millis>,
+}
+
+/// Bên trong một khối có gì.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BlockKind {
+    #[default]
+    Text,
+    /// Mốc thời gian: việc đã làm, trường đã học.
+    Stops,
+    /// Nhóm thẻ.
+    Chips,
+    /// Hai cột.
+    Pairs,
+    /// Ô nhỏ, mỗi ô là một [`Hobby`].
+    Tiles,
+}
+
+/// Một mốc trong khối mốc thời gian.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Stop {
+    pub title: String,
+    /// Nơi làm, trường học.
+    pub place: String,
+    /// "6/2026 tới nay"
+    pub when: String,
+    /// Đã làm được gì, mỗi dòng một ý.
+    pub text: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Pair {
+    pub name: String,
+    pub text: String,
+}
+
+/// Phần đầu trang Main. Chỉ có một bản ghi, id là `front`. Nó tách khỏi [`Me`] vì chỉ ở trên máy này, còn `Me` thì đồng bộ.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Front {
+    pub id: Id,
+    pub created: Option<Millis>,
+    pub cover: Cover,
+    /// Các dòng liên hệ: "Email", "Web", "Nơi ở".
+    pub links: Vec<Pair>,
+}
+
+/// Ảnh bìa.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Cover {
+    /// Mẫu có sẵn: `nang`, `doi`, `bien`, `dem`, `gach`, `pho`, `giay`, `hoa`.
+    pub art: String,
+    /// Ảnh của người dùng, dùng thay mẫu: `media:<id>` hoặc `file:<id project>/<đường dẫn>`.
+    pub photo: String,
+    /// Phần ảnh được chọn, tính theo phần trăm: 0 là trên cùng.
+    pub y: f64,
+    /// Zét đứng trên ảnh bìa.
+    pub zet: bool,
+}
+
+impl Default for Cover {
+    fn default() -> Self {
+        Self { art: "nang".into(), photo: String::new(), y: 50.0, zet: true }
+    }
 }
 
 /// Ghi chú dán của widget.

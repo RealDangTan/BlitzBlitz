@@ -33,6 +33,26 @@ pub fn day(day: Day, today: Day) -> String {
     }
 }
 
+/// Lúc của một thứ đã cất: "hôm nay, 04:00", "21/12, 04:00". Theo ngày trên lịch chứ không theo giờ bắt đầu ngày mới,
+/// vì ghi lúc 2 giờ sáng thì đúng là 2 giờ sáng hôm đó.
+pub fn stamp(clock: &Clock, at: Millis) -> String {
+    let then = Clock { now: at, ..*clock };
+    let (day, today) = (then.wall_day(), clock.wall_day());
+    let day = match days_between(day, today) {
+        0 => t!("hôm nay").into(),
+        1 => t!("hôm qua").into(),
+        _ => date(day, today),
+    };
+    format!("{day}, {}", hhmm(then.minute()))
+}
+
+/// "$0,027", "$1,5". Tiền nhỏ thì giữ bốn chữ số lẻ.
+pub fn dollars(n: f64) -> String {
+    let text = if n >= 1.0 { format!("{n:.2}") } else { format!("{n:.4}") };
+    let text = text.trim_end_matches('0').trim_end_matches('.');
+    format!("${}", if english() { text.to_owned() } else { text.replace('.', ",") })
+}
+
 /// "24 – 27/12", hoặc như [`day`] khi chỉ có một ngày.
 pub fn plan(p: Plan, today: Day) -> String {
     if p.start == p.end {
@@ -166,6 +186,23 @@ mod tests {
 
     fn d(s: &str) -> Day {
         s.parse().unwrap()
+    }
+
+    #[test]
+    fn a_saved_thing_is_named_by_its_day_and_time() {
+        // 24/12/2026, 9:41, giờ Việt Nam.
+        let c = Clock::new(1_798_080_060_000, 420).starting_at(4);
+        let four = c.now - 5 * HOUR_MS - 41 * MINUTE_MS;
+        assert_eq!(stamp(&c, four), "hôm nay, 04:00");
+        assert_eq!(stamp(&c, four - DAY_MS), "hôm qua, 04:00");
+        assert_eq!(stamp(&c, four - 3 * DAY_MS), "21/12, 04:00");
+        // Hai giờ sáng nay vẫn là hôm nay theo lịch, dù ngày làm việc chưa sang.
+        assert_eq!(stamp(&c, four - 2 * HOUR_MS), "hôm nay, 02:00");
+    }
+
+    #[test]
+    fn money_keeps_small_sums_readable() {
+        assert_eq!([dollars(0.027), dollars(0.0), dollars(1.5), dollars(12.0)], ["$0,027", "$0", "$1,5", "$12"]);
     }
 
     #[test]

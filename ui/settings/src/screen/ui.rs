@@ -211,17 +211,6 @@ pub fn ago(clock: &Clock, at: Millis) -> String {
     }
 }
 
-/// Lúc của một bản sao lưu: "hôm nay, 04:00", "21/12, 04:00".
-pub fn stamp(clock: &Clock, at: Millis) -> String {
-    let (day, today) = (wall_day(clock, at), clock.wall_day());
-    let day = match days_between(day, today) {
-        0 => t!("hôm nay").into(),
-        1 => t!("hôm qua").into(),
-        _ => blitz_core::fmt::date(day, today),
-    };
-    format!("{day}, {}", wall_time(clock, at))
-}
-
 /// Ngày theo lịch, không theo giờ bắt đầu ngày mới: máy ghi lúc 2 giờ sáng thì đúng là 2 giờ sáng hôm đó.
 fn wall_day(clock: &Clock, at: Millis) -> Day {
     Clock { now: at, ..*clock }.wall_day()
@@ -261,16 +250,5 @@ mod tests {
         assert_eq!(ago(&c, c.now - 2 * HOUR_MS), "lúc 07:41");
         assert_eq!(ago(&c, c.now - 12 * HOUR_MS), "lúc 21:41 hôm qua");
         assert_eq!(ago(&c, c.now - 4 * DAY_MS), "ngày 20/12");
-    }
-
-    #[test]
-    fn a_backup_is_named_by_its_day_and_time() {
-        let c = clock();
-        let four = c.now - 5 * HOUR_MS - 41 * 60_000;
-        assert_eq!(stamp(&c, four), "hôm nay, 04:00");
-        assert_eq!(stamp(&c, four - DAY_MS), "hôm qua, 04:00");
-        assert_eq!(stamp(&c, four - 3 * DAY_MS), "21/12, 04:00");
-        // Hai giờ sáng nay vẫn là hôm nay theo lịch, dù ngày làm việc chưa sang.
-        assert_eq!(stamp(&c, four - 2 * HOUR_MS), "hôm nay, 02:00");
     }
 }
