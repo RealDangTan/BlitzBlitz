@@ -219,6 +219,63 @@ fn a_time_without_a_day_lands_on_the_next_time_it_comes() {
 }
 
 #[test]
+fn a_time_still_ahead_after_midnight_is_never_booked_in_the_past() {
+    let mut a = app();
+    // 00:12 ngày lịch 26, "hôm nay" của app vẫn là 25.
+    a.clock.now = a.clock.at(d(26), 12);
+    let soon = a.add(Draft { time: Some(15), ..named("Uống thuốc") });
+    assert_eq!(a.task(&soon).plan, Some(Plan::on(d(26))));
+    assert_eq!(crate::remind::of_task(a.data(), &a.clock, a.task(&soon)), Some(a.clock.at(d(26), 15)));
+    for time in [15, 9 * 60, 23 * 60] {
+        let id = a.add(Draft { time: Some(time), ..planned("Họp", 25) });
+        assert_eq!(a.task(&id).plan, Some(Plan::on(d(26))));
+    }
+    // Không có giờ thì vẫn theo mốc 4 giờ.
+    let id = a.add(planned("Đọc sách", 25));
+    assert_eq!(a.task(&id).plan, Some(Plan::on(d(25))));
+    a.edit(&id, Edit::Time(Some(9 * 60), None));
+    assert_eq!(a.task(&id).plan, Some(Plan::on(d(26))));
+    // Bấm "Hôm nay" sau khi đã có giờ cũng ra như vậy, và không tính là một lần dời.
+    a.edit(&id, Edit::Plan(Some(Plan::on(d(25)))));
+    assert_eq!(a.task(&id).plan, Some(Plan::on(d(26))));
+    assert!(a.data().postpones.is_empty());
+    // Ngày khác "hôm nay" thì giữ đúng ngày đã bấm.
+    a.edit(&id, Edit::Plan(Some(Plan::on(d(27)))));
+    assert_eq!(a.task(&id).plan, Some(Plan::on(d(27))));
+}
+
+#[test]
+fn moving_the_day_and_the_hour_at_once_goes_by_the_new_hour() {
+    let mut a = app();
+    let id = a.add(Draft { time: Some(30), ..planned("Gọi mẹ", 25) });
+    assert_eq!(a.task(&id).plan, Some(Plan::on(d(26))));
+    let edits = vec![Edit::Plan(Some(Plan::on(d(25)))), Edit::Time(Some(15 * 60), None)];
+    a.go(Action::Edit { ids: vec![id.clone()], edits });
+    assert_eq!(a.task(&id).plan, Some(Plan::on(d(25))));
+}
+
+#[test]
+fn a_time_past_midnight_said_before_it_means_tonight() {
+    let mut a = app();
+    a.clock.now = a.clock.at(d(25), 23 * 60 + 50);
+    for draft in [named("Tắt bếp"), planned("Tắt bếp", 25)] {
+        let id = a.add(Draft { time: Some(10), ..draft });
+        assert_eq!(a.task(&id).plan, Some(Plan::on(d(26))));
+    }
+}
+
+#[test]
+fn a_passed_daytime_hour_stays_on_today() {
+    let mut a = app();
+    for time in [8 * 60, 15 * 60] {
+        for draft in [named("Gọi mẹ"), planned("Gọi mẹ", 25)] {
+            let id = a.add(Draft { time: Some(time), ..draft });
+            assert_eq!(a.task(&id).plan, Some(Plan::on(d(25))));
+        }
+    }
+}
+
+#[test]
 fn a_repeating_task_makes_its_next_turn_once() {
     let mut a = app();
     let id = a.add(Draft { repeat: Some(Repeat::every(Every::Month)), ..planned("Đóng tiền nhà", 25) });

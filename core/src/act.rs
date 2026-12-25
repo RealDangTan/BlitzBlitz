@@ -688,6 +688,7 @@ impl Run<'_> {
             Some(_) => None,
             None => d.plan.or_else(|| (d.time.is_some() || d.repeat.is_some()).then(|| Plan::on(self.today()))),
         };
+        let plan = self.timed(plan, d.time);
         self.put(Task {
             id: id.clone(),
             created: Some(now),
@@ -721,6 +722,15 @@ impl Run<'_> {
         Ok(id)
     }
 
+    /// Ngày thật để ghi cho một việc có giờ, xem [`Clock::day_for`]. Đặt giờ hay đổi ngày đều qua đây, nên bấm cái nào
+    /// trước cũng ra cùng một kết quả.
+    fn timed(&self, plan: Option<Plan>, time: Option<Minute>) -> Option<Plan> {
+        match (plan, time) {
+            (Some(p), Some(m)) if p.start == p.end => Some(Plan::on(self.ctx.clock.day_for(p.start, m))),
+            _ => plan,
+        }
+    }
+
     fn edit(&mut self, id: &str, edits: &[Edit]) -> Result<(), Refused> {
         for e in edits {
             let mut t = self.task(id)?;
@@ -738,8 +748,13 @@ impl Run<'_> {
                 }
                 Edit::Priority(p) => t.priority = p,
                 Edit::Effort(e) => (t.effort, t.effort_chosen) = (e, true),
-                Edit::Plan(plan) => {
-                    self.postpone(&t, plan);
+                Edit::Plan(asked) => {
+                    // Lần dời tính theo ngày người dùng bấm: bấm "Hôm nay" mà phải ghi sang ngày lịch kế tiếp thì không
+                    // phải là dời.
+                    self.postpone(&t, asked);
+                    // Cùng đợt còn đổi giờ thì để giờ mới quyết, vì giờ cũ sắp bỏ.
+                    let retimed = edits.iter().any(|e| matches!(e, Edit::Time(Some(_), _)));
+                    let plan = if retimed { asked } else { self.timed(asked, t.time) };
                     t.plan = plan;
                     t.snoozed = None;
                     match plan {
@@ -755,6 +770,10 @@ impl Run<'_> {
                     (t.time, t.until) = retime((t.time, t.until), (a, b));
                     t.plan = t.plan.or_else(|| a.filter(|_| t.form != Form::Count).map(|a| Plan::on(self.ctx.clock.next_day(a))));
                     t.snoozed = None;
+                    let plan = self.timed(t.plan, a);
+                    if plan != t.plan {
+                        (t.plan, t.repeat) = (plan, t.repeat.map(|r| anchored(Repeat { anchor: None, ..r }, plan)));
+                    }
                     // Giờ của một Sub-task chỉ để nhắc, nên vẫn nhắc dù cài đặt chung đang tắt.
                     if a.is_some() && t.is_sub() && t.remind.is_none() && self.data().prefs().lead.is_none() {
                         t.remind = Some(Remind::Before(0));

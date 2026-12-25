@@ -273,7 +273,7 @@ Cho những việc lặp nhiều lần trong ngày như uống nước, giãn c�
 - Ngày làm chưa đủ vẫn có XP, nhưng chưa tính vào bong bóng, Weekly goal và Streak. Không gọi đó là lỡ.
 - Tới một giờ nhắc mà đã làm đủ số lần tính tới giờ đó thì không nhắc. Số lần đó là Daily goal chia đều cho các giờ: 5 lần với 5 giờ thì tới giờ thứ ba là 3 lần.
 - Lỡ một giờ thì thôi, không dồn. Máy tắt qua nhiều giờ thì mở lên chỉ nhắc giờ gần nhất.
-- Giờ rơi vào lúc không nhắc ban đêm: có nhiều giờ thì bỏ qua giờ đó, chỉ có một giờ thì đợi tới sáng.
+- Giờ rơi vào lúc im lặng ban đêm: vẫn nhắc đúng giờ, chỉ không kêu (người dùng chốt ngày 26/12/2026).
 - Ghi bù trên lịch: bấm một cái là một lần, như ghi hôm nay (H3).
 - Việc theo chu kỳ dài hơn một ngày, như hai tuần một lần, là Repeating task, không phải Habit.
 
@@ -411,7 +411,7 @@ Giả sử hôm nay là 25/12/2026, thứ Sáu.
 | Daily goal 5, hôm nay mới nhấn 3 lần | 10 XP, chưa tính ngày nào cho bong bóng, Weekly goal và Streak, vẫn nằm trong Today với "3/5" |
 | Lịch của Habit có Daily goal 8, bấm ngày 20 ba cái | Ngày 20 ghi 3 trên 8 lần, chưa tính là ngày làm đủ |
 | Nhắc 14:00, 15:00, 17:00, 20:00, 22:00; lúc 14:30 đã nhấn 2 lần | 15:00 không nhắc, 17:00 nhắc |
-| Nhắc 6:00, 14:00, 15:00, và không nhắc từ 23:00 tới 7:00 | 6:00 bỏ qua, không dời sang 7:00 |
+| Nhắc 6:00, 14:00, 15:00, và đã bật im lặng từ 23:00 tới 7:00 | 6:00 vẫn hiện đúng giờ, chỉ không kêu |
 | Thẻ nhắc hiện thứ Ba, Tư, Năm, cả ba ngày Habit không được ghi | Thứ Sáu không hiện thẻ; Habit vẫn nằm trong Today |
 | Như trên, nhưng tối thứ Tư người dùng tự ghi, không bấm thẻ | Thứ Sáu vẫn hiện thẻ |
 | Thẻ hiện trên cả PC và điện thoại trong cùng một ngày | Nhiều nhất một lần bị lờ |

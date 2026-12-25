@@ -1,0 +1,131 @@
+# Test rồi build bản phát hành trên máy của GitHub, để máy của người dùng khỏi hết bộ nhớ.
+# Chạy khi đẩy code lên main (sửa riêng tài liệu thì không chạy), hay bấm tay ở tab Actions.
+# File ra nằm ở phần Artifacts của lượt chạy. APK ở đây ký bằng khóa tạm: phải ký lại bằng khóa giữ trên PC
+# (docs/android.md) rồi mới cài đè lên bản cũ được. Không đưa khóa đó lên đây.
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'reports/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST: 1.100.1
+  CARGO_BUILD_JOBS: 4
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test-nen:
+    name: test phần nền
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install $RUST --profile minimal --component clippy --target wasm32-unknown-unknown && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+      - run: mkdir -p ui/dist && echo '<!doctype html>' > ui/dist/index.html
+      - run: cargo test --workspace --no-fail-fast
+      - if: always()
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+  test-giao-dien:
+    name: test giao diện
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install $RUST --profile minimal --component clippy --target wasm32-unknown-unknown && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ui
+      - run: node scripts/lang.mjs
+      - run: cargo test --workspace --lib --no-fail-fast --target x86_64-pc-windows-msvc
+        working-directory: ui
+      - if: always()
+        run: cargo clippy -p blitz-ui -- -D warnings
+        working-directory: ui
+
+  giao-dien:
+    name: build giao diện
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install $RUST --profile minimal --target wasm32-unknown-unknown && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ui
+      - name: wasm-bindgen đúng bản trong ui/Cargo.lock
+        run: |
+          v=$(grep -A1 '^name = "wasm-bindgen"$' ui/Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
+          curl -sSfL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$v/wasm-bindgen-$v-x86_64-unknown-linux-musl.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/wasm-bindgen-$v-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+      - run: npm install --prefix .tools/node --no-audit --no-fund binaryen@134.0.0
+      - run: node scripts/build.mjs ui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: giao-dien
+          path: ui/dist
+          retention-days: 7
+
+  exe:
+    name: build exe và bộ cài
+    needs: giao-dien
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install $RUST --profile minimal && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: giao-dien
+          path: ui/dist
+      - run: npm install --prefix .tools/node --no-audit --no-fund @tauri-apps/cli@2.13.1
+      - run: node scripts/build.mjs exe --skip-ui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.exe
+          retention-days: 7
+
+  apk:
+    name: build APK
+    needs: giao-dien
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install $RUST --profile minimal --target aarch64-linux-android && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: giao-dien
+          path: ui/dist
+      - run: npm install --prefix .tools/node --no-audit --no-fund @tauri-apps/cli@2.13.1
+      - name: bộ công cụ Android
+        run: |
+          m="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$m" --licenses > /dev/null || true
+          "$m" 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;29.0.14206865' > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          chmod +x shell/gen/android/gradlew
+      - run: node ../.tools/node/node_modules/@tauri-apps/cli/tauri.js android build --apk --target aarch64
+        working-directory: shell
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-chua-ky
+          path: shell/gen/android/app/build/outputs/apk/**/*.apk
+          retention-days: 7

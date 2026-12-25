@@ -5,6 +5,7 @@ use super::state::{State, hosts, pops};
 use crate::prelude::*;
 use crate::sound;
 use blitz_core::model::Did;
+use blitz_core::remind;
 use blitz_core::wire::{Desk as News, WidgetKind};
 use blitz_core::{PomoKind, habits, jar};
 use std::time::Duration;
@@ -166,12 +167,13 @@ fn reminders(s: State) {
     // Mọi màn hình cùng nghe, nhưng chỉ nơi Zét đứng mới rung chuông. Thẻ hiện trong app thì chuông vẫn rung ở đây, vì cửa
     // sổ chính có thể đang đóng.
     Effect::new(move |_| {
-        if app.reminder.with(Option::is_none) {
-            return;
-        }
+        let Some(r) = app.reminder.get() else { return };
         app.reminder.set(None);
         if untrack(|| hosts(app, s.stage)) {
-            sound::bell(app.peek(|d| d.prefs().bell));
+            let clock = app.now();
+            if let Some(bell) = app.peek(|d| (!remind::is_silent(d, &clock, &r)).then(|| d.prefs().bell)) {
+                sound::bell(bell);
+            }
         }
     });
     // Lời nhắc của thẻ đã kéo đi mà xong rồi, trả lời ở đâu cũng vậy, thì quên chỗ đó, để phần nền không giữ mãi một cửa

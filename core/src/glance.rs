@@ -10,7 +10,7 @@ use chrono::Datelike;
 
 // ---- Vạch của ngày
 
-/// Người dùng tắt "Không nhắc ban đêm" thì vạch của ngày coi 23 giờ là giờ đi ngủ, bằng mặc định của cài đặt đó.
+/// "Im lặng ban đêm" đang tắt thì vạch của ngày coi 23 giờ là giờ đi ngủ, bằng giờ gợi ý khi bật cài đặt đó.
 const BEDTIME: u8 = 23;
 
 /// Một việc hay ghi chú có giờ trong ngày đang chạy.
@@ -55,7 +55,7 @@ pub fn on_day_bar(clock: &Clock, at: Millis) -> f64 {
     gone.clamp(0.0, 1.0) * 100.0
 }
 
-/// Giờ đi ngủ trên vạch của ngày, phần trăm. App không hỏi giờ ngủ, nên lấy lúc bắt đầu "Không nhắc ban đêm".
+/// Giờ đi ngủ trên vạch của ngày, phần trăm. App không hỏi giờ ngủ, nên lấy lúc bắt đầu "Im lặng ban đêm".
 pub fn bed_on_bar(data: &Data, clock: &Clock) -> f64 {
     let hour = data.prefs().hush.map_or(BEDTIME, |(from, _)| from);
     match (hour as i64 - clock.day_start as i64).rem_euclid(24) {

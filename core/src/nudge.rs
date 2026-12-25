@@ -40,7 +40,7 @@ impl<'a> Nudges<'a> {
         let cue = only_time(habit)?;
         let cue = if cue < clock.day_start as Minute * 60 { cue + 1440 } else { cue };
         let usual = usual(data, habit, clock.today());
-        // Giờ thường làm rơi vào giờ yên lặng thì nhắc theo Cue, chứ không để mất lời nhắc.
+        // Giờ thường làm rơi vào giờ im lặng thì nhắc theo Cue: thẻ không kêu lúc khuya dễ bị lỡ.
         let hush = data.prefs().hush;
         let minute = usual.filter(|m| !is_quiet(hush, m % 1440)).map_or(cue, |m| m.max(cue));
         Some(Nudges { data, habit, shown: shown(data, habit), steady: usual.is_some(), minute })
@@ -248,9 +248,9 @@ mod tests {
     }
 
     #[test]
-    fn a_cue_in_the_quiet_hours_counts_on_the_morning_it_shows() {
+    fn a_cue_in_the_quiet_hours_shows_at_its_own_time() {
         let data = habit(&[1410]);
-        assert_eq!(cards(&data, 15, 29), ["15 7:00", "16 7:00", "17 7:00"]);
+        assert_eq!(cards(&data, 15, 29), ["15 23:30", "16 23:30", "17 23:30"]);
     }
 
     #[test]
@@ -309,6 +309,7 @@ mod tests {
     #[test]
     fn a_usual_time_in_the_quiet_hours_falls_back_to_the_cue() {
         let mut data = habit(&[1260]);
+        data.put(Prefs { hush: Some((23, 7)), created: Some(1), ..data.prefs() }.into());
         (1..=14).for_each(|day| press(&mut data, day, 1440 + 30));
         assert_eq!(card(&data, 15).as_deref(), Some("15 21:00"));
         data.put(Prefs { hush: None, created: Some(1), ..data.prefs() }.into());

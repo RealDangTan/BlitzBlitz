@@ -22,7 +22,7 @@ fn part<T: Clone + Default + PartialEq + Send + Sync + 'static>(s: State, f: imp
     Memo::new(move |old: Option<&T>| s.form.with(|x| x.as_ref().map(&f)).or_else(|| old.cloned()).unwrap_or_default())
 }
 
-/// Giờ không nhắc ban đêm, để nói trước giờ nhắc nào sẽ im.
+/// Giờ im lặng ban đêm, để nói trước giờ nhắc nào sẽ không kêu.
 pub fn hush(s: State) -> Memo<Option<(u8, u8)>> {
     s.app.memo(|d, _| d.prefs().hush)
 }

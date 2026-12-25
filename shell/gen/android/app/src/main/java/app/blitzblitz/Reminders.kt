@@ -40,6 +40,8 @@ object Reminders {
   /** Một lời nhắc dạng JSON, đi kèm Intent. */
   const val BELL = "app.blitzblitz.BELL"
   private const val CHANNEL = "reminder"
+  /** Lời nhắc trong giờ im lặng. Tiếng và rung là của kênh, không tắt được trên từng thông báo, nên cần kênh riêng. */
+  private const val QUIET = "reminder_quiet"
   private const val LOG = "BlitzRemind"
 
   /** Cùng một việc ở cùng một giờ là cùng một lời nhắc. */
@@ -57,7 +59,7 @@ object Reminders {
         it.cancel()
       }
     }
-    channel(context, bells.getString("channel"))
+    channels(context, bells.getString("channel"), bells.getString("quiet"))
     val full = bells.getBoolean("full")
     val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
     val list = bells.getJSONArray("set").objects()
@@ -91,7 +93,7 @@ object Reminders {
     prefs.edit().putBoolean("moved", true).apply()
   }
 
-  private fun channel(context: Context, name: String) {
+  private fun channels(context: Context, name: String, quietName: String) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     val alarm = AudioAttributes.Builder()
       .setUsage(AudioAttributes.USAGE_ALARM)
@@ -102,7 +104,12 @@ object Reminders {
       enableVibration(true)
     }
     // Kênh đã có thì chỉ tên đổi theo, phần người dùng chỉnh trong Cài đặt Android được giữ.
-    context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    // Vẫn HIGH để thẻ nổi lên và phủ được màn hình như thường.
+    val quiet = NotificationChannel(QUIET, quietName, NotificationManager.IMPORTANCE_HIGH).apply {
+      setSound(null, null)
+      enableVibration(false)
+    }
+    context.getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(channel, quiet))
   }
 
   private fun cover(context: Context, bell: JSONObject) =
@@ -123,13 +130,14 @@ object Reminders {
   fun show(context: Context, bell: JSONObject) {
     val full = bell.getBoolean("full")
     val page = tapped(context, bell)
-    val card = NotificationCompat.Builder(context, CHANNEL)
+    val silent = bell.optBoolean("silent")
+    val card = NotificationCompat.Builder(context, if (silent) QUIET else CHANNEL)
       .setSmallIcon(R.drawable.ic_bell)
       .setContentTitle(bell.getString("title"))
       .setContentText(bell.getString("body"))
       .setCategory(if (full) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER)
       .setPriority(NotificationCompat.PRIORITY_HIGH)
-      .setDefaults(Notification.DEFAULT_ALL)
+      .setDefaults(if (silent) Notification.DEFAULT_LIGHTS else Notification.DEFAULT_ALL)
       .setAutoCancel(true)
       .setVisibility(if (full) NotificationCompat.VISIBILITY_PUBLIC else NotificationCompat.VISIBILITY_PRIVATE)
       .setContentIntent(page)

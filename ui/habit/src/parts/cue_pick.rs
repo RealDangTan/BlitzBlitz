@@ -110,13 +110,12 @@ impl Times {
     /// Một dòng nói app sẽ nhắc thế nào.
     fn hint(&self, hush: Option<(u8, u8)>) -> String {
         let all = self.all();
-        let quiet: Vec<Minute> = all.iter().copied().filter(|m| is_quiet(hush, *m)).collect();
-        match (all.len(), quiet.len(), hush) {
-            (0 | 1, 1, Some((_, to))) => t!("Lúc đó app không nhắc, nên đợi tới {}.", fmt::time(Minute::from(to) * 60)),
-            (0 | 1, ..) => t!("App nhắc vào giờ này. Làm lúc khác vẫn tính.").into(),
-            (_, 0, _) => t!("Đã làm đủ lần tới giờ nào thì giờ đó app im.").into(),
-            (_, 1..=3, _) => t!("Ban đêm app không nhắc, nên bỏ qua {}.", fmt::times(&quiet)),
-            (_, n, _) => t!("Ban đêm app không nhắc, nên bỏ qua {n} giờ.", n),
+        if all.iter().any(|m| is_quiet(hush, *m)) {
+            return t!("Giờ rơi vào ban đêm thì thẻ nhắc vẫn hiện, chỉ không kêu.").into();
+        }
+        match all.len() {
+            0 | 1 => t!("App nhắc vào giờ này. Làm lúc khác vẫn tính.").into(),
+            _ => t!("Đã làm đủ lần tới giờ nào thì giờ đó app im.").into(),
         }
     }
 }
@@ -202,7 +201,7 @@ pub fn CuePick(
     #[prop(into)]
     others: Signal<Vec<Other>>,
     #[prop(into)] hue: Signal<&'static str>,
-    /// Giờ không nhắc ban đêm.
+    /// Giờ im lặng ban đêm.
     #[prop(into, optional)]
     hush: Signal<Option<(u8, u8)>>,
     /// Kèm vài gợi ý cho "Sau một việc", dành cho lúc đặt lần đầu.
@@ -432,8 +431,8 @@ mod tests {
     fn the_hint_names_the_times_that_stay_quiet() {
         let night = Some((23, 7));
         let hint = |all: &[Minute]| Times::of(all.to_vec()).hint(night);
-        assert_eq!(hint(&[360]), "Lúc đó app không nhắc, nên đợi tới 7:00.");
-        assert_eq!(hint(&[360, 840, 1380]), "Ban đêm app không nhắc, nên bỏ qua 6:00 và 23:00.");
+        assert_eq!(hint(&[360]), "Giờ rơi vào ban đêm thì thẻ nhắc vẫn hiện, chỉ không kêu.");
+        assert_eq!(hint(&[840, 1380]), "Giờ rơi vào ban đêm thì thẻ nhắc vẫn hiện, chỉ không kêu.");
         assert_eq!(hint(&[840, 900]), "Đã làm đủ lần tới giờ nào thì giờ đó app im.");
     }
 

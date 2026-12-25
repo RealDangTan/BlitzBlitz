@@ -814,11 +814,9 @@ Tùy chọn hình	Shape options
 Tùy chọn chữ	Text options
 Tùy chọn mũi tên	Arrow options
 Công cụ vẽ	Drawing tools
-Lúc đó app không nhắc, nên đợi tới {}.	The app stays quiet then, so it waits until {}.
+Giờ rơi vào ban đêm thì thẻ nhắc vẫn hiện, chỉ không kêu.	At night the reminder still shows, just without sound.
 App nhắc vào giờ này. Làm lúc khác vẫn tính.	The app reminds you at this time. Doing it another time still counts.
 Đã làm đủ lần tới giờ nào thì giờ đó app im.	Once you've done enough by a given time, the app stays quiet.
-Ban đêm app không nhắc, nên bỏ qua {}.	The app stays quiet at night, so it skips {}.
-Ban đêm app không nhắc, nên bỏ qua {n} giờ.	The app stays quiet at night, so it skips {n} {n:time|times}.
 ngủ dậy	waking up
 pha cà phê	making coffee
 đánh răng	brushing my teeth
@@ -1411,10 +1409,11 @@ Giảm chuyển động	Reduce motion
 Hình và tiếng	Looks and sounds
 Icon và bảng hiện ra ngay, không trượt hay nảy	Icons and panels appear right away, without sliding or bouncing
 Hiện thông báo trên màn hình khóa	Show notifications on the lock screen
-Không nhắc ban đêm	No reminders at night
-Không nhắc từ	Quiet from
-Nhắc lại từ	Remind again from
-Lời nhắc trong lúc này đợi tới {}	Reminders during this time wait until {}
+Im lặng ban đêm	Silent at night
+Im lặng từ	Silent from
+Kêu lại từ	Sound again from
+Thẻ nhắc vẫn hiện đúng giờ, chỉ không kêu tới {}	Reminders still show on time, without sound until {}
+Nhắc giờ, không kêu	Reminders, silent
 từ	from
 Hỏi với việc từ	Ask for tasks from
 Hỏi kết quả	Ask for results

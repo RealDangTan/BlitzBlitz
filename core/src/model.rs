@@ -1277,7 +1277,8 @@ pub struct Prefs {
     pub evening: u8,
     /// "Mai" là mấy giờ.
     pub morning: u8,
-    /// Không nhắc ban đêm: từ giờ này tới giờ kia.
+    /// Im lặng ban đêm: từ giờ này tới giờ kia, thẻ nhắc hiện mà không kêu. Mặc định tắt:
+    /// lỡ một việc vì app im là lỗi nặng hơn bị chuông đánh thức.
     pub hush: Option<(u8, u8)>,
     /// Hỏi Result với việc từ mức Effort nào. `None` là không hỏi.
     pub ask_result: Option<Effort>,
@@ -1314,7 +1315,7 @@ impl Default for Prefs {
             lead: Some(0),
             evening: 20,
             morning: 9,
-            hush: Some((23, 7)),
+            hush: None,
             ask_result: Some(Effort::HalfDay),
             review_day: Some(0),
             pomo_work: 25,

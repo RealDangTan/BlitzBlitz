@@ -46,8 +46,9 @@ pub fn plugin() -> TauriPlugin<Wry> {
 pub struct Bells {
     /// Thẻ phủ cả màn hình, hay chỉ thông báo thường.
     full: bool,
-    /// Tên kênh thông báo trong Cài đặt của Android.
+    /// Tên kênh thông báo trong Cài đặt của Android, và của kênh không kêu.
     channel: &'static str,
+    quiet: &'static str,
     set: Vec<Bell>,
 }
 
@@ -60,6 +61,8 @@ struct Bell {
     id: Id,
     /// Mở app ở đâu khi thẻ không phủ màn hình.
     go: Go,
+    /// Tới trong giờ im lặng: hiện mà không kêu, không rung.
+    silent: bool,
 }
 
 /// Giao lại toàn bộ lời nhắc sắp tới. Đổi liên tục thì chỉ giao một lần sau khi ngớt.
@@ -118,6 +121,7 @@ fn coming(home: &Home, again: &[Reminder]) -> Vec<(Reminder, String, String)> {
 fn bells(home: &mut Home, coming: Vec<(Reminder, String, String)>, seen: bool) -> Result<Bells, Oops> {
     let given: Vec<&Reminder> = coming.iter().filter(|_| seen).map(|(r, ..)| r).collect();
     home.store.set(GIVEN, &given)?;
+    let (data, clock) = (home.data(), home.clock());
     let set = coming
         .into_iter()
         .map(|(r, title, body)| {
@@ -125,10 +129,11 @@ fn bells(home: &mut Home, coming: Vec<(Reminder, String, String)>, seen: bool) -
                 What::Task => Go::Task(r.id.clone()),
                 What::Habit => Go::Habit(r.id.clone()),
             };
-            Bell { title, body, at: r.at, what: r.what, id: r.id, go }
+            let silent = remind::is_silent(data, &clock, &r);
+            Bell { title, body, at: r.at, what: r.what, id: r.id, go, silent }
         })
         .collect();
-    Ok(Bells { full: home.data().prefs().card, channel: t!("Nhắc giờ"), set })
+    Ok(Bells { full: data.prefs().card, channel: t!("Nhắc giờ"), quiet: t!("Nhắc giờ, không kêu"), set })
 }
 
 fn give(shell: &Shell) -> Result<(), Box<dyn std::error::Error>> {

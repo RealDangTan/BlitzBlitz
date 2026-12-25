@@ -59,6 +59,7 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Danh sách luôn chừa chỗ cho góc mascot và thanh Add task, không để che mất task.
 - Xóa Task folder thì task chưa xong về Inbox. Xóa gì cũng hoàn tác được, và đồ đã xóa nằm trong Thùng rác 30 ngày.
 - Trên PC, thẻ nhắc luôn hiện ngoài desktop kèm tiếng, dù cửa sổ app có đang mở hay không. Công tắc "Hiện thẻ nhắc ra ngoài desktop" ở trang Nhắc giờ, mặc định bật, nhớ riêng ở từng máy. Tắt thì không có gì tự bật lên desktop: thẻ nhắc chỉ hiện trong app, câu báo hết Pomodoro, câu báo hũ quà đầy và Zét rủ nghỉ thì không hiện; tiếng vẫn kêu (người dùng yêu cầu 25/12/2026, để lúc họp hay chia sẻ màn hình không ai thấy).
+- "Im lặng ban đêm" mặc định tắt, vì lỡ một việc do app im là lỗi rất nặng (người dùng chốt 26/12/2026). Tự bật thì giờ gợi ý là 23:00 đến 07:00. Nó chỉ tắt tiếng và rung: thẻ nhắc và thông báo vẫn hiện đúng giờ, không dời sang sáng và không bỏ giờ nào của Habit. Giờ người dùng tự chọn khi bấm Báo lại thì vẫn kêu (người dùng chốt 26/12/2026).
 - Thẻ nhắc giờ nhỏ, chỉ có hai nút Xong và Báo lại (10 phút, 1 tiếng, tối nay, ngày mai), cùng dấu x để tắt mà không đổi gì ở task (người dùng yêu cầu 24/12/2026). Bấm vào chữ thì mở đúng task hay habit đó. Phím ` tắt thẻ ngay ở mọi app: phím này chỉ được giữ trong lúc thẻ đang hiện, và app không giành bàn phím của app đang gõ.
 - Trên PC, thẻ nhắc là một pop-up nhỏ đứng một mình, không kèm Zét: nảy lên ở góc phải dưới, cầm kéo đi đâu cũng được, kể cả sang màn hình khác, để gạt tạm sang bên rồi quay lại làm. Lời nhắc sau lại nảy lên ở góc (người dùng yêu cầu 25/12/2026).
 - Trên điện thoại, tới giờ nhắc của task hay habit thì thẻ nhắc hiện kín màn hình, kể cả khi máy đang tắt màn hình hay đang khóa, cùng bộ nút với thẻ trên PC và trả lời được ngay ở đó (người dùng yêu cầu 25/12/2026). Đang dùng app khác thì cần cấp quyền "Hiển thị trên ứng dụng khác"; chưa cấp thì chỉ có thông báo. Tắt "Hiện thông báo trên màn hình khóa" ở trang Nhắc giờ thì chỉ còn thông báo thường. Các chi tiết sau do code tự chọn, người dùng chưa duyệt: kêu và rung một lần chứ không reo liên tục; nhiều lời nhắc cùng lúc thì xếp hàng, hiện từng thẻ; bấm vào chữ lúc máy đang khóa thì mở khóa rồi mới vào app; Android hiện icon báo thức trên thanh trạng thái khi có lời nhắc đang chờ.
@@ -144,6 +145,7 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 
 **Chung**
 - Ngày mới bắt đầu lúc 4 giờ sáng, để việc làm lúc thức khuya vẫn tính cho hôm đó.
+- Giờ nhắc thì theo đồng hồ thật. Đặt giờ cho một việc "hôm nay" mà giờ đó đã qua trên lịch, từ nửa đêm tới 4 giờ sáng, hoặc là giờ trước 4 giờ, thì việc được ghi vào ngày lịch kế tiếp để còn nhắc; đặt giờ trước hay chọn ngày trước đều ra như vậy. Chọn một ngày khác "hôm nay" thì giữ đúng ngày đó. Việc đã lưu không tự đổi (sửa lỗi ngày 26/12/2026).
 - Ngoài Weekly review, app tự hỏi tối đa một câu mỗi ngày.
 - PC tự sao lưu dữ liệu mỗi ngày.
 

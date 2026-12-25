@@ -69,6 +69,14 @@ impl Clock {
         if self.at(day, minute) > self.now { day } else { add_days(day, 1) }
     }
 
+    /// Ngày lịch thật để ghi cho một việc có giờ đang được xếp vào `day`. "Hôm nay" của app kéo dài qua nửa đêm tới mốc
+    /// ngày mới, còn giờ nhắc tính theo lịch. Nên giữa hai bên, "hôm nay 00:15" hay "hôm nay 9:00" nói lúc 00:12 phải là
+    /// ngày lịch kế tiếp, không thì nó nằm trong quá khứ và không bao giờ nhắc. Ngày khác "hôm nay" thì giữ nguyên.
+    pub fn day_for(&self, day: Day, minute: Minute) -> Day {
+        let after_midnight = minute < self.day_start as Minute * 60 || self.wall_day() > day;
+        if day == self.today() && after_midnight && self.at(day, minute) <= self.now { add_days(day, 1) } else { day }
+    }
+
     /// Lúc ngày `day` bắt đầu, theo mốc của người dùng.
     pub fn start_of(&self, day: Day) -> Millis {
         self.at(day, self.day_start as Minute * 60)

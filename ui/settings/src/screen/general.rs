@@ -91,7 +91,7 @@ impl Ui {
         };
         let leads = LEADS.map(|(m, label)| (m, t!(label).to_owned())).into();
 
-        let night = t!("Không nhắc ban đêm");
+        let night = t!("Im lặng ban đêm");
         let toggle = move |_: ev::MouseEvent| {
             let keep = self.st.hush;
             self.prefs(|p| {
@@ -106,12 +106,12 @@ impl Ui {
         };
         let mut hush = Vec::new();
         if let Some((from, to)) = p.hush {
-            hush.push(self.pick_hour(t!("Không nhắc từ"), [21, 22, 23, 0], from, |p, h| p.hush = p.hush.map(|(_, to)| (h, to))));
+            hush.push(self.pick_hour(t!("Im lặng từ"), [21, 22, 23, 0], from, |p, h| p.hush = p.hush.map(|(_, to)| (h, to))));
             hush.push(Ctl::text(t!("đến")));
-            hush.push(self.pick_hour(t!("Nhắc lại từ"), 5..=9, to, |p, h| p.hush = p.hush.map(|(from, _)| (from, h))));
+            hush.push(self.pick_hour(t!("Kêu lại từ"), 5..=9, to, |p, h| p.hush = p.hush.map(|(from, _)| (from, h))));
         }
         hush.push(Ctl::switch(night, p.hush.is_some(), toggle));
-        let night_note = p.hush.map(|(_, to)| t!("Lời nhắc trong lúc này đợi tới {}", hour(to))).unwrap_or_default();
+        let night_note = p.hush.map(|(_, to)| t!("Thẻ nhắc vẫn hiện đúng giờ, chỉ không kêu tới {}", hour(to))).unwrap_or_default();
 
         let toggle = move |_: ev::MouseEvent| {
             let keep = self.st.from;
