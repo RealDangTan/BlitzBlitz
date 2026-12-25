@@ -1,0 +1,357 @@
+//! Vỏ Tauri: mở cửa sổ, giữ dữ liệu, và nối giao diện với các crate làm việc thật.
+//!
+//! - [`home`]: dữ liệu đang mở
+//! - [`commands`]: lệnh giao diện gọi được
+//! - [`scheme`]: ảnh và file cho thẻ `<img>`, `<video>`
+//! - [`tick`]: nhắc giờ, Pomodoro, sang ngày mới, sao lưu
+//! - [`peer`]: nối đồng bộ với dữ liệu
+//! - chỉ trên máy tính: [`desk`] (lớp trong suốt trên desktop), [`tray`], [`keys`], [`music`] (app nghe nhạc của máy), [`brain`] (AI và giọng nói), [`door`]
+//!   (cửa MCP cho hệ thống khác gọi vào), [`vault`] (khóa API và mã truy cập)
+//! - chỉ trên điện thoại: [`phone`] (thông báo đặt giờ trước), [`widget`] (widget ở màn hình chính của Android)
+
+mod commands;
+mod home;
+mod peer;
+mod scheme;
+mod tick;
+mod window;
+
+#[cfg(desktop)]
+mod brain;
+#[cfg(desktop)]
+mod desk;
+#[cfg(desktop)]
+mod door;
+#[cfg(desktop)]
+mod drag;
+#[cfg(desktop)]
+mod keys;
+#[cfg(desktop)]
+mod music;
+#[cfg(desktop)]
+mod tray;
+#[cfg(desktop)]
+mod vault;
+
+#[cfg(mobile)]
+mod phone;
+#[cfg(mobile)]
+#[path = "brain_off.rs"]
+mod brain;
+// Phần vẽ không cần Android, nên test của nó chạy trên PC.
+#[cfg(any(target_os = "android", test))]
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+mod widget;
+
+use blitz_core::t;
+use blitz_core::Id;
+use blitz_core::remind::Reminder;
+use blitz_core::wire::{DeviceInfo, Done, Event, Go, Oops, SyncState};
+use home::Home;
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, MutexGuard};
+use tauri::webview::{PermissionKind, PermissionResponse};
+use tauri::{AppHandle, Emitter, Manager};
+
+/// Các thư mục của app trên máy này.
+pub struct Places {
+    pub data: PathBuf,
+    /// Xóa lúc nào cũng được.
+    pub cache: PathBuf,
+}
+
+/// Một file đang được kéo vào Linked folder, chưa chép xong.
+pub struct Import {
+    pub project: Id,
+    pub file: PathBuf,
+}
+
+pub struct Shell {
+    pub app: AppHandle,
+    pub places: Places,
+    home: Mutex<Home>,
+    pub sync: Mutex<Option<blitz_sync::Handle>>,
+    pub sync_state: Mutex<SyncState>,
+    pub room: Mutex<(Vec<DeviceInfo>, blitz_sync::Used)>,
+    pub watcher: Mutex<Option<blitz_files::Watcher>>,
+    pub imports: Mutex<HashMap<String, Import>>,
+    /// Lời nhắc đang chờ người dùng trả lời.
+    pub due: Mutex<Vec<Reminder>>,
+    /// Habit được bấm "Báo lại", chờ tới giờ nhắc lần nữa.
+    pub again: Mutex<Vec<Reminder>>,
+    /// Nơi cần mở ngay khi cửa sổ chính sẵn sàng.
+    pub go: Mutex<Option<Go>>,
+    pub brain: brain::Brain,
+    #[cfg(desktop)]
+    pub door: door::Doorway,
+    #[cfg(desktop)]
+    pub desks: desk::Desks,
+    #[cfg(desktop)]
+    pub hidden: Mutex<Option<std::time::Instant>>,
+}
+
+/// Khóa một Mutex. Luồng khác từng chết giữa chừng cũng không làm app đứng theo.
+pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+impl Shell {
+    pub fn home(&self) -> MutexGuard<'_, Home> {
+        lock(&self.home)
+    }
+
+    /// Báo cho mọi cửa sổ.
+    pub fn tell(&self, event: Event) {
+        let _ = self.app.emit("blitz", event);
+    }
+
+    /// Báo cho đúng một cửa sổ.
+    pub fn tell_to(&self, window: &str, event: Event) {
+        let _ = self.app.emit_to(window, "blitz", event);
+    }
+
+    /// Đổi dữ liệu rồi báo cho mọi nơi cần biết.
+    pub fn change(&self, f: impl FnOnce(&mut Home) -> Result<Done, Oops>) -> Result<Done, Oops> {
+        let done = f(&mut self.home())?;
+        self.changed(&done);
+        Ok(done)
+    }
+
+    pub fn changed(&self, done: &Done) {
+        if done.touched.is_empty() {
+            return;
+        }
+        if done.touched.iter().any(|t| t.kind == blitz_core::Kind::Prefs) {
+            self.look();
+        }
+        self.tell(Event::Changed { rev: done.rev, touched: done.touched.clone() });
+        if let Some(sync) = lock(&self.sync).as_ref() {
+            sync.nudge();
+        }
+        #[cfg(mobile)]
+        phone::plan(self);
+    }
+
+    /// Phần nằm ngoài trang cũng theo cài đặt: thanh tiêu đề và hộp thoại của Windows sáng hay tối, menu ở khay
+    /// theo ngôn ngữ. Trên điện thoại thì `look.js` lo thanh trạng thái.
+    pub fn look(&self) {
+        #[cfg(desktop)]
+        {
+            let theme = self.home().data().prefs().theme;
+            self.app.set_theme(match theme {
+                blitz_core::Theme::Auto => None,
+                blitz_core::Theme::Light => Some(tauri::Theme::Light),
+                blitz_core::Theme::Dark => Some(tauri::Theme::Dark),
+            });
+            if let Err(e) = tray::rename(&self.app) {
+                eprintln!("menu khay: {e}");
+            }
+        }
+    }
+
+    pub fn backup_dir(&self) -> PathBuf {
+        let home = self.home();
+        match home.local.backup_dir.trim() {
+            "" => self.places.data.join("backups"),
+            dir => dir.into(),
+        }
+    }
+
+    /// Theo dõi đúng những Linked folder đang nối trên máy này.
+    pub fn watch(&self) {
+        let folders = self.home().paths.iter().map(|(id, p)| (id.clone(), p.into())).collect();
+        if let Some(w) = lock(&self.watcher).as_ref() {
+            w.set(folders);
+        }
+    }
+}
+
+/// Thư mục dữ liệu riêng cho lúc thử, để không đụng vào dữ liệu thật.
+pub fn sandbox() -> Option<PathBuf> {
+    std::env::var_os("BLITZ_DATA").filter(|v| !v.is_empty()).map(PathBuf::from)
+}
+
+fn places(app: &AppHandle) -> tauri::Result<Places> {
+    if let Some(dir) = sandbox() {
+        return Ok(Places { cache: dir.join("cache"), data: dir });
+    }
+    Ok(Places { data: app.path().app_data_dir()?, cache: app.path().app_cache_dir()? })
+}
+
+fn start(app: &AppHandle) -> Result<Arc<Shell>, Box<dyn std::error::Error>> {
+    let places = places(app)?;
+    std::fs::create_dir_all(&places.data)?;
+    std::fs::create_dir_all(&places.cache)?;
+    // Widget có thể đang mở cùng dữ liệu này: đợi nó xong, và từ đây nó đi qua Shell.
+    #[cfg(target_os = "android")]
+    let mut live = lock(&widget::bridge::LIVE);
+    let home = Home::open(&places.data, &places.data.join("backups"))?;
+    let shell = Arc::new_cyclic(|me: &std::sync::Weak<Shell>| {
+        let me = me.clone();
+        let watcher = blitz_files::Watcher::new(move |id| {
+            if let Some(shell) = me.upgrade() {
+                shell.tell(Event::Folder(id));
+            }
+        });
+        Shell {
+            app: app.clone(),
+            brain: brain::Brain::new(&places),
+            places,
+            home: Mutex::new(home),
+            sync: Mutex::default(),
+            sync_state: Mutex::default(),
+            room: Mutex::default(),
+            watcher: Mutex::new(watcher.ok()),
+            imports: Mutex::default(),
+            due: Mutex::default(),
+            again: Mutex::default(),
+            go: Mutex::default(),
+            #[cfg(desktop)]
+            door: door::Doorway::default(),
+            #[cfg(desktop)]
+            desks: desk::Desks::default(),
+            #[cfg(desktop)]
+            hidden: Mutex::default(),
+        }
+    });
+    #[cfg(target_os = "android")]
+    {
+        *live = Arc::downgrade(&shell);
+    }
+    shell.watch();
+    Ok(shell)
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    blitz_core::lang::load(include_str!("../../core/src/en.tsv"));
+    let builder = tauri::Builder::default();
+
+    #[cfg(desktop)]
+    let builder = {
+        // Bản thử có dữ liệu riêng nên chạy song song với app thật được.
+        let builder = match sandbox() {
+            Some(_) => builder,
+            None => builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
+                window::open_soon(app.state::<Arc<Shell>>().inner().clone(), None);
+            })),
+        };
+        builder
+            .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+            .plugin(tauri_plugin_autostart::Builder::new().arg("--tray").build())
+    };
+    #[cfg(mobile)]
+    let builder = builder.plugin(tauri_plugin_notification::init());
+
+    let app = builder
+        // Người dùng đã bấm nút micro trong app rồi, trình duyệt khỏi hỏi lại. Windows vẫn có công tắc quyền riêng của nó.
+        .on_permission_request(|_, kind| match kind {
+            PermissionKind::Microphone => PermissionResponse::Allow,
+            _ => PermissionResponse::Default,
+        })
+        .register_asynchronous_uri_scheme_protocol("blitz", |ctx, request, answer| {
+            let shell = ctx.app_handle().state::<Arc<Shell>>().inner().clone();
+            std::thread::spawn(move || answer.respond(scheme::serve(&shell, &request)));
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::open,
+            commands::act,
+            commands::undo,
+            commands::set_local,
+            commands::roots,
+            commands::dirs,
+            commands::link,
+            commands::tree,
+            commands::read_text,
+            commands::open_file,
+            commands::reveal_file,
+            commands::import_start,
+            commands::import_piece,
+            commands::import_end,
+            commands::media_add,
+            commands::open_media,
+            brain::ai_state,
+            brain::ai_login,
+            brain::api_key,
+            brain::api_models,
+            brain::link_read,
+            brain::link_forget,
+            brain::door,
+            brain::door_words,
+            brain::door_renew,
+            brain::ai_chat,
+            brain::ai_draft,
+            brain::ai_stop,
+            brain::quick,
+            brain::voice_pack,
+            brain::voice_get,
+            brain::voice_stop,
+            brain::voice_remove,
+            brain::voice_hear,
+            peer::pairing,
+            peer::pair_first,
+            peer::pair_code,
+            peer::pair_join,
+            peer::pair_rename,
+            peer::pair_remove,
+            peer::sync_now,
+            commands::backup_now,
+            commands::backups,
+            commands::restore,
+            commands::open_backups,
+            window::win,
+            window::open_main,
+            window::desk,
+            window::hit,
+            window::bar,
+            window::focus,
+            window::card,
+            window::give_back,
+            window::idle,
+            window::song,
+            window::dial,
+            window::drag_out,
+            commands::due,
+            commands::due_close,
+            commands::habit_later,
+        ])
+        .setup(|app| {
+            let shell = start(app.handle())?;
+            app.manage(shell.clone());
+            shell.look();
+            window::first(&shell)?;
+            #[cfg(desktop)]
+            {
+                tray::build(&shell)?;
+                keys::set(&shell);
+                keys::boot(&shell);
+                desk::start(shell.clone());
+                door::set(&shell);
+            }
+            peer::start(&shell);
+            #[cfg(mobile)]
+            phone::plan(&shell);
+            tick::start(shell);
+            Ok(())
+        })
+        .build(tauri::generate_context!());
+
+    match app {
+        Ok(app) => app.run(window::on_run),
+        Err(e) => fatal(&e.to_string()),
+    }
+}
+
+/// App không mở nổi thì phải nói ra, chứ không được tắt im lặng.
+fn fatal(why: &str) {
+    eprintln!("{why}");
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MessageBoxW};
+        let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+        let (text, title) = (wide(&t!("BlitzBlitz chưa mở được.\n\n{why}", why)), wide("BlitzBlitz"));
+        unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_ICONERROR) };
+    }
+    std::process::exit(1);
+}

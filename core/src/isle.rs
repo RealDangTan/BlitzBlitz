@@ -1,0 +1,188 @@
+//! Đảo nhỏ: trò nuôi thú. Luật ở docs/game-nuoi-thu.md, con số ở `rules.rs`, loài và món đồ ở `isle/pack.rs`.
+//!
+//! Dữ liệu chỉ giữ sự việc: [`Isle`], [`Pet`], [`Meal`], [`Trip`], [`Decor`], [`Plot`]. Còn bao nhiêu năng lượng và xu, con
+//! nào đã lớn, đội nào đang đi đều tính lại ở [`scene`], nên máy nào nhìn cũng ra cùng một hòn đảo. Làm gì trên đảo thì
+//! qua [`crate::act::Play`].
+
+mod pack;
+
+pub use pack::*;
+
+use crate::data::Data;
+use crate::id;
+use crate::model::*;
+use crate::progress::{self, Level};
+use crate::rules::*;
+use crate::time::{Clock, MINUTE_MS, Millis};
+use std::collections::BTreeSet;
+
+/// Id của bản ghi [`Isle`] duy nhất.
+pub const ISLE: &str = "isle";
+
+/// Hai quả trứng đầu tiên có id cố định, để hai máy cùng mở đảo lúc mất mạng thì vẫn chỉ có hai quả.
+pub(crate) fn egg_id(sp: &str) -> Id {
+    id::derived(&["egg", sp])
+}
+
+pub(crate) fn meal_id(pet: &str, turn: usize) -> Id {
+    id::derived(&["meal", pet, &turn.to_string()])
+}
+
+pub(crate) fn plot_id(turn: usize) -> Id {
+    id::derived(&["plot", &turn.to_string()])
+}
+
+/// Lúc một việc trên đảo xong, `minutes` phút kể từ đầu phút này. Đồng hồ của giao diện chỉ nhảy khi sang phút mới, nên
+/// tính từ giữa phút thì quả trứng nở ngay vẫn phải đợi, và chuyến 30 phút lại hiện là 31.
+pub(crate) fn due(now: Millis, minutes: i64) -> Millis {
+    now - now.rem_euclid(MINUTE_MS) + minutes * MINUTE_MS
+}
+
+/// Một con thú đã nở.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Member {
+    pub pet: Pet,
+    /// Đã ăn mấy lần.
+    pub meals: usize,
+}
+
+impl Member {
+    pub fn adult(&self) -> bool {
+        self.meals >= MEALS_TO_GROW
+    }
+}
+
+/// Hòn đảo lúc này.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Scene {
+    /// Bỏ tick một việc mà năng lượng của nó đã dùng thì ở đây là 0, và việc xong sau đó bù phần thiếu trước. Xu cũng vậy.
+    pub energy: i64,
+    pub coins: i64,
+    /// Thú đã nở, con nở trước đứng trước.
+    pub pets: Vec<Member>,
+    /// Trứng chưa vào ổ.
+    pub eggs: Vec<Pet>,
+    /// Trứng đang nằm trong ổ.
+    pub nest: Option<Pet>,
+    /// Chuyến chưa mở túi. Hai máy cùng cử đội lúc mất mạng thì có hai chuyến, mở xong chuyến này mới thấy chuyến kia.
+    pub trip: Option<Trip>,
+    /// Chuyến đó đã về tới cổng.
+    pub back: bool,
+    /// Mã các đồ lạ đã cất vào đảo.
+    pub curios: BTreeSet<String>,
+    /// Đồ đã mua mà chưa trả, kể cả món đang cất.
+    pub decor: Vec<Decor>,
+    pub plots: usize,
+    /// Đã cử đội đi lần nào chưa. Cửa hàng mở từ lúc đó.
+    pub sent: bool,
+}
+
+impl Scene {
+    pub fn member(&self, id: &str) -> Option<&Member> {
+        self.pets.iter().find(|m| m.pet.id == id)
+    }
+
+    pub fn has_adult(&self) -> bool {
+        self.pets.iter().any(Member::adult)
+    }
+
+    /// Giá của ô đất kế tiếp. `None` là đã mua hết.
+    pub fn next_plot(&self) -> Option<i64> {
+        PLOT_PRICES.get(self.plots.checked_sub(PLOTS_FREE)?).copied()
+    }
+
+    /// Xu một đội đem về từ Đồng Lá Non.
+    pub fn pay(&self, len: TripLen, crew: &[Id]) -> i64 {
+        let fits = |id: &&Id| self.member(id).and_then(|m| species(&m.pet.sp)).is_some_and(|s| s.home == MEADOW);
+        let percent = 100 + CREW_BONUS * crew.iter().filter(fits).count() as i64;
+        (trip_rule(len).coins * percent + 99) / 100
+    }
+
+    /// Không còn gì đợi người chơi, chỉ còn ngắm và sắp đồ.
+    pub fn calm(&self) -> bool {
+        let baby = self.pets.iter().any(|m| !m.adult());
+        let waiting = self.back
+            || self.pets.iter().any(|m| m.pet.name.is_empty())
+            || (baby && self.energy > 0)
+            || (self.nest.is_none() && !self.eggs.is_empty() && self.energy >= NEST_ENERGY)
+            || (self.trip.is_none() && self.has_adult() && self.energy >= trip_rule(TripLen::Short).energy);
+        !waiting
+    }
+}
+
+/// Đảo lúc này. `None` là chưa mở đảo lần nào.
+pub fn scene(data: &Data, clock: &Clock) -> Option<Scene> {
+    let isle = data.isles.get(ISLE)?;
+    let now = clock.now;
+    let (energy, coins) = purse(data, isle);
+    let hatched = |p: &Pet| p.hatches.is_some_and(|at| at <= now);
+    let mut pets: Vec<Member> = data
+        .pets
+        .values()
+        .filter(|p| hatched(p))
+        .map(|p| Member { pet: p.clone(), meals: data.meals.values().filter(|m| m.pet == p.id).count() })
+        .collect();
+    pets.sort_by(|a, b| (a.pet.hatches, &a.pet.id).cmp(&(b.pet.hatches, &b.pet.id)));
+    let trip = data.trips.values().filter(|t| t.opened.is_none()).min_by_key(|t| (t.back, &t.id)).cloned();
+    let mut decor: Vec<Decor> = data.decors.values().filter(|d| d.returned.is_none()).cloned().collect();
+    decor.sort_by(|a, b| (a.created, &a.id).cmp(&(b.created, &b.id)));
+    Some(Scene {
+        energy: energy.max(0),
+        coins: coins.max(0),
+        pets,
+        eggs: data.pets.values().filter(|p| p.hatches.is_none()).cloned().collect(),
+        nest: data.pets.values().filter(|p| p.hatches.is_some_and(|at| at > now)).min_by_key(|p| p.hatches).cloned(),
+        back: trip.as_ref().is_some_and(|t| t.back <= now),
+        trip,
+        curios: data.trips.values().filter(|t| t.opened.is_some()).filter_map(|t| t.curio.clone()).collect(),
+        decor,
+        plots: PLOTS_FREE + data.plots.len(),
+        sent: !data.trips.is_empty(),
+    })
+}
+
+/// Năng lượng và xu còn lại, tính lại từ đầu. Số âm là phần đã tiêu quá.
+fn purse(data: &Data, isle: &Isle) -> (i64, i64) {
+    let (mut before, mut since) = (0, 0);
+    for (c, xp, _) in progress::gains(data) {
+        if c.created < isle.created {
+            before += xp;
+        } else {
+            since += xp;
+        }
+    }
+    let eaten = data.meals.len() as i64;
+    let hatched: i64 = data.pets.values().map(|p| p.cost).sum();
+    let walked: i64 = data.trips.values().map(|t| t.cost).sum();
+    let energy = GIFT_ENERGY + since / XP_PER_ENERGY - eaten - hatched - walked;
+
+    let boxes: i64 = (Level::of(before).level + 1..=Level::of(before + since).level).map(level_box).sum();
+    let brought: i64 = data.trips.values().filter(|t| t.opened.is_some()).map(|t| t.coins + t.extra).sum();
+    let bought: i64 = data.decors.values().filter(|d| d.returned.is_none()).map(|d| d.paid).sum();
+    let land: i64 = data.plots.values().map(|p| p.paid).sum();
+    (energy, GIFT_COINS + boxes + brought - bought - land)
+}
+
+/// Chuyến sắp đi tới Đồng Lá Non. Có gặp gì không thì bốc từ `id` của chính nó.
+pub(crate) fn depart(data: &Data, scene: &Scene, id: Id, len: TripLen, crew: Vec<Id>, now: Millis) -> Trip {
+    let rule = trip_rule(len);
+    let mut past: Vec<&Trip> = data.trips.values().filter(|t| t.land == MEADOW).collect();
+    past.sort_by_key(|t| (t.created, &t.id));
+    let dry: i64 = past.iter().rev().take_while(|t| t.curio.is_none() && t.extra == 0).map(|t| t.cost).sum();
+    let found = dry >= MEADOW_PITY || id::roll(&["find", &id], 100) < rule.find;
+    let left: Vec<&Curio> = CURIOS.iter().filter(|c| past.iter().all(|t| t.curio.as_deref() != Some(c.code))).collect();
+    let curio = (found && !left.is_empty()).then(|| left[id::roll(&["which", &id], left.len())].code.to_owned());
+    Trip {
+        created: Some(now),
+        land: MEADOW.into(),
+        len,
+        back: due(now, rule.minutes),
+        cost: rule.energy,
+        coins: scene.pay(len, &crew),
+        extra: if found && left.is_empty() { CURIO_COINS } else { 0 },
+        curio,
+        opened: None,
+        crew,
+        id,
+    }
+}

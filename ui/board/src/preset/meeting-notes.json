@@ -1,0 +1,143 @@
+{
+  "name": "Biên bản họp",
+  "hint": "Bàn gì, chốt gì, ai làm gì",
+  "group": "review",
+  "also": "meeting notes agenda họp cuộc họp kickoff biên bản",
+  "guide": "Điền mục đích và nội dung trước khi họp. Trong lúc họp chỉ cần ghi hai ô: Đã chốt và Việc cần làm. Họp xong, chọn các ghi chú việc rồi bấm “Thành task”.",
+  "wire": "straight",
+  "body": [
+    {
+      "is": "row",
+      "gap": 26,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Cuộc họp",
+          "hue": "yellow",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "yellow",
+              "w": 290,
+              "of": [
+                "**Mục đích:** chốt luồng đặt chung cả phòng",
+                "**Xong khi:** có một luồng, không còn hai",
+                "**Lúc:** thứ Năm, 14:00 tới 14:45",
+                "**Dự:** Minh Anh (chủ trì), Tuấn, Hà (ghi)",
+                "**Đọc trước:** kết quả phỏng vấn 5 người"
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Chương trình họp",
+          "hue": "sky",
+          "gap": 26,
+          "ask": "Mỗi mục có số phút và người dẫn",
+          "of": [
+            {
+              "is": "row",
+              "mid": true,
+              "of": [
+                { "is": "box", "text": "5 phút: nhắc lại vấn đề", "w": 230, "id": "n1" },
+                { "is": "note", "text": "Minh Anh kể hai câu trích lời khách", "hue": "sky", "w": 250 }
+              ]
+            },
+            {
+              "is": "row",
+              "mid": true,
+              "of": [
+                { "is": "box", "text": "10 phút: xem hai luồng", "w": 230, "id": "n2" },
+                { "is": "note", "text": "Hà bấm bản mẫu, mọi người chỉ xem", "hue": "sky", "w": 250 }
+              ]
+            },
+            {
+              "is": "row",
+              "mid": true,
+              "of": [
+                { "is": "box", "text": "20 phút: bàn và chọn", "w": 230, "id": "n3" },
+                { "is": "note", "text": "Mỗi người nói một điểm được, một điểm lo", "hue": "sky", "w": 250 }
+              ]
+            },
+            {
+              "is": "row",
+              "mid": true,
+              "of": [
+                { "is": "box", "text": "10 phút: chia việc", "w": 230, "id": "n4" },
+                { "is": "note", "text": "Việc nào cũng có tên và ngày", "hue": "sky", "w": 250 }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Ghi nhanh",
+          "hue": "gray",
+          "ask": "Ý chính thôi, không cần chép từng lời",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "gray",
+              "cols": 2,
+              "w": 210,
+              "of": [
+                "Luồng A nhanh hơn, nhưng khách mới dễ lạc",
+                "Trả riêng: ví chưa hỗ trợ dưới 10 nghìn",
+                "Hỏi thêm: ai được sửa đơn sau khi gửi?",
+                "Bếp muốn biết số suất trước 10 giờ"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 26,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Đã chốt",
+          "hue": "mint",
+          "ask": "Chốt gì, và vì sao?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "mint",
+              "w": 300,
+              "of": ["**Chọn luồng A.** Vì 4 trên 5 người làm xong không cần hỏi", "**Khóa sửa đơn lúc 9 giờ 50.** Vì bếp cần 10 phút"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Việc cần làm",
+          "hue": "coral",
+          "ask": "Việc gì, ai làm, bao giờ xong?",
+          "of": [
+            {
+              "is": "grid",
+              "cols": 3,
+              "of": [
+                { "is": "note", "text": "Sửa bản mẫu theo luồng A. **Hà, thứ Hai**", "hue": "coral", "w": 216 },
+                { "is": "note", "text": "Hỏi ví về mức tối thiểu. **Tuấn, thứ Sáu**", "hue": "coral", "w": 216 },
+                { "is": "note", "text": "Báo bếp giờ khóa mới. **Minh Anh, hôm nay**", "hue": "coral", "w": 216 },
+                { "is": "note", "text": "Mời 3 phòng chạy thử. **Minh Anh, 20/1**", "hue": "coral", "w": 216 },
+                { "is": "note", "text": "Viết câu báo lỗi khi trễ giờ. **Hà, thứ Ba**", "hue": "coral", "w": 216 }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Để lại sau",
+          "hue": "grape",
+          "ask": "Hay, nhưng không phải hôm nay",
+          "of": [{ "is": "notes", "hue": "grape", "w": 200, "of": ["Hóa đơn cho công ty", "Tặng bạn một suất"] }]
+        }
+      ]
+    }
+  ],
+  "links": [["n1", "n2", "n3", "n4"]]
+}

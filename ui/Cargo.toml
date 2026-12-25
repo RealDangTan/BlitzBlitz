@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["app", "demo", "kit", "parts", "tasks", "board", "habit", "profile", "settings", "widgets"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+blitz-core = { path = "../core" }
+demo = { path = "demo", package = "blitz-ui-demo" }
+kit = { path = "kit", package = "blitz-ui-kit" }
+parts = { path = "parts", package = "blitz-ui-parts" }
+tasks = { path = "tasks", package = "blitz-ui-tasks" }
+board = { path = "board", package = "blitz-ui-board" }
+habit = { path = "habit", package = "blitz-ui-habit" }
+profile = { path = "profile", package = "blitz-ui-profile" }
+settings = { path = "settings", package = "blitz-ui-settings" }
+widgets = { path = "widgets", package = "blitz-ui-widgets" }
+leptos = { version = "0.8", features = ["csr"] }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+js-sys = "0.3"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = "0.3"
+
+[profile.dev]
+debug = false
+opt-level = 1
+incremental = true
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+# wasm-bindgen cần đọc danh sách tính năng trong file; wasm-opt dọn phần thừa sau đó.
+strip = false

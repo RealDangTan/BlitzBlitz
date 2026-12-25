@@ -1,0 +1,1310 @@
+//! Những gì giao diện và phần nền nói với nhau.
+//!
+//! Hai bên cùng giữ một [`Data`](crate::Data) và cùng gọi các hàm trong crate này, nên chỉ cần gửi các ô đã đổi.
+
+use crate::t;
+use crate::act::{Action, Refused, Reply};
+use crate::ledger::{Stored, Touched};
+use crate::model::*;
+use crate::time::*;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+/// Toàn bộ dữ liệu lúc mở cửa sổ.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Snapshot {
+    pub device: Id,
+    pub stored: Vec<Stored>,
+    pub local: Local,
+    /// Dữ liệu riêng của máy về từng Project: id và đường dẫn Linked folder.
+    pub paths: Vec<(Id, String)>,
+    /// Xem [`Done::rev`].
+    pub rev: u64,
+    /// Điều cần nói ngay lúc mở, ví dụ dữ liệu hỏng nên đã lấy lại bản sao lưu.
+    pub note: Option<String>,
+}
+
+/// Kết quả của một Action.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Done {
+    /// Số thứ tự của lần đổi trên máy này. Câu trả lời và tin báo đi hai đường nên có thể tới sai thứ tự: bản ghi
+    /// nào đã nhận ở số lớn hơn thì bỏ qua tin có số nhỏ hơn.
+    pub rev: u64,
+    pub touched: Vec<Touched>,
+    pub reply: Reply,
+}
+
+/// Cài đặt chỉ của máy này, không đồng bộ.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Local {
+    /// Bản lưu này đã nhận những mặc định đổi về sau tới đâu, xem [`Local::upgraded`]. Bản lưu của app cũ không có ô
+    /// này nên đọc ra 0.
+    #[serde(default)]
+    pub version: u8,
+    /// Mở cùng Windows.
+    pub boot: bool,
+    /// Đóng cửa sổ thì vẫn chạy ngầm.
+    pub tray: bool,
+    /// App được tự bật thứ gì đó lên desktop: thẻ nhắc, câu báo hết Pomodoro, câu báo hũ quà đầy, Zét rủ nghỉ. Tắt thì
+    /// thẻ nhắc chỉ hiện trong cửa sổ chính và chỉ còn tiếng, để lúc họp hay chia sẻ màn hình không ai thấy. Mỗi máy một
+    /// kiểu, nên không nằm trong Prefs.
+    pub popup: bool,
+    pub keys: Keys,
+    pub bar: Bar,
+    pub widgets: Vec<Widget>,
+    /// Ghi chú dán nào đang ghim ra desktop, và chỗ đứng của nó (px thật của màn hình).
+    pub pins: BTreeMap<Id, (i32, i32)>,
+    /// Ghi chú nào trong `pins` đang nép vào mép màn hình, và mép nào. Xem [`Widget::edge`].
+    pub edges: BTreeMap<Id, Edge>,
+    /// Cỡ của những ghi chú dán đã được kéo đổi cỡ: rộng và cao, px giao diện. Không có ở đây thì tờ giấy tự cao theo chữ.
+    /// Cất ghi chú vào thanh thì cỡ vẫn được nhớ.
+    pub sizes: BTreeMap<Id, (f64, f64)>,
+    pub ai: AiKind,
+    pub api: ApiSet,
+    /// Cho hệ thống khác trên máy này gọi vào app qua MCP.
+    pub mcp: bool,
+    /// Những hệ thống ngoài mà Zét dùng được qua MCP.
+    pub links: Vec<Link>,
+    pub mic: String,
+    pub backup: bool,
+    /// Trống là thư mục mặc định cạnh dữ liệu của app.
+    pub backup_dir: String,
+    pub backup_at: Option<Millis>,
+    /// Kệ thả file, cái mới thả đứng trước.
+    pub shelf: Vec<Shelved>,
+}
+
+/// Một file nằm trên kệ. App giữ một bản chép của nó, file gốc không bị đụng tới.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Shelved {
+    pub media: Id,
+    pub name: String,
+    pub at: Millis,
+}
+
+impl Default for Local {
+    fn default() -> Self {
+        Self {
+            version: Self::VERSION,
+            boot: true,
+            tray: true,
+            popup: true,
+            keys: Keys::default(),
+            bar: Bar::default(),
+            widgets: WidgetKind::ALL.map(Widget::new).into(),
+            pins: BTreeMap::new(),
+            edges: BTreeMap::new(),
+            sizes: BTreeMap::new(),
+            ai: AiKind::Codex,
+            api: ApiSet::default(),
+            mcp: false,
+            links: Vec::new(),
+            mic: String::new(),
+            backup: true,
+            backup_dir: String::new(),
+            backup_at: None,
+            shelf: Vec::new(),
+        }
+    }
+}
+
+impl Local {
+    const VERSION: u8 = 1;
+
+    /// Đưa bản lưu của app cũ về mặc định mới, mỗi thứ đúng một lần. Sau đó người dùng chọn sao thì giữ nguyên vậy.
+    pub fn upgraded(mut self) -> Self {
+        if self.version < 1 {
+            // Trước đây Zét tự đứng sẵn trên desktop chứ không phải do người dùng bật.
+            for zet in self.widgets.iter_mut().filter(|w| w.kind == WidgetKind::Zet) {
+                *zet = Widget { on: false, at: None, ..zet.clone() };
+            }
+        }
+        self.version = Self::VERSION;
+        self
+    }
+
+    /// Cài đặt của một widget. Bản lưu của app cũ chưa có loại đó thì lấy mặc định.
+    pub fn widget(&self, kind: WidgetKind) -> Widget {
+        self.widgets.iter().find(|w| w.kind == kind).cloned().unwrap_or_else(|| Widget::new(kind))
+    }
+}
+
+/// Phím tắt, viết kiểu `Ctrl Alt N`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Keys {
+    pub add: String,
+    pub voice: String,
+    pub bar: String,
+    pub note: String,
+    /// Thêm task khi đang ở màn Tasks.
+    pub inadd: String,
+    pub find: String,
+}
+
+impl Default for Keys {
+    fn default() -> Self {
+        Self {
+            add: "Ctrl Alt N".into(),
+            voice: "Ctrl Alt M".into(),
+            bar: "Ctrl Alt W".into(),
+            note: "Ctrl Alt G".into(),
+            inadd: "N".into(),
+            find: "Ctrl K".into(),
+        }
+    }
+}
+
+/// AI nào trả lời. Chỉ người dùng đổi: app không bao giờ tự xoay sang API, vì API có thể mất tiền.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AiKind {
+    /// ChatGPT qua Codex.
+    #[default]
+    Codex,
+    Claude,
+    /// Máy chủ trong [`ApiSet`].
+    Api,
+}
+
+impl AiKind {
+    /// Công cụ trên máy đứng sau AI này. `None` là gọi thẳng API.
+    pub fn tool(self) -> Option<AiTool> {
+        match self {
+            AiKind::Codex => Some(AiTool::Codex),
+            AiKind::Claude => Some(AiTool::Claude),
+            AiKind::Api => None,
+        }
+    }
+}
+
+/// Công cụ dòng lệnh chạy bằng gói tháng của người dùng.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AiTool {
+    Codex,
+    Claude,
+}
+
+impl From<AiTool> for AiKind {
+    fn from(tool: AiTool) -> AiKind {
+        match tool {
+            AiTool::Codex => AiKind::Codex,
+            AiTool::Claude => AiKind::Claude,
+        }
+    }
+}
+
+/// Máy chủ AI gọi thẳng bằng API kiểu OpenAI, như OpenRouter. Khóa không nằm ở đây mà ở kho mật khẩu của Windows, để
+/// không lọt vào bản sao lưu.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ApiSet {
+    /// Địa chỉ gốc, phần đứng trước `/chat/completions`.
+    pub base: String,
+    pub model: AiModel,
+    /// Model đổi giọng nói thành chữ.
+    pub ear: AiModel,
+    /// Nghe bằng máy chủ này thay cho gói nghe trên máy.
+    pub hears: bool,
+}
+
+impl ApiSet {
+    pub const OPENROUTER: &str = "https://openrouter.ai/api/v1";
+
+    /// Model sẵn có khi vừa chọn máy chủ này. OpenRouter thì trả lời bằng model miễn phí, và nghe bằng model rẻ mà
+    /// đúng tiếng Việt nhất đo được (ADR 0007). Máy chủ khác thì người dùng tự chọn.
+    pub fn at(base: &str) -> ApiSet {
+        let base = tidy_base(base);
+        if !is_openrouter(&base) {
+            return ApiSet { base, model: AiModel::default(), ear: AiModel::default(), hears: false };
+        }
+        let model = AiModel { id: "openrouter/free".into(), name: "Free Models Router".into(), price: Price::Free };
+        ApiSet { base, model, ear: AiModel::ears()[0].clone(), hears: false }
+    }
+
+    /// Tên để gọi máy chủ này: "OpenRouter", "api.groq.com".
+    pub fn name(&self) -> String {
+        if is_openrouter(&self.base) {
+            return "OpenRouter".into();
+        }
+        origin(&self.base).and_then(|o| o.split_once("://").map(|(_, host)| host.to_owned())).unwrap_or_else(|| "API".into())
+    }
+}
+
+impl Default for ApiSet {
+    fn default() -> Self {
+        ApiSet::at(Self::OPENROUTER)
+    }
+}
+
+pub fn is_openrouter(base: &str) -> bool {
+    origin(base).as_deref() == Some("https://openrouter.ai")
+}
+
+/// Địa chỉ gốc của API từ thứ người dùng dán vào, kể cả khi họ dán cả đường dẫn của một lệnh.
+pub fn tidy_base(typed: &str) -> String {
+    let base = typed.trim().trim_end_matches('/');
+    base.strip_suffix("/chat/completions").unwrap_or(base).trim_end_matches('/').into()
+}
+
+/// Gốc của một địa chỉ, như `https://openrouter.ai`. Khóa được cất theo gốc này, nên đổi sang máy chủ khác thì khóa cũ
+/// không bao giờ đi theo. `None` là địa chỉ không gửi khóa tới được: không mã hóa mà cũng không ở ngay trên máy này.
+pub fn origin(url: &str) -> Option<String> {
+    let (scheme, rest) = url.trim().split_once("://")?;
+    let (scheme, host) = (scheme.to_lowercase(), rest.split(['/', '?', '#', '\\']).next()?.to_lowercase());
+    let clean = host.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '[')
+        && host.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | ':' | '[' | ']'));
+    let safe = scheme == "https" || scheme == "http" && is_here(&host);
+    (clean && safe).then(|| format!("{scheme}://{host}"))
+}
+
+/// Máy chủ chạy ngay trên máy này, như Ollama hay LM Studio.
+pub fn is_near(url: &str) -> bool {
+    origin(url).and_then(|o| o.split_once("://").map(|(_, host)| is_here(host))).unwrap_or_default()
+}
+
+fn is_here(host: &str) -> bool {
+    let name = if host.starts_with('[') { host.split_inclusive(']').next() } else { host.split(':').next() };
+    matches!(name, Some("localhost" | "127.0.0.1" | "[::1]"))
+}
+
+/// Một model của máy chủ API.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AiModel {
+    pub id: String,
+    pub name: String,
+    /// Giá lúc người dùng chọn, để Cài đặt luôn nói rõ thứ đang dùng có tốn tiền không.
+    pub price: Price,
+}
+
+impl AiModel {
+    /// Những model nghe trên OpenRouter đáng chọn cho tiếng Việt, nên dùng trước đứng trước. OpenRouter ghi giá của loại
+    /// này không cùng một đơn vị, nên giá mỗi giờ ở đây được đổi tay (ADR 0007).
+    pub fn ears() -> Vec<AiModel> {
+        let ear = |id: &str, name: &str, hour: f64| AiModel { id: id.into(), name: name.into(), price: Price::Hour(hour) };
+        vec![
+            ear("qwen/qwen3-asr-1.7b", "Qwen3-ASR 1.7B", 0.027),
+            ear("openai/whisper-large-v3-turbo", "Whisper large v3 turbo", 0.012),
+            ear("microsoft/mai-transcribe-2.5", "MAI-Transcribe 2.5", 0.1),
+        ]
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Price {
+    /// Máy chủ không nói giá, nên coi như có thể mất tiền.
+    #[default]
+    Unknown,
+    Free,
+    /// Đô la cho một triệu token gửi đi, và một triệu token nhận về.
+    Tokens(f64, f64),
+    /// Đô la cho một giờ nói.
+    Hour(f64),
+}
+
+/// Tiền đã trả cho API trong một tháng, theo số mà máy chủ báo sau mỗi lần gọi. Chỉ tính những lần gọi từ máy này.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Spent {
+    /// `2026-12`.
+    pub month: String,
+    pub dollars: f64,
+    /// Số giây đã nghe.
+    pub heard: f64,
+}
+
+/// Một hệ thống ngoài nói chuyện được qua MCP. Mã truy cập của nó cũng nằm ở kho mật khẩu của Windows.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Link {
+    pub id: Id,
+    pub name: String,
+    /// Địa chỉ web, hoặc lệnh mở một chương trình trên máy này.
+    pub at: String,
+    pub on: bool,
+    /// Chép lại lúc người dùng thêm hoặc bấm "Đọc lại", nên hệ thống kia không lặng lẽ đổi được lời giới thiệu.
+    pub tools: Vec<LinkTool>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LinkTool {
+    pub name: String,
+    pub note: String,
+    /// JSON Schema của phần tham số, để nguyên dạng chữ.
+    pub shape: String,
+    /// Hệ thống kia nói công cụ này chỉ đọc. Công cụ khác thì Zét phải hỏi trước mỗi lần dùng.
+    pub reads: bool,
+}
+
+/// Một lần dùng công cụ của hệ thống ngoài.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LinkCall {
+    /// Id của [`Link`].
+    pub link: Id,
+    pub tool: String,
+    /// Tham số, một object JSON ở dạng chữ.
+    pub args: String,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Corner {
+    #[default]
+    Tl,
+    Tr,
+    Bl,
+    Br,
+}
+
+impl Corner {
+    pub fn is_right(self) -> bool {
+        matches!(self, Corner::Tr | Corner::Br)
+    }
+
+    pub fn is_bottom(self) -> bool {
+        matches!(self, Corner::Bl | Corner::Br)
+    }
+}
+
+/// Một mép của màn hình.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Edge {
+    Left,
+    Right,
+    Top,
+    Bottom,
+}
+
+impl Edge {
+    pub const ALL: [Edge; 4] = [Edge::Left, Edge::Right, Edge::Top, Edge::Bottom];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Edge::Left => "left",
+            Edge::Right => "right",
+            Edge::Top => "top",
+            Edge::Bottom => "bottom",
+        }
+    }
+
+    /// Mép dựng đứng: thứ nép vào đó dời lên xuống được.
+    pub fn is_side(self) -> bool {
+        matches!(self, Edge::Left | Edge::Right)
+    }
+}
+
+/// Thanh widget mở từ góc màn hình.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Bar {
+    pub on: bool,
+    pub corner: Corner,
+    /// Giữ chuột ở góc bao lâu thì mở.
+    pub wait: Millis,
+    pub all_screens: bool,
+    /// Không mở khi có app toàn màn hình.
+    pub skip_full: bool,
+    /// Đang khóa để giữ mở.
+    pub keep: bool,
+}
+
+impl Default for Bar {
+    fn default() -> Self {
+        Self { on: true, corner: Corner::Tl, wait: 300, all_screens: true, skip_full: true, keep: false }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WidgetKind {
+    Note,
+    Today,
+    Pomo,
+    Habit,
+    Zet,
+    Game,
+    /// Đảo nhỏ, trò nuôi thú.
+    Isle,
+
+    // ---- Giữ việc trước mắt
+    /// Việc đang làm.
+    Now,
+    /// Dừng ở đâu rồi?
+    Resume,
+    /// Chồng việc.
+    Pile,
+    /// Ba việc hôm nay.
+    Three,
+    /// Bạn còn bao lâu?
+    Free,
+
+    // ---- Nhìn thấy thời gian
+    /// Vạch thời gian ở mép trên màn hình.
+    Line,
+    /// Đếm xuôi.
+    Flow,
+    /// Vạch của ngày.
+    Day,
+    /// Sắp tới giờ.
+    Soon,
+    /// Đếm ngày.
+    Days,
+    /// Nhịp tuần này.
+    Pace,
+    /// Nhắc to.
+    Loud,
+
+    // ---- Bắt ý nghĩ và tài liệu
+    /// Thêm nhanh.
+    Quick,
+    /// Chợt nghĩ ra gì à?
+    Park,
+    /// Nhật ký công việc.
+    Log,
+    /// Kệ thả file.
+    Shelf,
+    /// Tháng này.
+    Month,
+    /// Board gần đây.
+    Board,
+
+    // ---- Sức khỏe và không khí
+    /// Zét nhắc nghỉ.
+    Break,
+    /// Zét ngồi làm cùng.
+    Mate,
+    /// Âm nền.
+    Sound,
+    /// Nút nhạc.
+    Music,
+
+    // ---- Thấy mình đã làm được gì
+    /// Đã xong hôm nay.
+    Done,
+    /// Hũ quà.
+    Jar,
+    /// Còn muốn làm không?
+    Old,
+    /// Khép ngày.
+    Close,
+    /// Năm của tôi.
+    Year,
+    /// Đời theo tuần.
+    Weeks,
+
+    // ---- Cho vui
+    /// Đảo nhỏ ở mép dưới màn hình.
+    Strip,
+    /// Khung ảnh.
+    Photo,
+}
+
+/// Nhóm của widget trong Cài đặt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WidgetGroup {
+    /// Những widget có từ đầu.
+    Main,
+    Focus,
+    Time,
+    Catch,
+    Calm,
+    Proud,
+    Fun,
+}
+
+impl WidgetGroup {
+    pub const ALL: [WidgetGroup; 7] = [
+        WidgetGroup::Main,
+        WidgetGroup::Focus,
+        WidgetGroup::Time,
+        WidgetGroup::Catch,
+        WidgetGroup::Calm,
+        WidgetGroup::Proud,
+        WidgetGroup::Fun,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            WidgetGroup::Main => t!("Các widget"),
+            WidgetGroup::Focus => t!("Giữ việc trước mắt"),
+            WidgetGroup::Time => t!("Nhìn thấy thời gian"),
+            WidgetGroup::Catch => t!("Bắt ý nghĩ và tài liệu"),
+            WidgetGroup::Calm => t!("Sức khỏe và không khí"),
+            WidgetGroup::Proud => t!("Thấy mình đã làm được gì"),
+            WidgetGroup::Fun => t!("Cho vui"),
+        }
+    }
+}
+
+impl WidgetKind {
+    pub const ALL: [WidgetKind; 37] = [
+        WidgetKind::Note,
+        WidgetKind::Today,
+        WidgetKind::Pomo,
+        WidgetKind::Habit,
+        WidgetKind::Zet,
+        WidgetKind::Game,
+        WidgetKind::Isle,
+        WidgetKind::Now,
+        WidgetKind::Resume,
+        WidgetKind::Pile,
+        WidgetKind::Three,
+        WidgetKind::Free,
+        WidgetKind::Line,
+        WidgetKind::Flow,
+        WidgetKind::Day,
+        WidgetKind::Soon,
+        WidgetKind::Days,
+        WidgetKind::Pace,
+        WidgetKind::Loud,
+        WidgetKind::Quick,
+        WidgetKind::Park,
+        WidgetKind::Log,
+        WidgetKind::Shelf,
+        WidgetKind::Month,
+        WidgetKind::Board,
+        WidgetKind::Break,
+        WidgetKind::Mate,
+        WidgetKind::Sound,
+        WidgetKind::Music,
+        WidgetKind::Done,
+        WidgetKind::Jar,
+        WidgetKind::Old,
+        WidgetKind::Close,
+        WidgetKind::Year,
+        WidgetKind::Weeks,
+        WidgetKind::Strip,
+        WidgetKind::Photo,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            WidgetKind::Note => "note",
+            WidgetKind::Today => "today",
+            WidgetKind::Pomo => "pomo",
+            WidgetKind::Habit => "habit",
+            WidgetKind::Zet => "zet",
+            WidgetKind::Game => "game",
+            WidgetKind::Isle => "isle",
+            WidgetKind::Now => "now",
+            WidgetKind::Resume => "resume",
+            WidgetKind::Pile => "pile",
+            WidgetKind::Three => "three",
+            WidgetKind::Free => "free",
+            WidgetKind::Line => "line",
+            WidgetKind::Flow => "flow",
+            WidgetKind::Day => "day",
+            WidgetKind::Soon => "soon",
+            WidgetKind::Days => "days",
+            WidgetKind::Pace => "pace",
+            WidgetKind::Loud => "loud",
+            WidgetKind::Quick => "quick",
+            WidgetKind::Park => "park",
+            WidgetKind::Log => "log",
+            WidgetKind::Shelf => "shelf",
+            WidgetKind::Month => "month",
+            WidgetKind::Board => "board",
+            WidgetKind::Break => "break",
+            WidgetKind::Mate => "mate",
+            WidgetKind::Sound => "sound",
+            WidgetKind::Music => "music",
+            WidgetKind::Done => "done",
+            WidgetKind::Jar => "jar",
+            WidgetKind::Old => "old",
+            WidgetKind::Close => "close",
+            WidgetKind::Year => "year",
+            WidgetKind::Weeks => "weeks",
+            WidgetKind::Strip => "strip",
+            WidgetKind::Photo => "photo",
+        }
+    }
+
+    /// Tên trong Cài đặt và trong câu báo.
+    pub fn label(self) -> &'static str {
+        match self {
+            WidgetKind::Note => t!("Ghi chú dán"),
+            WidgetKind::Today => t!("Hôm nay"),
+            WidgetKind::Pomo => "Pomodoro",
+            WidgetKind::Habit => t!("Habit hôm nay"),
+            WidgetKind::Zet => t!("Zét"),
+            WidgetKind::Game => t!("Zét nhảy"),
+            WidgetKind::Isle => t!("Đảo nhỏ"),
+            WidgetKind::Now => t!("Việc đang làm"),
+            WidgetKind::Resume => t!("Dừng ở đâu rồi?"),
+            WidgetKind::Pile => t!("Chồng việc"),
+            WidgetKind::Three => t!("Ba việc hôm nay"),
+            WidgetKind::Free => t!("Bạn còn bao lâu?"),
+            WidgetKind::Line => t!("Vạch thời gian"),
+            WidgetKind::Flow => t!("Đếm xuôi"),
+            WidgetKind::Day => t!("Vạch của ngày"),
+            WidgetKind::Soon => t!("Sắp tới giờ"),
+            WidgetKind::Days => t!("Đếm ngày"),
+            WidgetKind::Pace => t!("Nhịp tuần này"),
+            WidgetKind::Loud => t!("Nhắc to"),
+            WidgetKind::Quick => t!("Thêm nhanh"),
+            WidgetKind::Park => t!("Chợt nghĩ ra gì à?"),
+            WidgetKind::Log => t!("Nhật ký công việc"),
+            WidgetKind::Shelf => t!("Kệ thả file"),
+            WidgetKind::Month => t!("Lịch tháng"),
+            WidgetKind::Board => t!("Board gần đây"),
+            WidgetKind::Break => t!("Zét rủ nghỉ"),
+            WidgetKind::Mate => t!("Zét ngồi làm cùng"),
+            WidgetKind::Sound => t!("Âm nền"),
+            WidgetKind::Music => t!("Nút nhạc"),
+            WidgetKind::Done => t!("Đã xong hôm nay"),
+            WidgetKind::Jar => t!("Hũ quà"),
+            WidgetKind::Old => t!("Còn muốn làm không?"),
+            WidgetKind::Close => t!("Khép ngày"),
+            WidgetKind::Year => t!("Năm của tôi"),
+            WidgetKind::Weeks => t!("Đời theo tuần"),
+            WidgetKind::Strip => t!("Đảo nhỏ ở mép dưới"),
+            WidgetKind::Photo => t!("Khung ảnh"),
+        }
+    }
+
+    /// Icon và màu quen của widget.
+    pub fn look(self) -> (&'static str, Hue) {
+        match self {
+            WidgetKind::Note => ("sticky-note", Hue::Sky),
+            WidgetKind::Today => ("sun", Hue::Yellow),
+            WidgetKind::Pomo => ("timer", Hue::Pink),
+            WidgetKind::Habit => ("flame", Hue::Coral),
+            WidgetKind::Zet => ("face-slightly-smiling", Hue::Grape),
+            WidgetKind::Game => ("gamepad-2", Hue::Mint),
+            WidgetKind::Isle => ("tree-palm", Hue::Mint),
+            WidgetKind::Now => ("play", Hue::Pink),
+            WidgetKind::Resume => ("pause", Hue::Sky),
+            WidgetKind::Pile => ("layers", Hue::Mint),
+            WidgetKind::Three => ("star", Hue::Yellow),
+            WidgetKind::Free => ("hourglass", Hue::Sky),
+            WidgetKind::Line => ("timer", Hue::Pink),
+            WidgetKind::Flow => ("timer", Hue::Mint),
+            WidgetKind::Day => ("sun", Hue::Yellow),
+            WidgetKind::Soon => ("clock", Hue::Coral),
+            WidgetKind::Days => ("calendar-heart", Hue::Pink),
+            WidgetKind::Pace => ("flame", Hue::Coral),
+            WidgetKind::Loud => ("bell", Hue::Yellow),
+            WidgetKind::Quick => ("plus", Hue::Sky),
+            WidgetKind::Park => ("lightbulb", Hue::Yellow),
+            WidgetKind::Log => ("notebook-pen", Hue::Grape),
+            WidgetKind::Shelf => ("package", Hue::Sky),
+            WidgetKind::Month => ("calendar", Hue::Sky),
+            WidgetKind::Board => ("presentation", Hue::Mint),
+            WidgetKind::Break => ("coffee", Hue::Mint),
+            WidgetKind::Mate => ("laptop", Hue::Grape),
+            WidgetKind::Sound => ("headphones", Hue::Sky),
+            WidgetKind::Music => ("eighth-notes", Hue::Pink),
+            WidgetKind::Done => ("list-checks", Hue::Mint),
+            WidgetKind::Jar => ("gift", Hue::Grape),
+            WidgetKind::Old => ("sprout", Hue::Mint),
+            WidgetKind::Close => ("moon", Hue::Grape),
+            WidgetKind::Year => ("calendar-days", Hue::Sky),
+            WidgetKind::Weeks => ("layers", Hue::Coral),
+            WidgetKind::Strip => ("tree-palm", Hue::Mint),
+            WidgetKind::Photo => ("image", Hue::Yellow),
+        }
+    }
+
+    pub fn group(self) -> WidgetGroup {
+        match self {
+            WidgetKind::Note
+            | WidgetKind::Today
+            | WidgetKind::Pomo
+            | WidgetKind::Habit
+            | WidgetKind::Zet
+            | WidgetKind::Game
+            | WidgetKind::Isle => WidgetGroup::Main,
+            WidgetKind::Now | WidgetKind::Resume | WidgetKind::Pile | WidgetKind::Three | WidgetKind::Free => WidgetGroup::Focus,
+            WidgetKind::Line
+            | WidgetKind::Flow
+            | WidgetKind::Day
+            | WidgetKind::Soon
+            | WidgetKind::Days
+            | WidgetKind::Pace
+            | WidgetKind::Loud => WidgetGroup::Time,
+            WidgetKind::Quick
+            | WidgetKind::Park
+            | WidgetKind::Log
+            | WidgetKind::Shelf
+            | WidgetKind::Month
+            | WidgetKind::Board => WidgetGroup::Catch,
+            WidgetKind::Break | WidgetKind::Mate | WidgetKind::Sound | WidgetKind::Music => WidgetGroup::Calm,
+            WidgetKind::Done
+            | WidgetKind::Jar
+            | WidgetKind::Old
+            | WidgetKind::Close
+            | WidgetKind::Year
+            | WidgetKind::Weeks => WidgetGroup::Proud,
+            WidgetKind::Strip | WidgetKind::Photo => WidgetGroup::Fun,
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<WidgetKind> {
+        WidgetKind::ALL.into_iter().find(|k| k.as_str() == s)
+    }
+
+    /// Có chỗ trên thanh widget không, và có ghim ra desktop được không.
+    pub fn places(self) -> (bool, bool) {
+        let bar = self.group() == WidgetGroup::Main && self != WidgetKind::Zet;
+        (bar, self != WidgetKind::Game)
+    }
+
+    /// Tự chọn chỗ hiện, người dùng không kéo đi được: vạch ở mép trên, thẻ nhắc to, ô thêm nhanh, Zét rủ nghỉ, dải đảo.
+    pub fn is_fixed(self) -> bool {
+        matches!(self, WidgetKind::Line | WidgetKind::Loud | WidgetKind::Quick | WidgetKind::Break | WidgetKind::Strip)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Widget {
+    pub kind: WidgetKind,
+    pub on: bool,
+    pub bar: bool,
+    pub desk: bool,
+    /// Chỗ đứng trên desktop, px thật của màn hình.
+    #[serde(default)]
+    pub at: Option<(i32, i32)>,
+    /// Đang nép vào mép này của màn hình, chỉ ló ra một cái tai nhỏ. Khi đó `at` cho biết là màn hình nào và ở đâu dọc mép.
+    #[serde(default)]
+    pub edge: Option<Edge>,
+    /// Đang thu nhỏ thành một thẻ con.
+    #[serde(default)]
+    pub fold: bool,
+    #[serde(default)]
+    pub options: WidgetOptions,
+}
+
+impl Widget {
+    pub fn new(kind: WidgetKind) -> Self {
+        let bar = kind.places().0;
+        let on = match kind {
+            WidgetKind::Note | WidgetKind::Today | WidgetKind::Pomo | WidgetKind::Habit => true,
+            // Hai thứ này không nằm sẵn trên màn: một cái đợi phím tắt, một cái đợi việc được đặt "Nhắc to".
+            WidgetKind::Quick | WidgetKind::Loud => true,
+            _ => false,
+        };
+        Self { kind, on, bar, desk: !bar, at: None, edge: None, fold: false, options: WidgetOptions::default() }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Size {
+    Small,
+    #[default]
+    Medium,
+    Large,
+}
+
+/// Âm nền. Máy tự tạo ra tiếng, không có file nào phải tải.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Air {
+    #[default]
+    Rain,
+    Cafe,
+    Sea,
+    Fire,
+    Forest,
+    Fan,
+}
+
+impl Air {
+    pub const ALL: [Air; 6] = [Air::Rain, Air::Cafe, Air::Sea, Air::Fire, Air::Forest, Air::Fan];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Air::Rain => t!("Mưa"),
+            Air::Cafe => t!("Quán cà phê"),
+            Air::Sea => t!("Sóng biển"),
+            Air::Fire => t!("Lửa trại"),
+            Air::Forest => t!("Rừng cây"),
+            Air::Fan => t!("Quạt máy"),
+        }
+    }
+}
+
+/// Bài đang phát ở app nghe nhạc của máy.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Song {
+    pub title: String,
+    pub artist: String,
+    /// Đang phát, không phải đang dừng.
+    pub on: bool,
+    pub can_prev: bool,
+    pub can_next: bool,
+    /// Ảnh bìa, viết thành `data:`. Trống khi không có.
+    pub cover: String,
+}
+
+/// Bấm gì ở app nghe nhạc.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Dial {
+    Toggle,
+    Prev,
+    Next,
+}
+
+/// Tùy chọn của mọi widget gộp một chỗ; mỗi widget chỉ đọc ô của nó.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WidgetOptions {
+    pub hue: Hue,
+    pub size: Size,
+    /// Nằm trên mọi app.
+    pub top: bool,
+    /// Hôm nay: hiện cả việc từ hôm trước.
+    pub late: bool,
+    /// Pomodoro: tiếng kêu khi hết lượt.
+    pub bell: Bell,
+    /// Habit: chỉ hiện habit chưa làm.
+    pub left: bool,
+    /// Zét: nói khi tới giờ nhắc, đi dạo trên taskbar.
+    pub talk: bool,
+    pub walk: bool,
+    /// Zét nhảy: chỉ mở trong giờ nghỉ, có tiếng.
+    pub rest_only: bool,
+    pub sound: bool,
+    /// Âm nền: tiếng chọn gần nhất, và tự tắt khi hết lượt Pomodoro.
+    pub air: Air,
+    pub hush: bool,
+    /// Khung ảnh: treo thành dây ba tấm thay vì một tấm.
+    pub row: bool,
+}
+
+impl Default for WidgetOptions {
+    fn default() -> Self {
+        Self {
+            hue: Hue::Yellow,
+            size: Size::Medium,
+            top: true,
+            late: true,
+            bell: Bell::Soft,
+            left: false,
+            talk: true,
+            walk: true,
+            rest_only: true,
+            sound: false,
+            air: Air::Rain,
+            hush: true,
+            row: false,
+        }
+    }
+}
+
+/// Phần nền báo cho mọi cửa sổ.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", tag = "event", content = "body")]
+pub enum Event {
+    /// Dữ liệu vừa đổi, từ cửa sổ khác hoặc từ máy khác.
+    Changed { rev: u64, touched: Vec<Touched> },
+    Local(Box<Local>),
+    /// Tới giờ nhắc.
+    Remind(crate::remind::Reminder),
+    /// Lời nhắc của việc hay Habit này đã được trả lời ở một cửa sổ: thẻ ở mọi nơi khác cũng đóng.
+    Answered(Id),
+    /// Một lượt Pomodoro vừa chạy hết giờ. Dữ liệu của lượt sau tới bằng `Changed`.
+    Pomo(PomoKind),
+    /// Sang ngày mới.
+    NewDay,
+    /// Nội dung một Linked folder vừa đổi trên máy.
+    Folder(Id),
+    Sync(SyncState),
+    /// Hệ thống ngoài vừa đổi dữ liệu qua MCP: câu để báo, và lần đổi để hoàn tác.
+    Outside { said: String, batch: Id },
+    /// Tiến độ tải gói nghe, từ 0 tới 100. `None` là đã dừng.
+    Voice(Option<u8>),
+    /// Mở một chỗ trong cửa sổ chính.
+    Go(Go),
+    /// Chỉ gửi cho một cửa sổ desktop.
+    Desk(Desk),
+}
+
+/// Tin cho cửa sổ trong suốt phủ một màn hình, nơi có thanh widget và các widget ghim.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Desk {
+    /// Chuột đang ở đây, px của giao diện tính từ góc trên trái cửa sổ. Chỉ gửi khi chuột ở gần góc nóng hoặc khi
+    /// thanh đang mở, vì lúc khác cửa sổ này cho chuột đi xuyên qua.
+    Cursor { x: f64, y: f64 },
+    /// Phím tắt mở hoặc đóng thanh.
+    Bar,
+    /// Phím tắt thêm ghi chú dán.
+    Note,
+    /// Phím ` khi thẻ nhắc đang hiện: đóng thẻ, không đổi gì ở việc đó.
+    Shut,
+    /// Phím tắt thêm việc: mở ô thêm nhanh ngay trên app đang dùng.
+    Add,
+}
+
+/// Cửa sổ desktop đang gọi nằm ở đâu.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct DeskInfo {
+    /// Màn hình chính: chỗ của Zét và thẻ nhắc.
+    pub primary: bool,
+    /// Góc trên trái và cỡ của cửa sổ, px thật.
+    pub at: (i32, i32),
+    pub size: (u32, u32),
+    /// Một px giao diện bằng bao nhiêu px thật.
+    pub scale: f64,
+    /// Lớp nằm dưới mọi app, cho widget tắt "Nằm trên mọi app".
+    pub low: bool,
+    /// Khung của các màn hình khác, kể cả phần taskbar: trái, trên, rộng, cao, px thật.
+    #[serde(default)]
+    pub others: Vec<[i32; 4]>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Go {
+    Task(Id),
+    Habit(Id),
+    QuickAdd,
+    Voice,
+    /// Mở một board, và đưa món này vào giữa màn. `show` trống thì chỉ mở board.
+    Board { id: Id, show: Id },
+    Settings(String),
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SyncState {
+    /// Chưa ghép với máy nào.
+    #[default]
+    Off,
+    /// Mất mạng hoặc máy chủ chưa trả lời. Mọi thứ vẫn lưu trên máy.
+    Offline,
+    Working,
+    Synced(Millis),
+    Failed(String),
+}
+
+/// Một file trong Linked folder, để vẽ khung file.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct FileInfo {
+    /// Đường dẫn tính từ gốc Linked folder, dùng dấu `/`.
+    pub path: String,
+    pub name: String,
+    /// Đuôi file viết hoa: `PNG`, `MD`. File không có đuôi thì trống.
+    pub ext: String,
+    pub kind: FileKind,
+    pub bytes: u64,
+    pub modified: Millis,
+    /// Kích thước ảnh, khi đọc được.
+    #[serde(default)]
+    pub size: Option<(u32, u32)>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FileKind {
+    Image,
+    Video,
+    Audio,
+    Text,
+    Pdf,
+    /// Chỉ mở được bằng app khác.
+    Other,
+}
+
+/// Cả cây của một Linked folder.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Tree {
+    /// Mọi thư mục con, `path` tính từ gốc.
+    pub dirs: Vec<DirInfo>,
+    /// Mọi file, mới sửa trước.
+    pub files: Vec<FileInfo>,
+    pub skipped: Vec<String>,
+    pub unread: u32,
+    /// Vì sao danh sách này chưa đủ.
+    pub cut: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct TextFile {
+    pub text: String,
+    /// Đây chỉ là phần đầu của một file dài.
+    pub cut: bool,
+}
+
+/// Gói nghe đã tải về máy chưa, và nặng bao nhiêu byte.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct VoicePack {
+    pub ready: bool,
+    pub bytes: u64,
+    /// Đang tải hoặc tải dở, từ 0 tới 99.
+    pub part: Option<u8>,
+    /// Nghe được bằng máy chủ API: người dùng đã bật, và đã có khóa.
+    #[serde(default)]
+    pub far: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Pairing {
+    /// Địa chỉ máy chủ của người dùng. Trống là chưa đặt.
+    pub server: String,
+    pub on: bool,
+    pub devices: Vec<DeviceInfo>,
+    /// Byte chữ và byte ảnh đang cất trên máy chủ, và mức ảnh tối đa.
+    pub text: u64,
+    pub media: u64,
+    pub media_cap: u64,
+}
+
+/// Mã để máy khác quét hoặc dán vào.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct PairCode {
+    pub text: String,
+    pub svg: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Backup {
+    pub path: String,
+    pub at: Millis,
+    /// Bản tự cất ngay trước một lần lấy lại.
+    pub before_restore: bool,
+}
+
+/// Điều khiển cửa sổ đang gọi lệnh.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Win {
+    Minimize,
+    Maximize,
+    /// Cửa sổ chính thì xuống khay hệ thống nếu người dùng để vậy.
+    Close,
+    Drag,
+}
+
+/// Thư mục trên máy, để chọn làm Linked folder.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct DirInfo {
+    pub path: String,
+    pub name: String,
+    pub modified: Millis,
+    /// Có thư mục con không.
+    pub deep: bool,
+    /// Số thư mục con và số file nằm ngay trong đó.
+    pub dirs: u32,
+    pub files: u32,
+}
+
+/// Nơi bắt đầu tìm thư mục: các ổ đĩa, Desktop, Documents.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Root {
+    pub path: String,
+    pub name: String,
+    pub icon: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct DeviceInfo {
+    pub id: Id,
+    pub name: String,
+    /// `monitor`, `smartphone` hoặc `tablet`.
+    pub icon: String,
+    pub seen: Option<Millis>,
+    pub me: bool,
+}
+
+/// Tình trạng của AI trên máy này.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct AiState {
+    pub codex: AiLogin,
+    pub claude: AiLogin,
+    /// Với API: `Missing` là chưa có khóa, `Out` là máy chủ không nhận khóa đó.
+    #[serde(default)]
+    pub api: AiLogin,
+    #[serde(default)]
+    pub spent: Spent,
+}
+
+/// Cửa MCP của app, để hệ thống khác trên máy này gọi vào.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Door {
+    pub url: String,
+    /// Vì sao cửa chưa mở được, khi đáng ra phải mở.
+    pub trouble: Option<String>,
+}
+
+/// Cách ghi địa chỉ và mã của [`Door`] cho từng nơi nhận.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DoorFor {
+    /// Một lệnh dán vào cửa sổ dòng lệnh.
+    Claude,
+    /// Đoạn cấu hình của Codex.
+    Codex,
+    /// Đoạn JSON mà phần lớn app khác nhận.
+    Other,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AiLogin {
+    /// Chưa kiểm tra xong.
+    #[default]
+    Unknown,
+    /// Máy chưa cài công cụ.
+    Missing,
+    Out,
+    In,
+    /// Đang đăng nhập bằng API key, có thể mất tiền, nên app không dùng.
+    Paid,
+}
+
+/// Một lượt nói chuyện với Zét.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Turn {
+    /// `true` là người dùng nói.
+    pub mine: bool,
+    pub text: String,
+}
+
+/// Điều AI đề nghị. App chỉ làm khi người dùng bấm đồng ý, trừ phần `now`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Plan {
+    pub say: String,
+    pub actions: Vec<Action>,
+    /// Làm luôn rồi mới báo, kèm nút Hoàn tác. Chỉ có hình vẽ trên Board, vì nó không đụng tới thứ gì đang có.
+    pub now: Vec<Action>,
+    /// Công cụ của hệ thống ngoài mà Zét muốn dùng, cũng đợi đồng ý.
+    pub calls: Vec<LinkCall>,
+    /// Những việc được nhắc tới, để hiện thành thẻ.
+    pub tasks: Vec<Id>,
+}
+
+/// Lỗi nói được cho người dùng.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, thiserror::Error)]
+#[error("{0}")]
+pub struct Oops(pub String);
+
+impl From<Refused> for Oops {
+    fn from(r: Refused) -> Self {
+        Oops(r.to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settings_saved_before_edges_existed_still_read() {
+        let old = r#"{"widgets":[{"kind":"pomo","on":true,"bar":true,"desk":true,"at":[900,200],"options":{"ring":true,"top":true}}],"pins":{"n1":[40,60]}}"#;
+        let local: Local = serde_json::from_str(old).unwrap();
+        assert_eq!((local.widgets[0].at, local.widgets[0].edge), (Some((900, 200)), None));
+        assert_eq!(local.widgets[0].options.bell, Bell::Soft);
+        assert_eq!((local.pins.len(), local.edges.len(), local.sizes.len()), (1, 0, 0));
+    }
+
+    #[test]
+    fn a_tucked_widget_survives_a_restart() {
+        let mut local = Local::default();
+        local.widgets[2].edge = Some(Edge::Right);
+        local.edges.insert("n1".into(), Edge::Top);
+        local.sizes.insert("n1".into(), (320.0, 240.0));
+        let back: Local = serde_json::from_str(&serde_json::to_string(&local).unwrap()).unwrap();
+        assert_eq!(back, local);
+    }
+
+    #[test]
+    fn a_key_only_goes_to_a_safe_address() {
+        let at = |url: &str| origin(url);
+        assert_eq!(at(" HTTPS://OpenRouter.ai/api/v1 ").as_deref(), Some("https://openrouter.ai"));
+        assert_eq!(at("http://localhost:11434/v1").as_deref(), Some("http://localhost:11434"));
+        assert_eq!(at("http://[::1]:1234").as_deref(), Some("http://[::1]:1234"));
+        for bad in ["http://openrouter.ai/api/v1", "openrouter.ai", "https://", "https://openrouter.ai@evil.example/v1", "ftp://a.b", "http://localhost.evil.example"] {
+            assert_eq!(at(bad), None, "{bad}");
+        }
+        assert!(is_near("http://127.0.0.1:1234/v1") && !is_near("https://api.groq.com"));
+        assert!(!is_openrouter("https://openrouter.ai.evil.example/api/v1"));
+    }
+
+    #[test]
+    fn a_new_api_starts_free_and_a_saved_one_keeps_its_choice() {
+        let set = ApiSet::default();
+        assert_eq!((set.model.price, set.hears, set.name().as_str()), (Price::Free, false, "OpenRouter"));
+        let other = ApiSet::at("https://api.groq.com/openai/v1/chat/completions/");
+        assert_eq!((other.base.as_str(), other.model.id.as_str()), ("https://api.groq.com/openai/v1", ""));
+        let old: Local = serde_json::from_str(r#"{"ai":"claude"}"#).unwrap();
+        assert_eq!((old.ai, old.api, old.mcp, old.links.len()), (AiKind::Claude, ApiSet::default(), false, 0));
+        let mine = Local { ai: AiKind::Api, api: ApiSet { ear: AiModel::ears()[2].clone(), hears: true, ..set }, ..Local::default() };
+        let back: Local = serde_json::from_str(&serde_json::to_string(&mine).unwrap()).unwrap();
+        assert_eq!(back, mine);
+    }
+
+    fn zet(local: &Local) -> &Widget {
+        local.widgets.iter().find(|w| w.kind == WidgetKind::Zet).unwrap()
+    }
+
+    #[test]
+    fn zet_stays_off_the_desktop_until_the_user_wants_him() {
+        let local = Local::default();
+        assert!(!zet(&local).on && zet(&local).desk);
+        let on = |kind| local.widgets.iter().any(|w| w.kind == kind && w.on);
+        assert!(on(WidgetKind::Note) && on(WidgetKind::Today) && on(WidgetKind::Pomo) && on(WidgetKind::Habit));
+    }
+
+    #[test]
+    fn a_new_widget_waits_for_the_user_and_only_lives_on_the_desktop() {
+        let local = Local::default();
+        assert_eq!(local.widgets.len(), WidgetKind::ALL.len());
+        for w in local.widgets.iter().filter(|w| w.kind.group() != WidgetGroup::Main) {
+            // Hai thứ bật sẵn này không chiếm chỗ: chúng chỉ hiện khi bấm phím tắt, hoặc khi có việc đặt "Nhắc to".
+            let hidden = matches!(w.kind, WidgetKind::Quick | WidgetKind::Loud);
+            assert_eq!((w.on, w.bar, w.desk, w.kind.places()), (hidden, false, true, (false, true)), "{:?}", w.kind);
+        }
+    }
+
+    #[test]
+    fn every_widget_keeps_its_own_name() {
+        let names: std::collections::BTreeSet<_> = WidgetKind::ALL.iter().map(|k| k.as_str()).collect();
+        assert_eq!(names.len(), WidgetKind::ALL.len());
+        for kind in WidgetKind::ALL {
+            assert_eq!(WidgetKind::parse(kind.as_str()), Some(kind));
+            assert_eq!(serde_json::to_value(kind).unwrap(), kind.as_str());
+        }
+    }
+
+    #[test]
+    fn a_save_from_before_the_new_widgets_still_answers_for_them() {
+        let old: Local = serde_json::from_str(r#"{"version":1,"widgets":[]}"#).unwrap();
+        assert_eq!(old.widget(WidgetKind::Quick), Widget::new(WidgetKind::Quick));
+        assert!(old.shelf.is_empty() && old.widget(WidgetKind::Sound).options.hush);
+    }
+
+    #[test]
+    fn an_old_save_loses_zet_once_and_nothing_else() {
+        // App cũ lưu Zét đang bật và không có ô `version`.
+        let mut old = Local::default();
+        for w in &mut old.widgets {
+            *w = Widget { on: true, desk: true, at: Some((100, 900)), ..w.clone() };
+        }
+        old.widgets.iter_mut().for_each(|w| w.options.size = Size::Large);
+        let mut saved = serde_json::to_value(&old).unwrap();
+        saved.as_object_mut().unwrap().remove("version");
+
+        let new = serde_json::from_value::<Local>(saved).unwrap().upgraded();
+        assert_eq!((zet(&new).on, zet(&new).at, zet(&new).options.size), (false, None, Size::Large));
+        let others = |l: &Local| l.widgets.iter().filter(|w| w.kind != WidgetKind::Zet).cloned().collect::<Vec<_>>();
+        assert_eq!(others(&new), others(&old));
+
+        // Người dùng tự bật lại thì lần mở sau vẫn còn.
+        let mut mine = new;
+        mine.widgets.iter_mut().filter(|w| w.kind == WidgetKind::Zet).for_each(|w| w.on = true);
+        let again: Local = serde_json::from_value(serde_json::to_value(&mine).unwrap()).unwrap();
+        assert_eq!(again.upgraded(), mine);
+    }
+}

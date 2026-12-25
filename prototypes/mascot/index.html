@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE, throwaway. Question: can open-bot-avatar (MIT) carry a Duolingo-like mascot
+     inside the Today and priority matrix screens? No persistence, sample data only. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlitzBlitz bản phác</title>
+<meta name="claude:search" content="A clickable mock-up of a gamified to-do app in Vietnamese. Tick off today's tasks to earn XP, drag tasks around a priority and effort matrix, browse a skill board, and watch a yellow lightning-bolt mascot on a cloud jump, wave and doze in response. Bright cobalt and yellow, chunky rounded buttons, in the spirit of Duolingo and TickTick.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#14182b);--panel:light-dark(#fff,#1d2340);--ink:light-dark(#23284a,#f1f3ff);--soft:light-dark(#666c8f,#a7aed3);
+--line:light-dark(#e3e6f2,#333b62);--fill:light-dark(#f3f5fc,#252c4e);
+--sky:light-dark(#2f6bff,#1f47b8);--sky2:light-dark(#1f52d6,#17368f);--bolt:#ffd21f;--hand:#ffae00;
+--p3:light-dark(#f0412f,#ff6f5e);--p2:light-dark(#e98a00,#ffb03a);--p1:light-dark(#2f6bff,#7ba0ff);--p0:light-dark(#9399b5,#7d85ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4vw,40px)}h3{font-size:19px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.app{display:grid;grid-template-columns:184px minmax(0,1fr) 340px;min-height:100%}
+nav{padding:26px 14px;border-right:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+nav b{font:800 25px/1 "Baloo 2",Nunito,sans-serif;color:light-dark(#2f6bff,#ffd21f);padding:0 12px 16px}
+nav button{min-height:48px;padding:0 12px;border-radius:14px;text-align:left;border:2px solid transparent;font-weight:800;display:flex;gap:10px;align-items:center}
+nav button[aria-current]{background:light-dark(#e6eeff,#283566);border-color:light-dark(#a9c3ff,#4967c4);color:light-dark(#1f52d6,#b9ccff)}
+nav svg{width:22px;height:22px;flex:none}
+main{padding:26px clamp(16px,3vw,36px) 40px}
+header{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:end;margin-bottom:18px}
+header p{margin:0;color:var(--soft)}
+/* chunky controls */
+.big{min-height:48px;padding:0 20px;border-radius:15px;background:var(--sky);color:#fff;font-weight:800;border-bottom:4px solid var(--sky2);transition:transform .06s}
+.big:active{transform:translateY(3px);border-bottom-width:1px;margin-bottom:3px}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin-bottom:18px}
+input,select{min-height:48px;border:2px solid var(--line);border-radius:15px;background:var(--fill);padding:0 12px;font-size:16px}
+/* tasks */
+ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:6px;padding:7px 14px 7px 7px;border:2px solid var(--line);border-bottom-width:4px;border-radius:18px;background:var(--panel);transition:opacity .2s}
+.task small{display:block;color:var(--soft);font-size:13.5px}
+.task.done{opacity:.58}.task.done span{text-decoration:line-through}
+.tick{width:44px;height:44px;display:grid;place-items:center}
+.tick i{width:28px;height:28px;border-radius:9px;border:3px solid var(--c);display:grid;place-items:center;transition:transform .25s cubic-bezier(.3,2.2,.5,1)}
+.tick:hover i{transform:scale(1.14)}.tick svg{width:18px;opacity:0;stroke:#fff}
+.done .tick i{background:var(--c)}.done .tick svg{opacity:1}
+.xp{display:flex;gap:4px;align-items:center;font:800 17px/1 "Baloo 2",Nunito,sans-serif}
+.xp svg{width:14px;fill:light-dark(#f0a800,#ffd21f)}
+.p3{--c:var(--p3)}.p2{--c:var(--p2)}.p1{--c:var(--p1)}.p0{--c:var(--p0)}
+/* matrix */
+.scroll{overflow-x:auto;padding-bottom:6px}
+.mx{display:grid;grid-template-columns:74px repeat(5,minmax(96px,1fr));gap:6px;min-width:590px}
+.mx>b{font-size:14px;align-self:center;color:var(--c,var(--ink))}.mx>.ax{text-align:center;font:800 16px/1.2 "Baloo 2",Nunito,sans-serif}.ax small{display:block;font:700 13px/1.2 Nunito,sans-serif;color:var(--soft)}
+.cell{min-height:98px;border-radius:14px;padding:5px;background:var(--fill);display:grid;gap:5px;align-content:start;outline:3px solid transparent;transition:outline-color .12s}
+.cell.now{background:light-dark(#ffe9e5,#4a2a3a)}.cell.plan{background:light-dark(#fff3cf,#473c2b)}
+.cell.over{outline-color:var(--sky)}
+.card{width:100%;text-align:left;font-size:13.5px;line-height:1.25;padding:8px;border-radius:11px;background:var(--panel);border:2px solid var(--c);border-bottom-width:4px;touch-action:none;cursor:grab;overflow-wrap:break-word}
+.card.drag{position:relative;z-index:9;pointer-events:none;cursor:grabbing;box-shadow:0 10px 24px #0004}
+.card.done{opacity:.5;text-decoration:line-through}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;color:var(--soft);font-size:14.5px}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:5px;margin-right:7px;vertical-align:-2px;background:var(--k)}
+/* skills */
+.col .task{grid-template-columns:40px minmax(0,1fr);gap:0 6px;padding:8px 10px 8px 6px;align-items:start}.col .tick{width:40px;height:34px}.col .xp{grid-column:2;margin-top:4px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(200px,1fr));gap:14px;min-width:640px}
+.col{background:var(--fill);border-radius:20px;padding:14px}
+.col header{margin:0 0 12px;display:block}.col .row{display:flex;justify-content:space-between;align-items:baseline}
+.bar{height:15px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--bolt);transition:width .6s cubic-bezier(.3,1.5,.5,1);box-shadow:inset 0 4px 0 #fff6}
+/* stage */
+aside{background:var(--sky);color:#fff;padding:20px 22px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.stat{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.stat .num{font-size:24px}.stat span{display:flex;gap:7px;align-items:center}
+aside .bar{background:var(--sky2);margin:0}
+.scene{position:relative;height:330px;margin:0 -22px}
+.scene>svg{position:absolute;left:50%;bottom:0;width:330px;translate:-50% 0}
+.pet{position:absolute;left:50%;bottom:38px;width:200px;height:200px;margin-left:-100px;border-radius:40px}
+.pet .jump,.pet .body{position:absolute;inset:0}
+.pet .hand{position:absolute;left:50%;top:50%;width:17%;height:17%;margin:-8.5%;border-radius:50% 50% 48% 48%;background:var(--hand);box-shadow:inset 0 -.25em 0 #e08e00;z-index:2;opacity:0;transition:opacity .3s}
+.pet.on .hand{opacity:1}
+.pet .shade{position:absolute;left:22%;right:22%;bottom:-1%;height:9%;border-radius:50%;background:#1b3f9e33}
+.say{position:absolute;top:0;left:22px;right:22px;margin:auto;width:fit-content;max-width:calc(100% - 44px);background:#fff;color:#23284a;border-radius:17px;padding:9px 15px;font-weight:800;text-align:center;z-index:3}
+.say::after{content:"";position:absolute;left:50%;bottom:-8px;width:18px;height:18px;background:#fff;rotate:45deg;margin-left:-9px;border-radius:4px}
+aside h2{font-size:17px;margin:12px 0 8px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:800 20px/1 "Baloo 2",Nunito,sans-serif}summary::after{content:"";width:9px;height:9px;border:solid #fff;border-width:0 3px 3px 0;rotate:45deg;margin:-4px 0 0 10px}details[open] summary::after{rotate:225deg;margin-top:5px}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips button,.seg button{min-height:44px;border-radius:13px;background:var(--sky2);color:#fff;font-size:14.5px;font-weight:800;padding:4px 6px;line-height:1.15;border-bottom:3px solid #0003}
+.chips button:active{transform:translateY(2px)}
+.seg button[aria-pressed=true]{background:var(--bolt);color:#23284a}
+aside :focus-visible{outline-color:#fff}
+aside footer{font-size:13.5px;font-weight:600;margin-top:auto}aside a{color:#fff}
+.spark{position:absolute;width:15px;height:21px;fill:var(--bolt);pointer-events:none;z-index:4}
+/* level up */
+dialog{border:0;padding:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bolt);color:#23284a;text-align:center;overflow:hidden}
+dialog[open]{display:grid;place-items:center}
+dialog .in{display:grid;gap:14px;justify-items:center;padding:20px}
+dialog .pet{position:relative;left:auto;bottom:auto;margin:60px 0 12px;width:min(290px,64vw);height:min(290px,64vw);--hand:#fff}
+dialog .pet .hand{box-shadow:inset 0 -.3em 0 #c9d6ff}dialog .shade{background:#c98f0066}dialog .spark{fill:#fff}
+dialog h2{font-size:clamp(40px,8vw,60px)}dialog p{margin:0;font-size:18px}
+@media(max-width:1080px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto}
+aside{order:-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 22px;padding:16px}
+.scene{grid-row:1/span 5;height:330px;margin:0}
+nav{position:sticky;bottom:0;z-index:5;flex-direction:row;background:var(--panel);border:0;border-top:2px solid var(--line);padding:8px 12px}
+nav b{display:none}nav button{flex:1;justify-content:center;padding:0 6px}}
+@media(max-width:600px){
+aside{grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 16px 6px}aside:has(details:not([open])){position:sticky;top:0;z-index:4}aside footer{display:none}details[open]~footer{display:block}
+.scene{grid-row:auto;height:196px}.scene>svg{width:210px}aside .pet{width:122px;height:122px;margin-left:-61px;bottom:22px}
+.chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+form{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto}form input{grid-column:1/-1}main{padding-top:20px}nav button{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav aria-label="Màn hình"><b>BlitzBlitz</b>
+<button data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="m8 12 3 3 5-6"/></svg>Hôm nay</button>
+<button data-v="matrix"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="2" width="9" height="9" rx="3"/><rect x="13" y="2" width="9" height="9" rx="3" opacity=".55"/><rect x="2" y="13" width="9" height="9" rx="3" opacity=".55"/><rect x="13" y="13" width="9" height="9" rx="3" opacity=".3"/></svg>Ma trận</button>
+<button data-v="skills"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="3" width="6" height="18" rx="2.5"/><rect x="9.5" y="3" width="6" height="11" rx="2.5" opacity=".6"/><rect x="17" y="3" width="5" height="15" rx="2.5" opacity=".35"/></svg>Skill</button></nav>
+<main id="main"></main>
+<aside aria-label="Zét và tiến độ">
+<div class="stat"><span class="num" id="lv"></span><span id="st"></span></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="scene" id="scene"><p class="say" id="say" role="status">Chào! Hôm nay làm gì trước?</p>
+<svg viewBox="0 0 330 100" aria-hidden="true"><path d="M20 100C4 70 38 48 64 58 78 30 122 26 142 44 166 22 214 26 226 50 256 36 298 48 296 74 318 76 324 92 318 100Z" fill="#fff"/><path d="M20 100C14 88 18 78 26 70 40 92 92 90 112 82 140 98 196 96 216 82 244 96 286 92 296 74 318 76 324 92 318 100Z" fill="#d5e2ff"/></svg>
+<button class="pet" id="pet" aria-label="Chạm vào Zét"></button></div>
+<details id="lab" open><summary>Thử nhân vật</summary>
+<h2>Phản ứng</h2>
+<div class="chips" id="chips"></div>
+<h2>Tiến hóa theo level</h2>
+<div class="seg" id="forms"></div>
+<h2>Chất liệu</h2>
+<div class="seg" id="mats"></div></details>
+<footer>Dữ liệu mẫu. Nhân vật chạy bằng <a href="https://github.com/DominikScholz/open-bot-avatar">open-bot-avatar</a> (MIT).</footer>
+</aside>
+</div>
+<dialog id="up" aria-labelledby="upt"><div class="in"><div class="pet" id="pet2"></div><h2 id="upt"></h2><p id="upp"></p><button class="big" id="ok">Tuyệt, làm tiếp</button></div></dialog>
+
+<script type="module">
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const BOLT='<svg viewBox="0 0 16 22" aria-hidden="true"><path d="M9 0 1 13h5l-1 9 10-14H9.500z"/></svg>';
+const PR=['None','Low','Medium','High'],EF={10:'15 phút',20:'30 phút',30:'1 tiếng',40:'nửa ngày',50:'cả ngày'};
+let S={lv:7,xp:385,streak:4,bonus:0,form:1,mat:'flat',n:20,
+ sk:{Rust:{lv:3,xp:55},'Thể lực':{lv:5,xp:20},'Viết':{lv:2,xp:70}},
+ t:[{id:1,s:'Nộp báo cáo tuần',p:3,e:30,w:'10:00'},{id:2,s:'Gọi ngân hàng đổi thẻ',p:3,e:10,w:'11:30'},
+ {id:3,s:'Đọc chương ownership',p:2,e:30,w:'20:00',k:'Rust'},{id:4,s:'Chạy bộ 2 km',p:2,e:20,w:'18:00, lặp lại',k:'Thể lực'},
+ {id:5,s:'Đọc sách 10 trang',p:1,e:10,w:'22:00, lặp lại'},{id:6,s:'Dọn ảnh trong điện thoại',p:0,e:50,w:'Lúc nào cũng được'},
+ {id:7,s:'Làm 5 bài Rustlings',p:2,e:20,k:'Rust'},{id:8,s:'Viết CLI đếm từ',p:1,e:40,k:'Rust'},{id:9,s:'Hít đất 3 hiệp',p:1,e:10,k:'Thể lực'},
+ {id:10,s:'Viết 200 chữ nhật ký',p:1,e:10,k:'Viết'},{id:11,s:'Sửa bài blog cũ',p:0,e:30,k:'Viết'}]};
+const need=l=>100+50*l;
+
+/* ---------- mascot: shapes ---------- */
+// Rounded polygon, clockwise, so the three forms stay one family.
+const poly=(pts,r)=>{const n=pts.length;let d='';pts.forEach((p,i)=>{const a=pts[(i+n-1)%n],b=pts[(i+1)%n],q=(o)=>{const l=Math.hypot(o[0]-p[0],o[1]-p[1]),k=Math.min(r,l*.46)/l;return[(p[0]+(o[0]-p[0])*k).toFixed(1),(p[1]+(o[1]-p[1])*k).toFixed(1)]};const s=q(a),e=q(b);d+=`${i?'L':'M'}${s[0]} ${s[1]}Q${p[0]} ${p[1]} ${e[0]} ${e[1]}`});return d+'Z'};
+const def=(id,name,path,eyes)=>({version:1,id,name,body:{path},eyes});
+const FORMS=[
+ ['Mầm sét',def('zet-spark','Zét',poly([[35,22],[69,22],[65,40],[86,43],[54,87],[41,86],[45,71],[15,67]],15),{x:51,y:51,spacing:17,scale:1.2})],
+ ['Tia sét',def('zet-bolt','Zét',poly([[34,8],[74,8],[65,33],[89,36],[50,91],[37,90],[45,66],[12,62]],12),{x:51,y:46,spacing:17,scale:1.15})],
+ ['Bão',def('zet-storm','Zét',poly([[33,20],[48,8],[57,20],[74,9],[66,35],[88,38],[51,91],[39,90],[46,67],[13,63]],10)+poly([[12,18],[25,18],[22,29],[31,30],[14,49],[16,37],[7,36]],4)+poly([[79,58],[91,58],[88,68],[93,70],[77,88],[79,76],[71,74]],4),{x:52,y:47,spacing:17,scale:1.15})]];
+
+/* ---------- mascot: how it moves ---------- */
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=u=>(u=cl(u),u*u*(3-2*u)),T=Math.PI*2;
+// Crouch, leap with a spin, land and ring like jelly. Heights are in body units (100 = its size).
+const leap=(a,c,{wind=.15,air=.62,h=20,turns=1})=>{const o={jy:0};
+ if(a<wind){const k=sm(a/wind);o.sy=1-.24*k;o.sx=1+.17*k}
+ else if(a<wind+air){const p=(a-wind)/air,v=Math.abs(1-2*p);o.jy=-h*4*p*(1-p);o.sy=1+.13*v;o.sx=1-.09*v;o.yaw=c.base.yaw+T*turns*sm(p)}
+ else{const q=a-wind-air,r=Math.exp(-5.5*q)*Math.cos(19*q);o.sy=1-.23*r;o.sx=1+.17*r}
+ return o};
+const HAPPY={arc:1,slit:0};
+// Each move returns a pose; jy = jump, L and R = hands, both measured from the body's middle.
+const MOVES={
+ idle:(a,c)=>({L:[-41,13+2*c.wave(3.4)],R:[41,9+2*c.wave(3.4,1)]}),
+ cheer:(a,c)=>{const up=a>.12&&a<1.25;return{...leap(a,c,{}),eyes:HAPPY,L:up?[-37,-38]:[-41,12],R:up?[39,-40]:[41,10]}},
+ level:(a,c)=>{if(a<.6){const k=sm(a/.6);return{sy:1-.25*k,sx:1+.17*k,roll:Math.sin(a*70)*3*k,squintL:.7*k,squintR:.7*k,L:[-34,24],R:[34,24]}}
+  const b=a-.6;if(b<1.5)return{...leap(b,c,{wind:.01,air:.95,h:32,turns:2}),eyes:HAPPY,ribbons:cl(b/.15)*cl((1.5-b)/.4),cage:1,sweep:b*11,L:[-42,-40],R:[43,-42]};
+  const p=(b*1.25)%1,g=4*p*(1-p),l=cl(1-Math.min(p,1-p)/.14);return{eyes:HAPPY,jy:-9*g,sy:1-.1*l+.04*g,sx:1+.08*l,roll:5*c.wave(1.6),L:[-41,-30-8*g],R:[42,-30-8*g]}},
+ streak:(a,c)=>{const w=a>.5&&a<1.15?sm((a-.5)/.12)*sm((1.15-a)/.12):0;return{roll:-7+1.5*c.wave(1.8),pitch:c.base.pitch-.16,sy:1.05+.012*c.wave(1.6),sx:.98,squintR:w,gazeX:.3,L:[-33,17],R:a<1.7?[40,-22-3*c.wave(.5)]:[33,17]}},
+ late:(a,c)=>{const p=(a*.95)%1,h=p<.4?p/.4:0;return{roll:9+2*c.wave(1.3),gazeX:-.8,gazeY:.2,jy:-7*4*h*(1-h),L:[-46+4*c.wave(.55),-20+6*c.wave(.55,1.5)],R:[39,16]}},
+ sleep:(a,c)=>({eyes:{arc:0,slit:1},roll:9*sm(a/.8)+1.5*c.wave(5),sy:.95+.045*c.wave(3.6),sx:1.03-.025*c.wave(3.6),gazeY:.6,L:[-33,29],R:[35,27+2*c.wave(3.6)]}),
+ focus:(a,c)=>{const b=c.wave(.62);return{roll:3+b,sy:.985-.012*b,sx:1.01,squintL:.34,squintR:.34,gazeX:-.4+.5*Math.sign(c.wave(2.1)),gazeY:.55,L:[-26,26+5*b],R:[26,26-5*b]}},
+ poke:(a,c)=>{const r=Math.exp(-3.8*a)*Math.sin(24*a);return{sx:1+.24*r,sy:1-.24*r,roll:9*r,squintL:cl(.9-a),squintR:cl(.9-a),L:[-44,-6],R:[44,-6]}}};
+const HOLD={cheer:1700,level:7000,streak:3200,late:4200,sleep:6500,focus:6000,poke:1100};
+const SAY={cheer:['Xong một việc!','Gọn gàng!','Đỉnh đó!'],level:['Lên level!'],streak:['Streak vẫn cháy!'],late:['Việc này còn chờ. Làm luôn nhé?'],sleep:['Zzz… gọi mình khi cần'],focus:['Đang tập trung…'],poke:['Nhột!','Ê ê!'],idle:['Việc tiếp theo là gì?']};
+
+let lib;const FIN={flat:'flat'};
+// Mounts one Zét. The engine draws body and eyes; this loop adds the jump, shadow and springy hands.
+function makePet(el){
+ el.innerHTML='<span class="shade"></span><span class="jump"><span class="body"></span></span><span class="hand"></span><span class="hand"></span>';
+ const [shade,jump]=el.children,[L,R]=el.querySelectorAll('.hand'),h=[{x:-41,y:13,u:0,v:0},{x:41,y:9,u:0,v:0}];
+ let cur='idle',k=0,now={},jy=0,last=0,timer;
+ const st=m=>({id:`${m}-${k}`,pose:c=>{const a=c.reducedMotion?9:c.stateAge??0,o=MOVES[m](a,c);if(c.reducedMotion){o.jy=0;o.sy=o.sx=1;o.roll=0;o.ribbons=0}if(m===cur)now=o;const{jy:_,L:_l,R:_r,...p}=o;return{...c.rest(),...p}}});
+ const av=lib.mountAvatar(el.querySelector('.body'),{definition:FORMS[S.form][1],color:el.id==='pet2'?'#2f6bff':'#ffd21f',eyeColor:el.id==='pet2'?'#ffffff':'#23284a',depth:6,followPointer:true,label:'Zét',state:st('idle'),material:FIN[S.mat]});
+ el.classList.add('on');
+ const loop=t=>{const dt=Math.min(.033,(t-last)/1000||.016);last=t;
+  if(el.offsetWidth){const px=el.offsetWidth/100;jy+=((now.jy||0)-jy)*Math.min(1,dt*40);
+   jump.style.transform=`translateY(${jy*px}px)`;shade.style.transform=`scale(${1+jy/70})`;
+   [now.L||[-41,13],now.R||[41,9]].forEach((g,i)=>{const s=h[i];s.u+=((g[0]-s.x)*210-s.u*15)*dt;s.v+=((g[1]+jy*.9-s.y)*210-s.v*15)*dt;s.x+=s.u*dt;s.y+=s.v*dt;
+    [L,R][i].style.transform=`translate(${s.x*px}px,${s.y*px}px) rotate(${s.u*.12}deg)`})}
+  requestAnimationFrame(loop)};requestAnimationFrame(loop);
+ return{do(m){clearTimeout(timer);cur=m;k++;av.update({state:st(m)});if(HOLD[m]&&!(m==='level'&&el.id==='pet2'))timer=setTimeout(()=>{this.do('idle');if(el.id==='pet')say('idle')},HOLD[m])},look(o){av.update(o)}}}
+let pet,pet2;
+const say=(m,t)=>{const a=SAY[m];$('say').textContent=t||a[Math.random()*a.length|0]};
+const react=(m,t)=>{pet?.do(m);say(m,t);if(m==='cheer'||m==='level')sparks($('pet'),m==='level'?22:12)};
+function sparks(el,n){if(matchMedia('(prefers-reduced-motion:reduce)').matches||!el.animate)return;
+ for(let i=0;i<n;i++){const e=document.createElement('span');e.className='spark';e.innerHTML=BOLT;e.style.left=e.style.top='46%';el.append(e);
+  const a=T*i/n+Math.random()*.5,d=el.offsetWidth*(.55+Math.random()*.4),x=Math.cos(a)*d,y=Math.sin(a)*d*.8;
+  e.animate([{transform:'translate(0,0) scale(.2)',opacity:1},{transform:`translate(${x}px,${y-20}px) scale(1.1) rotate(${a*50}deg)`,opacity:1,offset:.55},{transform:`translate(${x*1.1}px,${y+45}px) scale(.5) rotate(${a*90}deg)`,opacity:0}],{duration:900+Math.random()*400,delay:260,easing:'cubic-bezier(.15,.8,.4,1)',fill:'backwards'}).onfinish=()=>e.remove()}}
+
+/* ---------- app ---------- */
+let view='today';
+const xp=e=>`<span class="xp">${BOLT}${e}</span>`;
+const row=(t,k)=>`<li class="task p${t.p}${t.done?' done':''}"><button class="tick" id="t${t.id}" data-t="${t.id}" aria-pressed="${!!t.done}" aria-label="Xong: ${esc(t.s)}"><i><svg viewBox="0 0 18 18" fill="none" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9.500 4 4 8-9"/></svg></i></button><div><span>${esc(t.s)}</span><small>${[t.w,k!==1&&t.k,PR[t.p]!=='None'&&PR[t.p]].filter(Boolean).map(esc).join(' · ')}</small></div>${xp(t.e)}</li>`;
+const V={
+today(){const a=S.t.filter(t=>t.w).sort((x,y)=>!!x.done-!!y.done||y.p-x.p||x.e-y.e),l=a.filter(t=>!t.done).length;
+ return`<header><h1>Hôm nay</h1><p>${l?`Còn ${l} việc, xếp theo priority`:'Xong hết rồi. Nghỉ thôi!'}</p></header>
+ <form id="add"><input id="ns" placeholder="Thêm việc cho hôm nay" aria-label="Tên việc" maxlength="80" autocomplete="off"><select id="np" aria-label="Priority">${PR.map((p,i)=>`<option value="${i}"${i===2?' selected':''}>${p}</option>`).reverse().join('')}</select><select id="ne" aria-label="Effort">${Object.keys(EF).map(e=>`<option value="${e}">${e} XP, ${EF[e]}</option>`).join('')}</select><button class="big">Thêm</button></form>
+ <ul>${a.map(t=>row(t)).join('')}</ul>`},
+matrix(){return`<header><h1>Ma trận</h1><p>Kéo thẻ sang ô khác để đổi priority hoặc XP</p></header><div class="scroll"><div class="mx"><b>Effort</b>${Object.keys(EF).map(e=>`<div class="ax">${e} XP<small>${EF[e]}</small></div>`).join('')}${[3,2,1,0].map(p=>`<b class="p${p}">${PR[p]}</b>`+Object.keys(EF).map(e=>`<div class="cell ${p>1?e<30?'now':'plan':''}" data-p="${p}" data-e="${e}">${S.t.filter(t=>t.p===p&&t.e===+e).map(t=>`<button class="card p${p}${t.done?' done':''}" id="c${t.id}" data-c="${t.id}">${esc(t.s)}</button>`).join('')}</div>`).join('')).join('')}</div></div>
+ <p class="key"><span style="--k:light-dark(#ffb9ae,#a8485a)">Làm ngay</span><span style="--k:light-dark(#ffdc7a,#8f7437)">Lên lịch, chia nhỏ</span><span style="--k:var(--line)">Lúc rảnh, hoặc bỏ</span></p>`},
+skills(){return`<header><h1>Skill</h1><p>Mỗi cột một skill, mỗi thẻ một mini task</p></header><div class="scroll"><div class="cols">${Object.entries(S.sk).map(([k,s])=>`<section class="col"><header><div class="row"><h3>${esc(k)}</h3><span class="num">Lv ${s.lv}</span></div><div class="bar"><i style="width:${s.xp}%"></i></div></header><ul>${S.t.filter(t=>t.k===k).sort((a,b)=>!!a.done-!!b.done||b.p-a.p).map(t=>row(t,1)).join('')}</ul></section>`).join('')}</div></div>`}};
+function side(){$('lv').textContent=`Level ${S.lv}`;$('st').textContent=`${S.xp}/${need(S.lv)} XP · streak ${S.streak} ngày`;$('bar').style.width=S.xp/need(S.lv)*100+'%';
+ $('forms').innerHTML=FORMS.map((f,i)=>`<button id="f${i}" data-f="${i}" aria-pressed="${S.form===i}">${f[0]}</button>`).join('');
+ $('mats').innerHTML=[['flat','Phẳng'],['fluffy','Lông'],['glass','Kính']].map(m=>`<button id="m${m[0]}" data-m="${m[0]}" aria-pressed="${S.mat===m[0]}">${m[1]}</button>`).join('')}
+function draw(){const f=document.activeElement?.id;$('main').innerHTML=V[view]();document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===view));side();if(f)$(f)?.focus({preventScroll:true})}
+function toggle(id){const t=S.t.find(x=>x.id===id),k=t.k&&S.sk[t.k];t.done=!t.done;
+ if(t.done){let b=0;if(!S.bonus){S.streak++;S.bonus=t.id;b=Math.min(10,S.streak)}t.got=t.e+b;S.xp+=t.got;if(k){k.xp+=t.e;while(k.xp>=100){k.xp-=100;k.lv++}}
+  let up=0;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;up=1}draw();if(navigator.userActivation?.isActive)navigator.vibrate?.(15);
+  react('cheer',b?`+${t.e} XP, thêm +${b} nhờ streak ${S.streak} ngày!`:`+${t.e} XP. ${SAY.cheer[Math.random()*3|0]}`);if(up)setTimeout(levelUp,1000)}
+ else{S.xp-=t.got;if(S.bonus===t.id){S.bonus=0;S.streak--}while(S.xp<0){S.lv--;S.xp+=need(S.lv)}if(k){k.xp-=t.e;while(k.xp<0){k.xp+=100;k.lv--}}draw();say('idle','Đã hoàn tác.')}}
+function levelUp(){$('upt').textContent=`Level ${S.lv}!`;$('upp').textContent=`Còn ${need(S.lv)-S.xp} XP nữa là tới level ${S.lv+1}.`;$('up').showModal();if(lib){pet2??=makePet($('pet2'));pet2.look({definition:FORMS[S.form][1],material:FIN[S.mat]});pet2.do('level');setTimeout(()=>sparks($('pet2'),26),600)}}
+$('chips').innerHTML=[['cheer','Xong task'],['level','Lên level'],['streak','Giữ streak'],['late','Việc trễ hạn'],['focus','Tập trung'],['sleep','Ngủ gật']].map(c=>`<button data-r="${c[0]}">${c[1]}</button>`).join('');
+$('ok').onclick=()=>$('up').close();$('up').onclose=()=>react('streak','Level mới, tiếp nào!');$('pet').onclick=()=>react('poke');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v){view=d.v;history.replaceState(null,'','#'+view);draw()}else if(d.t)toggle(+d.t);else if(d.r)d.r==='level'?levelUp():react(d.r);
+ else if(d.f){S.form=+d.f;pet?.look({definition:FORMS[S.form][1]});side();$('f'+d.f).focus();react('cheer',`Mình là ${FORMS[S.form][0]}!`)}
+ else if(d.m){S.mat=d.m;side();$('m'+d.m).focus();finish()}});
+async function finish(){const m=S.mat;if(m!=='flat'&&!FIN[m])try{FIN[m]=(await import(`${CDN}materials/${m}.js`))[m]}catch{say('idle','Không tải được chất liệu này.');return}if(S.mat===m)pet?.look({material:FIN[m]})}
+document.addEventListener('submit',e=>{if(e.target.id!=='add')return;e.preventDefault();const s=$('ns').value.trim();if(!s){$('ns').focus();return}S.t.push({id:++S.n,s,p:+$('np').value,e:+$('ne').value,w:'Hôm nay'});draw();$('ns').focus();say('idle','Đã thêm. Bắt đầu luôn không?')});
+// Matrix: drag with mouse or finger, or arrow keys on a focused card.
+const move=(id,p,e)=>{const t=S.t.find(x=>x.id===id);if(t.done||(t.p===p&&t.e===e))return draw();t.p=p;t.e=e;draw();$('c'+id)?.focus();say('idle',`${PR[p]}, ${e} XP. Ghi nhận!`)};
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(!c||c.classList.contains('done'))return;e.preventDefault();c.focus();const x=e.clientX,y=e.clientY;let over;c.classList.add('drag');
+ const mv=v=>{c.style.transform=`translate(${v.clientX-x}px,${v.clientY-y}px) rotate(${cl((v.clientX-x)/30,-5,5)}deg)`;const o=document.elementFromPoint(v.clientX,v.clientY)?.closest('.cell');if(o!==over){over?.classList.remove('over');o?.classList.add('over');over=o}};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);over?move(+c.dataset.c,+over.dataset.p,+over.dataset.e):draw()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+document.addEventListener('keydown',e=>{const c=e.target.closest?.('.card'),g={ArrowUp:[1,0],ArrowDown:[-1,0],ArrowLeft:[0,-10],ArrowRight:[0,10]}[e.key];if(!c||!g)return;e.preventDefault();const t=S.t.find(x=>x.id===+c.dataset.c);move(t.id,cl(t.p+g[0],0,3),cl(t.e+g[1],10,50))});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(V[v]){view=v;draw()}});
+
+const CDN='https://cdn.jsdelivr.net/npm/open-bot-avatar@0.5.2/dist/dom/';
+if(innerWidth<=600)$('lab').open=false;
+async function start(d){if(d?.t)S=d;const v=location.hash.slice(1);if(V[v])view=v;draw();
+ try{lib=await import(CDN+'index.js');pet=makePet($('pet'));if(S.mat!=='flat')finish()}catch(e){console.error(e);say('idle','Không tải được nhân vật. Kiểm tra mạng nhé.')}}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+</script>
+</body>
+</html>

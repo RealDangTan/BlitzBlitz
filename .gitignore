@@ -1,0 +1,14 @@
+target/
+/dist/
+/.tools/
+node_modules/
+ui/dist*/
+.wrangler/
+.dev.vars*
+.env*
+*.log
+*.keystore
+*.jks
+keystore.properties
+local.properties
+jniLibs/

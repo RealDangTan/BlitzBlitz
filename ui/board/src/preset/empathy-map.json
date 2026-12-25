@@ -1,0 +1,155 @@
+{
+  "name": "Empathy map",
+  "hint": "Họ nói, nghĩ, làm, cảm thấy gì",
+  "group": "user",
+  "also": "bản đồ đồng cảm thấu cảm says thinks does feels",
+  "guide": "Làm ngay sau buổi phỏng vấn, khi còn nhớ rõ. Mỗi ghi chú một ý, ưu tiên lời họ nói nguyên văn. Ô Họ nghĩ và Họ cảm thấy khác với ô Họ nói ở đâu thì chỗ đó đáng đào tiếp.",
+  "body": [
+    {
+      "is": "row",
+      "gap": 20,
+      "of": [
+        { "is": "box", "text": "Minh Anh, dân văn phòng bận rộn", "hue": "yellow", "w": 330 },
+        { "is": "box", "text": "Lúc 10 giờ 30, đang chọn cơm trưa", "w": 330 },
+        { "is": "box", "text": "Muốn: quyết nhanh mà vẫn ăn ngon", "w": 330 }
+      ]
+    },
+    {
+      "is": "grid",
+      "cols": 2,
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Họ nói",
+          "hue": "sky",
+          "ask": "Lời họ nói ra, chép nguyên văn",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "sky",
+              "cols": 2,
+              "w": 240,
+              "of": [
+                "“Hôm nay ăn gì đây mọi người?”",
+                "“Thôi gọi lại quán hôm qua cho nhanh.”",
+                "“Cơm này 55 nghìn mà có hai miếng thịt.”",
+                "“Ai đặt chung không, đỡ tiền ship?”"
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Họ nghĩ",
+          "hue": "grape",
+          "ask": "Điều họ nghĩ nhưng ít khi nói",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "grape",
+              "cols": 2,
+              "w": 240,
+              "of": [
+                "Chắc lại nhiều dầu như lần trước",
+                "Mình ăn ngoài nhiều quá rồi",
+                "Đánh giá năm sao này có thật không?",
+                "Đặt trễ là 12 giờ rưỡi mới có cơm"
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Họ làm",
+          "hue": "mint",
+          "ask": "Hành động nhìn thấy được",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "mint",
+              "cols": 2,
+              "w": 240,
+              "of": [
+                "Lướt app mười phút, mở ba quán rồi thoát",
+                "Hỏi nhóm chat, đợi mọi người chốt",
+                "Xem ảnh khách chụp trước, giá sau",
+                "Gọi shipper hai lần khi trễ"
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Họ cảm thấy",
+          "hue": "pink",
+          "ask": "Cảm xúc, và điều gì gây ra nó",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "pink",
+              "cols": 2,
+              "w": 240,
+              "of": ["Mệt vì phải chọn", "Sốt ruột khi gần 12 giờ", "Có lỗi vì lại ăn đồ dầu mỡ", "Vui khi món đúng như ảnh"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Nỗi đau",
+          "hue": "coral",
+          "ask": "Trở ngại, nỗi lo, rủi ro họ thấy",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "coral",
+              "cols": 3,
+              "w": 155,
+              "of": ["Mất giờ nghỉ trưa để đợi cơm", "Không biết bếp có sạch không", "Ngán vì món lặp lại"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Mong muốn",
+          "hue": "yellow",
+          "ask": "Thế nào là một kết quả tốt với họ?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "yellow",
+              "cols": 3,
+              "w": 155,
+              "of": ["Cơm tới đúng 11 giờ 45", "Biết ai nấu, nấu thế nào", "Mỗi ngày một món mới"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "frame",
+      "text": "Rút ra",
+      "hue": "sky",
+      "ask": "Ba điều quan trọng nhất vừa hiểu ra",
+      "of": [
+        {
+          "is": "notes",
+          "hue": "sky",
+          "cols": 3,
+          "w": 340,
+          "of": [
+            "Họ không thiếu lựa chọn, họ thừa. Ít món hơn lại dễ chọn hơn.",
+            "Giờ giao quan trọng hơn giá: trễ một lần là đổi app.",
+            "Câu hỏi còn mở: đặt sẵn cho cả tuần thì họ có thấy bị ràng buộc không?"
+          ]
+        }
+      ]
+    }
+  ]
+}

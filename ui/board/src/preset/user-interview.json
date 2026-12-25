@@ -1,0 +1,151 @@
+{
+  "name": "Phỏng vấn người dùng",
+  "hint": "Câu hỏi, ghi chép, gom thành nhóm",
+  "group": "user",
+  "also": "user interview research affinity diagram gom nhóm nghiên cứu",
+  "guide": "Đi từ trái sang phải: chuẩn bị, hỏi, ghi mỗi người một hàng, rồi kéo các ghi chú giống nhau vào cùng một nhóm. Hỏi về lần gần nhất họ đã làm, đừng hỏi họ có thích không.",
+  "body": [
+    {
+      "is": "row",
+      "gap": 24,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Chuẩn bị",
+          "hue": "yellow",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "yellow",
+              "w": 280,
+              "of": [
+                "**Muốn biết:** vì sao dân văn phòng bỏ dở lúc đang đặt cơm",
+                "**Ai:** 5 người, đặt cơm ít nhất 3 lần một tuần",
+                "**Cách làm:** gọi video 30 phút, xin phép ghi âm",
+                "**Quyết định gì sau đó:** có làm “đặt sẵn cả tuần” không"
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Mở đầu, 5 phút",
+          "hue": "sky",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "sky",
+              "w": 240,
+              "of": ["Kể mình nghe một buổi sáng đi làm của bạn.", "Hôm qua bạn ăn trưa món gì, ở đâu?", "Bữa trưa quan trọng với bạn ở điểm nào?"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Đào sâu, 20 phút",
+          "hue": "grape",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "grape",
+              "cols": 2,
+              "w": 240,
+              "of": [
+                "Kể lại lần đặt cơm gần nhất, từ đầu tới cuối.",
+                "Lúc nào bạn thấy bực nhất? Rồi bạn làm gì?",
+                "Lần gần nhất bạn mở app rồi thoát ra là khi nào?",
+                "Bạn đã thử cách nào khác chưa? Vì sao thôi?",
+                "Rồi sao nữa? Cho mình xem được không?"
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Kết, 5 phút",
+          "hue": "mint",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "mint",
+              "w": 240,
+              "of": ["Có gì mình chưa hỏi mà bạn thấy đáng kể không?", "Bạn giới thiệu giúp mình một người nữa được không?"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "lanes",
+      "heads": ["Lời họ nói", "Việc họ làm", "Điều làm khó", "Điều bất ngờ"],
+      "hue": "yellow",
+      "w": 356,
+      "rows": [
+        {
+          "text": "P1. Minh Anh, 27",
+          "hue": "sky",
+          "cells": [["“Chọn món mệt hơn làm việc.”"], ["Mở ba quán, rồi gọi món cũ"], ["Mười phút mới chốt xong"], ["Không hề nhìn khuyến mãi"]]
+        },
+        {
+          "text": "P2. Tuấn, 34",
+          "hue": "pink",
+          "cells": [["“Trễ một lần là mình xóa app.”"], ["Đặt lúc 9 giờ, hẹn giờ giao"], ["Shipper gọi đúng lúc đang họp"], ["Trả thêm 5 nghìn để đúng giờ"]]
+        },
+        {
+          "text": "P3. Hà, 41",
+          "hue": "mint",
+          "cells": [["“Chị cần biết ai nấu.”"], ["Tự mang cơm ba ngày một tuần"], ["Không tin ảnh trên app"], ["Đặt cho cả phòng tám người"]]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 24,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Nhóm 1: Mệt vì chọn",
+          "hue": "yellow",
+          "of": [{ "is": "notes", "hue": "yellow", "w": 230, "of": ["P1 mở ba quán rồi gọi món cũ", "P1 mười phút mới chốt"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Nhóm 2: Giờ giao là lời hứa",
+          "hue": "coral",
+          "of": [{ "is": "notes", "hue": "coral", "w": 230, "of": ["P2 xóa app vì trễ một lần", "P2 trả thêm để đúng giờ"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Nhóm 3: Tin người nấu",
+          "hue": "grape",
+          "of": [{ "is": "notes", "hue": "grape", "w": 230, "of": ["P3 cần biết ai nấu", "P3 không tin ảnh trên app"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Chưa biết xếp đâu",
+          "hue": "gray",
+          "of": [{ "is": "notes", "hue": "gray", "w": 230, "of": ["P3 đặt cho tám người: có phải nhu cầu riêng không?"] }]
+        }
+      ]
+    },
+    {
+      "is": "frame",
+      "text": "Kết luận",
+      "hue": "mint",
+      "ask": "Ghi kèm mức chắc chắn và số người nói",
+      "of": [
+        {
+          "is": "notes",
+          "hue": "mint",
+          "cols": 3,
+          "w": 360,
+          "of": [
+            "**Chắc:** ít món hơn thì chọn nhanh hơn (3 trên 3 người)",
+            "**Khá chắc:** đúng giờ đáng tiền hơn giảm giá (2 trên 3)",
+            "**Cần hỏi thêm:** đặt cho cả phòng"
+          ]
+        }
+      ]
+    }
+  ]
+}

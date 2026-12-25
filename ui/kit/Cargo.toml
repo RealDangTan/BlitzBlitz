@@ -1,0 +1,102 @@
+[package]
+name = "blitz-ui-kit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "kit"
+
+[dependencies]
+blitz-core.workspace = true
+leptos.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+js-sys.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+
+[dependencies.web-sys]
+workspace = true
+features = [
+  "AbortController",
+  "AddEventListenerOptions",
+  "Animation",
+  "AudioBuffer",
+  "AudioBufferSourceNode",
+  "AudioContext",
+  "AudioParam",
+  "AudioNode",
+  "AudioDestinationNode",
+  "AudioScheduledSourceNode",
+  "GainNode",
+  "OscillatorNode",
+  "OscillatorType",
+  "BaseAudioContext",
+  "AnimationPlaybackEvent",
+  "Blob",
+  "BlobPropertyBag",
+  "CanvasRenderingContext2d",
+  "ClipboardEvent",
+  "CssStyleDeclaration",
+  "CustomEvent",
+  "CustomEventInit",
+  "DataTransfer",
+  "Document",
+  "DocumentFragment",
+  "DomRect",
+  "DomTokenList",
+  "DragEvent",
+  "Element",
+  "Event",
+  "EventTarget",
+  "File",
+  "FileList",
+  "FileReader",
+  "FocusEvent",
+  "FocusOptions",
+  "History",
+  "Screen",
+  "KeyboardEventInit",
+  "HtmlCanvasElement",
+  "HtmlElement",
+  "HtmlImageElement",
+  "HtmlInputElement",
+  "HtmlTextAreaElement",
+  "InputEvent",
+  "KeyboardEvent",
+  "Location",
+  "MediaQueryList",
+  "MouseEvent",
+  "MouseEventInit",
+  "Navigator",
+  "Node",
+  "NodeList",
+  "Performance",
+  "PointerEvent",
+  "ResizeObserver",
+  "ResizeObserverEntry",
+  "Range",
+  "ScrollBehavior",
+  "ScrollIntoViewOptions",
+  "ScrollLogicalPosition",
+  "Selection",
+  "Storage",
+  "SvgElement",
+  "SvgsvgElement",
+  "Touch",
+  "TouchEvent",
+  "TouchList",
+  "Url",
+  "WheelEvent",
+  "Window",
+]
+
+[features]
+# Dữ liệu và trang mẫu để so với bản vẽ, không có trong bản phát hành
+demo = []
+
+[[example]]
+name = "show"
+required-features = ["demo"]

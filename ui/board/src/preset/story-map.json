@@ -1,0 +1,90 @@
+{
+  "name": "User story map",
+  "hint": "Xếp tính năng theo hành trình, cắt từng bản",
+  "group": "plan",
+  "also": "user story mapping backlog bản đồ câu chuyện mvp release jeff patton",
+  "guide": "Hàng trên cùng kể người dùng đi qua những việc gì, từ trái sang phải. Dưới mỗi bước là các câu chuyện, quan trọng để trên. Bản đầu tiên phải đi được trọn từ trái sang phải, dù mỗi bước rất đơn giản.",
+  "body": [
+    {
+      "is": "row",
+      "of": [
+        {
+          "is": "frame",
+          "text": "Viết một câu chuyện",
+          "hue": "yellow",
+          "of": [
+            { "is": "text", "text": "Là [ai], tôi muốn [làm gì] để [được gì].", "w": 620, "size": 22 },
+            {
+              "is": "text",
+              "text": "Ví dụ: Là người hay đặt hộ, tôi muốn mỗi người tự trả phần mình để khỏi đi đòi tiền.",
+              "w": 620,
+              "size": 16,
+              "ink": "#4b5178"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "of": [
+        { "is": "space", "w": 8 },
+        { "is": "box", "text": "Tìm món", "hue": "coral", "w": 368 },
+        { "is": "box", "text": "Đặt", "hue": "coral", "w": 368 },
+        { "is": "box", "text": "Nhận", "hue": "coral", "w": 368 },
+        { "is": "box", "text": "Trở lại", "hue": "coral", "w": 368 }
+      ]
+    },
+    {
+      "is": "lanes",
+      "heads": ["Xem món hôm nay", "Xem ai nấu", "Chọn món và giờ", "Trả tiền", "Theo dõi đơn", "Lấy cơm", "Đánh giá", "Đặt lại"],
+      "hue": "yellow",
+      "w": 176,
+      "rows": [
+        {
+          "text": "Bản đầu tiên",
+          "hue": "mint",
+          "ask": "Ít nhất để đi trọn một vòng",
+          "cells": [
+            ["Ba món, có ảnh và giá"],
+            ["Tên và ảnh của bếp"],
+            ["Chọn món, giao 11 giờ 45"],
+            ["Trả tiền mặt"],
+            ["Tin nhắn “cơm đã tới”"],
+            ["Đọc tên để nhận"],
+            ["Chấm 1 tới 5 sao"],
+            ["Thấy lại món đã đặt"]
+          ]
+        },
+        {
+          "text": "Bản 2",
+          "hue": "sky",
+          "cells": [
+            ["Lọc món chay"],
+            ["Ảnh gian bếp"],
+            ["Chọn một trong ba giờ giao", "Ghi chú “ít cơm”"],
+            ["Trả qua ví điện tử"],
+            ["Báo trước 5 phút"],
+            ["Ảnh cổng nhận cơm"],
+            ["Gửi ảnh kèm đánh giá"],
+            ["Đặt lại bằng một nút"]
+          ]
+        },
+        {
+          "text": "Sau này",
+          "hue": "grape",
+          "cells": [
+            ["Gợi ý theo khẩu vị"],
+            ["Theo dõi bếp yêu thích"],
+            ["Đặt chung cả phòng"],
+            ["Mỗi người trả phần mình"],
+            ["Bản đồ shipper"],
+            ["Tủ giữ nóng ở sảnh"],
+            ["Bếp trả lời đánh giá"],
+            ["Đặt sẵn cả tuần"]
+          ]
+        }
+      ]
+    }
+  ]
+}

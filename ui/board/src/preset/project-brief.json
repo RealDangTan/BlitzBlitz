@@ -1,0 +1,185 @@
+{
+  "name": "Project brief",
+  "hint": "Cả dự án trong một trang, ai đọc cũng hiểu",
+  "group": "plan",
+  "also": "project charter canvas khởi động dự án kickoff đề bài bản tóm tắt",
+  "guide": "Điền trước khi bắt tay làm, rồi cho mọi người liên quan đọc. Ô “Không làm” quan trọng ngang ô “Mục tiêu dự án”. Việc nào đã rõ thì bấm vào ghi chú và chọn “Thành task”.",
+  "wire": "straight",
+  "body": [
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Dự án",
+          "hue": "yellow",
+          "of": [
+            { "is": "text", "text": "Bếp Trưa 2.0: đặt chung cả phòng", "w": 330, "size": 26 },
+            {
+              "is": "notes",
+              "hue": "yellow",
+              "w": 330,
+              "of": [
+                "**Chủ dự án:** Minh Anh",
+                "**Bắt đầu:** 5/1. **Xong:** 13/3",
+                "**Một câu:** một người mở link, cả phòng cùng chọn món, trả riêng từng người"
+              ]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "gap": 24,
+          "of": [
+            {
+              "is": "frame",
+              "text": "Vì sao làm",
+              "hue": "coral",
+              "ask": "Chuyện gì đang xảy ra? Không làm thì sao?",
+              "of": [
+                {
+                  "is": "notes",
+                  "hue": "coral",
+                  "w": 216,
+                  "cols": 3,
+                  "of": ["40% đơn là đặt hộ người khác, và phải tự đi đòi tiền", "Đơn cả phòng lớn gấp năm lần đơn lẻ", "App lớn đã có tính năng này"]
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Mục tiêu dự án",
+              "hue": "mint",
+              "ask": "Xong thì điều gì khác đi? Viết ra được số thì viết.",
+              "of": [
+                {
+                  "is": "notes",
+                  "hue": "mint",
+                  "w": 216,
+                  "cols": 3,
+                  "of": ["30 phòng đặt chung mỗi tuần", "Đặt xong cho 8 người trong 3 phút", "Không ai phải đi đòi tiền"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "of": [
+            {
+              "is": "frame",
+              "text": "Không làm",
+              "hue": "gray",
+              "ask": "Nói rõ để khỏi phình ra",
+              "of": [{ "is": "notes", "hue": "gray", "w": 230, "of": ["Hóa đơn công ty", "Đặt cho nhiều địa chỉ", "Bản máy tính"] }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "frame",
+      "text": "Các mốc",
+      "hue": "sky",
+      "ask": "Mỗi mốc là một thứ cho người khác xem được",
+      "of": [
+        {
+          "is": "row",
+          "gap": 50,
+          "of": [
+            {
+              "is": "col",
+              "gap": 18,
+              "of": [
+                { "is": "box", "text": "5/1 Bắt đầu", "hue": "sky", "w": 240, "id": "m1" },
+                { "is": "notes", "hue": "sky", "w": 240, "of": ["Phỏng vấn 5 trưởng phòng"] }
+              ]
+            },
+            {
+              "is": "col",
+              "gap": 18,
+              "of": [
+                { "is": "box", "text": "16/1 Chốt luồng", "hue": "sky", "w": 240, "id": "m2" },
+                { "is": "notes", "hue": "sky", "w": 240, "of": ["Bản mẫu bấm được", "Thử với 5 người"] }
+              ]
+            },
+            {
+              "is": "col",
+              "gap": 18,
+              "of": [
+                { "is": "box", "text": "6/2 Bản đầu tiên", "hue": "sky", "w": 240, "id": "m3" },
+                { "is": "notes", "hue": "sky", "w": 240, "of": ["Mở link, chọn món", "Trả riêng từng người"] }
+              ]
+            },
+            {
+              "is": "col",
+              "gap": 18,
+              "of": [
+                { "is": "box", "text": "27/2 Chạy thử", "hue": "sky", "w": 240, "id": "m4" },
+                { "is": "notes", "hue": "sky", "w": 240, "of": ["Ba phòng ở tòa nhà A"] }
+              ]
+            },
+            {
+              "is": "col",
+              "gap": 18,
+              "of": [
+                { "is": "box", "text": "13/3 Mở cho mọi người", "hue": "mint", "w": 240, "id": "m5" },
+                { "is": "notes", "hue": "sky", "w": 240, "of": ["Đo ba mục tiêu", "Viết lại bài học"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Người tham gia",
+          "hue": "pink",
+          "ask": "Ai quyết, ai làm, ai cần được hỏi, ai chỉ cần biết?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "pink",
+              "w": 196,
+              "cols": 2,
+              "of": ["**Quyết:** Minh Anh", "**Làm:** Tuấn (app), Hà (thiết kế)", "**Hỏi ý:** bếp trưởng", "**Báo cho biết:** đội giao hàng"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Rủi ro",
+          "hue": "coral",
+          "ask": "Điều gì dễ làm hỏng việc? Phòng trước thế nào?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "coral",
+              "w": 308,
+              "cols": 2,
+              "of": [
+                "Trả riêng khó làm → thử cổng thanh toán ngay tuần đầu",
+                "Tết chen vào giữa → chốt bản đầu trước 6/2",
+                "Bếp quá tải → giới hạn 3 phòng một ngày",
+                "Người làm chính ốm → ghi lại mọi quyết định"
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Nguồn lực",
+          "hue": "grape",
+          "ask": "Có gì trong tay, thiếu gì?",
+          "of": [{ "is": "notes", "hue": "grape", "w": 210, "of": ["2 người, 10 tuần", "Chi phí tối đa 20 triệu", "Thiếu: người viết nội dung"] }]
+        }
+      ]
+    }
+  ],
+  "links": [["m1", "m2", "m3", "m4", "m5"]]
+}

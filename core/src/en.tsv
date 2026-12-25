@@ -1,0 +1,3861 @@
+Việc này cần có tên	This task needs a name
+Không tìm thấy, có thể nó vừa bị xóa ở máy khác	Can't find it. It may have just been deleted on another device
+Hôm đó đã có đủ {PICKS_A_DAY} việc trọng tâm	That day already has all {PICKS_A_DAY} focus tasks
+Cần giữ lại ít nhất một thư mục board	Keep at least one board folder
+Làm thử 15 phút: {}	Try it for 15 minutes: {}
+T2	Mon
+T3	Tue
+T4	Wed
+T5	Thu
+T6	Fri
+T7	Sat
+CN	Sun
+Thứ Hai	Monday
+Thứ Ba	Tuesday
+Thứ Tư	Wednesday
+Thứ Năm	Thursday
+Thứ Sáu	Friday
+Thứ Bảy	Saturday
+Chủ nhật	Sunday
+Hôm nay	Today
+Ngày mai	Tomorrow
+Hôm qua	Yesterday
+{} và {last}	{} and {last}
+Tháng 1	January
+Tháng 2	February
+Tháng 3	March
+Tháng 4	April
+Tháng 5	May
+Tháng 6	June
+Tháng 7	July
+Tháng 8	August
+Tháng 9	September
+Tháng 10	October
+Tháng 11	November
+Tháng 12	December
+{name}/{year}	{name} {year}
+7 ngày	7 days
+30 ngày	30 days
+365 ngày	365 days
+Tuần này {} trên {} ngày	{} of {} days this week
+Chuỗi {long} tuần	{long}-week streak
+Chuỗi {long} ngày	{long}-day streak
+Lúc {}	At {}
+Sau khi {t}	After {t}
+Sau khi {}	After {}
+Theo mức quan trọng	By priority
+High lên trước	High comes first
+Theo ngày	By date
+Gần nhất lên trước	Soonest first
+Theo effort	By effort
+Việc nhanh lên trước	Quick tasks first
+Tên A–Z	Name A–Z
+Tự kéo	My own order
+Kéo task lên xuống tùy bạn	Drag tasks up and down as you like
+Mức quan trọng	Priority
+Ngày	Date
+Không nhóm	No grouping
+Kết quả	Result
+Để sau	Someday
+Thôi	Dropped
+Chưa có section	No section
+Trọng tâm hôm nay	Today's focus
+Tới hạn	Due
+Từ hôm trước	From earlier days
+Trước đó	Before that
+Tất cả việc	All tasks
+Tuần này	This week
+Tuần sau trở đi	Next week and later
+Chưa có ngày	No date
+Chưa có tag	No tags
+15 phút	15 minutes
+1 tiếng	1 hour
+nửa ngày	half a day
+cả ngày	a full day
+Chuông nhẹ	Soft bell
+Gõ gỗ	Wood knock
+vì {}	for {}
+vì đã làm hôm nay	for showing up today
+mừng bạn quay lại	welcome back
+Tuần trước	Last week
+ngày	day
+tuần	week
+tháng	month
+năm	year
+mỗi {} {unit}	every {} {unit}s
+mỗi {unit}	every {unit}
+. Việc nào chờ được?	. Which ones can wait?
+Khoảng {hours} tiếng{plus}{ask}	About {hours} {hours:hour|hours}{plus}{ask}
+File dữ liệu của app bị hỏng nên không mở được. File đó vẫn còn nguyên trên máy, và bạn có thể lấy lại dữ liệu từ một bản sao lưu.	The app's data file is damaged and can't be opened. The file is still on this device, and you can restore your data from a backup.
+Bản sao lưu này bị hỏng hoặc không phải của BlitzBlitz. Dữ liệu đang có không bị thay đổi.	This backup is damaged or isn't from BlitzBlitz. Your current data hasn't changed.
+Dữ liệu này do một bản BlitzBlitz mới hơn tạo ra. Hãy cập nhật app rồi mở lại.	This data was made by a newer version of BlitzBlitz. Update the app, then open it again.
+Ổ đĩa đã đầy nên app chưa lưu được. Hãy dọn bớt chỗ trống rồi thử lại.	The disk is full, so the app couldn't save. Free up some space and try again.
+File dữ liệu đang bị một chương trình khác giữ. Hãy thử lại sau ít giây.	Another program is using the data file. Try again in a few seconds.
+Không đọc hoặc ghi được {}: {err}	Can't read or write {}: {err}
+Dữ liệu trên máy gặp lỗi: {}	The data on this device has a problem: {}
+Máy không cấp được số ngẫu nhiên: {}	This device couldn't provide a random number: {}
+Ổ mạng ({letter}:)	Network drive ({letter}:)
+Ổ {letter}:	Drive {letter}:
+Không thấy thư mục {}. Nếu nó nằm trên ổ cứng rời thì hãy cắm ổ vào.	Can't find the folder {}. If it's on an external drive, plug the drive in.
+Không thấy file {}. Có thể nó đã được đổi tên hoặc chuyển đi.	Can't find the file {}. It may have been renamed or moved.
+Windows không cho app mở {}.	Windows won't let the app open {}.
+Đường dẫn này nằm ngoài thư mục đã chọn nên app không mở.	This path is outside the folder you chose, so the app didn't open it.
+Chỉ thêm được từng file, chưa thêm được cả thư mục.	You can add single files, but not a whole folder yet.
+File này không phải là chữ nên không xem trong app được.	This file isn't text, so it can't be viewed in the app.
+App chưa đọc được loại ảnh này, hoặc file ảnh đã hỏng.	The app can't read this kind of image yet, or the image file is damaged.
+App chưa đọc được ảnh HEIC. Bạn đổi nó sang JPG rồi thêm lại nhé.	The app can't read HEIC photos yet. Convert it to JPG and add it again.
+Ảnh này quá lớn để mở trong app.	This image is too large to open in the app.
+File này nặng {} MB. App chỉ cất được file tới 8 MB.	This file is {} MB. The app can only keep files up to 8 MB.
+File này trống, không có gì bên trong.	This file is empty.
+File này đang nằm trên đám mây, chưa tải về máy.	This file is in the cloud and hasn't been downloaded to this device.
+Ổ đĩa đã đầy. Hãy dọn bớt chỗ trống rồi thử lại.	The disk is full. Free up some space and try again.
+Chỉ mở được file này trên PC.	This file can only be opened on a PC.
+Không theo dõi được thư mục: {}	Can't watch the folder: {}
+Thư mục này có quá nhiều thư mục con, nên những gì nằm sâu nhất không hiện ở đây.	This folder has too many subfolders, so the deepest ones aren't shown here.
+Thư mục này có hơn {most} file, ở đây chỉ hiện {most} file.	This folder has more than {most} files. Only {most} are shown here.
+Không chạy được phần đồng bộ: {e}	Can't start syncing: {e}
+Khóa ghép máy không khớp với máy chủ. Bạn thử ghép lại máy này.	The pairing key doesn't match the server. Try pairing this device again.
+Máy chủ này chỉ nhận phòng của người khác (biến ROOMS).	This server only accepts other people's rooms (the ROOMS variable).
+Địa chỉ này không phải máy chủ đồng bộ của BlitzBlitz.	This address isn't a BlitzBlitz sync server.
+Khóa ghép máy không đúng.	The pairing key is wrong.
+Không mở được kết nối bảo mật: {e}	Can't open a secure connection: {e}
+Đã đủ 10 máy. Gỡ bớt một máy rồi thử lại nhé.	You already have 10 devices. Remove one and try again.
+App và máy chủ khác phiên bản. Bạn cập nhật máy chủ (hoặc app) rồi thử lại.	The app and the server are on different versions. Update the server (or the app) and try again.
+Máy chủ đã hết chỗ chứa. Mọi thứ vẫn lưu trên máy này.	The server is full. Everything is still saved on this device.
+Máy khác	Another device
+Chữ vẫn đồng bộ, nhưng kho ảnh chung đã đầy. Xóa bớt ảnh để gửi tiếp.	Text still syncs, but the shared photo storage is full. Delete some photos to keep sending.
+Không đóng gói được dữ liệu: {e}	Can't pack the data: {e}
+khóa ghép máy không đúng	the pairing key is wrong
+Mã ghép thiếu địa chỉ máy chủ. Mã đúng có dạng TEN-MIEN/XXXX-XXXX-…	The pairing code is missing the server address. It should look like DOMAIN/XXXX-XXXX-…
+Mã ghép có chữ chưa đúng. Bạn xem lại từng nhóm 4 chữ giúp mình nhé.	Some letters in the pairing code are wrong. Check each group of 4.
+Địa chỉ máy chủ chưa đúng. Ví dụ: blitzblitz.ten-ban.workers.dev	The server address isn't right. Example: blitzblitz.your-name.workers.dev
+Chuỗi này quá dài để làm mã QR.	This text is too long for a QR code.
+Máy không tạo được số ngẫu nhiên.	This device couldn't create a random number.
+Không mã hóa được dữ liệu để gửi.	Can't encrypt the data to send.
+Không đóng gói được dữ liệu để gửi: {e}	Can't pack the data to send: {e}
+Bạn gõ hoặc nói điều cần nhờ nhé.	Type or say what you need.
+Mình trả lời bị lỗi rồi. Bạn hỏi lại giúp mình nhé.	Something went wrong with my answer. Could you ask again?
+“{}” có hạn {day}, để sau thì hạn này được bỏ.	“{}” is due {day}. Moving it to Someday removes the due date.
+Việc này vốn đã như vậy rồi.	This is already the way it is.
+Mình chưa chắc bạn nói việc nào. Bạn nói lại tên việc giúp mình nhé?	I'm not sure which task you mean. Could you say its name again?
+Mình chưa hiểu ý bạn. Bạn nói lại giúp mình nhé?	I didn't get that. Could you say it another way?
+Mình làm vậy nhé?	Shall I do that?
+Cài đặt, mục AI và giọng nói	Settings, AI and voice
+Máy này chưa có {tool}. Cài {tool} rồi đăng nhập ở {place} nhé.	{tool} isn't on this device yet. Install {tool}, then sign in under {place}.
+{plan} chưa đăng nhập. Mở {place} để đăng nhập nhé.	{plan} isn't signed in. Open {place} to sign in.
+{tool} đang đăng nhập kiểu có thể mất thêm tiền nên mình không dùng. Đăng nhập lại bằng gói {plan} ở {place} nhé.	{tool} is signed in in a way that could cost extra money, so I'm not using it. Sign in again with your {plan} plan under {place}.
+Chưa kiểm tra được {tool}. Bạn thử lại sau một lát nhé.	Couldn't check {tool}. Try again in a moment.
+Đã dừng.	Stopped.
+Mình nghĩ lâu quá nên dừng lại rồi. Bạn thử lại, hoặc hỏi ngắn hơn nhé.	I was thinking for too long, so I stopped. Try again, or ask something shorter.
+Không mở được {tool}. Bạn thử cập nhật hoặc cài lại {tool} nhé.	Can't open {tool}. Try updating or reinstalling {tool}.
+Gói {plan} đang hết lượt. Bạn thử lại sau, hoặc chọn AI khác ở {place} nhé.	Your {plan} plan has run out of turns for now. Try later, or pick another AI under {place}.
+Không nối được mạng. Bạn kiểm tra mạng rồi thử lại nhé.	Can't connect. Check your internet and try again.
+Mình chưa trả lời được. Bạn thử lại sau một lát nhé.	I can't answer right now. Try again in a moment.
+Không ghi được vào thư mục của app. Bạn xem ổ đĩa còn chỗ trống không nhé.	Can't write to the app's folder. Check that the disk has free space.
+Chưa xóa được gói nghe vì nó đang được dùng. Bạn thử lại sau một lát nhé.	Can't delete the voice pack because it's in use. Try again in a moment.
+Máy chưa có gói nghe tiếng Việt. Mở Cài đặt, mục AI và giọng nói, rồi bấm Tải về nhé.	The voice pack isn't on this device yet. Open Settings, AI and voice, then press Download.
+Không đọc được đoạn ghi âm. Bạn nói lại giúp mình nhé.	Couldn't read the recording. Could you say it again?
+Đoạn này nghe lâu quá nên mình dừng lại. Bạn thử nói ngắn hơn nhé.	That took too long to transcribe, so I stopped. Try something shorter.
+Windows thiếu bộ Microsoft Visual C++ Redistributable. Bạn cài bộ đó từ trang của Microsoft rồi thử lại nhé.	Windows is missing the Microsoft Visual C++ Redistributable. Install it from Microsoft's site and try again.
+Gói nghe đang bị lỗi. Bạn xóa gói rồi tải lại ở Cài đặt, mục AI và giọng nói nhé.	The voice pack is broken. Delete it and download it again under Settings, AI and voice.
+Đã dừng tải. Phần đã tải vẫn còn, lần sau mình tải tiếp.	Download stopped. What's already here is kept, and I'll continue from there next time.
+Gói nghe đang được tải rồi.	The voice pack is already downloading.
+Mất mạng giữa chừng. Phần đã tải vẫn còn, bấm Tải về để tải tiếp nhé.	The connection dropped. What's already here is kept. Press Download to continue.
+Nơi tải không còn gói này. Bạn cập nhật BlitzBlitz rồi thử lại nhé.	This pack is no longer available. Update BlitzBlitz and try again.
+Gói tải về bị hỏng nên mình đã bỏ. Bấm Tải về để tải lại nhé.	The downloaded pack was damaged, so I removed it. Press Download to get it again.
+Ổ đĩa hết chỗ. Gói nghe cần khoảng 500 MB, bạn dọn bớt rồi bấm Tải về nhé.	The disk is full. The voice pack needs about 500 MB. Free up some space, then press Download.
+Không ghi được vào thư mục của app. Bạn thử lại sau một lát nhé.	Can't write to the app's folder. Try again in a moment.
+App không ghi được đoạn vừa nói: {e}	The app couldn't save what you just said: {e}
+Chỗ này chạy trên máy tính. Trên điện thoại bạn gõ giúp mình nhé.	This works on a computer. On a phone, please type it instead.
+App vừa gặp lỗi. Thử lại nhé.	The app ran into a problem. Try again.
+Lần thêm file này đã dừng. Bạn kéo file vào lại nhé.	Adding this file was stopped. Drag the file in again.
+App không ghi được file tạm: {e}	The app couldn't write a temporary file: {e}
+File này không có tên.	This file has no name.
+Tên file này có ký tự mà máy không nhận.	This file's name has characters this device doesn't accept.
+Bản Android chưa mở được loại file này. Bạn mở nó trên máy tính nhé.	The Android version can't open this kind of file yet. Open it on your computer.
+File này chưa về tới máy này.	This file hasn't reached this device yet.
+Bản sao lưu này không còn ở đó.	This backup is no longer there.
+Máy không cấp được số ngẫu nhiên: {e}	This device couldn't provide a random number: {e}
+File dữ liệu bị hỏng nên app đã lấy lại bản sao lưu mới nhất. File cũ vẫn còn, tên là {kept}.	The data file was damaged, so the app restored the latest backup. The old file is still there, named {kept}.
+File dữ liệu bị hỏng và chưa có bản sao lưu nào. File cũ vẫn còn, tên là {kept}.	The data file was damaged and there was no backup. The old file is still there, named {kept}.
+Project này chưa nối với thư mục nào trên máy.	This project isn't linked to a folder on this device.
+BlitzBlitz chưa mở được.\n\n{why}	BlitzBlitz couldn't open.\n\n{why}
+App đang tắt.	The app is closing.
+Ảnh tải về không khớp với bản gốc.	The downloaded photo doesn't match the original.
+Có một ghi chú quá dài nên chỉ nằm trên máy này. Bạn chia nó ra nhé.	One note is too long, so it stays on this device only. Try splitting it up.
+Điện thoại	Phone
+Máy tính	Computer
+Máy này chưa bật đồng bộ.	Sync isn't on for this device.
+Bạn đặt cho máy một cái tên nhé.	Give this device a name.
+Tới giờ rồi. Bạn làm luôn nhé?	It's time. Want to do it now?
+Tới giờ của habit này rồi.	It's time for this habit.
+Không có file này.	No such file.
+Mở BlitzBlitz	Open BlitzBlitz
+Thêm task	Add task
+Mở thanh widget	Open widget bar
+Thoát	Quit
+Windows chưa cho app mở cửa sổ: {e}	Windows won't let the app open a window: {e}
+Chưa mở được dữ liệu	Couldn't open your data
+Thử lại	Try again
+Hoàn tác	Undo
+App khác đang dùng phím {}. Bạn chọn phím khác nhé.	Another app is using {}. Pick a different shortcut.
+chưa có {name} trong trang trưng bày	{name} isn't in the gallery yet
+điện thoại	phone
+Vàng	Yellow
+Xanh trời	Sky blue
+Cam	Orange
+Tím	Purple
+Xanh lá	Green
+Hồng	Pink
+Xám	Gray
+Ảnh vừa dán	Pasted photo
+ảnh	photo
+Đã thêm {what} vào “{name}”	Added {what} to “{name}”
+{busy}{nth}, bạn chờ chút nhé	{busy}{nth}, just a moment
+Ở đây chỉ nhận ảnh.	Only photos work here.
+ và {} file nữa	 and {} more {0:file|files}
+Chưa đọc được {names}.	Couldn't read {names}.
+Đã thêm {done} trong {count} file. {what}	Added {done} of {count} files. {what}
+Đang thêm	Adding
+Ảnh	Photo
+Chọn ảnh trên máy	Choose a photo
+Chọn file trên máy	Choose a file
+Đính kèm	Attach
+Dán link	Paste a link
+Dán link vào đây	Paste the link here
+Gắn link	Add link
+Thứ hai	Monday
+Thứ ba	Tuesday
+Thứ tư	Wednesday
+Thứ năm	Thursday
+Thứ sáu	Friday
+Thứ bảy	Saturday
+Cuối tuần	Weekend
+Không ngày	No date
+Cuối tháng	End of month
+Như cài đặt	Same as settings
+Không nhắc	No reminder
+Đúng giờ	On time
+{} tiếng trước	{} {0:hour|hours} before
+{n} phút trước	{n} {n:minute|minutes} before
+Về bảng ngày	Back to dates
+30 phút	30 minutes
+1 giờ	1 hour
+2 giờ	2 hours
+Bỏ giờ	Remove time
+Đặt {}	Set {}
+Giờ	Time
+Bắt đầu	Start
+Giờ bắt đầu	Start time
+Kết thúc	End
+Giờ kết thúc	End time
+Chưa đặt giờ	No time yet
+Kéo dài	Lasts
+Không đặt	Not set
+Không	None
+Nhắc	Remind
+Mỗi ngày	Every day
+Mỗi tuần	Every week
+Mỗi tháng	Every month
+Mỗi năm	Every year
+Bỏ lặp lại	Stop repeating
+Lặp lại	Repeat
+Cứ mỗi	Every
+Lặp dày hơn	Repeat more often
+Lặp thưa hơn	Repeat less often
+Vào thứ	On
+Lặp vào thứ	Repeat on
+Bỏ hạn	Remove deadline
+Định làm {}	Planned for {}
+Ngày muộn nhất phải xong	The latest day it has to be done
+Hạn chót	Deadline
+{} ngày	{} days
+tới ngày nào?	until which day?
+Bắt đầu ngày nào?	Which day does it start?
+sau hạn {}	after the {} deadline
+Chọn giờ trước	Pick a time first
+Ngày và giờ nhắc	Reminder date and time
+Nhiều ngày	Several days
+Vào trong {}	Go into {}
+Sức khỏe	Health
+Thể thao	Sports
+Ăn uống	Food and drink
+Học và đọc	Learning and reading
+Sáng tạo	Creative
+Công việc	Work
+Nhà cửa	Home
+Tiền và mua sắm	Money and shopping
+Đi lại	Getting around
+Thiên nhiên	Nature
+Người và thú cưng	People and pets
+Giải trí	Fun
+Cảm xúc	Feelings
+Cốc nước	Glass of water
+Viên thuốc	Pill
+Giường ngủ	Bed
+Đồng hồ báo thức	Alarm clock
+Bàn chải đánh răng	Toothbrush
+Nhịp tim	Heartbeat
+Mặt trăng	Moon
+Vòi sen	Shower
+Kem dưỡng	Skincare
+Nước rửa tay	Hand soap
+Cân nặng	Weight
+Bộ não	Brain
+Mắt	Eye
+Nhiệt kế	Thermometer
+Ống nghe	Stethoscope
+Băng cá nhân	Bandage
+Bệnh viện	Hospital
+Bỏ thuốc lá	Quit smoking
+Bớt đồ ngọt	Less sugar
+Bỏ rượu bia	No alcohol
+Bớt điện thoại	Less phone
+Tạ	Dumbbell
+Chạy bộ	Running
+Bước chân	Footsteps
+Đạp xe	Cycling
+Bơi	Swimming
+Bắp tay	Biceps
+Đi bộ	Walking
+Giãn cơ	Stretching
+Giày thể thao	Sneakers
+Bóng đá	Football
+Bóng rổ	Basketball
+Bóng chuyền	Volleyball
+Bóng tennis	Tennis ball
+Cầu lông	Badminton
+Găng đấm bốc	Boxing glove
+Đồng hồ bấm giờ	Stopwatch
+Bia ngắm	Target
+Cúp	Trophy
+Huy chương	Medal
+Dao nĩa	Fork and knife
+Táo	Apple
+Bát đũa	Bowl and chopsticks
+Salad	Salad
+Nồi	Cooking pot
+Cà phê	Coffee
+Chuối	Banana
+Cà rốt	Carrot
+Rau xanh	Greens
+Sữa	Milk
+Trứng	Egg
+Cá	Fish
+Thịt	Meat
+Đùi gà	Drumstick
+Anh đào	Cherry
+Nho	Grapes
+Quả bơ	Avocado
+Nước ngọt	Soda
+Bia	Beer
+Bánh mì	Bread
+Hamburger	Hamburger
+Pizza	Pizza
+Bánh quy	Cookie
+Bánh ngọt	Cake
+Kem	Ice cream
+Kẹo	Candy
+Bắp rang	Popcorn
+Sách	Book
+Bút chì	Pencil
+Sổ tay	Notebook
+Mũ tốt nghiệp	Graduation cap
+Ngoại ngữ	Languages
+Tai nghe	Headphones
+Sách đánh dấu	Bookmark
+Ba lô	Backpack
+Báo	Newspaper
+Luyện nói	Speaking practice
+Bóng đèn	Light bulb
+Mảnh ghép	Puzzle piece
+Máy tính bỏ túi	Calculator
+Thước kẻ	Ruler
+Bút dạ quang	Highlighter
+Kính	Glasses
+Bình thí nghiệm	Lab flask
+Nguyên tử	Atom
+Kính thiên văn	Telescope
+Podcast	Podcast
+Quả địa cầu	Globe
+Cọ vẽ	Paintbrush
+Bảng màu	Palette
+Máy ảnh	Camera
+Nốt nhạc	Music notes
+Đàn ghi ta	Guitar
+Đàn piano	Piano
+Bút lông	Quill
+Bút thiết kế	Pen tool
+Máy quay	Video camera
+Bức ảnh	Picture
+Kéo	Scissors
+Cuộn chỉ	Spool of thread
+Micro hát	Singing mic
+Micro	Microphone
+Đũa phép	Magic wand
+Lấp lánh	Sparkles
+Gấp giấy	Origami
+Nhãn dán	Sticker
+Cặp đi làm	Briefcase
+Máy tính xách tay	Laptop
+Thư	Mail
+Gọi điện	Phone call
+Lịch	Calendar
+Đồng hồ	Clock
+Bảng việc	Clipboard
+Thuyết trình	Presentation
+Bắt tay	Handshake
+Loa	Megaphone
+Tên lửa	Rocket
+Lập trình	Coding
+Biểu đồ cột	Bar chart
+Thư mục	Folder
+Tài liệu	Document
+Giấy ghi chú	Sticky note
+Lịch hẹn	Appointment
+Đồng hồ cát	Hourglass
+Màn hình	Screen
+Tòa nhà	Building
+Gói hàng	Package
+An toàn	Safety
+Lá cờ	Flag
+Cài đặt	Settings
+Ngôi nhà	House
+Chổi	Broom
+Máy giặt	Washing machine
+Áo	Shirt
+Thùng rác	Trash can
+Chậu cây	Potted plant
+Ghế sofa	Sofa
+Đèn	Lamp
+Cây lau nhà	Mop
+Vòi nước	Tap
+Bồn cầu	Toilet
+Quạt	Fan
+Phích cắm	Plug
+Búa	Hammer
+Cờ lê	Wrench
+Con lăn sơn	Paint roller
+Chìa khóa	Key
+Ổ khóa	Lock
+Chuông	Bell
+Heo đất	Piggy bank
+Ví	Wallet
+Tiền giấy	Cash
+Thẻ ngân hàng	Bank card
+Hóa đơn	Receipt
+Trả tiền	Payment
+Tăng lên	Going up
+Xe đẩy	Shopping cart
+Giỏ đi chợ	Shopping basket
+Túi mua sắm	Shopping bag
+Cửa hàng	Store
+Thẻ giá	Price tag
+Hộp quà	Gift
+Đá quý	Gem
+Ô tô	Car
+Xe máy	Motorbike
+Xe buýt	Bus
+Tàu hỏa	Train
+Máy bay	Plane
+Tàu thủy	Ship
+Bản đồ	Map
+Địa điểm	Place
+La bàn	Compass
+Va li	Suitcase
+Vé máy bay	Plane ticket
+Cắm trại	Camping
+Ô bãi biển	Beach umbrella
+Đổ xăng	Fuel
+Khinh khí cầu	Hot air balloon
+Chiếc lá	Leaf
+Mặt trời	Sun
+Bông hoa	Flower
+Ngọn lửa	Flame
+Ngôi sao	Star
+Đám mây	Cloud
+Mầm cây	Sprout
+Cây hoa	Flowering plant
+Cái cây	Tree
+Cây dừa	Palm tree
+Hoa hồng	Rose
+Cỏ bốn lá	Four-leaf clover
+Bông lúa	Wheat
+Núi	Mountain
+Sóng nước	Waves
+Bình minh	Sunrise
+Trăng sao	Moon and stars
+Nắng nhẹ	Partly sunny
+Mưa	Rain
+Ô che mưa	Umbrella
+Cầu vồng	Rainbow
+Bông tuyết	Snowflake
+Tia chớp	Lightning
+Trái đất	Earth
+Một người	One person
+Nhóm bạn	Friends
+Em bé	Baby
+Nắm tay nhau	Holding hands
+Trò chuyện	Chat
+Cuộc gọi	Call
+Trao yêu thương	Giving love
+Thân thiết	Closeness
+Ngày kỷ niệm	Anniversary
+Con mèo	Cat
+Con chó	Dog
+Dấu chân thú	Paw print
+Con thỏ	Rabbit
+Con chim	Bird
+Con rùa	Turtle
+Con sóc	Squirrel
+Gấu trúc	Panda
+Tay cầm chơi game	Game controller
+Ti vi	TV
+Cuộn phim	Film
+Vé	Ticket
+Xúc xắc	Dice
+Bài lá	Playing cards
+Quân cờ	Chess piece
+Pháo giấy	Confetti
+Bánh sinh nhật	Birthday cake
+Bóng bay	Balloon
+Mặt nạ kịch	Theater masks
+Đĩa nhạc	Record
+Đài cát xét	Boombox
+Khối đồ chơi	Toy blocks
+Cần câu	Fishing rod
+Vương miện	Crown
+Con ma	Ghost
+Rô bốt	Robot
+Trái tim	Heart
+Mặt cười	Smile
+Cười tươi	Big smile
+Bình thường	Okay
+Mặt buồn	Sad face
+Tức giận	Angry
+Thích	Like
+Tan vỡ	Broken heart
+Huy hiệu	Badge
+Phao cứu sinh	Lifebuoy
+Kiêng	Avoid
+Nhà thờ	Church
+{} icon	{} {0:icon|icons}
+Đang dùng	In use
+Tìm icon	Search icons
+Xóa chữ tìm	Clear search
+Nhóm icon	Icon group
+Chưa có icon này. Bạn thử từ khác nhé.	No such icon yet. Try another word.
+Viết gì cũng được, dán ảnh vào cũng được	Write anything, or paste photos
+Dòng đang gõ	Current line
+Tiêu đề	Heading
+Danh sách	List
+Ô tick	Checkbox
+Xem ảnh	View photo
+Xem ảnh {}	View photo {}
+Bỏ ảnh	Remove photo
+Gạt để chọn: {}	Swipe to choose: {}
+Mức quan trọng và effort	Priority and effort
+Quan trọng	Priority
+{}, {}	{} {}
+Tháng trước	Previous month
+Tháng sau	Next month
+Ảnh chưa có trên máy này	This photo isn't on this device yet
+Để vào đâu	Where to put it
+Tối nay	Tonight
+Nhắc giờ	Reminders
+Xong	Done
+Mở	Open
+Kéo task vào đây	Drag tasks here
+Tùy chọn {}	Options for {}
+Thêm task vào {}	Add a task to {}
+Kéo để dời {}	Drag to move {}
+Tên section	Section name
+Tên tag	Tag name
+Đã có tag tên này	There's already a tag with this name
+Lưu	Save
+Tạo “{}”	Create “{}”
+Chọn tag	Choose tags
+Quay lại	Back
+Sửa tag	Edit tag
+Tìm hoặc đặt tên tag	Find or name a tag
+Sửa tag {}	Edit tag {}
+Chưa có tag nào. Gõ tên để tạo tag đầu tiên.	No tags yet. Type a name to create the first one.
+Xóa tag	Delete tag
+Tự lưu	Saves by itself
+Chuyển tới	Move to
+Hạn {}	Due {}
+Đang để sau	In Someday
+Đã thôi việc này	This task was dropped
+Việc này có hạn {}. Bỏ hạn và để sau?	This task is due {}. Remove the deadline and move it to Someday?
+Tên task	Task name
+Một dòng là đủ	One line is enough
+Bỏ hạn, để sau	Remove deadline, do it someday
+Giữ lại	Keep it
+Lấy lại	Restore
+Chi tiết task	Task details
+Đóng bảng chọn	Close picker
+Chuyển sang chỗ khác	Move somewhere else
+Đóng	Close
+có ghi chú	has a note
+giờ	hour
+phút	minute
+hôm nay	today
+hôm qua	yesterday
+hôm kia	2 days ago
+{} thư mục	{} {0:folder|folders}
+{} file, sửa {}	{} {0:file|files}, edited {}
+ghi âm	audio
+ghi chú	note
+file khác	other file
+{rest} loại khác	{rest} other {rest:kind|kinds}
+Chưa có file nào	No files yet
+Bỏ qua {one} vì máy tự sinh ra.	Skipped {one} because it's generated by the computer.
+Bỏ qua {} và {last} vì máy tự sinh ra.	Skipped {} and {last} because they're generated by the computer.
+màn Board	the Board screen
+app khác	another app
+phần mềm gốc	the original app
+ và {} việc khác	 and {} more {0:task|tasks}
+Ngày {}	{}
+Từ {} tới {}	{} to {}
+{} năm trước	{} {0:year|years} ago
+{months} tháng trước	{months} {months:month|months} ago
+{} file	{} {0:file|files}
+Chưa mở được thư mục	Couldn't open the folder
+Đang đọc	Reading
+{copies} file	{copies} {copies:file|files}
+Chưa có thư mục trên máy này	No folder on this device yet
+App chưa đọc được bản sao này.	The app can't read this copy yet.
+Bạn dán mã ghép của máy kia vào nhé.	Paste the pairing code from your other device.
+Chưa thấy mã trong ảnh. Bạn chụp gần và rõ hơn nhé.	No code found in the photo. Try a closer, clearer shot.
+Đang nối	Connecting
+Nối máy này	Connect this device
+Trên máy đang có dữ liệu, mở Cài đặt, vào Máy và sao lưu rồi bấm Thêm máy. Chụp mã QR hiện ra, hoặc dán mã bằng chữ.	On the device that has your data, open Settings, go to Devices and backup, and press Add device. Take a photo of the QR code, or paste the text code.
+Trên máy đang có dữ liệu, mở Cài đặt, vào Máy và sao lưu rồi bấm Thêm máy. Chép mã bằng chữ ở đó và dán vào đây.	On the device that has your data, open Settings, go to Devices and backup, and press Add device. Copy the text code there and paste it here.
+Mã ghép máy	Pairing code
+Dán mã vào đây	Paste the code here
+Chụp mã QR	Take a photo of the QR code
+Ảnh có mã QR	Photo with a QR code
+Chung	General
+Phím tắt	Shortcuts
+AI và giọng nói	AI and voice
+Máy và sao lưu	Devices and backup
+Mở board {}	Open board {}
+Tên bước	Step name
+Tên ô	Box name
+Mực đen	Black ink
+Đỏ	Red
+Xanh dương	Blue
+Trắng	White
+Màu	Color
+Màu mực	Ink color
+Thành {} task	Turn into {} {0:task|tasks}
+Thành task	Turn into task
+Các món đang chọn	Selected items
+1 món	1 item
+Chạm món khác để chọn thêm	Tap other items to select more
+ món	 items
+vào 	to 
+Gom vào khung	Group in a frame
+Xếp ngay ngắn	Tidy up
+Nhân đôi	Duplicate
+Xóa	Delete
+Khung mới	New frame
+Tên khung	Frame name
+Món đang chọn	Selected item
+Mở task	Open task
+trong 	in 
+Tùy chọn khác	More options
+Đổi màu	Change color
+Thả ra để đặt lên board	Drop to put it on the board
+Một hay nhiều ảnh cùng lúc	One photo or many at once
+Hoặc thả một hay nhiều ảnh vào đây	Or drop one or more photos here
+Chọn từ máy	Choose from device
+Chọn ảnh từ máy	Choose photos from device
+{title}, đã có trên board	{title}, already on the board
+Đặt {title} lên board	Put {title} on the board
+Nối sang trái	Connect left
+Nối sang trái: bấm để thêm, kéo để nối	Connect left: click to add, drag to connect
+Nối sang phải	Connect right
+Nối sang phải: bấm để thêm, kéo để nối	Connect right: click to add, drag to connect
+Nối xuống dưới	Connect down
+Nối xuống dưới: bấm để thêm, kéo để nối	Connect down: click to add, drag to connect
+Thêm ảnh	Add photos
+Bấm hoặc kéo lên board, file trên máy vẫn ở chỗ cũ	Click or drag onto the board. The file on your device stays where it is
+Chọn thẻ này trên board	Select this card on the board
+Đặt lên board	Put on the board
+Trên board	On the board
+Kéo mặt vẽ	Drag the canvas
+Chưa gắn	Not linked
+Board này nằm ở đâu	Where this board lives
+Task sẽ vào 	Tasks will go to 
+Mình bắt đầu từ đâu?	Where shall we start?
+Chọn một mẫu, hoặc lấy đồ ở khay bên dưới	Pick a template, or grab something from the tray below
+Ghi chú	Note
+Board mới	New board
+Board của tôi	My boards
+Đang lưu	Saving
+Đã chuyển {} sang {place}	Moved {} to {place}
+Đã nhân đôi thành {name}	Duplicated as {name}
+Đã xóa board {}. Task vẫn còn trong Tasks	Deleted board {}. Its tasks are still in Tasks
+, {n} board chuyển sang {to_name}	, {n} {n:board|boards} moved to {to_name}
+Đã xóa {name}{moved}	Deleted {name}{moved}
+Đổi tên board	Rename board
+Tên board	Board name
+Gõ chữ	Type something
+Chữ	Text
+Thả ảnh	Drop a photo
+Ảnh trên board	Photo on the board
+Danh sách board	Boards
+Không thấy board nào	No boards found
+Thư mục mới	New folder
+Thêm	Add
+Chỗ này đang chờ board đầu tiên	This spot is waiting for its first board
+Xong hết task	All tasks done
+Chưa có task	No tasks yet
+Kết quả tìm	Search results
+{} board	{} {0:board|boards}
+Còn {} task	{} {0:task|tasks} left
+Đã lưu	Saved
+Đổi tên, gắn project	Rename, link a project
+Chuyển sang {title}	Move to {title}
+Xóa board	Delete board
+Đổi tên, đổi màu	Rename, change color
+Xóa thư mục	Delete folder
+Tùy chọn {name}	Options for {name}
+Sắp xếp	Sort
+Đang ở trên cloud	On the cloud
+Đưa lên cloud	Put on the cloud
+Chỉ để ở máy này	Keep on this device only
+Đã đưa {name} lên cloud	{name} is now on the cloud
+{name} sẽ lên cloud khi bạn thêm máy khác, ở Cài đặt, mục Máy và sao lưu	{name} will go to the cloud once you add another device, in Settings, under Devices and backup
+{name} giờ chỉ ở máy này. Máy khác giữ bản đã nhận	{name} now stays on this device. Other devices keep the copy they have
+Đã chuyển {name} sang {place} và đưa lên cloud	Moved {name} to {place} and put it on the cloud
+Theo tên	By name
+Để trong thư mục	Put in folder
+Gắn với project	Link to a project
+Xem toàn bộ nội dung	Show everything
+Thu phóng	Zoom
+Ghi chú ở đây	Note here
+Dán	Paste
+Chọn tất cả	Select all
+Đường cong	Curve
+Đường thẳng	Straight line
+Gấp khúc	Elbow
+Mũi tên	Arrow
+Đổi tên khung	Rename frame
+Sửa chữ	Edit text
+Đưa lên trên	Bring forward
+Đưa xuống dưới	Send back
+Bỏ khung, giữ đồ	Remove frame, keep contents
+Chọn thêm món khác	Select more items
+Món này	This item
+Đóng menu	Close menu
+Làm lại	Redo
+thẻ task	task card
+mũi tên	arrow
+nét vẽ	drawing
+cả khung	the whole frame
+ô	box
+chữ	text
+màu	color
+Đã thêm task vào {place}	Added a task to {place}
+Đã thêm {n} task vào {place}	Added {n} {n:task|tasks} to {place}
+Xong rồi, trong {} cũng đã tick	Done! It's checked off in {} too
+{} món	{} {0:item|items}
+. Task vẫn còn trong {}	. The task is still in {}
+. Task vẫn còn trong Tasks	. The tasks are still in Tasks
+Đã xóa {what}{tail}	Deleted {what}{tail}
+Đã bỏ khung, đồ bên trong vẫn còn	Frame removed, everything inside is still here
+Đã thêm ảnh vào board “{name}”	Added a photo to the board “{name}”
+Đặt task lên board	Put a task on the board
+Task trên board	Tasks on the board
+Chạm để đặt lên board, file trên máy vẫn ở chỗ cũ	Tap to put it on the board. The file on your device stays where it is
+Chạm để đặt task lên board	Tap to put a task on the board
+Gõ tên rồi Enter để tạo task mới, hoặc bấm một task có sẵn	Type a name and press Enter for a new task, or click one you have
+Mở trong Tasks	Open in Tasks
+Đang đọc thư mục…	Reading the folder…
+Đang hiện {MOST} ảnh mới nhất trong {many} ảnh. Gõ tên để tìm ảnh khác	Showing the {MOST} newest of {many} photos. Type a name to find others
+Chưa có project nào gắn với thư mục trên máy này. Gắn thư mục ở Profile thì ảnh của nó hiện ở đây	No project is linked to a folder on this device yet. Link one in Profile and its photos show up here
+Không thấy ảnh nào tên “{raw}”	No photos named “{raw}”
+Thư mục này chưa có ảnh nào	No photos in this folder yet
+Ảnh bạn chọn sẽ vào ô trống đang chọn	The photo you choose goes into the selected empty slot
+Từ project trong Profile	From projects in Profile
+Tìm ảnh trong mọi project	Search photos in all projects
+Chọn project	Choose a project
+Không thấy task nào tên “{}”	No tasks named “{}”
+Tạo task “{}” trong {}	Create task “{}” in {}
+Tên task mới, hoặc tìm task có sẵn	New task name, or find a task
+{} Sub-task đã xong	{} subtasks done
+Tìm task	Search tasks
+Bút	Pen
+Hình	Shape
+Kết quả là gì?	What was the result?
+Không mở được “{}”	Couldn't open “{}”
+Xong rồi, trong {folder} cũng đã tick	Done! It's checked off in {folder} too
+Đã xóa “{title}”	Deleted “{title}”
+Đã xóa tag “{name}”	Deleted tag “{name}”
+Bút dạ	Marker
+Tẩy	Eraser
+Nét mảnh	Thin line
+Nét vừa	Medium line
+Nét đậm	Thick line
+Ô bo góc	Rounded box
+Chữ nhật	Rectangle
+Tròn	Circle
+Hình thoi, để hỏi	Diamond, for questions
+Khung gom đồ	Frame to group things
+Chữ nhỏ	Small text
+Chữ vừa	Medium text
+Chữ to	Large text
+Chữ viết tay	Handwriting
+Tùy chọn bút	Pen options
+Màu ghi chú	Note color
+Tùy chọn hình	Shape options
+Tùy chọn chữ	Text options
+Tùy chọn mũi tên	Arrow options
+Công cụ vẽ	Drawing tools
+Lúc đó app không nhắc, nên đợi tới {}.	The app stays quiet then, so it waits until {}.
+App nhắc vào giờ này. Làm lúc khác vẫn tính.	The app reminds you at this time. Doing it another time still counts.
+Đã làm đủ lần tới giờ nào thì giờ đó app im.	Once you've done enough by a given time, the app stays quiet.
+Ban đêm app không nhắc, nên bỏ qua {}.	The app stays quiet at night, so it skips {}.
+Ban đêm app không nhắc, nên bỏ qua {n} giờ.	The app stays quiet at night, so it skips {n} {n:time|times}.
+ngủ dậy	waking up
+pha cà phê	making coffee
+đánh răng	brushing my teeth
+ăn tối	dinner
+tan làm	finishing work
+lên giường	getting into bed
+sau khi {}	after {}
+từ {} đến {}, {} lần	from {} to {}, {} {2:time|times}
+lúc {}	at {}
+Gợi ý	Suggestions
+Thêm giờ	Add a time
+Giờ đầu {}	First {}
+Giờ cuối {}	Last {}
+Giờ cuối	Last time
+Giờ đầu	First time
+Điền {} giờ	Fill in {} {0:time|times}
+Từ giờ nào tới giờ nào	From when to when
+Bạn muốn làm việc gì?	What do you want to do?
+Nghĩ nhỏ và cụ thể, nhỏ tới mức ngày bận nhất cũng làm được.	Think small and specific, small enough for your busiest day.
+Bạn làm việc này khi nào?	When will you do it?
+Gắn vào một giờ, hoặc một việc ngày nào bạn cũng làm, thì dễ nhớ hơn.	Tie it to a time, or to something you already do every day, so it is easier to remember.
+Bạn muốn trở thành người thế nào?	Who do you want to become?
+Đích đến không phải là đọc xong một cuốn sách, mà là thành người đọc sách.	The goal is not to finish a book, it is to become a reader.
+Xong rồi! Câu này nghe ổn chưa?	All set! Does this sound right?
+Bấm vào chữ gạch chân để sửa. Mấy thứ dưới đây để nguyên cũng được.	Tap the underlined words to change them. Everything below is fine as it is.
+Uống một cốc nước	Drink a glass of water
+Đọc 1 trang sách	Read 1 page
+Đi bộ 10 phút	Walk for 10 minutes
+Giãn cơ 5 phút	Stretch for 5 minutes
+Thiền 2 phút	Meditate for 2 minutes
+Viết 1 câu nhật ký	Write 1 line in my journal
+Học 5 từ mới	Learn 5 new words
+Dọn bàn làm việc	Tidy my desk
+khỏe mạnh	stays healthy
+đọc sách mỗi ngày	reads every day
+ngủ đủ giấc	sleeps well
+bình tĩnh	stays calm
+luôn học điều mới	keeps learning
+giữ lời với chính mình	keeps promises to themselves
+Tự viết	Write your own
+Hoặc chọn một gợi ý	Or pick a suggestion
+Chưa có	None yet
+Icon và màu	Icon and color
+Bản nhẹ cho ngày bận	Light version for busy days
+Mỗi ngày {n} lần	{n} {n:time|times} a day
+{m} ngày một tuần	{m} {m:day|days} a week
+{m} ngày một tuần, mỗi ngày {n} lần	{m} {m:day|days} a week, {n} {n:time|times} a day
+Mình sẽ	I will
+việc gì	do what
+khi nào	when
+để trở thành người	so I become someone who
+thế nào	does what
+Ngày thường làm gì	On a normal day
+Ngày bận làm gì	On a busy day
+, làm sau {}	, done after {}
+Thêm habit nối sau	Add a habit after this one
+Tách khỏi habit trước	Unlink from the habit before
+Làm nối nhau	Done in a row
+Đã tách {}	Unlinked {}
+Sau một việc	After something
+Sau habit khác	After another habit
+Vào giờ	At a time
+Khi nào làm	When to do it
+Sau khi làm gì	After doing what
+Ví dụ: pha cà phê	For example: making coffee
+Sau habit nào	After which habit
+Giờ nhắc	Reminder times
+Điền cách đều	Space them evenly
+Các giờ nhắc	Reminder times
+1,5 tiếng	1.5 hours
+2 tiếng	2 hours
+Cứ cách	Every
+Cách nhau bao lâu	How far apart
+đến	to
+Habit mới	New habit
+Tên habit	Habit name
+Mục tiêu	Goal
+Thêm habit	Add habit
+Hủy	Cancel
+Hôm nay chưa làm	Not done today
+Làm xong thì bấm	Tap when you've done it
+Hôm nay đã làm	Done today
+Cạn	Drained
+Hơi mệt	A bit tired
+Khỏe	Strong
+Căng tràn	Full of energy
+Sức hôm nay	Energy today
+Sức hôm đó	Energy that day
+Hôm nay bạn làm thế nào?	How did it go today?
+Hôm đó bạn làm thế nào?	How did it go that day?
+Bỏ qua	Skip
+Xóa lời kể ngày này	Delete this day's entry
+Làm được gì, vui chỗ nào, lần sau thử gì…	What you did, what felt good, what to try next time…
+Lưu nhật ký	Save entry
+Sửa nhật ký {}	Edit entry for {}
+Xem thêm	Show more
+Xóa hẳn	Delete forever
+Chi tiết habit	Habit details
+Đổi icon, màu, section	Change icon, color, section
+Bớt một lần hôm nay	One less today
+Năm trước	Previous year
+Năm sau	Next year
+Cất đi	Put away
+Giữ nguyên lịch sử, lấy ra lúc nào cũng được	Keeps its history. Bring it back any time
+Chú thích ảnh	Photo caption
+Mỗi ngày làm xong thì chuỗi thêm 1 ngày.	Each day you finish it adds 1 day to your streak.
+Đủ {n} lần mới xong ngày đó, và chuỗi thêm 1 ngày.	A day counts once you do it {n} times, and adds 1 day to your streak.
+Hết tuần mà đủ {m} ngày thì chuỗi thêm 1 tuần.	Reach {m} {m:day|days} by the end of the week to add 1 week to your streak.
+Ngày nào đủ {n} lần mới tính. Hết tuần đủ {m} ngày thì chuỗi thêm 1 tuần.	A day counts once you do it {n} times. Reach {m} {m:day|days} by the end of the week to add 1 week to your streak.
+Chọn thứ	Pick weekdays
+Vài ngày một tuần	A few days a week
+Mấy lần một tuần	How many times a week
+Bớt một ngày mỗi tuần	One less day a week
+Bớt một lần mỗi tuần	One less time a week
+Thêm một ngày mỗi tuần	One more day a week
+Thêm một lần mỗi tuần	One more time a week
+ngày mỗi tuần, ngày nào cũng được	days a week, any day works
+lần một tuần, tự chọn ngày	times a week, you pick the days
+Nhiều lần một ngày	Several times a day
+Những thứ trong tuần	Days of the week
+Bớt một lần mỗi ngày	One less time a day
+Thêm một lần mỗi ngày	One more time a day
+lần mỗi ngày	times a day
+Ngày {n}	{n}
+, hôm nay	, today
+, {t} lần	, {t} {t:time|times}
+, {t} trên {goal} lần	, {t} of {goal} times
+, ngày nghỉ	, rest day
+, có nhật ký	, has a journal entry
+Đổi tên, đổi màu section	Rename or recolor section
+Bỏ section trống này	Remove this empty section
+Có bản nhẹ cho ngày bận	Has a light version for busy days
+Ngày thường và ngày bận	Normal days and busy days
+đọc 20 phút	read for 20 minutes
+đọc 1 trang	read 1 page
+Làm bản nhẹ vẫn tính là đã làm, chuỗi vẫn giữ.	The light version still counts, and your streak keeps going.
+{}, {c} ngày	{}, {c} {c:day|days}
+Cả năm	All year
+, hôm nay nghỉ	, resting today
+, hôm nay đã làm {n} trên {} lần	, done {n} of {} times today
+, hôm nay chưa làm	, not done today
+, hôm nay đã làm {n} lần	, done {n} {n:time|times} today
+mới	new
+nghỉ	rest
+{n} ngày, nghỉ	{n} {n:day|days}, resting
+{title}, {} ngày{today}. {how}	{title}, {} {0:day|days}{today}. {how}
+Thêm habit vào đây	Add a habit here
+Giữ để ghi hôm nay, bấm để xem chi tiết	Hold to log today, click for details
+Xem chi tiết	See details
+Ghi một lần	Log once
+Hôm nay không nghỉ nữa	Stop resting today
+Hôm nay nghỉ	Rest today
+Viết ghi chú	Write a note
+Xóa ghi chú	Delete note
+Xóa ảnh	Delete photo
+Kéo để đổi cỡ	Drag to resize
+Kéo canvas	Drag the canvas
+Section mới	New section
+{place}, tổng {total} ngày	{place}, {total} {total:day|days} in total
+Chưa ghi lần nào	Nothing logged yet
+Đã ghi {now} lần	Logged {now} {now:time|times}
+Đã ghi {now} trên {goal} lần	Logged {now} of {goal} times
+Thêm một lần	One more
+Đã làm	Did it
+{n} ngày	{n} {n:day|days}
+Chưa có ngày nào	No days yet
+Năm {}	{}
+{year} ngày	{year} {year:day|days}
+Đưa vào Thùng rác	Move to Trash
+{}: {} trên {} lần	{}: {} of {} times
+Ngày đang chọn	Selected day
+Bớt một lần ngày này	One less on this day
+Thêm một lần ngày này	One more on this day
+{name} đã thành nếp	{name} is second nature now
+Bản nhẹ	Light version
+Bạn có làm việc này mà không cần nghĩ không?	Do you do this without thinking about it?
+Có	Yes
+Chưa	Not yet
+Tính XP	XP
+Mỗi ngày cộng một lần, lúc ghi lượt đầu	Added once a day, when you first log it
+Nhật ký	Journal
+Làm xong thì hỏi hôm nay thế nào	Ask how it went when I finish
+Viết cho hôm nay	Write for today
+Đã đưa về Today	Back in Today
+Đã thành nếp từ {}. App thôi nhắc, bong bóng và số ngày vẫn giữ.	Second nature since {}. The app stopped reminding you, but the bubble and day count stay.
+Của riêng mình	Make it yours
+Làm kiểu nào thì bạn thấy vui?	What way of doing it feels fun to you?
+Mình là người...	I'm someone who...
+Đưa về Today	Put back in Today
+Đã xóa nhật ký	Deleted journal entry
+Đã lưu nhật ký	Saved journal entry
+Nhật ký {}	Journal for {}
+Viết nhật ký khi làm xong	Write a journal entry when done
+. Lên Level {n}	. You reached Level {n}
+Từ giờ mọi thứ đứng yên ở chỗ bạn đặt	From now on everything stays where you put it
+{name}, {times}/{goal} hôm nay	{name}, {times}/{goal} today
+{name} đủ {goal} lần hôm nay{so_far}	{name}: all {goal} times done today{so_far}
+Đã ghi {name}{so_far}	Logged {name}{so_far}
+{name}, lần {times} hôm nay	{name}, {times} {times:time|times} today
+{name}, ghi là bản nhẹ	{name}, logged as the light version
+Đã bớt một lần {name}	One less for {name}
+{name} nghỉ hôm nay	{name} is resting today
+{name} hết nghỉ hôm nay	{name} is no longer resting today
+Đã bỏ ngày {date}	Cleared {date}
+{date}: {n}/{goal} lần	{date}: {n}/{goal} times
+Đã ghi ngày {date}	Logged {date}
+{date}: đủ {goal} lần	{date}: all {goal} times
+Đã bớt một lần ngày {date}	One less on {date}
+Đã cất {name}	Put away {name}
+{name} đã trở lại	{name} is back
+Đã đưa {name} vào Thùng rác	Moved {name} to Trash
+{} sang {}	{} is now {}
+Đã thêm {name}. Giữ bong bóng để ghi	Added {name}. Hold the bubble to log it
+Đã bỏ section {name}	Removed section {name}
+Đã xóa ghi chú	Note deleted
+Đã xóa ảnh	Photo deleted
+Habit của tôi	My habits
+Đã cất {}	Put away {}
+Lấy ra {name}	Bring back {name}
+Habit đã cất	Habits put away
+Khoảng thời gian	Time span
+Công cụ habit	Habit tools
+Chỗ này chỉ chạy trong app trên máy.	This only works in the app on your device.
+Không đọc được {name}	Couldn't read {name}
+Đổi ảnh	Change photo
+Ảnh của bạn	Your photo
+Nhân vật	Characters
+Mèo	Cat
+Cún	Puppy
+Ếch	Frog
+Thỏ	Bunny
+Cánh cụt	Penguin
+Người máy	Robot
+Ma nhỏ	Little ghost
+Bỏ {}	Remove {}
+Đóng danh sách	Close list
+Gập	Collapse
+Mở ra	Expand
+Bỏ {} khỏi trang	Remove {} from the page
+Công cụ nhanh	Quick tools
+Tên thư mục	Folder name
+Đổi icon	Change icon
+hôm nay {today}/{goal}	today {today}/{goal}
+{n} ngày, {today}/{goal}	{n} {n:day|days}, {today}/{goal}
+{n} ngày, hôm nay {today}/{goal}	{n} {n:day|days}, today {today}/{goal}
+{n} ngày, hôm nay {today} lần	{n} {n:day|days}, {today} {today:time|times} today
+{n} ngày	{n} {n:day|days}
+{title}, {n} ngày	{title}, {n} {n:day|days}
+Tên task mới	New task name
+Tên task, rồi Enter	Task name, then Enter
+Ctrl + bấm để mở	Ctrl + click to open
+Đã xong	Done
+Chưa xong	Not done
+Chèn vào trang	Insert into page
+Đậm	Bold
+Tùy chọn	Options
+Chi tiết	Details
+Lùi lại	Back
+Tới	Next
+Về hôm nay	Back to today
+Video demo prototype trên điện thoại	Prototype demo video on a phone
+Ba khung điện thoại của app đặt bàn	Three phone screens of the booking app
+Hoa văn gạch gốm hình học xanh vàng	Blue and yellow geometric tile pattern
+Tranh núi buổi sớm	Painting of mountains in the early morning
+Bốn phương án logo gốm	Four ceramic logo options
+Tranh thuyền buồm trên biển	Painting of sailboats at sea
+Bảng brainstorm với giấy nhớ	Brainstorm board with sticky notes
+Tranh chậu cây trong góc phòng	Painting of a plant in a corner
+Cửa sổ vòm trong quán	Arched window in the café
+Tách cà phê nhìn từ trên	Cup of coffee from above
+Chậu cây trong góc	Potted plant in the corner
+Đèn thả ban đêm	Hanging lights at night
+Góc vẽ có đèn bàn và khung tranh	Drawing corner with a desk lamp and picture frames
+Phác tay màn chọn góc ngồi	Hand sketch of the seat picker
+Poster minh họa một tách cà phê trước mặt trời	Illustrated poster of a coffee cup in front of the sun
+Dừng	Pause
+Phát	Play
+Màn chính	Main screen
+Tìm	Search
+Kiểu xem	View
+Gỡ tag {}	Remove tag {}
+Đánh dấu xong	Mark as done
+Bỏ đánh dấu xong	Mark as not done
+Đóng thông báo	Close message
+Công cụ	Tools
+Mở danh sách	Open list
+Thu gọn danh sách	Hide list
+Zét	Zét
+Thu nhỏ	Zoom out
+Chọn mức thu phóng	Choose zoom level
+Phóng to	Zoom in
+Đưa vào CV	Add to CV
+Thả để chép vào 	Drop to copy into 
+Bản gốc vẫn ở chỗ cũ, bản chép nằm trong	The original stays where it is. The copy goes into
+Mở {}	Open {}
+Tua	Seek
+Tên của bạn	Your name
+Đổi avatar	Change avatar
+Chào Zét	Say hi to Zét
+Sửa tên và giới thiệu	Edit name and intro
+Giới thiệu một dòng	One-line intro
+Mở project {}	Open project {}
+Bấm để sửa	Click to edit
+Sửa kết quả	Edit result
+Đã lưu {name}	Saved {name}
+Đã thêm {name}. File vẫn nằm yên chỗ cũ	Added {name}. Your files stay where they are
+Đã có trong Profile	Already in Profile
+{} đã có trong Profile	{} is already in Profile
+Project này chưa có thư mục trên máy này	This project has no folder on this device yet
+Đang đọc thư mục	Reading the folder
+Thư mục được chọn ở app trên máy tính. Project ở đó sẽ hiện ra đây.	Folders are chosen in the app on your computer. Projects from there show up here.
+Trong này không có thư mục nào	There are no folders in here
+Thêm vào Profile	Add to Profile
+Sửa project	Edit project
+Thêm project từ máy	Add a project from this device
+File vẫn nằm yên chỗ cũ	Your files stay where they are
+App đọc ngay tại 	The app reads them right in 
+, không chép và không dời gì cả.	. Nothing is copied or moved.
+Tên hiện trong Profile	Name shown in Profile
+Chọn “{}”	Choose “{}”
+Ra ngoài một bậc	Go up one level
+Chọn một thư mục để xem bên trong có gì	Pick a folder to see what's inside
+file nữa	more files
+Nó thay đổi được gì?	What did it change?
+Khó nhất là chỗ nào?	What was the hardest part?
+Có con số nào không?	Any numbers to share?
+Đã đưa về việc đang làm	Moved back to active tasks
+. Lần tới: {}	. Next: {}
+Xong rồi, đã cất vào Archive{}{next}	Done! Moved to Archive{}{next}
+Đã lưu vào Kết quả nổi bật	Saved to Highlights
+Xong việc lớn rồi! Kết quả là gì?	You finished something big! What was the result?
+và {left} file nữa	and {left} more {left:file|files}
+Project sắp thêm	Project to add
+{} việc	{} {0:task|tasks}
+Xem thêm {left} việc	Show {left} more {left:task|tasks}
+Việc đã xong	Finished tasks
+Theo tuần	By week
+Theo project	By project
+Xem các nhóm cũ hơn	Show older groups
+{} bạn đã làm được việc này	{} you got this done
+Mở bằng {}	Open with {}
+Board trong app	Board in the app
+Bản sao trong app	Copy in the app
+Hiện trong File Explorer	Show in File Explorer
+Xem file	View file
+Mở bằng phần mềm gốc	Open with the original app
+File trước	Previous file
+File sau	Next file
+App chưa đọc được loại file này.	The app can't read this kind of file yet.
+File này còn dài, đây chỉ là phần đầu.	This file is longer. This is only the beginning.
+Xem {}	View {}
+{n} file	{n} {n:file|files}
+Mở bằng {app}	Open with {app}
+Chưa có project	No projects yet
+File trong {}	Files in {}
+Có {n} thư mục máy không cho app đọc	There {n:is|are} {n} {n:folder|folders} this device won't let the app read
+Hiện thêm {} file	Show {} more {0:file|files}
+{}, sửa {}	{}, edited {}
+Chưa mở được thư mục này	Couldn't open this folder
+Thư mục này đang trống	This folder is empty
+Chọn thư mục để xem file ngay tại chỗ.	Choose a folder to see its files right here.
+Bấm dấu cộng để chép file vào thư mục.	Press the plus button to copy files into the folder.
+Kéo file vào đây để chép vào thư mục.	Drag files here to copy them into the folder.
+Chọn thư mục	Choose folder
+Trang của bạn	Your page
+Bấm bút chì để thêm một dòng giới thiệu	Press the pencil to add a one-line intro
+còn {} XP tới Level {}	{} XP to Level {}
+việc đã xong	tasks done
+project	projects
+habit đang giữ	active habits
+Chưa chọn kết quả nào cho CV	No results picked for your CV yet
+{n} kết quả sẽ vào CV	{n} {n:result|results} will go into your CV
+Thu gọn	Show less
+Xem cả {} kết quả	Show all {} results
+Kết quả nổi bật	Highlights
+Làm xong một việc lớn trong Tasks, Zét sẽ hỏi kết quả và cất vào đây.	Finish something big in Tasks, and Zét will ask for the result and keep it here.
+Xong {}	Finished {}
+Chọn một thư mục trên máy, file trong đó hiện ra ở đây.	Choose a folder on this device and its files show up here.
+Thêm project	Add project
+Sở thích	Hobbies
+Sở thích mới	New hobby
+Tên sở thích, rồi Enter	Hobby name, then Enter
+Đã bỏ {name}	Removed {name}
+Bỏ sở thích này	Remove this hobby
+Không đọc được ảnh này. Bạn chọn ảnh khác nhé.	Couldn't read this photo. Try another one.
+Ảnh đại diện	Profile photo
+Đóng bảng avatar	Close avatar picker
+Avatar của bạn	Your avatar
+Mở trong File Explorer	Open in File Explorer
+Đổi tên, màu, thư mục	Change name, color, folder
+Xong project	Finish project
+Mở lại project	Reopen project
+Gỡ khỏi Profile	Remove from Profile
+Xem dạng lưới	Show as grid
+Xem dạng danh sách	Show as list
+Xem	View
+Bỏ ghim	Unpin
+Ghim dưới tên project	Pin under the project name
+Bỏ bản sao này	Remove this copy
+Đã bỏ bản sao {title}. File gốc còn nguyên	Removed the copy {title}. The original file is untouched
+Chép file vào {}	Copy files into {}
+Cất một bản trong app	Keep a copy in the app
+Đang mở “{}” bằng {name}	Opening “{}” with {name}
+Đang mở {folder}	Opening {folder}
+Đã chép {} trong {} file. {why}	Copied {} of {} files. {why}
+Đã chép {} file vào {}	Copied {} {0:file|files} into {}
+Đã gỡ {}. File trên máy còn nguyên	Removed {}. The files on this device are untouched
+Đã làm gì	What you did
+Mấy việc chính, app đã điền sẵn từ việc bạn làm xong	The main tasks, already filled in from what you finished
+Chỗ khó	The hard part
+Làm cùng ai	Who you worked with
+Một mình cũng được	Working alone is fine too
+Xong {name}! Đã ghi lại vào Profile	You finished {name}! It's saved in your Profile
+Đã mở lại {}	Reopened {}
+{n} việc đã xong	{n} {n:task|tasks} done
+{n} kết quả	{n} {n:result|results}
+Đang ở	You are here
+Sửa bốn dòng này	Edit these four lines
+Ghi lại {n}	Write up {n}
+Khép {n}	Wrap up {n}
+Đã lưu, viết tiếp lúc nào cũng được	Saved. Pick it up again any time
+Bốn dòng để sau này còn nhớ. Dòng nào cũng bỏ trống được.	Four lines to remember it by. You can leave any of them blank.
+App chưa phát được file này. Bạn mở nó bằng phần mềm gốc nhé.	The app can't play this file yet. Open it with the original app.
+Đổi Effort	Change effort
+Avatar của {}	{}'s avatar
+Nối với máy khác	Connect to another device
+Mình là Zét.	I'm Zét.
+Bạn tên là gì?	What's your name?
+Tiếp	Next
+Chọn avatar cho bạn	Pick your avatar
+Vào BlitzBlitz	Enter BlitzBlitz
+Bước {} trên 2	Step {} of 2
+Cho mình xin một cái tên nhé, biệt danh cũng được.	Tell me your name. A nickname works too.
+Đổi lúc nào cũng được trong Profile.	You can change this any time in Profile.
+Đã nối. Có mạng thì dữ liệu từ máy kia sẽ về.	Connected. Your data will arrive from the other device once you're online.
+Đã nối, nhưng máy kia chưa có tên của bạn. Bấm Quay lại để nhập tên nhé.	Connected, but the other device doesn't have your name yet. Press Back to enter it.
+Đã nối. Dữ liệu từ máy kia đang về…	Connected. Your data is arriving from the other device…
+Nối với PC	Connect to PC
+Góc để mở thanh widget	Corner that opens the widget bar
+Góc trên bên trái	Top left corner
+Góc trên bên phải	Top right corner
+Góc dưới bên trái	Bottom left corner
+Góc dưới bên phải	Bottom right corner
+Đổi phím {}, đang là {}	Change the shortcut for {}, now {}
+Bấm để đổi phím	Click to change the shortcut
+Bấm phím mới	Press the new shortcut
+Mã QR để nối máy	QR code to connect a device
+Mở BlitzBlitz trên máy kia.	Open BlitzBlitz on the other device.
+Chọn nối máy rồi quét mã này.	Choose connect a device, then scan this code.
+Nối thêm một máy	Connect another device
+Bấm “Nối với PC”.	Press “Connect to PC”.
+Quét mã này.	Scan this code.
+Không quét được thì chép mã này sang máy kia. Ai có mã cũng đọc được dữ liệu của bạn, nên chỉ đưa cho máy của bạn.	Can't scan it? Copy this code to the other device. Anyone with the code can read your data, so only use it on your own devices.
+Chép mã	Copy code
+Bớt	Less
+Gọi anh Nam	Call Nam
+Tùy chỉnh {}	Customize {}
+Đang tắt	Off
+ngày {}	on {}
+{what}, xóa {when}	{what}, deleted {when}
+Sub-task của {}	Sub-task of {}
+Thư mục task	Task folder
+Section trong {}	Section in {}
+Nhóm habit	Habit group
+Kết quả trong Profile	Result in Profile
+Project trong Profile	Project in Profile
+Thư mục board	Board folder
+ trong {}	 in {}
+Ghi chú dán	Sticky notes
+Chưa đặt tên	No name
+còn {} ngày	{} {0:day|days} left
+Đã đưa “{title}” về chỗ cũ	Put “{title}” back where it was
+Xóa hẳn “{}”? Sau đó không lấy lại được.	Delete “{}” forever? You can't get it back after this.
+Thùng rác đã trống	Trash is empty
+Dọn sạch thùng rác	Empty Trash
+Xóa hẳn {count} món? Sau đó không lấy lại được.	Delete {count} {count:item|items} forever? You can't get them back after this.
+Đổi giọng nói thành chữ ngay trên máy, không cần mạng	Turns your voice into text right on this device, no internet needed
+Micro {}	{} microphone
+Dùng AI nào	Which AI to use
+App dùng gói tháng bạn đang có, không tính thêm tiền	The app uses the monthly plan you already have, at no extra cost
+Gói nghe tiếng Việt	Voice pack
+Chỉ chạy trên PC	PC only
+Trên {} bạn dùng nút micro của bàn phím nhé	On a {}, use the keyboard's mic button
+Giọng nói	Voice
+Đăng nhập {} trên PC trước rồi chọn nhé	Sign in to {} on your PC first, then choose it
+Đăng nhập {} trước rồi chọn nhé	Sign in to {} first, then choose it
+Qua {} {}	Through {} {}
+trên PC	on your PC
+trên máy này	on this device
+Đăng nhập	Sign in
+Xem lại	Check again
+Đang chờ bạn đăng nhập	Waiting for you to sign in
+Đã đăng nhập	Signed in
+Chưa đăng nhập	Not signed in
+Đang dùng API key	Using an API key
+Cách này có thể mất tiền nên app không dùng. Đăng nhập lại bằng gói tháng nhé	This could cost money, so the app doesn't use it. Sign in again with your monthly plan
+Đang xem	Checking
+Chưa rõ	Not sure
+Chưa cài	Not installed
+Cài {} vào máy này rồi bấm Xem lại	Install {} on this device, then press Check again
+Đã đăng nhập {}	Signed in to {}
+Khoảng 466 MB. {hear}	About 466 MB. {hear}
+Đang tải gói nghe	Downloading voice pack
+Tùy chọn gói nghe	Voice pack options
+Gói nghe	Voice pack
+Xóa khỏi máy	Delete from this device
+Đã có trên máy	On this device
+Tải tiếp	Continue download
+Đã tải {p}% của khoảng 466 MB. {hear}	Downloaded {p}% of about 466 MB. {hear}
+Tải về	Download
+Gói nghe tiếng Việt đã sẵn sàng	The voice pack is ready
+Đã xóa gói nghe	Voice pack deleted
+Theo {}	Same as {}
+Theo Windows	Same as Windows
+Về như lúc đầu	Reset
+Thêm máy	Add device
+Giữ 30 ngày rồi tự xóa	Kept for 30 days, then deleted
+Dọn sạch	Empty
+Trên Board	On the board
+Thùng rác trống	Trash is empty
+Thanh widget	Widget bar
+Các widget	Widgets
+{}, chưa nối với máy nào	{}, not connected to any device
+Đã dùng {} trong {} miễn phí	Used {} of {} free
+Chỗ chứa để đồng bộ	Sync storage
+Chỗ đã dùng	Storage used
+Máy của bạn	Your devices
+Tablet này	This tablet
+Điện thoại này	This phone
+PC này	This PC
+Đang khớp	Syncing
+Đang mất mạng	Offline
+Mọi thứ vẫn lưu trên máy này, có mạng thì tự khớp	Everything is still saved on this device and will sync when you're online
+Chưa khớp được	Couldn't sync
+Tùy chọn máy này	Options for this device
+chưa khớp lần nào	never synced
+khớp {}	synced {}
+Gỡ {gone}	Remove {gone}
+Gỡ {gone}? Dữ liệu trên máy đó vẫn còn. Muốn nối lại thì quét mã lần nữa.	Remove {gone}? Its data stays on that device. To connect it again, scan the code once more.
+Gỡ máy	Remove device
+Đã gỡ {gone}	Removed {gone}
+Gỡ máy này	Remove this device
+Lần cuối: {}	Last synced: {}
+Thôi đồng bộ trên máy này? Dữ liệu ở đây vẫn còn, chỉ là không khớp với máy khác nữa.	Stop syncing on this device? Your data stays here. It just won't match your other devices any more.
+ Chưa có máy nào khác giữ mã ghép, nên lần sau sẽ bắt đầu lại từ đầu.	 No other device has the pairing code yet, so next time you'll start from scratch.
+Thôi đồng bộ	Stop syncing
+Máy này đã thôi đồng bộ	This device stopped syncing
+Máy này	This device
+Khớp ngay	Sync now
+Đổi tên máy này	Rename this device
+Đã nối. Dữ liệu từ máy kia đang về	Connected. Your data is arriving from the other device
+Đã đổi tên máy	Device renamed
+Đã chép mã ghép máy	Pairing code copied
+Chưa chép được. Bạn bôi đen mã rồi chép giúp mình nhé	Couldn't copy. Select the code and copy it yourself
+Chưa có bản nào	No backups yet
+vừa xong	just now
+Lần gần nhất: {when}	Latest: {when}
+Tự sao lưu mỗi ngày	Back up every day
+Sao lưu ngay	Back up now
+{last}. Không gồm file gốc trong máy	{last}. Doesn't include your original files
+Sao lưu trên máy này	Backup on this device
+Thư mục của app	The app's folder
+Đổi	Change
+Nơi lưu	Saved in
+Lấy lại bản cũ	Restore an old backup
+Chọn ngày	Pick a date
+Dữ liệu đang có được giữ thành một bản riêng trước khi thay	Your current data is saved as its own backup before it's replaced
+Sao lưu trên PC	Backup on your PC
+Chưa có bản sao lưu nào để lấy lại	There's no backup to restore yet
+Đã lấy lại bản {when}	Restored the backup from {when}
+Có trước một lần lấy lại	Saved before a restore
+Xem hết trong thư mục	See all in the folder
+Đã sao lưu	Backed up
+Mở thư mục	Open folder
+Chọn chỗ khác	Choose another place
+Về chỗ mặc định	Back to the default place
+Bản sao lưu mới sẽ nằm ở chỗ này. Bản cũ vẫn ở chỗ cũ	New backups will go here. Old ones stay where they were
+Đã quay về như trước	Back to how it was
+Trước 10 phút	10 minutes before
+Trước 1 tiếng	1 hour before
+Nửa ngày	Half a day
+Cả ngày	All day
+Nhờ vậy app vẫn nhắc giờ và vẫn có widget	So the app can still remind you and show widgets
+Khi đóng cửa sổ, app sẽ không nhắc giờ và không có widget	When you close the window, the app won't remind you or show widgets
+Mở cùng Windows	Open with Windows
+Đóng cửa sổ thì vẫn chạy ngầm	Keep running when the window is closed
+Khởi động	Startup
+Giao diện	Appearance
+Sáng	Light
+Tối	Dark
+Theo máy	Same as device
+Ngôn ngữ	Language
+Giao diện và ngôn ngữ	Appearance and language
+Ngày mới bắt đầu lúc	A new day starts at
+Tuần bắt đầu từ	Week starts on
+Ngày và tuần	Day and week
+Làm việc quá nửa đêm vẫn tính là hôm nay	Working past midnight still counts as today
+Zét nhảy mừng khi xong việc	Zét jumps for joy when you finish a task
+Có tiếng khi tick	Play a sound when you check something off
+Giảm chuyển động	Reduce motion
+Hình và tiếng	Looks and sounds
+Icon và bảng hiện ra ngay, không trượt hay nảy	Icons and panels appear right away, without sliding or bouncing
+Hiện thông báo trên màn hình khóa	Show notifications on the lock screen
+Không nhắc ban đêm	No reminders at night
+Không nhắc từ	Quiet from
+Nhắc lại từ	Remind again from
+Lời nhắc trong lúc này đợi tới {}	Reminders during this time wait until {}
+từ	from
+Hỏi với việc từ	Ask for tasks from
+Hỏi kết quả	Ask for results
+Khi tới giờ	When it's time
+Tiếng nhắc	Reminder sound
+Task mới có giờ thì nhắc	Remind me of new tasks with a time
+“Tối nay” là lúc	“Tonight” means
+Tối nay là lúc	Tonight means
+Khi xong việc lớn	When you finish something big
+Hỏi “Kết quả là gì?”	Ask “What was the result?”
+Câu trả lời được lưu vào Profile, để sau này viết CV	Your answer is saved to Profile, so you can use it in your CV later
+Chọn	Select
+Nói để thêm task	Say it to add a task
+Ghi chú dán mới	New sticky note
+Thêm task khi đang ở màn Tasks	Add a task while in Tasks
+Tìm trong Tasks và Board	Search in Tasks and Board
+Ô thêm nhanh hiện ra giữa màn hình	The quick add box appears in the middle of the screen
+Thay cho việc đưa chuột vào góc	Instead of moving the mouse to the corner
+{} đang dùng cho “{}”. Thử phím khác nhé	{} is already used for “{}”. Try another shortcut
+Phím dùng ở mọi nơi cần có Ctrl hoặc Alt	Shortcuts that work everywhere need Ctrl or Alt
+Đóng bảng đang mở	Close the open panel
+Dùng được cả khi đang ở app khác	Works even when you're in another app
+Trong BlitzBlitz	In BlitzBlitz
+Đã đổi phím {}	Changed the shortcut for {}
+Đã đưa phím tắt về như lúc đầu	Shortcuts are back to the defaults
+Đang bật	Turning on
+Bật đồng bộ	Turn on sync
+Máy này là	This device is
+Máy đầu tiên	The first device
+Dán địa chỉ server của bạn. Chỉ máy đầu tiên cần làm bước này, các máy sau quét mã là xong.	Paste your server address. Only the first device needs this step. After that, the others just scan the code.
+Địa chỉ server	Server address
+Bạn đặt cho máy một cái tên nhé	Give this device a name
+Tên máy này	Name of this device
+Lưu tên	Save name
+Ổ đĩa	Drives
+Trống	Empty
+{files} file	{files} {files:file|files}
+{dirs} thư mục	{dirs} {dirs:folder|folders}
+{dirs} thư mục, {files} file	{dirs} {dirs:folder|folders}, {files} {files:file|files}
+Chọn nơi lưu	Choose where to save
+Bản sao lưu sẽ nằm trong thư mục bạn chọn	Backups will go into the folder you choose
+Bạn chọn một thư mục trước nhé	Choose a folder first
+Ra ngoài một thư mục	Go up one folder
+Trong này không có thư mục con	There are no subfolders in here
+Để ở đây	Save here
+Các mục cài đặt	Settings sections
+Đóng tùy chỉnh	Close customization
+{m} phút trước	{m} {m:minute|minutes} ago
+lúc {time}	at {time}
+lúc {time} hôm qua	yesterday at {time}
+Nhỏ	Small
+Vừa	Medium
+Lớn	Large
+Habit hôm nay	Today's habits
+Zét trên desktop	Zét on the desktop
+Zét nhảy	Jumping Zét
+Viết nhanh một ý, rồi biến nó thành task khi cần.	Jot down a thought, then turn it into a task when you need to.
+Việc hôm nay, tick ngay tại chỗ.	Today's tasks. Check them off right there.
+Việc hôm nay và ô thêm nhanh, tick ngay tại chỗ.	Today's tasks and a quick add box. Check them off right there.
+Bong bóng thói quen, bấm là hôm nay đã làm.	Habit bubbles. Click one when you've done it today.
+Bong bóng thói quen, nhấn giữ là hôm nay đã làm.	Habit bubbles. Hold one when you've done it today.
+Zét đứng trên màn hình chính, nhảy mừng khi bạn xong việc.	Zét stands on your home screen and jumps for joy when you finish a task.
+Trò chơi một phút, mở trong giờ nghỉ.	A one-minute game for your breaks.
+Trên màn hình chính	On the home screen
+Thêm ra màn hình chính	Add to home screen
+Đã tắt {name}	Turned off {name}
+Đã thêm {name} ra màn hình chính	Added {name} to the home screen
+Mọi màn hình	All screens
+Giữ chuột ở góc bao lâu	How long to hold the mouse in the corner
+0,1 giây	0.1 seconds
+0,3 giây	0.3 seconds
+0,6 giây	0.6 seconds
+Không mở khi có app toàn màn hình	Don't open over full-screen apps
+Mở được trên	Opens on
+Giữ chuột ở góc	Hold the mouse in the corner
+Lướt ngang qua thì không mở	Just passing by doesn't open it
+Như lúc xem phim, chơi game, thuyết trình	Like when you watch a movie, play a game or give a presentation
+trên bên trái	top left
+trên bên phải	top right
+dưới bên trái	bottom left
+dưới bên phải	bottom right
+Góc {corner}. Bấm góc khác để đổi	Corner: {corner}. Click another corner to change it
+Nằm trên mọi app	Stay on top of other apps
+Cỡ chữ	Text size
+Hiện cả việc từ hôm trước	Also show tasks from earlier days
+Làm	Work
+Nghỉ	Break
+Nghỉ dài, sau 4 lượt	Long break, after 4 rounds
+Chỉ hiện habit chưa làm	Only show habits not done yet
+Cỡ	Size
+Nói khi tới giờ nhắc	Speak up at reminder time
+Chỉ mở trong giờ nghỉ	Only open during breaks
+Theo giờ nghỉ của Pomodoro	Follows your Pomodoro breaks
+Có tiếng	Sound on
+{now} phút	{now} {now:minute|minutes}
+Thêm section	Add section
+Mô tả, dán ảnh vào cũng được	Description, you can paste photos too
+Đính kèm ảnh, file, board, link	Attach a photo, file, board or link
+Lọc	Filter
+Bỏ lọc	Clear filter
+Tháng	Month
+Năm	Year
+{} trước	Previous {}
+{} sau	Next {}
+Xem theo	View by
+Đóng Zét	Close Zét
+Mở Zét	Open Zét
+Thêm task cả ngày	Add an all-day task
+Thêm task lúc {}:00	Add a task at {}:00
+Thêm kết quả	Add a result
+Kéo {} vào bảng	Drag {} into the list
+Bỏ đánh dấu	Mark as not done:
+Bỏ {} khỏi board	Remove {} from the board
+chưa có việc	no tasks yet
+{n} việc	{n} {n:task|tasks}
+Thêm task {}	Add a task for {}
+Xem hết việc {}	See all tasks for {}
+Chưa có chấm nào. Thêm một việc là có chấm đầu tiên.	No dots yet. Add a task to get your first one.
+{}Bấm để tách ra	{}Click to spread them out
+và {rest} việc nữa. 	and {rest} more {rest:task|tasks}. 
+Màu theo {}	Colored by {}
+Bản đồ task theo Priority và Effort	Task map by priority and effort
+{} việc ở gần nhau. Bấm để tách ra	{} tasks close together. Click to spread them out
+Thêm task bằng giọng nói	Add a task by voice
+Đang nghe	Listening
+Bỏ	Discard
+Nói xong	I'm done
+Zét đang tách thông tin	Zét is sorting out the details
+Xem lại rồi thêm	Check it, then add
+Nói lại	Say it again
+Bạn nói: “	You said: “
+Đang mất mạng nên cả câu thành tên task. Bạn sửa ở đây được.	You're offline, so the whole sentence became the task name. You can edit it here.
+Không có việc	No tasks
+{n} việc, {did} đã xong	{n} {n:task|tasks}, {did} done
+{n} việc{}	{n} {n:task|tasks}{}
+ sắp tới	 coming up
+{} việc trở lên	{} or more tasks
+{} đến {} việc	{} to {} tasks
+Hôm nay, {}	Today, {}
+việc trong năm {}	tasks in {}
+đã xong	done
+đang chờ	waiting
+và {} việc nữa	and {} more {0:task|tasks}
+Ít	Less
+Nhiều	More
+Số việc mỗi ngày	Tasks per day
+Hỏi Zét	Ask Zét
+Đóng chat	Close chat
+Tin nhắn	Messages
+Bản nháp	Draft
+Làm đi	Do it
+Zét đang nghĩ	Zét is thinking
+Nhắn cho Zét	Message Zét
+Gửi	Send
+{} bạn đã xong {n} việc	You finished {n} {n:task|tasks} in {}
+Tất cả	All
+Có kết quả, {with}	With results, {with}
+Chưa việc nào có kết quả	No tasks with a result yet
+Chưa có việc nào xong	Nothing finished yet
+Bấm vào một việc đã xong rồi ghi một dòng kết quả.	Click a finished task and write one line about the result.
+Tick xong một việc là nó tự về đây.	Check off a task and it comes here by itself.
+Đang thêm file, xong là task vào bảng luôn	Adding files. The task goes on the list right after
+Thu gọn thanh Add	Collapse the add bar
+ vào {n}	 to {n}
+, đã bỏ lọc	, filter cleared
+Đã thêm {what}{at}{also}	Added {what}{at}{also}
+Đã bỏ “{}” khỏi board	Removed “{}” from the board
+Không thấy việc nào	No tasks found
+Hôm nay trống	Nothing for today
+Xong hết habit hôm nay	All habits done today
+Chưa để sau việc nào	Nothing in Someday yet
+Chưa thôi việc nào	Nothing dropped yet
+Trọng tâm	Focus
+hạn {}	due {}
+Đã chuyển sang {name}	Moved to {name}
+“{}” vào {}	“{}” added to {}
+Đã bỏ ngày của “{}”	Removed the date from “{}”
+“{}” vào Hôm nay	“{}” added to Today
+“{}” là trọng tâm hôm nay	“{}” is in today's focus
+Đã bỏ “{}” khỏi trọng tâm hôm nay	Removed “{}” from today's focus
+Đã chuyển sang {title}	Moved to {title}
+“{}” sang {title}	“{}” moved to {title}
+Hôm nay giờ xếp theo tay bạn kéo	Today now follows your own order
+All giờ xếp theo tay bạn kéo	All now follows your own order
+{} giờ xếp theo tay bạn kéo	{} now follows your own order
+Đã dời “{}”	Moved “{}”
+Xóa section	Delete section
+Tùy chọn section	Section options
+Đổi tên	Rename
+Bỏ khỏi trọng tâm	Remove from focus
+Thôi không làm	Drop this task
+Đưa về danh sách	Put back in the list
+Đóng bảng	Close panel
+“{}” đã về {}	“{}” is back in {}
+{name}, {}/{goal} hôm nay	{name}, {}/{goal} today
+Xong “{name}” hôm nay	“{name}” done for today
+Đã xóa “{}”	Deleted “{}”
+Đã chuyển sang {full}	Moved to {full}
+Đã chuyển sang {folder}	Moved to {folder}
+Đã để “{}” sang Để sau	Moved “{}” to Someday
+Thôi không làm “{}”	Dropped “{}”
+“{}” đã về {place}	“{}” is back in {place}
+Đã thêm vào {}	Added to {}
+Đã thêm “{title}”, đang ẩn vì không khớp Filter	Added “{title}”. It's hidden because it doesn't match the filter
+Section nằm trong Inbox hoặc thư mục	Sections live in Inbox or in a folder
+, {n} việc sang {}	, {n} {n:task|tasks} moved to {}
+, {n} việc vẫn còn	, {n} {n:task|tasks} kept
+Đã xóa section {}{rest}	Deleted section {}{rest}
+, {open} việc về Inbox	, {open} {open:task|tasks} moved to Inbox
+Đã xóa {name}{rest}	Deleted {name}{rest}
+Đã xóa tag “{name}”{rest}	Deleted tag “{name}”{rest}
+Nhìn lại tuần	Weekly review
+Xong buổi nhìn lại tuần	Weekly review done
+{}{gap}> Nếu bị cản: {text}	{}{gap}> If something gets in the way: {text}
+Tuần qua	Last week
+Việc nằm lâu	Tasks sitting for a while
+Tuần tới	Next week
+Nếu bị cản	If something gets in the way
+Nhìn quanh một vòng	One last look around
+Bạn đã xong {n} việc.	You finished {n} {n:task|tasks}.
+Tuần qua chưa có việc nào xong. Không sao, tuần này làm tiếp.	Nothing got finished last week. That's okay, this week is a fresh start.
+Việc nhỏ gom lại thành vài dòng. Giữ dòng nào thì để dấu tick.	Small tasks are grouped into a few lines. Leave the check on the ones you want to keep.
+Dòng ghi lại	Line to keep
+Giữ dòng này	Keep this line
+Không có việc nào bị bỏ quên.	No forgotten tasks.
+Còn {n} việc lâu rồi chưa đụng tới. Còn muốn làm không?	{n} {n:task hasn't|tasks haven't} been touched in a while. Still want to do {n:it|them}?
+Cứ để đó	Leave it
+Chọn tối đa ba điều muốn xong trong bảy ngày tới.	Pick up to three things to finish in the next seven days.
+“{title}”: cái gì có thể cản bạn, và khi đó bạn làm gì?	“{title}”: what could get in the way, and what will you do then?
+Cách xử lý khi bị cản	What to do when something gets in the way
+Nếu họp kéo dài thì làm sau bữa tối	If the meeting runs long, I'll do it after dinner
+Habit nào nên giữ, làm nhỏ lại, đổi giờ hay kết thúc?	Which habits should you keep, shrink, move or end?
+Sửa	Edit
+Việc để sau lâu nhất	Longest-waiting task in Someday
+Làm thôi	Let's do it
+Đã xóa {n} việc mẫu	Deleted {n} sample {n:task|tasks}
+Đây là Inbox của bạn	This is your Inbox
+Mình để sẵn vài việc mẫu để bạn thử. Không cần thì xóa hết một lần.	I left a few sample tasks for you to try. If you don't need them, delete them all at once.
+Xóa việc mẫu	Delete samples
+Chọn việc hôm nay?	Pick today's tasks?
+Tối đa ba việc quan trọng nhất, xong là yên tâm.	Up to three that matter most. Finish those and you're good.
+{}, đến giờ rồi	{}, it's time
+Bạn đã xong “{title}”. Ghi lại một dòng, sau này đưa vào CV.	You finished “{title}”. Write one line about it for your CV later.
+Đã lưu kết quả	Result saved
+Trả lời một dòng	Answer in one line
+Trước đây bạn ghi cho “{title}”: {}	Last time you wrote for “{title}”: {}
+Có kết quả gì thêm không?	Any new results?
+Đã thêm một bước 15 phút cho hôm nay	Added a 15-minute step for today
+Đã để “{title}” sang Để sau	Moved “{title}” to Someday
+Thôi không làm “{title}”	Dropped “{title}”
+Làm thử 15 phút	Try it for 15 minutes
+Cắt nhỏ	Break it down
+“{title}” đã dời vài lần rồi. Không sao cả, mình chỉ hỏi cho gọn danh sách.	“{title}” has been moved a few times. That's fine, I'm just asking to keep your list tidy.
+Còn muốn làm việc này không?	Still want to do this?
+“{name}” đã thành nếp	“{name}” is second nature now
+“{name}”, đã làm {days} ngày.	“{name}”, done on {days} {days:day|days}.
+Có, thành nếp rồi	Yes, it's second nature
+Chưa có việc nào khớp	No matching tasks
+{} việc từ hôm trước	{} {0:task|tasks} from earlier days
+Ngày mai đã đủ ba việc	Tomorrow already has three tasks
+Hôm nay đã đủ ba việc	Today already has three tasks
+Việc từ hôm trước	Tasks from earlier days
+Xong hôm nào?	Which day did you finish it?
+Chọn trọng tâm	Pick your focus
+Việc này có hạn {due}. Bỏ hạn và để sau?	This task is due {due}. Remove the deadline and move it to Someday?
+“{}” là việc trọng tâm	“{}” is a focus task
+Đổi việc này	Swap this one
+Muốn thêm “{new}” thì đổi với việc nào?	Which task should “{new}” replace?
+{n} việc sang hôm nay	{n} {n:task|tasks} moved to today
+chưa có ngày	no date
+Ngày khác	Another day
+Xong rồi	Done
+Tất cả sang hôm nay	Move all to today
+Đủ ba việc rồi.	That's all three.
+Còn chọn được {n} việc. Chọn ít thì dễ xong hơn.	You can pick {n} more. Fewer is easier to finish.
+Cho ngày nào	For which day
+Đưa lên trước	Move up
+Dời tới {}	Move to {}
+Tìm “{}”	Search “{}”
+Filter, đang lọc {} điều kiện	Filter, {} {0:condition|conditions} on
+Công cụ, đang lọc {} điều kiện	Tools, {} filter {0:condition|conditions} on
+Kiểu xem: {}	View: {}
+Hiện thanh công cụ	Show toolbar
+Ẩn thanh công cụ	Hide toolbar
+Group by và sắp xếp	Group and sort
+Đang lọc {lit} điều kiện	{lit} {lit:condition|conditions} on
+Chọn trọng tâm hôm nay	Pick today's focus
+Mặc định	Default
+Mỗi thư mục đang xếp một kiểu	Each folder is sorted its own way
+Có ảnh hoặc file	Has photos or files
+Việc nào cũng có ngày rồi	Every task has a date
+Task mới	New task
+{}, hạn chót	{}, deadline
+Chưa có việc nào	No tasks yet
+Hạn chót: {}	Deadline: {}
+Năm {y}	{y}
+Hôm nay làm gì trước?	What should I do first today?
+Dời việc hôm nay sang mai	Move today's tasks to tomorrow
+Thêm việc: gọi cho Linh chiều mai	Add a task: call Linh tomorrow afternoon
+Tuần này có gì nặng?	What's heavy this week?
+Chào bạn! Hôm nay còn {n} việc, bắt đầu từ việc này nhé?	Hi! You have {n} {n:task|tasks} left today. Start with this one?
+Chào bạn! Hôm nay xong hết rồi, nghỉ một chút nhé.	Hi! Everything's done for today. Take a little break.
+Ok, mình để nguyên.	Okay, I'll leave it as is.
+{} nhé?	{}?
+Bạn muốn thêm việc gì? Gõ tên việc là được.	What do you want to add? Just type the task name.
+Thêm việc này nhé?	Add this task?
+Thêm {n} việc này nhé?	Add these {n} tasks?
+Không thêm nữa	Won't add it
+Giữ nguyên như cũ	Kept as it was
+Đã trả lại như cũ	Put back the way it was
+Xem thêm {more} việc	Show {more} more {more:task|tasks}
+Mất mạng rồi. Mình vẫn thêm việc và xem việc hôm nay cho bạn được.	You're offline. I can still add tasks and show today's tasks.
+nơi để	place
+App chưa được dùng micro. Bạn cho phép micro trong cài đặt của Windows rồi thử lại nhé.	The app can't use the microphone yet. Allow it in Windows settings, then try again.
+Không thấy micro nào trên máy. Bạn cắm micro rồi thử lại nhé.	No microphone found. Plug one in and try again.
+App khác đang giữ micro. Bạn tắt app đó rồi thử lại nhé.	Another app is using the microphone. Close that app and try again.
+Không mở được micro. Bạn thử lại nhé.	Couldn't open the microphone. Try again.
+không có hạn	no deadline
+không có tag	no tags
+mô tả cũ	old description
+mô tả mới	new description
+Đang mở	Active
+Một thay đổi khác	Something else changed
+Đã thêm {} việc	Added {} {0:task|tasks}
+{n} việc 	{n} {n:task|tasks} 
+Đã dời {n}sang {}	Moved {n}to {}
+Đã dời {n}sang {}, {}	Moved {n}to {}, {}
+Đã chuyển {n}vào {}	Moved {n}into {}
+Đã đổi {n}thành {}	Changed {n}to {}
+Đã đổi {}	Changed {}
+một việc	a task
+Đã làm xong {} thay đổi	Made {} {0:change|changes}
+Hôm nay xong hết rồi! Nghỉ một chút, hoặc làm một habit.	Everything's done for today! Take a break, or do a habit.
+, hẹn lúc {}	, planned for {}
+Hôm nay còn {} việc, khoảng {long}. Làm “{}” trước nhé{at}.	{} {0:task|tasks} left today, about {long}. Start with “{}”{at}?
+{minutes} phút	{minutes} {minutes:minute|minutes}
+{} tiếng	{} {0:hour|hours}
+{} tiếng rưỡi	{} and a half hours
+Trên {} bạn gõ bằng nút micro của bàn phím nhé.	On a {}, use the keyboard's mic button to type.
+Gói nghe tiếng Việt đang tải, được {p}%.	The voice pack is downloading, {p}% so far.
+Mở Cài đặt	Open Settings
+Mình chưa nghe rõ câu nào.	I didn't catch anything.
+Bạn nói đi…	Go ahead, I'm listening…
+Đang đổi giọng nói thành chữ…	Turning your voice into text…
+Nhấn giữ để ghi nha.	Hold to log it.
+Đã bỏ lượt {name} hôm nay	Removed today's log for {name}
+Chọn task để làm	Pick a task to work on
+Đã bỏ ghim {}	Unpinned {}
+Viết gì đó trước đã nha.	Write something first.
+Đã thêm vào Inbox.	Added to Inbox.
+Vào lượt mới nhé?	Ready for a new round?
+{}, {n}/{goal} rồi!	{}, {n}/{goal} done!
+{}, xong!	{}, done!
+Xong rồi, giỏi ghê!	Done, nice work!
+Nghỉ tay một chút	Take a short break
+Ghi chú trống	Empty note
+lượt {}/4	round {}/4
+Nghỉ tay {minutes} phút nào!	Take a {minutes}-minute break!
+Ừ, {} mình nhắc.	Okay, I'll remind you at {}.
+Ừ, mai mình nhắc.	Okay, I'll remind you tomorrow.
+{time}, còn {} phút	{time}, in {} {0:minute|minutes}
+{time}, đến giờ rồi	{time}, it's time
+đồng hồ Pomodoro	Pomodoro timer
+trò Zét nhảy	Jumping Zét game
+Thêm việc cho hôm nay	Add a task for today
+Nhấn giữ là đã làm	Hold to mark as done
+, hôm nay đã làm, bấm để bỏ	, done today, click to undo
+, hôm nay đã làm	, done today
+, bấm là đã làm	, click to mark as done
+, nhấn giữ là đã làm	, hold to mark as done
+còn {n}	{n} left
+xong hết	all done
+Hôm nay không có habit nào.	No habits for today.
+Qua được {} khối!	You cleared {} {0:block|blocks}!
+Bấm để nhảy qua khối	Click to jump over the blocks
+Chơi lại	Play again
+Chơi	Play
+Nhảy	Jump
+Nhảy, bấm hoặc nhấn phím cách	Jump, click or press space
+Đóng trò chơi	Close the game
+Ghi chú đang chọn	Selected note
+Cất vào thanh widget	Put back in the widget bar
+Ghi chú mới	New note
+Dán ra desktop: {}	Stick on the desktop: {}
+Bấm hoặc kéo ra desktop để dán	Click or drag to the desktop to stick it there
+Bấm + để viết ghi chú.	Press + to write a note.
+Tạm dừng	Pause
+Chạy	Start
+Còn {}	{} left
+Đồng hồ Pomodoro	Pomodoro timer
+Kéo để dời chỗ	Drag to move
+Bỏ ghim đồng hồ	Unpin timer
+Sẽ làm	Up next
+Đang làm	Working on
+Đổi task, đang chọn {}	Change task, now {}
+Nghỉ luôn	Break now
+Làm tiếp	Keep working
+Chơi Zét nhảy	Play Jumping Zét
+Mở trong BlitzBlitz	Open in BlitzBlitz
+Để thanh tự đóng	Let the bar close by itself
+Giữ thanh luôn mở	Keep the bar open
+Cài đặt widget	Widget settings
+{}, mở trong BlitzBlitz	{}, open in BlitzBlitz
+{}, {n}, mở trong BlitzBlitz	{}, {n}, open in BlitzBlitz
+Bỏ ghim {}	Unpin {}
+Ghim {} ra desktop	Pin {} to the desktop
+Kéo ra desktop để ghim	Drag to the desktop to pin
+Nội dung widget	Widget content
+Không thấy thư mục {path}. Nếu nó nằm trên ổ cứng rời thì hãy cắm ổ vào.	Can't find the folder {path}. If it's on an external drive, plug the drive in.
+Project này chưa có thư mục trên máy này.	This project has no folder on this device yet.
+Không thấy file {path}.	Can't find the file {path}.
+Không chép được file này.	Couldn't copy this file.
+Không chép được {name}	Couldn't copy {name}
+Chú thích	Legend
+Chú thích@ảnh	Caption
+Lịch@habit	Schedule
+Ngày@lịch	Day
+Thôi@làm	Drop
+Thôi@nút	Cancel
+Để sau@nút	Later
+Một lần	Once
+Mỗi năm, theo âm lịch	Every year, by the lunar calendar
+Phủ màu	Filled
+Khung	Framed
+Chấm bi	Polka dots
+Tuần và ngày	Weeks and days
+Năm và tháng	Years and months
+Đã {}	{} so far
+ngày@nhiều	days
+tuần@nhiều	weeks
+tháng@nhiều	months
+năm@nhiều	years
+Còn tới {}	Until {}
+Từ {}	Since {}
+Tết Nguyên đán	Lunar New Year
+Năm mới	New Year
+Quốc tế Phụ nữ	Women's Day
+Trung thu	Mid-Autumn Festival
+Giáng sinh	Christmas
+{}/{}{} âm lịch	lunar {}/{}{}
+ nhuận	 (leap month)
+Đếm ngày	Countdown
+Reo vui	Cheerful
+Im lặng	Silent
+Bạn đã hẹn xem lại ghi chú này.	You asked to look at this note again.
+Có nhắc giờ	Has a reminder
+Có nhắc giờ, và {n} Sub-task có nhắc giờ	Has a reminder, and so {n:does|do} {n} {n:sub-task|sub-tasks}
+{n} Sub-task có nhắc giờ	{n} {n:sub-task has a reminder|sub-tasks have reminders}
+Đúng ngày	On the day
+Trước {n} ngày	{n} {n:day|days} before
+Có nhắc	Reminder on
+Mỗi {}	Every {}
+Kiểu thẻ	Card style
+Đếm theo	Count in
+Bỏ icon	Remove icon
+Dịp có sẵn	Ready-made occasions
+Đếm ngược hay đếm lên	Count down or count up
+Còn bao lâu	Time left
+Đã bao lâu	Time since
+Ngày này chưa tới. Qua ngày đó app sẽ đếm lên.	This day hasn't come yet. The app starts counting up after it.
+Vào lúc	At
+Loại ngày	Kind of date
+“{title}” giờ là {}	“{title}” is now a {}
+chưa xong	not done
+10 phút	10 minutes
+Đã xem	Got it
+Nhắc giờ: {}	Reminder: {}
+Đóng, chưa đổi gì (phím `)	Close without changing anything (` key)
+Đóng, chưa đổi gì	Close without changing anything
+Còn {} lời nhắc nữa	{} more {0:reminder|reminders}
+Báo lại	Snooze
+Báo lại lúc nào	When to remind you again
+Đổi giờ nhắc, {}	Change reminder time, {}
+Đặt giờ nhắc	Set a reminder time
+Xóa {}	Delete {}
+Tên {}	Name of the {}
+Bỏ nhắc	Remove reminder
+Đổi thành ghi chú	Turn into a note
+Đổi thành task	Turn into a task
+Chỉnh đếm ngày	Edit countdown
+Hiện thẻ nhắc ra ngoài desktop	Show reminder cards on the desktop
+Tắt khi họp hay chia sẻ màn hình. Phím ` đóng thẻ ngay, dù bạn đang ở app nào	Turn off for meetings or screen sharing. Press ` to close a card right away, whatever app you're in
+Không có gì tự bật lên desktop. Thẻ nhắc chỉ hiện trong app, tiếng nhắc vẫn kêu	Nothing pops up on the desktop. Reminder cards only show inside the app, and the sound still plays
+Khi bấm Báo lại	When you press Snooze
+“Ngày mai” là lúc	“Tomorrow” means
+Ngày mai là lúc	Tomorrow means
+Chọn một task và độ dài, làm xong một lượt thì nghỉ.	Pick a task and a length, then rest after each round.
+Bấm vào Zét để mở Inbox, kéo đi đâu cũng được. Tắt rồi thì Zét chỉ hiện khi tới giờ nhắc.	Click Zét to open Inbox, and drag it anywhere. When it's off, Zét only shows up at reminder time.
+Chuông khi hết lượt	Bell at the end of a round
+Đi dạo khi đứng trên taskbar	Stroll when standing on the taskbar
+Nhắc lại: {}, {}	Next reminder: {}, {}
+Xóa {kind}	Delete {kind}
+Tùy chọn {kind}	Options for this {kind}
+Xong rồi{more}	Done{more}
+Không gắn task	No task
+Hôm nay, xong hết rồi	Today, all done
+Hôm nay, còn {n} việc	Today, {n} {n:task|tasks} left
+Habit hôm nay, đã làm {done} trên {all}	Today's habits, {done} of {all} done
+đang nghỉ	on a break
+đang làm	working
+Pomodoro, {}, còn {} phút	Pomodoro, {}, {} {1:minute|minutes} left
+tạm dừng	paused
+trống	empty
+Ghi chú: {what}	Note: {what}
+Lượt làm dài bao lâu	How long each round is
+Nghỉ bao lâu	How long each break is
+{m} phút	{m} {m:minute|minutes}
+Nơi khác	Elsewhere
+Bấm để mở Inbox, kéo để dời chỗ, chuột phải để chỉnh	Click to open Inbox, drag to move, right-click for options
+Bấm để đóng lời nhắc	Click to close the reminder
+Đã tắt Zét. Bật lại trong Cài đặt, mục Widget	Zét is off. Turn it back on in Settings, under Widgets
+Đi dạo	Go for strolls
+Mở Inbox	Open Inbox
+Cài đặt của Zét	Zét's settings
+Trên desktop	On the desktop
+Khi đứng trên taskbar	When standing on the taskbar
+Tắt Zét	Turn off Zét
+Đóng Inbox	Close Inbox
+Thêm vào Inbox	Add to Inbox
+Inbox trống trơn. Nghĩ ra gì thì ghi vào đây nha.	Your Inbox is empty. Jot down whatever comes to mind.
+Tên việc	Task name
+Bỏ ngày	Remove date
+Xóa việc này	Delete this task
+Đã xong {} chưa?	Did you finish {}?
+Việc này xong chưa?	Is this one done?
+Bớt 5 phút	5 minutes less
+Thêm 5 phút	5 minutes more
+Giờ nghỉ và chuông	Breaks and bell
+Chưa có task nào để chọn.	No tasks to pick from yet.
+Không thấy task nào.	No tasks found.
+{} trong 	{} in 
+{} trong {}	{} in {}
+Kéo để nối sang chỗ khác	Drag to connect somewhere else
+Đảo nhỏ	Little Isle
+Nuôi vài con thú trên một hòn đảo. Xong việc thật thì có năng lượng để chơi.	Raise a few pets on an island. Finishing real tasks gives you energy to play.
+Chưa đủ năng lượng. Lúc nào có thì làm tiếp.	Not enough energy yet. Pick this up whenever you have more.
+Chưa đủ xu. Giá để nguyên cho bạn.	Not enough coins yet. The price won't change.
+Đảo vừa đổi khác rồi, bạn xem lại nhé	The island just changed. Take another look.
+Đồng Lá Non	Fresh Leaf Meadow
+Rùa Rêu	Moss Turtle
+Mai phủ rêu, đi chậm, hay ngủ gật.	Mossy shell, slow steps, dozes off a lot.
+Thỏ Lá	Leaf Bunny
+Tai như hai chiếc lá, nghe gì cũng vểnh lên.	Ears like two leaves that perk up at every sound.
+Thỏ Lá bảo nó từng thấy cỏ năm lá. Không ai tin.	Leaf Bunny swears it once saw a five-leaf clover. Nobody believes it.
+Sỏi hình tim	Heart-shaped pebble
+Nhìn nghiêng thì giống củ khoai.	From the side, it looks like a potato.
+Lông vũ lạc	Lost feather
+Chủ của nó chắc đang bay hơi lệch.	Its owner must be flying a bit crooked.
+Quả sồi rỗng	Hollow acorn
+Bên trong có một chiếc giường rất nhỏ.	There's a very tiny bed inside.
+Cúc áo xanh	Blue button
+Áo của ai mà to thế này?	Whose shirt is this big?
+Chong chóng gãy	Broken pinwheel
+Vẫn quay, chỉ là quay theo ý nó.	Still spins, just the way it wants to.
+Bụi cỏ mềm	Soft grass tuft
+Mềm tới mức con nào đi ngang cũng muốn nằm thử.	So soft that everyone passing by wants to lie down.
+Đá phẳng	Flat rock
+Trưa nắng thì ấm lưng, hợp để nằm phơi.	Warms your back at noon. Good for sunbathing.
+Khóm hoa dại	Wildflowers
+Không ai trồng cả, tự mọc rồi tự đẹp.	Nobody planted them. They just grew and looked pretty.
+Đệm rơm	Straw bed
+Dành cho con nào hay ngủ ngày.	For anyone who naps all day.
+Ghế gỗ	Wooden bench
+Vừa hai con nhỏ, hoặc một con to.	Fits two small ones, or one big one.
+Cây táo lùn	Dwarf apple tree
+Thấp vừa tầm với, khỏi cần leo.	Low enough to reach. No climbing needed.
+Thuyền giấy	Paper boat
+Thả xuống nước là trôi.	Put it on the water and off it goes.
+Thảm dã ngoại	Picnic blanket
+Trải ra là thành buổi dã ngoại.	Spread it out and it's a picnic.
+Dạo	Stroll
+Đi chơi	Outing
+Đi xa	Long trip
+{} và {}	{} and {}
+{h} giờ	{h} {h:hour|hours}
+{h} giờ {m} phút	{h} h {m} min
+Đảo	Island
+Thám hiểm	Explore
+Trong đảo	On the island
+{} xu	{} {0:coin|coins}
+{}, {} xu	{}, {} {1:coin|coins}
+{} năng lượng	{} energy
+Đồ lạ chưa gặp	Curio not found yet
+Trứng {name}	{name} egg
+Con non {name}	Baby {name}
+Hòn đảo	The island
+Ổ ấp	Nest
+Ổ ấp: {tag}	Nest: {tag}
+Ổ ấp, đang trống	Nest, empty
+Dời {}, dùng phím mũi tên	Move {} with the arrow keys
+Chào bạn.	Hi there.
+Đảo ổn rồi.	The island is fine.
+Đội về rồi kìa.	Look, the team is back.
+Có con vừa nở kìa.	Look, one just hatched.
+Đội về rồi, mở túi	The team is back, open the bag
+Đội đang đi	The team is out
+Cổng đi thám hiểm	Gate to explore
+Về sau {}	Back in {}
+Nở sau {}	Hatches in {}
+Có {} trứng	{} {0:egg|eggs}
+Thú lớn mới đi xa được.	Only grown pets can travel.
+Sắp đồ	Arrange
+Chọn trứng	Pick an egg
+Hai quả trứng trôi vào bờ	Two eggs washed ashore
+Chọn một quả, nó nở ngay.	Pick one and it hatches right away.
+{} vừa nở!	{} just hatched!
+Đặt tên	Name it
+Bạn gọi nó là gì?	What will you call it?
+{}, còn nhỏ	{}, still little
+Còn nhỏ	Too little
+Ăn {n} trên {all} lần là lớn	{n} of {all} meals to grow up
+Hết năng lượng. Khi nào có thì cho ăn tiếp.	Out of energy. Feed it again whenever you have more.
+Cho ăn	Feed
+Đi thám hiểm	Explore
+Nằm trong ổ {} thì nở.	Hatches after {} in the nest.
+Cần {} năng lượng để ấp. Trứng đợi bao lâu cũng được.	Hatching takes {} energy. The egg can wait as long as you like.
+Đặt vào ổ	Put in nest
+Đồ của bạn	Your things
+Đặt {} lên đảo	Place {} on the island
+Đặt lên đảo	Place it
+Thêm đất	More land
+Thêm một ô đất, {} xu	One more plot, {} {0:coin|coins}
+Đã thêm một ô đất	Added a plot
+Trả lại, nhận {} xu	Return for {} {0:coin|coins}
+Bấm một món để đặt lên đảo.	Click something to place it on the island.
+Kéo món đồ tới chỗ bạn thích.	Drag things wherever you like.
+Chưa có món nào. Ghé cửa hàng xem thử.	Nothing here yet. Take a look in the store.
+Của bạn rồi, đang đợi được đặt lên đảo.	It's yours, waiting to be placed.
+Còn thiếu {} xu. Giá để nguyên cho bạn.	{} more {0:coin|coins} to go. The price won't change.
+Mua	Buy
+Bạn có {} xu	You have {} {0:coin|coins}
+{} trên {}	{} in {}
+Đồ lạ: {}	Curio: {}
+Đồ lạ: đã có {} trên {}	Curios: {} of {}
+{} xu, đồ lạ {}	{} {0:coin|coins}, curio {}
+Mang về {} xu	Brings back {} {0:coin|coins}
+{names} đang đi	{names} went exploring
+{names} về rồi	{names} came back
+{names} đã về	{names} came back
+{}, về sau {}.	{}, back in {}.
+Đang đợi bạn ở cổng.	Waiting for you at the gate.
+Cử {} con đi, về sau {}.	Send {} {0:pet|pets}, back in {}.
+Còn thiếu {} năng lượng. Lúc nào đi cũng được.	{} more energy needed. Go any time.
+Cửa hàng mở rồi đó.	The store is open now.
+Ai đi, chọn một tới ba con	Who goes? Pick one to three
+Đi bao lâu	How long
+Cử đi	Send
+{} ở {}	{} in {}
+Một túi xu	A bag of coins
+Lần này chưa gặp đồ lạ.	No curio this time.
+Đồ lạ ở đây bạn có đủ rồi, nên túi thêm {} xu.	You have every curio from here, so the bag has {} extra {0:coin|coins}.
+Mở túi	Open the bag
+Cất vào đảo	Keep it
+Minh Anh, 27 tuổi	Minh Anh, 27
+Chuyên viên marketing, Quận 3, TP.HCM	Marketing specialist, District 3, Ho Chi Minh City
+Ở cùng bạn, đi làm 9 giờ, về 18 giờ	Lives with a friend, works from 9 to 6
+Lương 15 triệu, bữa trưa dưới 60 nghìn	Earns 15 million a month, spends under 60,000 on lunch
+Làm gì cũng bằng điện thoại, hay đặt đồ lúc đang họp	Does everything on her phone, often orders during meetings
+Hồ sơ	Profile
+“Mình muốn ăn tử tế mà không phải nghĩ mỗi ngày.”	“I want to eat well without having to think about it every day.”
+Câu nói để nhớ	A quote to remember
+Minh Anh bắt đầu nghĩ tới bữa trưa lúc 10 giờ 30, đúng lúc họp dồn dập nhất. Mở app giao đồ ăn thì trăm quán như nhau, lướt mười phút rồi lại gọi món hôm qua. Cơm tới lúc 12 giờ 20, nguội và nhiều dầu. Chiều buồn ngủ, tối về lại tự hứa mai sẽ mang cơm.	Minh Anh starts thinking about lunch at 10:30, right when meetings pile up. She opens a delivery app, scrolls through a hundred similar places for ten minutes, then orders the same dish as yesterday. It arrives at 12:20, cold and oily. She is sleepy all afternoon, and in the evening promises herself to bring lunch tomorrow.
+Câu chuyện	Story
+Kể một chuyện có thật để người đọc thương được nhân vật	Tell a true story that makes readers care
+7:00	7:00
+Uống cà phê, chạy xe 40 phút	Coffee, then a 40-minute ride
+10:30	10:30
+Họp, vừa nghe vừa tìm cơm	In a meeting while hunting for lunch
+12:20	12:20
+Cơm mới tới, ăn vội mười phút	Lunch arrives, eaten in ten minutes
+21:00	21:00
+Xem video nấu ăn, hẹn mai sẽ nấu	Watches cooking videos, plans to cook tomorrow
+Một ngày của Minh Anh	A day with Minh Anh
+Bữa trưa chen vào ngày của họ ở chỗ nào?	Where does lunch squeeze into their day?
+Ăn đủ rau, đủ chất, không ngán	Eat enough greens and never get bored
+Quyết món trong một phút	Pick a dish in one minute
+Giữ tiền ăn trưa dưới 1,3 triệu một tháng	Keep lunch under 1.3 million a month
+Mục tiêu của họ	Goals
+Họ muốn đạt được điều gì?	What are they trying to achieve?
+Quá nhiều quán, không biết tin quán nào	Too many places, no idea which to trust
+Cơm tới trễ là mất giờ nghỉ	When lunch is late, the break is gone
+Ảnh đẹp, món thật thì khác	Nice photos, very different food
+Điều làm khó	Frustrations
+Điều gì làm họ bực hoặc bỏ cuộc?	What annoys them or makes them give up?
+Khỏe hơn, bớt buồn ngủ buổi chiều	Feel healthier, less sleepy in the afternoon
+Nhớ cơm mẹ nấu	Misses her mother’s cooking
+Được đồng nghiệp hỏi “đặt ở đâu đấy”	Colleagues asking “where did you get that?”
+Động lực	Motivations
+Vì sao điều đó quan trọng với họ?	Why does it matter to them?
+Cẩn thận	Careful
+Bốc đồng	Impulsive
+Thích quen	Likes familiar
+Thích mới	Likes new
+Tiết kiệm	Thrifty
+Chịu chi	Spends freely
+Tự quyết	Decides alone
+Hỏi bạn bè	Asks friends
+Tính cách	Personality
+Zalo nhóm công ty: rủ nhau đặt chung	Office group chat: orders together
+TikTok: xem review món buổi tối	TikTok: watches food reviews at night
+Trả tiền bằng ví điện tử	Pays with an e-wallet
+Chỉ đọc đánh giá có ảnh thật	Only reads reviews with real photos
+Thói quen và kênh hay dùng	Habits and channels
+Họ ở đâu, tin ai, làm theo nếp nào?	Where are they, whom do they trust, what are their routines?
+Mỗi ngày chỉ mời 3 món	Offer only 3 dishes a day
+Hứa giờ giao và giữ lời	Promise a time and keep it
+Đặt chung cả nhóm trong một link	Group orders through one link
+Ảnh thật do bếp tự chụp	Real photos taken by the cook
+Thiết kế cần nhớ	Design takeaways
+Biết người này rồi thì làm khác đi điều gì?	Knowing this person, what will you do differently?
+Persona	Persona
+Một người dùng thật rõ mặt	One user you can picture
+Viết từ phỏng vấn thật, đừng đoán. Một dự án chỉ cần 2 tới 4 persona. Chữ trong mẫu là ví dụ về Bếp Trưa, app đặt cơm trưa nhà nấu cho dân văn phòng.	Build it from real interviews, not guesses. Two to four personas are enough for one project. The sample text is about Bếp Trưa, an app that brings home-cooked lunches to offices.
+Minh Anh, dân văn phòng bận rộn	Minh Anh, busy office worker
+Lúc 10 giờ 30, đang chọn cơm trưa	10:30, choosing lunch
+Muốn: quyết nhanh mà vẫn ăn ngon	Wants a quick choice and good food
+“Hôm nay ăn gì đây mọi người?”	“What are we eating today?”
+“Thôi gọi lại quán hôm qua cho nhanh.”	“Let’s just reorder from yesterday’s place.”
+“Cơm này 55 nghìn mà có hai miếng thịt.”	“55,000 and only two pieces of meat.”
+“Ai đặt chung không, đỡ tiền ship?”	“Anyone want to share delivery?”
+Họ nói	Says
+Lời họ nói ra, chép nguyên văn	Their exact words
+Chắc lại nhiều dầu như lần trước	It will probably be oily again
+Mình ăn ngoài nhiều quá rồi	I eat out far too much
+Đánh giá năm sao này có thật không?	Is this five-star review real?
+Đặt trễ là 12 giờ rưỡi mới có cơm	If I order late, lunch comes at 12:30
+Họ nghĩ	Thinks
+Điều họ nghĩ nhưng ít khi nói	What they think but rarely say
+Lướt app mười phút, mở ba quán rồi thoát	Scrolls for ten minutes, opens three places, leaves
+Hỏi nhóm chat, đợi mọi người chốt	Asks the group chat and waits for everyone
+Xem ảnh khách chụp trước, giá sau	Checks customer photos first, price second
+Gọi shipper hai lần khi trễ	Calls the driver twice when it is late
+Họ làm	Does
+Hành động nhìn thấy được	Behaviour you can observe
+Mệt vì phải chọn	Tired of choosing
+Sốt ruột khi gần 12 giờ	Restless as noon gets close
+Có lỗi vì lại ăn đồ dầu mỡ	Guilty about another oily meal
+Vui khi món đúng như ảnh	Happy when the dish matches the photo
+Họ cảm thấy	Feels
+Cảm xúc, và điều gì gây ra nó	Emotions, and what causes them
+Mất giờ nghỉ trưa để đợi cơm	Loses the lunch break waiting
+Không biết bếp có sạch không	No idea if the kitchen is clean
+Ngán vì món lặp lại	Bored of the same dishes
+Nỗi đau	Pains
+Trở ngại, nỗi lo, rủi ro họ thấy	Obstacles, worries and risks they see
+Cơm tới đúng 11 giờ 45	Lunch at 11:45 sharp
+Biết ai nấu, nấu thế nào	Knows who cooked it and how
+Mỗi ngày một món mới	A new dish every day
+Mong muốn	Gains
+Thế nào là một kết quả tốt với họ?	What does a good outcome look like to them?
+Họ không thiếu lựa chọn, họ thừa. Ít món hơn lại dễ chọn hơn.	They do not lack options, they have too many. Fewer dishes make choosing easier.
+Giờ giao quan trọng hơn giá: trễ một lần là đổi app.	Delivery time matters more than price: one late lunch and they switch apps.
+Câu hỏi còn mở: đặt sẵn cho cả tuần thì họ có thấy bị ràng buộc không?	Open question: would ordering for the whole week feel like a commitment?
+Rút ra	Insights
+Ba điều quan trọng nhất vừa hiểu ra	The three most important things you just learned
+Empathy map	Empathy map
+Họ nói, nghĩ, làm, cảm thấy gì	What they say, think, do and feel
+Làm ngay sau buổi phỏng vấn, khi còn nhớ rõ. Mỗi ghi chú một ý, ưu tiên lời họ nói nguyên văn. Ô Họ nghĩ và Họ cảm thấy khác với ô Họ nói ở đâu thì chỗ đó đáng đào tiếp.	Fill it in right after an interview, while it is fresh. One idea per note, in their own words. Where Think and Feel differ from Say is where to dig deeper.
+Persona: Minh Anh	Persona: Minh Anh
+Mục tiêu: có bữa trưa ngon trước 12 giờ	Goal: a good lunch before noon
+Phạm vi: lần đặt đầu tiên tới lần thứ ba	Scope: first order to third order
+1. Nhận ra nhu cầu	1. Realize the need
+2. Tìm hiểu	2. Explore
+3. Đặt món	3. Order
+4. Chờ giao	4. Wait
+5. Ăn trưa	5. Eat
+6. Quay lại	6. Come back
+Hành động	Actions
+Khách làm gì ở bước này?	What does the customer do here?
+Nhìn đồng hồ, hỏi nhóm chat ăn gì	Checks the time, asks the chat what to eat
+Mở link bạn gửi, xem ba món hôm nay	Opens a friend’s link, sees today’s three dishes
+Bấm vào tên bếp để xem ai nấu	Taps the cook’s name to see who they are
+Chọn món, chọn giờ giao, trả bằng ví	Picks a dish and a time, pays by e-wallet
+Xem trạng thái đơn hai lần	Checks the order status twice
+Xuống sảnh lấy cơm	Goes down to the lobby
+Ăn cùng đồng nghiệp, chụp ảnh	Eats with colleagues, takes a photo
+Chấm sao, đặt sẵn cho ngày mai	Rates it, orders for tomorrow
+Điểm chạm	Touchpoints
+Họ gặp mình ở đâu?	Where do they meet you?
+Nhóm Zalo công ty	Office group chat
+Trang giới thiệu, hồ sơ bếp	Landing page, cook profile
+Màn đặt món, ví điện tử	Order screen, e-wallet
+Thông báo, shipper	Notifications, driver
+Hộp cơm, tờ giấy nhỏ của bếp	Lunch box, a small note from the cook
+Thông báo 9 giờ sáng hôm sau	Notification at 9 the next morning
+Suy nghĩ	Thoughts
+Câu họ tự nói với mình	What they say to themselves
+“Lại phải nghĩ xem ăn gì.”	“Do I have to think about lunch again?”
+“Có ba món thôi à? Cũng tiện.”	“Only three dishes? Handy.”
+“Hứa 11 giờ 45, có thật không?”	“11:45, really?”
+“Giờ này chưa thấy ai gọi.”	“Nobody has called yet.”
+“Giống cơm nhà thật.”	“It really tastes like home.”
+“Mai đặt tiếp, khỏi nghĩ.”	“I will order again tomorrow, no thinking.”
+Ngại, hơi đói	Reluctant, a bit hungry
+Tò mò	Curious
+Yên tâm vì có giờ hẹn	Reassured by the promised time
+Sốt ruột	Anxious
+Vui, bất ngờ	Happy, surprised
+Quen dần	Getting used to it
+Vẽ lại đường này theo cảm xúc của khách: cao là vui, thấp là bực	Redraw this line to match how they feel: high is happy, low is upset
+Chỗ nào làm họ khựng lại?	What makes them stop?
+Nhóm bàn mãi không chốt	The group cannot decide
+Phải nhập lại địa chỉ công ty	Has to retype the office address
+Không biết cơm đang ở đâu	Cannot tell where lunch is
+Shipper đứng nhầm cổng	Driver waits at the wrong gate
+Hộp khó mở, canh bị đổ	Hard to open, soup spills
+Quên đặt trước 10 giờ	Forgets to order before 10
+Cơ hội	Opportunities
+Mình làm được gì tốt hơn?	What can you do better?
+Nhắc lúc 9 giờ, kèm ảnh món	Remind at 9 with a photo of the dish
+Ảnh gian bếp và ngày kiểm tra	Kitchen photos and inspection date
+Nhớ địa chỉ theo tòa nhà	Remember the address by building
+Báo “còn 5 phút” và chỉ đúng cổng	“5 minutes away” and the exact gate
+Hộp hai ngăn, nắp kéo	Two-part box with a pull tab
+Đặt sẵn cả tuần, đổi lúc nào cũng được	Order for the week, change any time
+Ai lo	Owner
+Truyền thông	Marketing
+Nội dung	Content
+Thiết kế app	App design
+Vận hành	Operations
+Bếp	Cooks
+Bước 4. Cơm tới đúng 11 giờ 45 ở lần đầu tiên thì họ đặt lần hai. Trễ một lần là mất khách.	Step 4. If the first lunch arrives at 11:45, they order again. One late lunch loses them.
+Khoảnh khắc quyết định	Moment of truth
+Bước nào quyết định khách ở lại hay bỏ đi?	Which step decides whether they stay or leave?
+Thông báo “còn 5 phút”	“5 minutes away” notification
+Ảnh cổng nhận cơm	Photo of the pickup gate
+Đo tỉ lệ giao đúng giờ	Track on-time delivery
+Làm ngay ba việc này	Do these three first
+Chọn từ hàng Cơ hội	Pick from the Opportunities row
+Customer journey	Customer journey
+Hành trình từ lúc biết tới lúc quay lại	From first contact to coming back
+Chọn một persona và một mục tiêu cụ thể, rồi đi từng cột từ trái sang phải. Điều nào mới chỉ đoán thì đổi ghi chú sang màu đỏ để nhớ đi kiểm chứng.	Pick one persona and one concrete goal, then fill the columns from left to right. If something is only a guess, turn the note red so you remember to check it.
+1. Mở app	1. Open the app
+2. Chọn món	2. Pick a dish
+3. Trả tiền	3. Pay
+4. Nhận cơm	4. Receive lunch
+5. Phản hồi	5. Give feedback
+Thứ khách cầm, khách thấy	Physical evidence
+Thông báo 9 giờ, ảnh món	9 a.m. notification with a photo
+Trang món, hồ sơ bếp	Dish page, cook profile
+Màn xác nhận, hóa đơn	Confirmation and receipt
+Túi giấy có tên, hộp cơm	Paper bag with a name, lunch box
+Tin cảm ơn của bếp	Thank-you note from the cook
+Khách làm	Customer actions
+Bấm thông báo để xem ba món	Taps the notification to see three dishes
+Đọc thành phần, chọn món và giờ	Reads ingredients, picks dish and time
+Trả bằng ví điện tử	Pays by e-wallet
+Chấm sao, viết một câu	Rates and writes a line
+Đường tương tác	Line of interaction
+Người của mình, khách thấy	Frontstage
+Ai nói chuyện trực tiếp với khách?	Who deals with the customer directly?
+Trả lời câu hỏi về dị ứng	Answers allergy questions
+Shipper đưa tận tay, đọc đúng tên	Driver hands it over, says the right name
+Gọi xin lỗi khi được 1 hoặc 2 sao	Calls to apologize for 1 or 2 stars
+Đường khách nhìn thấy	Line of visibility
+Hậu trường	Backstage
+Việc phải xong mà khách không thấy	Work that must be done out of sight
+Bếp chốt món trước 20 giờ hôm trước	Cooks confirm dishes by 8 p.m. the day before
+Cập nhật số suất còn lại	Updates how many portions are left
+Đối soát tiền mỗi tối	Reconciles payments every evening
+Gom đơn theo tòa nhà, xếp túi	Groups orders by building, packs bags
+Kiểm nhiệt độ hộp trước khi đi	Checks box temperature before leaving
+Đọc phản hồi lúc 15 giờ	Reads feedback at 3 p.m.
+Đường nội bộ	Line of internal interaction
+Hệ thống hỗ trợ	Support processes
+Hẹn giờ gửi thông báo	Scheduled notifications
+Kho món, ảnh, thành phần	Dish, photo and ingredient library
+Cổng thanh toán	Payment gateway
+Chia tuyến giao	Delivery routing
+Bảng theo dõi điểm từng bếp	Rating board for each cook
+Dễ hỏng ở đâu	Fail points
+Chuyện gì hay hỏng, và hỏng thì làm gì?	What tends to break, and what then?
+Khách tắt thông báo	Notifications are off
+Hết suất mà app chưa báo	Sold out but the app does not say so
+Trừ tiền hai lần	Charged twice
+Trễ vì mưa: báo trước 11 giờ 30	Rain delays: tell them before 11:30
+Không ai trả lời phản hồi	Nobody replies to feedback
+Thời gian, chỉ số	Time and metrics
+Mở app trong 10 giây	App opens within 10 seconds
+Chọn xong trong 1 phút	Choice made in 1 minute
+Dưới 1% lỗi trả tiền	Under 1% payment errors
+95% tới trước 11 giờ 50	95% arrive before 11:50
+Trả lời trong 2 giờ	Reply within 2 hours
+Service blueprint	Service blueprint
+Khách thấy gì, phía sau làm gì	What customers see, what happens behind
+Bắt đầu từ hàng Khách làm, rồi đi xuống từng hàng và hỏi: để bước này chạy được thì ai phải làm gì? Ba đường đỏ cho biết khách chạm tới đâu, thấy tới đâu.	Start with the customer’s row, then go down row by row and ask who has to do what to make that step work. The three red lines show how far customers can touch and see.
+**Muốn biết:** vì sao dân văn phòng bỏ dở lúc đang đặt cơm	**We want to know:** why office workers give up halfway through ordering
+**Ai:** 5 người, đặt cơm ít nhất 3 lần một tuần	**Who:** 5 people who order at least 3 times a week
+**Cách làm:** gọi video 30 phút, xin phép ghi âm	**How:** 30-minute video call, ask before recording
+**Quyết định gì sau đó:** có làm “đặt sẵn cả tuần” không	**Decision after:** whether to build weekly orders
+Chuẩn bị	Prepare
+Kể mình nghe một buổi sáng đi làm của bạn.	Tell me about a normal work morning.
+Hôm qua bạn ăn trưa món gì, ở đâu?	What did you have for lunch yesterday, and where?
+Bữa trưa quan trọng với bạn ở điểm nào?	What makes lunch matter to you?
+Mở đầu, 5 phút	Warm up, 5 minutes
+Kể lại lần đặt cơm gần nhất, từ đầu tới cuối.	Walk me through your last order, start to finish.
+Lúc nào bạn thấy bực nhất? Rồi bạn làm gì?	When were you most annoyed? What did you do then?
+Lần gần nhất bạn mở app rồi thoát ra là khi nào?	When did you last open the app and leave?
+Bạn đã thử cách nào khác chưa? Vì sao thôi?	Have you tried anything else? Why did you stop?
+Rồi sao nữa? Cho mình xem được không?	What happened next? Can you show me?
+Đào sâu, 20 phút	Dig deeper, 20 minutes
+Có gì mình chưa hỏi mà bạn thấy đáng kể không?	Is there anything I should have asked?
+Bạn giới thiệu giúp mình một người nữa được không?	Could you introduce me to one more person?
+Kết, 5 phút	Wrap up, 5 minutes
+Lời họ nói	Quotes
+Việc họ làm	What they did
+Điều bất ngờ	Surprises
+P1. Minh Anh, 27	P1. Minh Anh, 27
+“Chọn món mệt hơn làm việc.”	“Choosing food is harder than work.”
+Mở ba quán, rồi gọi món cũ	Opened three places, reordered the usual
+Mười phút mới chốt xong	Took ten minutes to decide
+Không hề nhìn khuyến mãi	Never looked at discounts
+P2. Tuấn, 34	P2. Tuấn, 34
+“Trễ một lần là mình xóa app.”	“One late order and I delete the app.”
+Đặt lúc 9 giờ, hẹn giờ giao	Ordered at 9 with a set time
+Shipper gọi đúng lúc đang họp	Driver called during a meeting
+Trả thêm 5 nghìn để đúng giờ	Pays 5,000 more to be on time
+P3. Hà, 41	P3. Hà, 41
+“Chị cần biết ai nấu.”	“I need to know who cooked it.”
+Tự mang cơm ba ngày một tuần	Brings lunch three days a week
+Không tin ảnh trên app	Does not trust app photos
+Đặt cho cả phòng tám người	Orders for a team of eight
+P1 mở ba quán rồi gọi món cũ	P1 opened three places, reordered
+P1 mười phút mới chốt	P1 needed ten minutes
+Nhóm 1: Mệt vì chọn	Theme 1: Choice fatigue
+P2 xóa app vì trễ một lần	P2 deleted the app after one delay
+P2 trả thêm để đúng giờ	P2 pays more to be on time
+Nhóm 2: Giờ giao là lời hứa	Theme 2: Time is a promise
+P3 cần biết ai nấu	P3 needs to know who cooks
+P3 không tin ảnh trên app	P3 does not trust app photos
+Nhóm 3: Tin người nấu	Theme 3: Trust the cook
+P3 đặt cho tám người: có phải nhu cầu riêng không?	P3 orders for eight: is that a separate need?
+Chưa biết xếp đâu	Not sorted yet
+**Chắc:** ít món hơn thì chọn nhanh hơn (3 trên 3 người)	**Sure:** fewer dishes, faster choices (3 of 3 people)
+**Khá chắc:** đúng giờ đáng tiền hơn giảm giá (2 trên 3)	**Fairly sure:** on time beats a discount (2 of 3)
+**Cần hỏi thêm:** đặt cho cả phòng	**Ask more:** ordering for a whole team
+Kết luận	Takeaways
+Ghi kèm mức chắc chắn và số người nói	Note how sure you are and how many people said it
+Phỏng vấn người dùng	User interviews
+Câu hỏi, ghi chép, gom thành nhóm	Questions, notes, grouped themes
+Đi từ trái sang phải: chuẩn bị, hỏi, ghi mỗi người một hàng, rồi kéo các ghi chú giống nhau vào cùng một nhóm. Hỏi về lần gần nhất họ đã làm, đừng hỏi họ có thích không.	Work from left to right: prepare, ask, write one row per person, then drag similar notes into the same group. Ask about the last time they did it, not whether they would like it.
+Khách hàng	Customers
+Dân văn phòng Quận 3	District 3 offices
+Đặt chung cả phòng	Team orders
+Người ăn chay	Vegetarians
+Người mới đi làm	New graduates
+Món ăn	Food
+Ba món mỗi ngày	Three dishes a day
+Đổi món theo mùa	Seasonal menu
+Ghi rõ thành phần	Clear ingredients
+Bếp nhà của ai	Whose home kitchen
+Giao hàng	Delivery
+Gom theo tòa nhà	Group by building
+Hẹn trước 12 giờ	Before noon
+Trời mưa thì sao	What if it rains
+Ra mắt Bếp Trưa	Launch Bếp Trưa
+Tiền	Money
+Giá 55 nghìn một suất	55,000 per meal
+Bếp nhận 70%	Cooks keep 70%
+Gói cả tuần	Weekly plan
+Phí ship chia đều	Shared delivery fee
+Lan truyền	Spreading the word
+Mời đồng nghiệp	Invite colleagues
+Video bếp nấu	Cooking videos
+Tuần đầu ăn thử	First-week tasting
+Đội ngũ	Team
+Ai lo bếp	Who handles cooks
+Ai lo app	Who handles the app
+Ai trả lời khách	Who answers customers
+Cần thuê thêm ai	Who else to hire
+Mind map	Mind map
+Một ý ở giữa, tỏa ra các nhánh	One idea in the middle, branching out
+Đổi ô ở giữa thành chủ đề của bạn, rồi sửa sáu nhánh. Chọn một ô, bấm chấm ở cạnh để mọc thêm ô nối sẵn. Mỗi ô vài chữ thôi.	Change the middle box to your topic, then edit the six branches. Select a box and click the dot on its side to grow a connected one. Keep each box to a few words.
+Chọn món mất mười phút mỗi ngày	Choosing a dish takes ten minutes a day
+Cơm tới sau 12 giờ là mất giờ nghỉ	Lunch after noon eats into the break
+Khách không tin ảnh món trên app	Customers do not trust the photos
+1. Vấn đề đã thấy	1. Problems you saw
+Lấy từ phỏng vấn hoặc empathy map	Take them from interviews or your empathy map
+Làm sao để chọn món xong trong mười giây?	How might we make choosing take ten seconds?
+Làm sao để khách biết chắc mấy giờ có cơm?	How might we make the arrival time certain?
+Làm sao để người lạ tin một gian bếp nhà?	How might we help strangers trust a home kitchen?
+Làm sao để đặt chung cả phòng mà vui?	How might we make team orders fun?
+Câu tốt thì đủ rộng để có nhiều lời giải, và đủ hẹp để biết bắt đầu ở đâu.	A good question is wide enough for many answers and narrow enough to know where to start.
+2. Làm sao để…	2. How might we…
+Mỗi vấn đề một câu hỏi, chưa gài sẵn lời giải	One question per problem, with no solution hidden inside
+**Làm sao để chọn món xong trong mười giây?**	**How might we make choosing take ten seconds?**
+Vì sao chọn câu này: 3 trên 3 người than mệt vì chọn, và mình tự làm được, không cần thêm bếp.	Why this one: all 3 people complained about choosing, and we can do it without more cooks.
+3. Câu được chọn	3. The chosen question
+Chọn một câu thôi	Pick just one
+1. Ý đầu tiên trong đầu	1. The first idea in your head
+2. Ý đó, nhưng gọn hơn	2. The same, but simpler
+3. Nếu không có app thì sao?	3. What if there were no app?
+4. Nếu chỉ có một nút?	4. What if there were one button?
+5. Mượn cách của ngành khác	5. Borrow from another field
+6. Làm ngược lại hoàn toàn	6. Do the exact opposite
+7. Bản tốn kém nhất	7. The most expensive version
+8. Bản làm xong trong một ngày	8. The one-day version
+4. Crazy 8s: tám ý, tám phút	4. Crazy 8s: eight ideas, eight minutes
+Vẽ ra giấy rồi chụp thả vào ô, hoặc cầm bút vẽ thẳng lên board. Xấu cũng được.	Sketch on paper and drop in a photo, or draw right on the board. Ugly is fine.
+Mỗi người ba chấm, kéo chấm đặt cạnh ý mình thích.	Three dots each. Drag them next to the ideas you like.
+5. Bỏ phiếu	5. Vote
+**Ý:** mỗi sáng app chọn sẵn một món, khách chỉ bấm “Được” hoặc “Món khác”	**Idea:** each morning the app picks one dish; tap “OK” or “Another”
+**Vì sao tin:** người dùng hay gọi lại món cũ	**Why we believe it:** people often reorder the same dish
+**Thử thế nào:** nhắn tay cho 10 người trong 5 ngày	**How to test:** text 10 people by hand for 5 days
+**Đúng khi:** 6 người trở lên bấm “Được” ít nhất 3 ngày	**It works if:** 6 or more tap “OK” on at least 3 days
+6. Ý mang đi thử	6. The idea to test
+How might we, Crazy 8s	How might we, Crazy 8s
+Từ vấn đề ra câu hỏi, rồi ra tám ý	From problem to question to eight ideas
+Viết vấn đề, đổi mỗi vấn đề thành một câu “Làm sao để…”, chọn một câu rồi phác tám ý trong tám phút. Lúc nảy ý thì đừng chê, để dành phần chọn cho bước sau.	Write the problem, turn each one into a “How might we…” question, pick one and sketch eight ideas in eight minutes. Do not judge while sketching; choosing comes next.
+Trả lời	Answer
+Bằng chứng	Evidence
+Chuyện gì xảy ra?	What happened?
+Thứ Ba, 14 trên 60 đơn tới sau 12 giờ.	On Tuesday, 14 of 60 orders arrived after noon.
+Giờ giao ghi trong app, ngày 15/12	Delivery times in the app, 15 December
+Vì sao đơn tới trễ?	Why were they late?
+Shipper rời bếp lúc 11 giờ 40, trễ 20 phút.	The driver left the kitchen at 11:40, 20 minutes late.
+Shipper bấm “đã lấy hàng” lúc 11 giờ 41	Driver tapped “picked up” at 11:41
+Vì sao rời bếp trễ?	Why did they leave late?
+Cơm chưa đóng hộp xong khi shipper tới.	The food was not packed when the driver came.
+Bếp kể lại, có ảnh lúc 11 giờ 30	The cook’s account and a photo at 11:30
+Vì sao đóng hộp chưa xong?	Why was packing not done?
+Bếp nấu thêm 15 suất đặt sau 10 giờ.	The kitchen cooked 15 extra meals ordered after 10.
+15 đơn từ 10 giờ 02 tới 10 giờ 25	15 orders between 10:02 and 10:25
+Vì sao vẫn nhận đơn sau 10 giờ?	Why accept orders after 10?
+App không tự khóa giờ đặt, chỉ có dòng chữ nhắc.	The app does not close ordering, it only shows a reminder.
+Thử đặt lúc 10 giờ 30 vẫn được	A test order at 10:30 went through
+Vì sao app không khóa?	Why does it not close?
+Lúc viết yêu cầu không ai hỏi bếp cần bao lâu để nấu.	When writing the requirements, nobody asked the kitchen how long cooking takes.
+Bản yêu cầu không có mục nào về giờ của bếp	The requirements never mention kitchen time
+Yêu cầu tính năng được viết mà không hỏi người nấu.	Features are specified without asking the cooks.
+Nguyên nhân gốc	Root cause
+Sửa điều này thì chuyện có lặp lại không?	If this is fixed, would it happen again?
+Khóa đặt món lúc 10 giờ. Tuấn, xong trước thứ Sáu.	Close ordering at 10. Tuấn, by Friday.
+Sửa ngay	Fix now
+Việc làm được trong tuần này	Something you can do this week
+Mỗi yêu cầu mới có thêm một dòng: “Bếp đã xem chưa?”	Add a line to every new requirement: “Has the kitchen seen this?”
+Để không lặp lại	Prevent it
+Đổi cách làm, không chỉ nhắc nhau cẩn thận	Change the process, not just “be careful”
+5 Whys	5 Whys
+Hỏi vì sao tới tận gốc	Keep asking why to find the root
+Viết một chuyện đã xảy ra thật, rồi hỏi vì sao từng tầng. Mỗi câu trả lời phải có bằng chứng. Khi câu trả lời là một cách làm có thể sửa được thì dừng, chưa đủ hoặc quá năm câu cũng không sao.	Write down something that really happened, then ask why, one layer at a time. Back every answer with evidence. Stop when the answer is a process you can fix, even if that is before or after five.
+Cơm tới trễ sau 12 giờ	Lunch arrives after noon
+Con người	People
+Bếp mới, chưa quen làm 60 suất	New cook, not used to 60 meals
+Shipper không biết cổng sau	Driver does not know the back gate
+Không ai canh giờ	Nobody watches the clock
+Cách làm	Methods
+Nhận đơn sau 10 giờ	Orders accepted after 10
+Đóng hộp xong mới gom đơn	Orders are grouped only after packing
+Không có giờ chốt cho bếp	No cut-off for the kitchen
+Dụng cụ	Equipment
+Chỉ có hai nồi lớn	Only two large pots
+Túi giữ nhiệt không đủ	Not enough thermal bags
+App shipper hay văng	Driver app keeps crashing
+Nguyên liệu	Materials
+Chợ giao rau trễ	The market delivers late
+Hộp hết giữa buổi	Boxes run out mid-morning
+Món kho cần lâu hơn	Braised dishes take longer
+Môi trường	Environment
+Mưa, kẹt xe Cách Mạng Tháng 8	Rain and traffic jams
+Thang máy đông lúc 11 giờ 45	Lifts are full at 11:45
+Bảo vệ không cho lên	Security will not let drivers up
+Đo lường	Measurement
+Không ghi giờ rời bếp	Departure time is not recorded
+Chỉ biết trễ khi khách gọi	We learn it is late when customers call
+Mỗi người hiểu “trễ” một kiểu	Everyone defines “late” differently
+Nghi nhất	Most likely
+Hai hoặc ba nguyên nhân có khả năng nhất	The two or three most likely causes
+So giờ đặt với giờ rời bếp trong hai tuần	Compare order time with departure time over two weeks
+Đứng ở bếp một buổi sáng, bấm giờ	Spend a morning in the kitchen with a timer
+Kiểm chứng thế nào	How to check
+Số liệu nào cho biết đoán đúng hay sai?	Which data tells you if the guess is right?
+Xương cá	Fishbone
+Gom nguyên nhân theo sáu nhóm	Sort causes into six groups
+Viết vấn đề vào đầu cá, rồi đi từng xương và hỏi: nhóm này có góp phần gây ra không? Gom đủ rồi mới khoanh hai hoặc ba nguyên nhân đáng tìm hiểu trước.	Write the problem at the head, then go bone by bone and ask whether that group plays a part. Collect everything first, then circle the two or three causes worth looking into.
+Đăng nhập bằng số điện thoại	Sign in with phone number
+Chương trình tích điểm	Loyalty points
+Bản tiếng Anh	English version
+Tặng bạn một suất	Gift a meal
+Bản đồ theo dõi shipper	Live driver map
+Chưa xếp	Not placed yet
+Mỗi ý một ghi chú	One idea per note
+Tác động cao	High impact
+Tác động thấp	Low impact
+Khóa đặt món lúc 10 giờ	Close ordering at 10
+Nhớ địa chỉ công ty	Remember the office address
+Ảnh thật do bếp chụp	Real photos from the cook
+Nhắc lúc 9 giờ sáng	Reminder at 9 a.m.
+Làm ngay	Quick wins
+Tác động cao, ít công. Bắt đầu từ đây.	High impact, low effort. Start here.
+Đặt sẵn cả tuần	Weekly orders
+Chia tuyến giao tự động	Automatic routing
+Lên kế hoạch	Big bets
+Tác động cao, tốn công. Chia nhỏ rồi xếp lịch.	High impact, high effort. Split up and schedule.
+Đổi màu icon app	New app icon colour
+Lời chúc theo ngày lễ	Holiday greetings
+Sửa trang giới thiệu	Tidy the about page
+Làm khi rảnh	Fill-ins
+Tác động thấp, ít công. Có giờ trống thì làm.	Low impact, low effort. Do them in spare time.
+Tự viết hệ thống ví	Build our own wallet
+App riêng cho máy tính bảng	Separate tablet app
+Tác động thấp, tốn công. Nói không cho nhẹ đầu.	Low impact, high effort. Say no and move on.
+Ít công sức	Low effort
+Nhiều công sức	High effort
+**Tuần này:** khóa giờ đặt, nhớ địa chỉ	**This week:** cut-off time, saved address
+**Tháng này:** đặt chung cả phòng	**This month:** team orders
+**Không làm nữa:** ví riêng	**Dropped:** our own wallet
+Chốt	Decision
+Ai làm, bao giờ xong?	Who does it, and by when?
+Impact, effort	Impact, effort
+Việc nào làm trước, việc nào bỏ	What to do first, what to drop
+Đổ hết ý vào cột bên trái, rồi kéo từng ý sang ô của nó. Hỏi tác động trước, công sức sau. So hai ý với nhau dễ hơn là chấm điểm từng ý.	Put every idea in the left column, then drag each one to its place. Ask about impact first, effort second. Comparing two ideas is easier than scoring each one.
+Kết quả muốn có	Outcome
+Giải pháp	Solutions
+Thử nghiệm	Experiments
+**Khách đặt lần thứ hai trong 7 ngày: từ 40% lên 60%**, trước cuối tháng 3	**Second order within 7 days: from 40% to 60%**, by the end of March
+“Ngày nào cũng phải nghĩ ăn gì, mệt lắm.”	“Deciding what to eat every day is exhausting.”
+App chọn sẵn một món mỗi sáng	The app picks a dish each morning
+Nhắn tay cho 10 người trong 5 ngày	Text 10 people by hand for 5 days
+Đúng khi 6 người bấm “Được”	Works if 6 people say “OK”
+Biểu mẫu chọn món cho thứ Hai tới thứ Sáu	A form to pick dishes from Monday to Friday
+Đúng khi 3 trên 10 người điền đủ	Works if 3 of 10 fill it in
+“Cơm trễ là mất luôn giờ nghỉ.”	“When lunch is late, my break is gone.”
+Hẹn giờ và báo trước 5 phút	A set time and a 5-minute alert
+Tự tay nhắn Zalo cho một tòa nhà	Message one building by hand
+Đúng khi số cuộc gọi hỏi đơn giảm nửa	Works if “where is it” calls drop by half
+Trễ thì tặng suất hôm sau	Late means tomorrow is free
+Thử hai tuần với một bếp	Try it for two weeks with one cook
+Đúng khi chi phí dưới 5% doanh thu	Works if it costs under 5% of revenue
+“Mình không biết ai nấu, có sạch không.”	“I do not know who cooks it or if it is clean.”
+Hồ sơ bếp có mặt người	Cook profiles with faces
+Trang mẫu của ba bếp, hỏi 5 khách	Mock pages for three cooks, ask 5 customers
+Đúng khi khách kể lại được tên bếp	Works if they remember the cook’s name
+Khách tới thăm bếp	Kitchen visits
+Mời 5 khách ăn trưa tại bếp	Invite 5 customers to eat at the kitchen
+Đúng khi họ đăng ảnh	Works if they post photos
+Opportunity tree	Opportunity tree
+Từ kết quả muốn có xuống tới thử nghiệm	From the outcome down to experiments
+Trên cùng là một con số muốn thay đổi. Dưới nó là điều khách cần, rồi mới tới giải pháp, rồi tới cách thử nhỏ nhất. Giải pháp nào không nối được lên một nhu cầu thì để riêng ra.	At the top is one number you want to move. Below it are customer needs, then solutions, then the smallest way to test each. If a solution does not connect to a need, set it aside.
+Bếp nhà ở Quận 3	Home cooks in District 3
+Đội giao hàng địa phương	Local delivery riders
+Ban quản lý tòa nhà	Building managers
+Ví điện tử	E-wallets
+Đối tác chính	Key partners
+Ai giúp mình làm được việc này?	Who helps you make this work?
+Tuyển và kiểm tra bếp	Recruit and inspect cooks
+Gom đơn, giao trước 12 giờ	Batch orders, deliver before noon
+Hoạt động chính	Key activities
+Việc gì phải làm thật tốt?	What must you do really well?
+Mạng lưới 12 bếp	A network of 12 cooks
+App và dữ liệu món	The app and dish data
+Nguồn lực chính	Key resources
+Mình cần có gì trong tay?	What do you need to have?
+**Cơm nhà nấu, tới trước 12 giờ**	**Home-cooked lunch, there before noon**
+Mỗi ngày ba món, khỏi phải nghĩ	Three dishes a day, no overthinking
+Biết rõ ai nấu, nấu bằng gì	You know who cooked it and with what
+Với bếp: có thu nhập ở nhà	For cooks: income from home
+Giá trị mang lại	Value propositions
+Mình giải quyết điều gì, vì sao khách chọn mình?	What do you solve, and why choose you?
+Tin nhắn cảm ơn từ bếp	Thank-you notes from the cook
+Quan hệ khách hàng	Customer relationships
+Giữ khách bằng cách nào?	How do you keep customers?
+Nhóm chat công ty	Office group chats
+Tờ rơi ở sảnh tòa nhà	Flyers in building lobbies
+Kênh	Channels
+Khách biết và mua qua đâu?	Where do they find and buy it?
+**Dân văn phòng 24 tới 35 tuổi**	**Office workers aged 24 to 35**
+Trưởng phòng đặt cho cả nhóm	Managers ordering for a team
+Người ăn chay, ăn kiêng	Vegetarians and dieters
+Công ty nhỏ không có căng tin?	Small companies with no canteen?
+Nhóm khách hàng	Customer segments
+Mình làm cho ai? Ai quan trọng nhất?	Who is it for? Who matters most?
+Trả bếp: 70% giá suất	Cooks: 70% of the price
+Giao hàng: 8 nghìn một suất	Delivery: 8,000 per meal
+Hộp, túi: 3 nghìn	Packaging: 3,000
+Người chăm khách	Customer support
+Chi phí	Cost structure
+Tốn nhất ở đâu?	What costs the most?
+55 nghìn một suất	55,000 per meal
+Gói tuần 260 nghìn	Weekly plan 260,000
+Hợp đồng với công ty?	Company contracts?
+Doanh thu	Revenue streams
+Khách trả tiền cho điều gì, trả thế nào?	What do they pay for, and how?
+Business model canvas	Business model canvas
+Cả mô hình kinh doanh trên một trang	Your whole business model on one page
+Bắt đầu từ Nhóm khách hàng và Giá trị, rồi đi sang phải, sang trái, cuối cùng mới tới tiền. Mỗi ghi chú vài chữ. Điều nào chưa chắc thì đánh dấu hỏi để đi kiểm chứng.	Start with Customers and Value, then work outwards, and leave money for last. A few words per note. Put a question mark on anything you still need to check.
+Mệt vì ngày nào cũng phải chọn món	Tired of choosing lunch every day
+Cơm hay tới sau 12 giờ	Lunch often arrives after noon
+Không biết ai nấu	No idea who cooks it
+1. Vấn đề	1. Problem
+Ba vấn đề lớn nhất của khách	Their top three problems
+App giao đồ ăn, quán gần công ty, tự mang cơm	Delivery apps, nearby places, bringing lunch
+Họ đang xoay xở ra sao	Existing alternatives
+Mỗi ngày chỉ ba món	Only three dishes a day
+Khóa đơn lúc 10 giờ, giao theo tòa nhà	Close at 10, deliver by building
+Hồ sơ từng bếp	A profile for each cook
+4. Giải pháp	4. Solution
+Cách đơn giản nhất cho từng vấn đề	The simplest fix for each problem
+Tỉ lệ đặt lại trong 7 ngày	Reorders within 7 days
+Tỉ lệ giao trước 12 giờ	Deliveries before noon
+8. Chỉ số chính	8. Key metrics
+Nhìn số nào là biết đang tốt lên?	Which number tells you it is working?
+**Cơm nhà nấu, tới bàn trước 12 giờ. Khỏi phải nghĩ.**	**Home-cooked lunch at your desk before noon. No thinking.**
+3. Giá trị khác biệt	3. Unique value proposition
+Một câu để khách dừng lại nghe	One line that makes people stop
+“Cơm mẹ nấu, đặt như gọi xe”	“Mum’s cooking, as easy as calling a ride”
+Nói cho nhanh	High-level concept
+Giống cái gì mà ai cũng biết?	What well-known thing is it like?
+Quen 12 bếp nhà từ trước	Already know 12 home cooks
+Được ba tòa nhà cho vào	Access to three buildings
+9. Lợi thế khó chép	9. Unfair advantage
+Điều người khác không mua hay chép được	What others cannot buy or copy
+Ăn thử ở sảnh	Tastings in the lobby
+5. Kênh	5. Channels
+Đường tới khách	Your path to customers
+Dân văn phòng 24 tới 35 tuổi	Office workers aged 24 to 35
+2. Khách hàng	2. Customer segments
+Ai gặp vấn đề này nhiều nhất?	Who has this problem the most?
+Nhóm marketing ở tòa nhà A, đặt cơm mỗi ngày	The marketing team in building A, ordering daily
+Khách đầu tiên	Early adopters
+Người chịu dùng dù mới có một nửa	People who would use a half-finished version
+Bếp 38 nghìn một suất	Cook: 38,000 per meal
+Giao hàng 8 nghìn	Delivery: 8,000
+Hộp 3 nghìn	Packaging: 3,000
+7. Chi phí	7. Cost structure
+Tiền đi đâu?	Where does the money go?
+55 nghìn một suất, lãi 6 nghìn	55,000 per meal, 6,000 profit
+6. Doanh thu	6. Revenue streams
+Tiền tới từ đâu?	Where does the money come from?
+Khách chịu chỉ có ba món mỗi ngày. Thử: nhắn thực đơn ba món cho 20 người trong một tuần.	People will accept only three dishes a day. Test: text a three-dish menu to 20 people for a week.
+Giả định nguy hiểm nhất	Riskiest assumption
+Sai điều này là hỏng hết. Kiểm chứng nó trước.	If this is wrong, everything fails. Test it first.
+Lean canvas	Lean canvas
+Thử một ý khởi nghiệp trong 20 phút	Test a startup idea in 20 minutes
+Điền theo số thứ tự, mỗi ô vài phút. Đây là các giả định, chưa phải sự thật: điền xong thì khoanh giả định nguy hiểm nhất và đi kiểm chứng nó trước.	Fill it in by number, a few minutes each. These are assumptions, not facts: when you finish, circle the riskiest one and test it first.
+Thứ mình làm	What you make
+Mỗi tuần một bếp mới	A new cook every week
+Tờ giấy nhỏ kể về món	A small note about the dish
+Đếm số bữa đủ rau	Counts balanced meals
+Làm khách vui hơn	Gain creators
+Nó đem lại điều khách mong bằng cách nào?	How does it create what they hope for?
+App đặt cơm, ba món một ngày	Lunch app, three dishes a day
+Giao tận sảnh trước 12 giờ	Lobby delivery before noon
+Sản phẩm, dịch vụ	Products and services
+Khách dùng được những gì?	What can customers use?
+Chọn xong trong một phút	Choose in one minute
+Ảnh thật, tên bếp thật	Real photos, real names
+Làm khách bớt đau	Pain relievers
+Nó gỡ khó cho khách ở đâu?	Where does it take the pain away?
+Khớp chưa?	Does it fit?
+Kéo mũi tên nối từng thứ bên trái sang đúng điều bên phải mà nó giải quyết.	Drag arrows from each item on the left to what it solves on the right.
+Khách của mình	Your customer
+Ăn ngon như ở nhà	Food like at home
+Khỏe, chiều không buồn ngủ	Healthy, no afternoon slump
+Có chuyện để kể	Something to talk about
+Kết quả nào làm họ hài lòng, bất ngờ?	Which results would please or surprise them?
+Có bữa trưa trong giờ nghỉ	Have lunch within the break
+Giữ tiền ăn trong mức	Stay within a food budget
+Ăn cùng đồng nghiệp	Eat with colleagues
+Việc cần làm xong	Customer jobs
+Họ đang cố làm xong việc gì?	What are they trying to get done?
+Mười phút lướt app	Ten minutes of scrolling
+Cơm tới trễ, nguội	Late, cold food
+Điều gì cản trở, làm họ lo?	What gets in the way or worries them?
+Bếp Trưa giúp dân văn phòng có bữa trưa tử tế trong giờ nghỉ, vì mỗi ngày chỉ có ba món nhà nấu và cơm luôn tới trước 12 giờ, khác với các app giao đồ ăn phải lướt cả trăm quán.	Bếp Trưa helps office workers have a proper lunch within their break, with just three home-cooked dishes a day that always arrive before noon, unlike delivery apps with hundreds of places to scroll.
+Viết thành một câu	Put it in one sentence
+Tên sản phẩm, giúp ai, làm được gì, nhờ đâu, khác gì với cách họ đang dùng	Product name, who it helps, what they get done, how, and how it differs from what they use today
+Value proposition	Value proposition
+Thứ mình làm có khớp với khách không	Does what you make fit the customer?
+Làm nửa bên phải trước, chỉ viết về khách. Xong mới sang nửa trái và nối từng thứ mình làm với một nỗi đau hoặc mong muốn. Thứ nào không nối được thì có thể chưa cần.	Do the right half first and write only about the customer. Then move left and connect each thing you make to a pain or a gain. If it connects to nothing, you may not need it.
+Đang xét: Bếp Trưa, trước khi mở thêm hai tòa nhà	Looking at: Bếp Trưa, before adding two more buildings
+Ngày xem lại: cuối quý 1	Review date: end of Q1
+Món nhà nấu, 4,8 sao trên 320 đánh giá	Home cooking, 4.8 stars from 320 reviews
+95% đơn tới trước 12 giờ	95% of orders arrive before noon
+Quen thân 12 bếp	Close to 12 cooks
+Khách tự rủ nhau, tốn ít quảng cáo	Word of mouth, little advertising
+Điểm mạnh	Strengths
+Mình làm tốt điều gì hơn người khác?	What do you do better than others?
+Tối đa 150 suất một ngày	At most 150 meals a day
+Lãi mỏng, 6 nghìn một suất	Thin margin, 6,000 per meal
+Chưa có người chăm khách	No customer support yet
+Trời mưa là trễ	Rain means delays
+Điểm yếu	Weaknesses
+Chỗ nào mình còn thiếu hoặc hay hỏng?	Where do you fall short?
+Ba tòa nhà mới mở gần đó	Three new buildings nearby
+Nhiều công ty bỏ căng tin	Companies closing canteens
+Người trẻ quan tâm ăn sạch	Young people care about clean food
+Tết: đặt cơm cho cả phòng	Lunar New Year team lunches
+Bên ngoài đang có gì lợi cho mình?	What outside is working in your favour?
+App lớn mở mục “cơm nhà”	Big apps launching “home cooking”
+Giá thực phẩm tăng	Food prices going up
+Quy định mới cho bếp tại nhà	New rules for home kitchens
+Bếp giỏi tách ra bán riêng	Top cooks leaving to sell alone
+Nguy cơ	Threats
+Điều gì ngoài kia có thể làm mình khó?	What out there could hurt you?
+Ghép lại thành việc cần làm	Turn it into actions
+Mời ba tòa nhà mới ăn thử, khoe số giao đúng giờ	Offer tastings in the new buildings and show the on-time record
+Mạnh + Cơ hội	Strengths + Opportunities
+Dùng điểm mạnh để nắm cơ hội	Use strengths to take opportunities
+Hợp đồng với công ty để biết trước số suất	Company contracts to know volumes ahead
+Yếu + Cơ hội	Weaknesses + Opportunities
+Vá điểm yếu nhờ cơ hội	Use opportunities to fix weaknesses
+Kể chuyện từng bếp, thứ app lớn không có	Tell each cook’s story, which big apps cannot
+Mạnh + Nguy cơ	Strengths + Threats
+Dùng điểm mạnh để chặn nguy cơ	Use strengths to block threats
+Chia thêm lãi cho bếp gắn bó trên sáu tháng	Share more profit with cooks who stay over six months
+Yếu + Nguy cơ	Weaknesses + Threats
+Giảm thiệt hại nếu xấu nhất	Limit the damage in the worst case
+SWOT	SWOT
+Mạnh, yếu, cơ hội, nguy cơ, và việc cần làm	Strengths, weaknesses, and what to do next
+Hai ô trên là chuyện bên trong mình, hai ô dưới là chuyện bên ngoài. Viết điều cụ thể, có số càng tốt. Điền xong đừng dừng ở đó: ghép từng cặp ở phần dưới để ra việc cần làm.	The top two are about you, the bottom two are about the outside world. Be specific, with numbers if you can. Do not stop there: combine the pairs below to get actions.
+Bếp Trưa (mình)	Bếp Trưa (us)
+App giao đồ ăn lớn	Big delivery apps
+Quán cơm gần công ty	Rice place nearby
+Tự mang cơm	Bringing lunch
+Hợp với ai	Who it suits
+Người muốn ăn cơm nhà mà không có giờ nấu	People who want home food but have no time to cook
+Người thích nhiều lựa chọn	People who like lots of choice
+Người cần ăn liền	People who need to eat now
+Người có giờ và thích nấu	People with time who like cooking
+Giá một bữa	Price per meal
+55 nghìn, đã gồm giao	55,000 including delivery
+60 tới 90 nghìn, chưa gồm ship	60,000 to 90,000 plus delivery
+40 tới 50 nghìn	40,000 to 50,000
+25 tới 35 nghìn, và 45 phút nấu	25,000 to 35,000 and 45 minutes of cooking
+Khách khen gì?	What do customers praise?
+Ngon, đúng giờ, biết ai nấu	Tasty, on time, you know the cook
+Món gì cũng có, giao tận bàn	Everything available, delivered to the desk
+Nhanh, nhìn món rồi mới chọn	Fast, you see the food first
+Rẻ, sạch, đúng ý mình	Cheap, clean, just how you like it
+Khách chê gì?	What do they complain about?
+Ít món, phải đặt trước 10 giờ	Few dishes, order before 10
+Khó chọn, hay trễ, nhiều dầu	Hard to choose, often late, oily
+Nóng, đông, phải xếp hàng	Hot, crowded, long queues
+Mất công, dễ quên, dễ ngán	Effort, easy to forget, gets boring
+Mình học được gì	What to learn
+Giữ lời hứa giờ giao bằng mọi giá	Keep the time promise at all costs
+Màn theo dõi đơn của họ rất rõ	Their tracking screen is very clear
+Cho xem ảnh suất thật hôm nay	Show today’s real portion
+Cho chọn ít cơm, thêm rau	Offer less rice, more greens
+Ngon như ở nhà	Tastes like home
+Ăn cho xong bữa	Just gets you fed
+Phải tự lo nhiều	More effort
+Không phải nghĩ	No effort
+Bếp Trưa	Bếp Trưa
+App giao đồ ăn	Delivery apps
+Quán gần công ty	Rice place nearby
+Bản đồ định vị	Positioning map
+Hai trục là hai điều khách quan tâm nhất khi chọn. Chỗ nào đang trống?	The two axes are what customers care about most. Where is the gap?
+**Chỗ của mình:** ngon như nhà mà không phải tự lo	**Our spot:** tastes like home with no effort
+**Đừng đua:** số món và giảm giá	**Do not compete on:** variety and discounts
+**Phải bằng họ:** màn theo dõi đơn	**Must match:** order tracking
+Chỗ nào mình thắng, chỗ nào thôi không đua?	Where do you win, and where do you not compete?
+So sánh đối thủ	Competitor analysis
+Họ làm gì tốt, mình khác ở đâu	What they do well and where you differ
+Tính cả cách làm mà khách đang dùng thay cho mình, không chỉ các app giống mình. Tự dùng thử từng bên và ghi điều thấy tận mắt. Bản đồ ở dưới giúp thấy chỗ còn trống.	Include whatever people use instead of you, not only similar apps. Try each one yourself and write what you saw. The map below helps you spot the empty space.
+Bếp Trưa 2.0: đặt chung cả phòng	Bếp Trưa 2.0: team orders
+**Chủ dự án:** Minh Anh	**Owner:** Minh Anh
+**Bắt đầu:** 5/1. **Xong:** 13/3	**Start:** 5 January. **End:** 13 March
+**Một câu:** một người mở link, cả phòng cùng chọn món, trả riêng từng người	**In one line:** one person shares a link, everyone picks a dish and pays for their own
+Dự án	Project
+40% đơn là đặt hộ người khác, và phải tự đi đòi tiền	40% of orders are for others, and people have to chase the money
+Đơn cả phòng lớn gấp năm lần đơn lẻ	Team orders are five times bigger
+App lớn đã có tính năng này	Big apps already have it
+Vì sao làm	Why
+Chuyện gì đang xảy ra? Không làm thì sao?	What is happening now? What if you do nothing?
+30 phòng đặt chung mỗi tuần	30 teams ordering each week
+Đặt xong cho 8 người trong 3 phút	Order for 8 people in 3 minutes
+Không ai phải đi đòi tiền	Nobody has to chase money
+Mục tiêu dự án	Project goals
+Xong thì điều gì khác đi? Viết ra được số thì viết.	What will be different? Use numbers where you can.
+Hóa đơn công ty	Company invoices
+Đặt cho nhiều địa chỉ	Several addresses
+Bản máy tính	Desktop version
+Không làm	Out of scope
+Nói rõ để khỏi phình ra	Say it now so the project does not grow
+5/1 Bắt đầu	5 Jan. Start
+Phỏng vấn 5 trưởng phòng	Interview 5 team leads
+16/1 Chốt luồng	16 Jan. Flow agreed
+Bản mẫu bấm được	Clickable prototype
+Thử với 5 người	Test with 5 people
+6/2 Bản đầu tiên	6 Feb. First version
+Mở link, chọn món	Open link, pick a dish
+Trả riêng từng người	Everyone pays their own
+27/2 Chạy thử	27 Feb. Pilot
+Ba phòng ở tòa nhà A	Three teams in building A
+13/3 Mở cho mọi người	13 Mar. Open to all
+Đo ba mục tiêu	Measure the three goals
+Viết lại bài học	Write down the lessons
+Các mốc	Milestones
+Mỗi mốc là một thứ cho người khác xem được	Each milestone is something you can show others
+**Quyết:** Minh Anh	**Decides:** Minh Anh
+**Làm:** Tuấn (app), Hà (thiết kế)	**Does it:** Tuấn (app), Hà (design)
+**Hỏi ý:** bếp trưởng	**Consulted:** head cook
+**Báo cho biết:** đội giao hàng	**Informed:** delivery team
+Người tham gia	People
+Ai quyết, ai làm, ai cần được hỏi, ai chỉ cần biết?	Who decides, who does it, who is consulted, who is informed?
+Trả riêng khó làm → thử cổng thanh toán ngay tuần đầu	Split payments are hard → try the gateway in week one
+Tết chen vào giữa → chốt bản đầu trước 6/2	Lunar New Year in the middle → first version before 6 February
+Bếp quá tải → giới hạn 3 phòng một ngày	Kitchen overload → limit to 3 teams a day
+Người làm chính ốm → ghi lại mọi quyết định	A key person falls ill → write every decision down
+Rủi ro	Risks
+Điều gì dễ làm hỏng việc? Phòng trước thế nào?	What could go wrong, and how do you prepare?
+2 người, 10 tuần	2 people, 10 weeks
+Chi phí tối đa 20 triệu	Budget up to 20 million
+Thiếu: người viết nội dung	Missing: a writer
+Nguồn lực	Resources
+Có gì trong tay, thiếu gì?	What do you have, and what is missing?
+Project brief	Project brief
+Cả dự án trong một trang, ai đọc cũng hiểu	The whole project on one page
+Điền trước khi bắt tay làm, rồi cho mọi người liên quan đọc. Ô “Không làm” quan trọng ngang ô “Mục tiêu dự án”. Việc nào đã rõ thì bấm vào ghi chú và chọn “Thành task”.	Fill it in before you start and share it with everyone involved. “Out of scope” matters as much as “Project goals”. When something is clear, select the note and choose “Make a task”.
+Quý 1 năm 2027	Q1 2027
+Điều quan trọng nhất năm nay: khách quay lại, chứ không phải khách mới	What matters most this year: returning customers, not new ones
+Khách ăn một lần là muốn ăn tiếp	One lunch makes people want another
+Kết quả then chốt: từ đâu, tới đâu, bao giờ	Key results: from, to, by when
+Đặt lại trong 7 ngày: từ 40% lên 60%	Reorder within 7 days: from 40% to 60%
+Điểm món trung bình: từ 4,5 lên 4,8	Average dish rating: from 4.5 to 4.8
+Khách đặt gói tuần: từ 0 lên 80	Weekly plan customers: from 0 to 80
+Việc sẽ làm	Initiatives
+Gói đặt sẵn cả tuần	Weekly plan
+Gọi khách cho 1 hoặc 2 sao	Call 1 and 2 star customers
+Đổi bếp mỗi thứ Hai	New cook every Monday
+Mục tiêu 1	Objective 1
+Nói 11 giờ 45 là đúng 11 giờ 45	When we say 11:45, it is 11:45
+Giao trước 12 giờ: từ 86% lên 97%	Before noon: from 86% to 97%
+Cuộc gọi hỏi đơn: từ 25 xuống 5 một ngày	“Where is it” calls: from 25 to 5 a day
+Giờ rời bếp được ghi: từ 0 lên 100%	Departure time logged: from 0 to 100%
+Khóa đơn lúc 10 giờ	Close orders at 10
+Báo trước 5 phút	5-minute alert
+Thêm một shipper ngày mưa	Extra driver on rainy days
+Mục tiêu 2	Objective 2
+Bếp nào cũng muốn ở lại với mình	Cooks who want to stay with us
+Bếp ở lại sau 3 tháng: từ 70% lên 90%	Cooks staying past 3 months: from 70% to 90%
+Thu nhập trung bình: từ 6 lên 8 triệu	Average income: from 6 to 8 million
+Trả tiền bếp trong 24 giờ: từ 50% lên 100%	Paid within 24 hours: from 50% to 100%
+Trả tiền mỗi tối	Pay every evening
+Họp bếp mỗi tháng	Monthly cooks’ meeting
+Chung tiền mua hộp	Bulk-buy packaging
+Mục tiêu 3	Objective 3
+Tuần 2	Week 2
+Tuần 5	Week 5
+Tuần 8	Week 8
+Tuần 11	Week 11
+Cuối quý	End of quarter
+Nhìn lại	Check-ins
+Số đang ở đâu, vướng gì, đổi gì?	Where are the numbers, what is stuck, what changes?
+Mục tiêu 2 đi nhanh nhờ khóa đơn	Objective 2 is moving fast after the cut-off
+Gói tuần chưa ai mua, hỏi 5 khách	Nobody buys the weekly plan, ask 5 customers
+Chấm điểm từng kết quả, từ 0 tới 1	Score each result from 0 to 1
+OKR	OKR
+Mục tiêu của quý và con số để biết đã tới	Goals for the quarter and how to measure them
+Hai hoặc ba mục tiêu là đủ. Mục tiêu viết cho có hứng, kết quả then chốt phải là con số. Mỗi tuần kéo chấm xanh tới chỗ đang đứng. Đạt 70% đã là tốt.	Two or three objectives are enough. Make the objective inspiring and the key results numeric. Every week, drag the green dot to where you are. Reaching 70% is already good.
+15/1 Khóa đơn 10 giờ	15 Jan. 10:00 cut-off
+6/2 Đặt chung bản đầu	6 Feb. First team orders
+13/3 Mở cho mọi tòa nhà	13 Mar. All buildings
+Tháng 6: gói công ty	June: company plan
+Các mốc đã hứa	Promised dates
+Bây giờ (tháng 1, 2)	Now (Jan, Feb)
+Tiếp theo (tháng 3, 4)	Next (Mar, Apr)
+Sau này	Later
+Khách đặt cơm	Customers
+**Đặt chung cả phòng**: một link, trả riêng từng người	**Team orders**: one link, everyone pays their own
+**Đặt sẵn cả tuần**, đổi món tới 20 giờ hôm trước	**Weekly orders**, change until 8 p.m. the day before
+Lọc món chay, món dị ứng	Vegetarian and allergy filters
+Người ở nhà cũng đặt được?	Could people at home order too?
+Gợi ý theo khẩu vị	Suggestions by taste
+Bảng số suất cần nấu, chốt lúc 10 giờ	Portion list, final at 10:00
+Bếp tự đăng món, tự chụp	Cooks post their own dishes
+Lớp học nhỏ cho bếp mới	Short course for new cooks
+Ghi giờ rời bếp	Log departure time
+Báo khách trước 5 phút	Alert customers 5 minutes ahead
+Tự gom đơn theo tòa nhà	Group orders by building
+Tủ giữ nóng ở sảnh	Warm lockers in the lobby
+Nền móng	Foundations
+Sửa lỗi trừ tiền hai lần	Fix double charges
+Đo được giữ chân theo tuần	Weekly retention report
+Chịu được 1.000 đơn một ngày	Handle 1,000 orders a day
+Đặt chung làm trước vì đơn lớn gấp năm	Team orders first: five times bigger
+Gợi ý khẩu vị để sau vì chưa đủ dữ liệu	Taste suggestions later: not enough data yet
+Vì sao xếp như vậy	Why this order
+Viết ra để sau này khỏi cãi lại	Write it down so you do not argue later
+Tự làm ví riêng	Our own wallet
+Bán đồ ăn vặt	Selling snacks
+Đã nói không	Said no to
+Để khỏi bàn lại mỗi tháng	So it does not come back every month
+Roadmap	Roadmap
+Bây giờ, tiếp theo, sau này	Now, next, later
+Càng gần thì càng cụ thể, càng xa thì chỉ cần nói vấn đề muốn giải quyết. Không ghi ngày cho cột Sau này. Kéo ghi chú sang trái khi tới lượt nó.	The closer it is, the more detail it needs; further out, just name the problem. Do not put dates on Later. Drag a note left when its turn comes.
+1. Xong case study Bếp Trưa	1. Finish the Bếp Trưa case study
+2. Thử bản mẫu với 5 người	2. Test the prototype with 5 people
+3. Nộp hồ sơ hai công ty	3. Apply to two companies
+Ba việc lớn của tuần	Three big things
+Nếu tuần này chỉ xong được ba việc thì là gì?	If you could finish only three things, which?
+Chị Hà góp ý bản vẽ	Hà’s feedback on the design
+Lịch hẹn của khách	Client’s meeting time
+Chờ người khác	Waiting on others
+Hỏi lại ngày nào?	When will you follow up?
+Dọn thư mục ảnh	Tidy photo folders
+Học phần chuyển động	Learn motion design
+Để tuần sau	Next week
+Cất ở đây cho nhẹ đầu	Park it here
+Việc chính	Main task
+Mỗi ngày một việc, làm vào lúc tỉnh táo nhất	One a day, at your most alert hour
+Viết phần Vấn đề	Write the Problem section
+Viết phần Giải pháp	Write the Solution section
+Gọi 3 người thử bản mẫu	Test with 3 people
+Gọi 2 người còn lại	Test with the other 2
+Nộp hồ sơ	Send applications
+Việc nhỏ	Small tasks
+Trả lời email	Answer emails
+Hẹn lịch 5 người	Book the 5 sessions
+Mua vé về quê	Buy tickets home
+Đóng tiền điện	Pay the power bill
+Gửi file cho khách	Send files to client
+Sao lưu ảnh	Back up photos
+Đi chợ	Groceries
+Giặt đồ	Laundry
+Cho mình	For me
+Ngủ, vận động, người thân, điều mình thích	Sleep, movement, family, things you enjoy
+Chạy 20 phút	Run 20 minutes
+Đọc 10 trang	Read 10 pages
+Ăn tối với bạn	Dinner with a friend
+Ngủ trước 23 giờ	Asleep by 11 p.m.
+Đi cà phê vẽ	Sketch at a café
+Gọi về nhà	Call home
+Điều gì chạy tốt?	What went well?
+Điều gì không như ý, và vì sao?	What did not go as planned, and why?
+Tuần tới làm khác đi điều gì?	What will you do differently next week?
+Cảm ơn ai?	Who do you want to thank?
+Nhìn lại cuối tuần	Weekend review
+Mười phút tối Chủ nhật là đủ. Việc chưa xong thì dời, không cần tiếc.	Ten minutes on Sunday evening is enough. Move what is not done, no regrets.
+Kế hoạch tuần	Weekly plan
+Ba việc lớn, bảy ngày, một lần nhìn lại	Three big things, seven days, one review
+Chọn ba việc lớn trước, xếp chúng vào ngày, rồi mới thêm việc nhỏ vào chỗ trống. Chọn một ghi chú và bấm “Thành task” để nó sang Tasks; tick ở đâu thì nơi kia cũng xong.	Pick three big things, give each a day, then fit small things around them. Select a note and choose “Make a task” to send it to Tasks; ticking it in one place ticks it in both.
+Là [ai], tôi muốn [làm gì] để [được gì].	As a [who], I want to [do what] so that [benefit].
+Ví dụ: Là người hay đặt hộ, tôi muốn mỗi người tự trả phần mình để khỏi đi đòi tiền.	For example: As someone who orders for others, I want everyone to pay their own share so that I do not have to chase money.
+Viết một câu chuyện	Writing a story
+Tìm món	Find a dish
+Đặt	Order
+Nhận	Receive
+Trở lại	Come back
+Xem món hôm nay	See today’s dishes
+Xem ai nấu	See who cooks
+Chọn món và giờ	Pick dish and time
+Theo dõi đơn	Track the order
+Lấy cơm	Pick up
+Đánh giá	Rate
+Đặt lại	Reorder
+Bản đầu tiên	First release
+Ít nhất để đi trọn một vòng	The least needed to go all the way
+Ba món, có ảnh và giá	Three dishes with photo and price
+Tên và ảnh của bếp	Cook’s name and photo
+Chọn món, giao 11 giờ 45	Pick a dish, delivery at 11:45
+Trả tiền mặt	Pay cash
+Tin nhắn “cơm đã tới”	“Lunch is here” message
+Đọc tên để nhận	Say your name
+Chấm 1 tới 5 sao	1 to 5 stars
+Thấy lại món đã đặt	See past orders
+Bản 2	Release 2
+Lọc món chay	Vegetarian filter
+Ảnh gian bếp	Kitchen photos
+Chọn một trong ba giờ giao	Choose from three times
+Ghi chú “ít cơm”	“Less rice” note
+Trả qua ví điện tử	Pay by e-wallet
+Gửi ảnh kèm đánh giá	Photo with the rating
+Đặt lại bằng một nút	Reorder with one tap
+Theo dõi bếp yêu thích	Follow favourite cooks
+Mỗi người trả phần mình	Everyone pays their share
+Bản đồ shipper	Live driver map
+Bếp trả lời đánh giá	Cooks reply to reviews
+User story map	User story map
+Xếp tính năng theo hành trình, cắt từng bản	Lay features along the journey, slice releases
+Hàng trên cùng kể người dùng đi qua những việc gì, từ trái sang phải. Dưới mỗi bước là các câu chuyện, quan trọng để trên. Bản đầu tiên phải đi được trọn từ trái sang phải, dù mỗi bước rất đơn giản.	The top row tells what users go through, from left to right. Under each step are stories, most important first. The first release must run all the way across, even if each step is very simple.
+**Mục đích:** chốt luồng đặt chung cả phòng	**Purpose:** agree on the team order flow
+**Xong khi:** có một luồng, không còn hai	**Done when:** we have one flow, not two
+**Lúc:** thứ Năm, 14:00 tới 14:45	**When:** Thursday, 14:00 to 14:45
+**Dự:** Minh Anh (chủ trì), Tuấn, Hà (ghi)	**People:** Minh Anh (lead), Tuấn, Hà (notes)
+**Đọc trước:** kết quả phỏng vấn 5 người	**Read first:** results from 5 interviews
+Cuộc họp	The meeting
+5 phút: nhắc lại vấn đề	5 min: recap the problem
+Minh Anh kể hai câu trích lời khách	Minh Anh shares two customer quotes
+10 phút: xem hai luồng	10 min: compare two flows
+Hà bấm bản mẫu, mọi người chỉ xem	Hà clicks through, everyone just watches
+20 phút: bàn và chọn	20 min: discuss and choose
+Mỗi người nói một điểm được, một điểm lo	Each person says one plus and one worry
+10 phút: chia việc	10 min: assign work
+Việc nào cũng có tên và ngày	Every item has a name and a date
+Chương trình họp	Agenda
+Mỗi mục có số phút và người dẫn	Each item has minutes and a lead
+Luồng A nhanh hơn, nhưng khách mới dễ lạc	Flow A is faster, but new customers get lost
+Trả riêng: ví chưa hỗ trợ dưới 10 nghìn	Split pay: the wallet does not support under 10,000
+Hỏi thêm: ai được sửa đơn sau khi gửi?	Open: who can edit an order after it is sent?
+Bếp muốn biết số suất trước 10 giờ	The kitchen wants numbers before 10
+Ghi nhanh	Quick notes
+Ý chính thôi, không cần chép từng lời	Main points only, not every word
+**Chọn luồng A.** Vì 4 trên 5 người làm xong không cần hỏi	**Go with flow A.** 4 of 5 people finished without help
+**Khóa sửa đơn lúc 9 giờ 50.** Vì bếp cần 10 phút	**Lock changes at 9:50.** The kitchen needs 10 minutes
+Đã chốt	Decisions
+Chốt gì, và vì sao?	What was decided, and why?
+Sửa bản mẫu theo luồng A. **Hà, thứ Hai**	Update the prototype to flow A. **Hà, Monday**
+Hỏi ví về mức tối thiểu. **Tuấn, thứ Sáu**	Ask the wallet about minimums. **Tuấn, Friday**
+Báo bếp giờ khóa mới. **Minh Anh, hôm nay**	Tell the kitchen about the new cut-off. **Minh Anh, today**
+Mời 3 phòng chạy thử. **Minh Anh, 20/1**	Invite 3 teams to the pilot. **Minh Anh, 20 January**
+Viết câu báo lỗi khi trễ giờ. **Hà, thứ Ba**	Write the “too late” message. **Hà, Tuesday**
+Việc cần làm	Action items
+Việc gì, ai làm, bao giờ xong?	What, who, by when?
+Hóa đơn cho công ty	Company invoices
+Để lại sau	Parking lot
+Hay, nhưng không phải hôm nay	Good, but not today
+Biên bản họp	Meeting notes
+Bàn gì, chốt gì, ai làm gì	Topics, decisions, and who does what
+Điền mục đích và nội dung trước khi họp. Trong lúc họp chỉ cần ghi hai ô: Đã chốt và Việc cần làm. Họp xong, chọn các ghi chú việc rồi bấm “Thành task”.	Fill in the purpose and agenda before the meeting. During it, focus on Decisions and Action items. Afterwards, select the action notes and choose “Make a task”.
+Khách tự rủ đồng nghiệp	Customers bring colleagues
+Họp ngắn mỗi sáng	Short daily meetings
+Bếp báo sớm khi thiếu đồ	Cooks warn us early
+Hà vẽ nhanh, sửa nhanh	Hà designs and revises fast
+Gió: điều đẩy ta đi	Wind: what pushes us
+Điều gì giúp mình đi nhanh? Giữ lại.	What makes us faster? Keep it.
+Việc gấp chen ngang mỗi ngày	Urgent work every day
+Đợi duyệt ba ngày	Waiting three days for approval
+Không ai rõ ai lo phần nào	Unclear who owns what
+Thử tay mỗi lần sửa	Testing everything by hand
+Neo: điều giữ ta lại	Anchors: what holds us back
+Điều gì làm mình chậm?	What slows us down?
+Tết: bếp và shipper cùng nghỉ	Holidays: cooks and drivers off
+Chỉ Tuấn biết phần trả tiền	Only Tuấn knows payments
+App lớn làm giống mình	Big apps copying us
+Đá ngầm: điều có thể đâm phải	Rocks: what we might hit
+Rủi ro nào đang ở phía trước?	Which risks lie ahead?
+30 phòng đặt chung mỗi tuần, không ai phải đi đòi tiền	30 teams ordering each week, and nobody chasing money
+Đảo: nơi muốn tới	Island: where we want to go
+Giờ không làm phiền: 9 tới 11 giờ	Quiet hours: 9 to 11
+Hà học phần trả tiền cùng Tuấn	Hà learns payments with Tuấn
+Chọn đổi một hoặc hai điều	Pick one or two changes
+Điều gì đổi được ngay trong hai tuần tới?	What can change in the next two weeks?
+Minh Anh treo lịch, xem lại ngày 30/1	Minh Anh sets the calendar, review on 30 January
+Tuấn mở hai buổi, mỗi buổi một giờ	Tuấn runs two one-hour sessions
+Làm thế nào	How
+Ai lo, bao giờ xem lại?	Who owns it, and when do we check?
+Retro thuyền buồm	Sailboat retro
+Gió đẩy, neo giữ, đá ngầm và hòn đảo	Wind, anchors, rocks and the island
+Đảo là nơi muốn tới, gió đẩy mình đi, neo giữ mình lại, đá ngầm là thứ chưa va phải nhưng có thể. Mỗi người viết riêng năm phút, đọc lên, rồi chọn một hoặc hai điều để đổi.	The island is where you want to go, wind pushes you, anchors hold you back, and rocks are what you might hit. Write alone for five minutes, read out loud, then choose one or two things to change.
+Nhìn lại: tháng 12	Looking back on: December
+Không khí chung: hơi mệt, nhưng vui	Overall mood: a bit tired, but happy
+Ai tham gia: Minh Anh, Tuấn, Hà	People: Minh Anh, Tuấn, Hà
+Cho khách xem bản mẫu mỗi thứ Sáu	Show customers a prototype every Friday
+Ghi lại quyết định ngay trong buổi họp	Write decisions down in the meeting
+Ăn trưa cùng bếp mỗi tháng một lần	Lunch with the cooks once a month
+Đặt giờ cho mỗi mục họp	Time-box each agenda item
+Điều gì chưa làm mà nên thử?	What should we try that we are not doing?
+Nhắn việc sau 20 giờ	Work messages after 8 p.m.
+Sửa thiết kế khi chưa ai thử	Redesigning before anyone has tested
+Họp tuần khi không có gì mới	Weekly meetings with nothing new
+Nhận đơn sau 10 giờ “một lần thôi”	Taking orders after 10 “just this once”
+Dừng lại	Stop
+Điều gì tốn sức mà không được gì?	What costs energy and gives nothing back?
+Gọi lại khách cho 1 hoặc 2 sao	Calling back 1 and 2 star customers
+Ảnh món do bếp tự chụp	Cooks taking their own photos
+Mười phút đứng họp buổi sáng	Ten-minute morning stand-up
+Khen nhau trước mặt	Praising each other openly
+Tiếp tục	Continue
+Điều gì đang tốt, cần giữ?	What works and should stay?
+Cảm ơn Hà thức sửa màn trả tiền	Thanks Hà for staying up to fix the payment screen
+Cảm ơn cô Bảy nấu thêm 15 suất	Thanks cô Bảy for cooking 15 extra meals
+Cảm ơn	Thanks
+Ai đã giúp bạn, bằng việc gì?	Who helped you, and how?
+Khóa đơn lúc 10 giờ, không ngoại lệ. Tuấn	Orders close at 10, no exceptions. Tuấn
+Thứ Sáu cho khách xem bản mẫu. Hà	Friday prototype sessions. Hà
+Không nhắn việc sau 20 giờ. Cả nhóm	No work messages after 8 p.m. Everyone
+Ba điều sẽ giữ lời	Three promises
+Ai lo, và khi nào nhìn lại?	Who owns it, and when do we look back?
+Start, Stop, Continue	Start, Stop, Continue
+Bắt đầu gì, dừng gì, giữ gì	What to start, stop and keep
+Dùng được cho cả nhóm lẫn một mình bạn. Viết hành động cụ thể, không viết tính cách. Cuối buổi chỉ chọn ba điều, nhiều hơn thì khó giữ.	Works for a team or just for yourself. Write specific actions, not personality traits. Choose only three at the end; more is hard to keep up.
+Tháng 1 tới 3	January to March
+Tháng 4 tới 6	April to June
+Tháng 7 tới 9	July to September
+Tháng 10 tới 12	October to December
+Khoảnh khắc đáng nhớ	Moments to remember
+Lật lại ảnh, chọn một hoặc hai	Look through your photos and pick one or two
+Chuyến xe về quê đón Tết	The ride home for Lunar New Year
+Lần đầu trình bày trước 50 người	First talk in front of 50 people
+Đi biển một mình ba ngày	Three days at the sea alone
+Nhận nuôi con mèo	Adopting a cat
+Điều mình tự hào	Things I am proud of
+Cả việc nhỏ cũng tính	Small things count too
+Chạy đều 40 buổi	40 runs
+Xong khóa thiết kế	Finished the design course
+Nói lời xin lỗi trước	Being the first to apologize
+Ra mắt dự án đầu tiên	Launched my first project
+Điều khó khăn	Hard things
+Mình đã đi qua nó thế nào?	How did you get through it?
+Đổi việc, hai tháng bấp bênh	Changing jobs, two unsteady months
+Bị từ chối bốn lần	Four rejections
+Mẹ ốm	Mum was ill
+Làm quá sức, mất ngủ	Overworked, could not sleep
+Điều học được	Lessons
+Nghỉ trước khi mệt	Rest before getting tired
+Hỏi sớm đỡ tốn công	Asking early saves work
+Ở một mình cũng vui	Being alone can be fun
+Việc nào cũng cần ngày xong	Everything needs an end date
+Gia đình	Family
+Bạn bè	Friends
+Tiền bạc	Money
+Học hỏi	Learning
+Niềm vui riêng	Hobbies
+Nơi ở	Home
+Từng mặt của cuộc sống	Areas of life
+Kéo chấm: trái là còn thiếu, phải là đang đủ đầy	Drag the dots: left is lacking, right is full
+Người nâng mình dậy	Who lifted me up
+Người mới quen mà thân	A new friend
+Người muốn gặp nhiều hơn	Who I want to see more
+Người của năm	People of the year
+Nhắn cho họ một câu nhé?	How about sending them a message?
+Trả lời tin nhắn việc lúc nửa đêm	Answering work messages at midnight
+So mình với người khác	Comparing myself with others
+Để lại năm cũ	Leave behind
+Thói quen, nỗi lo, lời hứa không còn hợp	Habits, worries and promises that no longer fit
+Chạy buổi sáng	Morning runs
+Viết ba dòng mỗi tối	Three lines every evening
+Mang sang năm mới	Carry forward
+Có một việc mình thích	A job I love
+Đưa ba mẹ đi Đà Lạt	Take my parents to Đà Lạt
+Đọc 12 cuốn sách	Read 12 books
+Ba điều mong nhất	Three wishes
+Ngày này năm sau, điều gì đã xảy ra?	A year from now, what will have happened?
+Chậm lại	Slow down
+Viết một chữ nhắc mình cả năm, để to vào	Write one word to guide your year, and make it big
+Một chữ cho năm mới	One word for the new year
+Nhìn lại một năm	Year in review
+Bốn mùa đã qua và điều mang theo	Four seasons and what to carry on
+Pha một ly nước, mở lại album ảnh và lịch, rồi đi từng quý. Không cần điền hết. Chữ trong mẫu chỉ là ví dụ, xóa đi và viết chuyện của bạn.	Get a drink, open your photos and calendar, and go quarter by quarter. You do not need to fill in everything. The text here is only an example: delete it and write your own story.
+Ấm, mộc, vui	Warm, honest, playful
+Như bước vào bếp nhà bà lúc 11 giờ trưa: nắng xiên, tiếng nồi, mùi cơm mới.	Like walking into grandma’s kitchen at 11 a.m.: slanting sun, clinking pots, fresh rice.
+Cảm giác chung	The feeling
+Ba tính từ, và một câu tả	Three adjectives and one sentence
+Ảnh chụp ban ngày, có vết dùng	Daylight photos with signs of use
+Nét vẽ tay hơi lệch	Slightly wobbly hand drawing
+Chữ to, câu ngắn	Big type, short lines
+Đúng chất	This is us
+Ảnh kho, đồ ăn bóng loáng	Stock photos, shiny food
+Nền trắng lạnh	Cold white backgrounds
+Chữ mảnh, sang quá	Thin, overly elegant type
+Không phải mình	This is not us
+Hình ảnh	Images
+Không gian, chất liệu, ánh sáng, con người. Trộn ảnh toàn cảnh với ảnh cận.	Spaces, materials, light, people. Mix wide shots with close-ups.
+Gạch	Brick
+Màu chính, nút	Main colour, buttons
+Nắng	Sun
+Nhấn, nhãn mới	Accents, badges
+Lá chuối	Banana leaf
+Xong, đồ chay	Done, vegetarian
+Gạo	Rice
+Nền trang	Page background
+Rau già	Dark greens
+Chữ tiêu đề	Headings
+Nồi đất	Clay pot
+Nét vẽ	Drawings
+Lấy màu từ chính các ảnh bên cạnh	Take colours from the photos next to it
+Hôm nay có gì?	What’s for lunch?
+Tiêu đề: đậm, tròn, thân thiện	Headings: bold, round, friendly
+Cô Bảy kho từ sáng sớm	Slow-cooked since dawn
+Chữ viết tay: lời của bếp, dùng ít thôi	Handwriting: the cook’s voice, use sparingly
+Kiểu chữ	Type
+Gạch bông, chiếu cói, giấy gói xôi	Cement tiles, sedge mats, sticky-rice wrapping
+Hoa văn, chất liệu	Patterns and textures
+Mood board	Mood board
+Ảnh, màu, chữ, chất liệu một chỗ	Images, colour, type and texture together
+Bắt đầu từ ba tính từ, rồi mới tìm ảnh. Bấm một ô ảnh rồi thả ảnh vào, hoặc dán bằng Ctrl V. Cuối cùng bỏ bớt: ảnh nào không đúng ba tính từ thì gỡ ra.	Start with three adjectives, then look for images. Click a photo slot and drop an image in, or paste with Ctrl V. Finish by removing: take out anything that does not match the three words.
+Bắt đầu, kết thúc	Start, end
+Màn hình, việc	Screen, step
+Câu hỏi	Question
+Chỗ dễ vướng	Trouble spot
+Bấm thông báo	Tap notification
+Trước 10 giờ?	Before 10?
+Ba món hôm nay	Three dishes
+Còn suất?	Any left?
+Chọn giờ giao	Pick a time
+Đã có địa chỉ?	Address saved?
+Trả được?	Paid?
+Đặt xong	Order placed
+Mời đặt cho mai	Offer tomorrow
+Gợi ý món gần giống	Suggest a similar dish
+Chọn tòa nhà, tầng	Pick building, floor
+Báo lỗi, giữ nguyên đơn	Show error, keep order
+Hẹn nhắc 9 giờ mai	Remind at 9 tomorrow
+Đóng app	Close the app
+Đổi cách trả	Change method
+Có →	Yes →
+Không ↓	No ↓
+Thông báo 9 giờ sáng	9 a.m. notification
+Link bạn gửi trong nhóm chat	A friend’s link in the chat
+Mở app từ màn hình chính	Opening the app directly
+Vào từ đâu	Entry points
+**Ba món hôm nay:** ảnh, giá, số suất còn, tên bếp	**Three dishes:** photo, price, portions left, cook’s name
+**Chọn giờ giao:** ba mốc, mặc định 11 giờ 45	**Pick a time:** three slots, 11:45 by default
+**Trả tiền:** tổng tiền, ví đã lưu, một nút	**Pay:** total, saved wallet, one button
+**Đặt xong:** giờ tới, cổng nhận, nút sửa đơn	**Order placed:** arrival time, gate, edit button
+Mỗi màn cần gì	What each screen needs
+Mất mạng giữa lúc trả tiền thì sao?	What if the connection drops while paying?
+Sửa đơn được tới mấy giờ?	Until when can an order be edited?
+Khách bấm hai lần liền thì sao?	What if they tap twice?
+Câu hỏi còn mở	Open questions
+Bao nhiêu người qua được từng hình thoi	How many pass each diamond
+Từ lúc mở tới lúc đặt xong mất bao lâu	Time from opening to order placed
+Đo ở đâu	What to measure
+User flow	User flow
+Từng màn, từng ngã rẽ của người dùng	Every screen and every fork
+Ô tròn là chỗ bắt đầu và kết thúc, ô vuông là màn hình hoặc việc, hình thoi là câu hỏi có hai ngả. Đi thử con đường thuận lợi trước, rồi quay lại từng hình thoi để hỏi: nếu không thì sao?	Ovals are starts and ends, boxes are screens or steps, diamonds are questions with two ways out. Walk the happy path first, then return to each diamond and ask: what if not?
+Trang chủ: ba món hôm nay	Home: today’s three dishes
+Chi tiết món	Dish details
+Thành phần, bếp, đánh giá	Ingredients, cook, reviews
+Chọn giờ, địa chỉ	Time and address
+Ví, thẻ, tiền mặt	Wallet, card, cash
+Đặt món	Order
+Đơn đang tới	On the way
+Giờ tới và cổng nhận	Arrival time and gate
+Đơn đã xong	Past orders
+Đánh giá món	Rate a dish
+Đơn của tôi	My orders
+Danh sách bếp	All cooks
+Hồ sơ một bếp	Cook profile
+Ảnh bếp, món tủ, lịch nấu	Photos, signature dishes, schedule
+Món của bếp	Dishes by this cook
+Tạo nhóm	Create a team
+Link mời	Invite link
+Người nhận mở được khi chưa có app	Works without the app
+Ai đã chọn gì	Who picked what
+Trả riêng	Split payment
+Đặt chung	Team orders
+Địa chỉ	Addresses
+Cách trả tiền	Payment methods
+Dị ứng, món không ăn	Allergies and dislikes
+Thông báo	Notifications
+Trợ giúp	Help
+Gọi, nhắn, câu hỏi hay gặp	Call, message, FAQ
+Tôi	Me
+Thanh dưới: Hôm nay, Đơn, Bếp, Tôi	Bottom bar: Today, Orders, Cooks, Me
+Dải báo khi đơn đang tới	Banner when an order is on its way
+Có mặt ở mọi trang	On every page
+Mất mạng	Offline
+Không có gì để hiện	Nothing to show
+Không tìm thấy trang	Page not found
+Trang không ai để ý	Easily forgotten pages
+Sitemap	Sitemap
+App hay web có những trang nào	Every page in an app or website
+Mỗi khung là một mục trên thanh điều hướng, mỗi ô là một trang. Dòng chữ nhỏ nói trang đó để làm gì. Trang nào không nói được để làm gì thì bỏ.	Each frame is an item in the navigation, each box is a page. The small line says what the page is for. If you cannot say what a page is for, drop it.
+Giao tới: Tòa nhà A, tầng 5	To: Building A, floor 5
+Cá kho tộ, rau luộc	Braised fish, greens
+55.000đ	55,000đ
+Gà kho gừng	Ginger chicken
+Còn 8 suất	8 left
+Đơn	Orders
+1. Hôm nay	1. Today
+Cô Bảy, Quận 3	Cô Bảy, District 3
+4,9 sao, nấu 12 năm	4.9 stars, 12 years cooking
+Ít cơm	Less rice
+Thêm rau	More greens
+Chọn món này	Choose this dish
+2. Chi tiết món	2. Dish details
+Đơn của bạn	Your order
+1 cá kho tộ, ít cơm	1 braised fish, less rice
+Giờ giao	Delivery time
+11:30	11:30
+11:45	11:45
+12:00	12:00
+Trả bằng	Pay with
+Ví điện tử đã lưu	Saved e-wallet
+Tổng	Total
+Đặt cơm	Place order
+3. Đặt và trả tiền	3. Order and pay
+Cơm tới lúc 11:45	Lunch at 11:45
+Bếp đã nhận	Kitchen has it
+Đang nấu	Cooking
+Đang giao, còn 5 phút	On the way, 5 minutes
+Nhận ở cổng B	Pick up at gate B
+Gọi shipper	Call the driver
+4. Theo dõi đơn	4. Track the order
+Nhìn đầu tiên: ba tấm ảnh, không phải ô tìm	First look: the photos, not a search box
+Hết suất thì mờ đi, không biến mất	Sold-out dishes fade, they do not vanish
+Tên và mặt người nấu ngay dưới ảnh	The cook’s name and face right under the photo
+Nút luôn nằm trong tầm ngón cái	The button stays within thumb reach
+Chọn sẵn 11:45 vì đa số chọn giờ này	11:45 is preselected: most people choose it
+Địa chỉ đã nhớ nên không hỏi lại	Address is remembered, so do not ask again
+Câu to nhất trả lời câu hỏi lớn nhất: mấy giờ có cơm?	The biggest line answers the biggest question: when is lunch?
+Trễ thì báo ngay ở đây	If it is late, say so here
+Wireframe app	App wireframe
+Bốn màn điện thoại, sửa là dùng	Four phone screens, ready to edit
+Chưa cần đẹp, chỉ cần đúng thứ tự: trên mỗi màn, người ta nhìn gì trước, bấm gì sau. Nhân đôi một khung để làm màn mới. Ghi chú bên dưới giải thích điều hình vẽ không nói được.	It does not have to be pretty, only in the right order: what people see first and tap next. Duplicate a frame to make a new screen. The notes below explain what the drawing cannot.
+Nhân vật: Minh Anh, 27 tuổi	Character: Minh Anh, 27
+Bối cảnh: văn phòng, thứ Ba, 10 giờ 30	Setting: office, Tuesday, 10:30
+Người xem nhớ: “khỏi phải nghĩ”	Viewers remember: “no more deciding”
+Họp vừa tan. Bụng réo. Minh Anh mở app, trăm quán hiện ra.	The meeting ends. Her stomach growls. She opens an app and sees a hundred restaurants.
+Cảm xúc: mệt, bối rối. Góc máy: cận tay lướt điện thoại.	Feeling: tired, lost. Shot: close-up of a thumb scrolling.
+Cảnh 1: Vấn đề	Scene 1: The problem
+12 giờ 25, cơm mới tới, nguội ngắt. Đồng nghiệp đã ăn xong.	12:25, lunch finally arrives, stone cold. Everyone else has finished.
+Cảm xúc: tủi, bực. Góc máy: toàn cảnh, một mình bên bàn.	Feeling: upset, left out. Shot: wide, alone at the table.
+Cảnh 2: Tệ hơn	Scene 2: It gets worse
+Hôm sau, bạn cùng phòng đẩy sang một link: “Ăn thử cơm cô Bảy đi.”	The next day a colleague sends a link: “Try cô Bảy’s cooking.”
+Cảm xúc: tò mò. Góc máy: qua vai, thấy tin nhắn.	Feeling: curious. Shot: over the shoulder, message visible.
+Cảnh 3: Gặp	Scene 3: The discovery
+Chỉ có ba món. Bấm một cái, chọn 11 giờ 45, xong.	Only three dishes. One tap, 11:45, done.
+Cảm xúc: ngạc nhiên vì nhanh. Góc máy: cận màn hình.	Feeling: surprised at how fast it is. Shot: close-up of the screen.
+Cảnh 4: Dùng thử	Scene 4: First try
+11 giờ 45, hộp cơm còn nóng, có tờ giấy nhỏ: “Trưa nay cá tươi lắm nha con.”	11:45, the box is still hot, with a note: “The fish is very fresh today, dear.”
+Cảm xúc: ấm lòng. Góc máy: cận tờ giấy, hơi nóng bay lên.	Feeling: touched. Shot: close on the note, steam rising.
+Cảnh 5: Kết quả	Scene 5: The payoff
+Cả phòng ngồi ăn chung, cười nói. Đồng hồ chỉ 12 giờ.	The whole team eats together, laughing. The clock says noon.
+Cảm xúc: vui, thuộc về. Góc máy: toàn cảnh, lùi dần ra.	Feeling: happy, belonging. Shot: wide, slowly pulling back.
+Cảnh 6: Về sau	Scene 6: From then on
+Storyboard	Storyboard
+Kể câu chuyện dùng app bằng sáu cảnh	Tell the story in six scenes
+Mỗi cảnh trả lời ba điều: ở đâu, chuyện gì xảy ra, nhân vật thấy thế nào. Vẽ người que là đủ. App chỉ nên xuất hiện từ cảnh ba, vì câu chuyện là về con người.	Each scene answers three things: where, what happens, and how the character feels. Stick figures are enough. Let the app appear only from scene three, because the story is about people.
+Bếp Trưa: đặt cơm nhà trong 30 giây	Bếp Trưa: home-cooked lunch in 30 seconds
+Một câu: chuyện gì khó, mình làm gì, kết quả ra sao	One line: what was hard, what you did, what came of it
+Mở đầu	Opening
+**Vai trò:** thiết kế sản phẩm, một mình	**Role:** sole product designer
+**Thời gian:** 10 tuần, đầu 2027	**Timeline:** 10 weeks, early 2027
+**Cùng làm:** 1 lập trình viên, 12 bếp	**Team:** 1 developer, 12 cooks
+**Công cụ:** Figma, giấy bút, BlitzBlitz	**Tools:** Figma, pen and paper, BlitzBlitz
+Thông tin nhanh	At a glance
+Người đọc nhìn chỗ này đầu tiên	Readers look here first
+Dân văn phòng mất mười phút mỗi ngày để chọn cơm, và 14% đơn tới sau 12 giờ	Office workers spend ten minutes a day choosing lunch, and 14% of orders arrive after noon
+“Trễ một lần là mình xóa app.” Tuấn, 34	“One late order and I delete the app.” Tuấn, 34
+Vấn đề	The problem
+Ai gặp khó, khó tới mức nào, sao biết?	Who struggles, how badly, and how do you know?
+**Tự làm:** phỏng vấn, luồng, giao diện, thử với người dùng	**Did myself:** interviews, flows, interface, user tests
+**Làm chung:** chọn tính năng cho bản đầu	**Shared:** choosing features for the first release
+**Không làm:** viết code, chụp ảnh món	**Not mine:** code, food photography
+Việc của mình	My part
+Nói thật phần nào là của mình	Be honest about what was yours
+1. Tìm hiểu	1. Learn
+5 phỏng vấn, 2 buổi ngồi ở bếp	5 interviews, 2 mornings in a kitchen
+2. Xác định	2. Define
+Vấn đề là chọn món, không phải thiếu món	The issue is choosing, not a lack of choice
+3. Nảy ý	3. Ideate
+24 phác thảo, giữ lại 2	24 sketches, 2 kept
+4. Thử	4. Test
+2 vòng, 10 người, sửa 7 chỗ	2 rounds, 10 people, 7 fixes
+5. Ra mắt	5. Launch
+3 tòa nhà, 4 tuần đo đạc	3 buildings, 4 weeks of data
+Mình đã đi thế nào	How it went
+Mỗi bước một điều bất ngờ hoặc một quyết định, không kể lại lý thuyết	One surprise or decision per step. Skip the theory.
+**Chọn:** mỗi ngày chỉ ba món	**Chose:** only three dishes a day
+**Đã bỏ:** ô tìm và bộ lọc, dù ai cũng xin	**Dropped:** search and filters, though everyone asked
+**Vì sao:** người thử chọn nhanh gấp sáu lần, và không ai thấy thiếu	**Why:** testers chose six times faster and missed nothing
+Quyết định khó nhất	The hardest decision
+Bạn đã cân nhắc gì, bỏ gì, vì sao?	What did you weigh, what did you drop, and why?
+Trước: 11 bước	Before: 11 steps
+Sau: 3 bước	After: 3 steps
+Trước và sau	Before and after
+10 → 1 phút	10 → 1 min
+thời gian chọn món	to choose a dish
+86 → 97%	86 → 97%
+đơn tới trước 12 giờ	arrive before noon
+4,8 sao	4.8 stars
+từ 320 đánh giá	from 320 reviews
+Kết quả đạt được	Results
+Có số thì đưa số. Chưa có thì kể một câu khách nói.	Use numbers if you have them. If not, quote a customer.
+Ít lựa chọn hơn có khi lại là tính năng	Fewer choices can be the feature
+Lần sau sẽ ngồi ở bếp từ tuần đầu	Next time I would visit the kitchen in week one
+Học được gì	What I learned
+Làm lại thì bạn đổi điều gì?	What would you change if you did it again?
+Case study	Case study
+Kể một dự án để đưa vào portfolio, CV	Tell a project for your portfolio or CV
+Viết để người tuyển dụng đọc trong ba phút. Nói rõ phần nào là bạn làm, vì sao chọn cách đó, và kết quả đo được. Quyết định quan trọng hơn quy trình.	Write it so a recruiter can read it in three minutes. Be clear about what you did yourself, why you chose it, and what changed. Decisions matter more than process.
+Giữ việc trước mắt	Keep your eye on it
+Nhìn thấy thời gian	See your time
+Bắt ý nghĩ và tài liệu	Catch thoughts and files
+Sức khỏe và không khí	Health and mood
+Thấy mình đã làm được gì	See what you've done
+Cho vui	Just for fun
+Việc đang làm	Doing now
+Dừng ở đâu rồi?	Where did you stop?
+Chồng việc	On hold
+Ba việc hôm nay	Three for today
+Bạn còn bao lâu?	How long have you got?
+Vạch thời gian	Time line
+Đếm xuôi	Count up
+Vạch của ngày	Day bar
+Sắp tới giờ	Coming up
+Nhịp tuần này	This week's pace
+Nhắc to	Loud reminder
+Thêm nhanh	Quick add
+Chợt nghĩ ra gì à?	Just thought of something?
+Nhật ký công việc	Work log
+Kệ thả file	File shelf
+Lịch tháng	Month calendar
+Board gần đây	Recent Boards
+Zét rủ nghỉ	Break time with Zét
+Zét ngồi làm cùng	Zét works with you
+Âm nền	Background sound
+Nút nhạc	Music buttons
+Đã xong hôm nay	Done today
+Hũ quà	Gift jar
+Còn muốn làm không?	Still want to do this?
+Khép ngày	Close the day
+Năm của tôi	My year
+Đời theo tuần	Life in weeks
+Đảo nhỏ ở mép dưới	Little island at the bottom
+Khung ảnh	Photo frame
+Quán cà phê	Coffee shop
+Sóng biển	Ocean waves
+Lửa trại	Campfire
+Rừng cây	Forest
+Quạt máy	Fan
+Đã đưa “{title}” vào hôm nay	Moved “{title}” to today
+Đã tắt “{}”. Bật lại trong Cài đặt, mục Widget	Turned off “{}”. Turn it back on in Settings, under Widgets
+đếm xuôi	counting up
+Thu nhỏ {}	Fold {}
+{}, bấm để mở ra	{}, press to open
+Bấm để mở ra, kéo để dời chỗ	Press to open, drag to move
+{place}, vừa đúng {size}	{place}, exactly {size}
+{place}, khoảng {size}	{place}, about {size}
+Việc chưa đặt tên	Something without a name
+phút, đang vào guồng	min, in the flow
+phút, đang tạm dừng	min, paused
+Đã làm {}	{} so far
+Nghỉ {} phút nhé	Take a {}-minute break
+Bạn vừa làm liền {}	You just worked {} straight
+Mỗi ô là 10 phút, không giới hạn	Each box is 10 minutes, no limit
+Nghỉ tay	Take a break
+Làm tới lúc nào muốn nghỉ thì nghỉ.	Work until you feel like a break.
+Có 15 phút trống?	Got 15 minutes?
+Bạn còn bao lâu	How long you have
+Chưa có việc nào vừa khoảng này. Nghỉ một lát cũng được.	Nothing fits this gap yet. A little rest is fine too.
+Làm luôn	Do it now
+Giờ nghỉ còn {left} phút	{left} {left:minute|minutes} of break left
+Đang làm được {done} phút	{done} {done:minute|minutes} of work so far
+Lượt tập trung còn {left} phút	{left} {left:minute|minutes} of focus left
+Được {minutes} phút	{minutes} {minutes:minute|minutes} in
+Còn {minutes} phút	{minutes} {minutes:minute|minutes} left
+Được một lượt!	One round done!
+Nghỉ tay chút	Little break
+Zét đang chờ bạn	Zét is waiting for you
+Đang tạm dừng	Paused
+Đã làm {} trên {}	{} of {}
+Chưa chọn việc	No task chosen
+Đang tập trung	Focusing
+Xong rồi!	Done!
+Xong, {}!	Done, {}!
+Tiếp theo: {title}	Next: {title}
+Hôm nay hết việc rồi, nghỉ thôi.	Nothing left for today. Time to rest.
+Đổi sang việc khác	Switch to another task
+Chưa có việc nào khác.	No other tasks yet.
+Bắt đầu từ: {words}	Start from: {words}
+Lần sau bắt đầu từ…	Next time, start from…
+Cất lại	Keep it
+Bắt đầu từ đây nhé	Start from here
+Đã gác lại “{old}”	“{old}” is on hold
+Quay lại “{title}”	Back to “{title}”
+việc đang chờ	waiting
+Xong, quay lại	Done, go back
+Lại bị ngắt	Interrupted again
+Bị ngắt	Interrupted
+Việc gì chen vào?	What cut in?
+Việc gì chen vào? Để trống cũng được	What cut in? You can leave this blank
+Gác việc này lại	Put this on hold
+chọn ba việc nhé	pick your three
+đủ ba việc!	all three done!
+xong {all} việc	{all} done
+còn {n} việc	{n} to go
+Chọn một việc	Pick a task
+Gõ việc mới	Type a new task
+Việc khác@nút	Another task
+Tới giờ rồi	It's time
+{n} phút nữa	in {n} {n:minute|minutes}
+{n} giờ nữa	in {n} {n:hour|hours}
+đủ tuần này!	all set this week!
+còn {n} buổi là đủ	{n} more to go
+thảnh thơi	a quiet day
+xong “{}”	“{}” done
+xong {n} việc	{n} {n:task|tasks} done
+chưa có gì	nothing yet
+{n} việc, gần nhất {time}	{n} {n:task|tasks}, next at {time}
+Tới giờ thì phủ cả màn hình máy tính, để đang mải làm vẫn thấy.	Covers your whole computer screen when it's time, so you see it even when you're deep in work.
+Nửa đêm	Midnight
+12 giờ trưa	Noon
+{hour} giờ sáng	{hour} am
+Bây giờ là {time}, ngày bắt đầu lúc {start}	It's {time} now, and the day starts at {start}
+Ngủ thôi	Bedtime
+ngày rồi	days so far
+rồi, {title}	so far, {title}
+tới {title}	until {title}
+Gắn Project	Add a project
+Vừa làm được gì?	What did you just get done?
+Xóa dòng này	Delete this line
+Chọn Project	Choose a project
+Không gắn	No project
+Tới giờ: {title}	It's time: {title}
+Mở ra xem	Open it
+5 phút nữa	In 5 minutes
+Thôi@nhắc	Dismiss
+Ngày {n}: {what}	Day {n}: {what}
+Thêm việc vào ngày này	Add a task to this day
+Đã thêm “{title}”	Added “{title}”
+Việc gì nào?	What needs doing?
+{}, {}. Hôm nay đã ghi rồi	{}, {}. Already logged today
+{}, {}. Bấm để ghi	{}, {}. Press to log
+đủ nhịp tuần rồi!	weekly goals done!
+{n} buổi	{n} more
+nữa là đủ nhịp tuần	to reach your weekly goals
+Mấy ý lúc nãy	Your ideas from earlier
+Viết ra, rồi làm tiếp	Write it down, then carry on
+Viết ra cho nhẹ đầu	Write it down to clear your head
+đang đậu ở đây	parked here
+đợi bạn chọn	waiting for your call
+{n} ý	{n} {n:idea|ideas}
+Đã thêm vào Inbox	Added to Inbox
+Đã bỏ ý này	Idea dropped
+đã vào Inbox	now in Inbox
+đã bỏ	dropped
+Bỏ ý này	Drop this idea
+Ý vừa nghĩ ra	The idea you just had
+ý đang đậu ở đây, hết lượt mình đưa lại	parked here. You'll get them back when the round ends
+Esc để đóng	Esc to close
+chuẩn bị dần nhé	time to get ready
+App nghe nhạc chưa nhận nút này.	The music app didn't take that button.
+Bài sau	Next track
+Bài trước	Previous track
+Bấm để xem ảnh khác	Click to see another photo
+Bỏ {} khỏi kệ	Take {} off the shelf
+Chưa có ảnh	No photos yet
+Cất Đảo nhỏ	Put Little Isle away
+Hiện một ảnh	Show one photo
+Kệ đang trống	The shelf is empty
+Máy chưa phát được tiếng. Bạn thử lại nhé.	The sound didn't start. Please try again.
+Mở Đảo nhỏ	Open Little Isle
+Nghỉ 1 phút	Take 1 minute
+Phát nhạc	Play music
+Sửa hôm qua	Edited yesterday
+Sửa ngày {}	Edited on {}
+Sửa {hours} giờ trước	Edited {hours} {hours:hour|hours} ago
+Sửa {minutes} phút trước	Edited {minutes} {minutes:minute|minutes} ago
+Thả file vào đây để giữ tạm	Drop files here to keep them handy
+Thả vào đây	Drop here
+Tạm dừng nhạc	Pause music
+Tắt {}	Turn off {}
+Vươn vai với mình không?	Stretch with me?
+Vừa sửa xong	Edited just now
+Xong rồi, nhẹ người hẳn ra nhỉ!	All done. Feels lighter, doesn't it?
+{name}, bấm để xem ảnh khác	{name}, click to see another photo
+{n} bạn trên đảo	{n} {n:friend|friends} on the island
+{n} ảnh	{n} {n:photo|photos}
+Đang im lặng	All quiet
+Đã bỏ “{}” khỏi kệ	Took “{}” off the shelf
+Đảo đang vắng	The island is empty
+Đứng lên, vươn vai rồi nhìn ra xa một chút nhé.	Stand up, stretch, and look into the distance for a bit.
+Ảnh bạn thêm vào Habit hay task sẽ được treo ở đây.	Photos you add to a habit or task will hang here.
+Bạn ghi lại trong tháng này	You wrote this down this month
+Bạn ghi lại hồi {}	You wrote this down in {}
+Việc khác	Other tasks
+Luôn thấy việc đang làm, xong thì tick ngay tại chỗ.	Keep the task you're on in sight, and check it off right there.
+Dừng tay thì ghi một câu, lần sau biết làm tiếp từ đâu.	Leave a line when you stop, so you know where to pick up.
+Có việc chen ngang thì việc cũ nằm chờ ở đây.	When something cuts in, the task you left waits here.
+Ba việc trọng tâm của hôm nay, to và dễ thấy.	Today's three focus tasks, big and easy to see.
+Chọn bạn còn bao lâu, app đưa một việc vừa khít.	Say how long you have, and get a task that fits.
+Một vạch mảnh ở mép trên màn hình, chạy theo lượt đang làm.	A thin line along the top of the screen that follows your session.
+Làm tới khi muốn nghỉ, không cần đặt giờ trước.	Work until you want a break. No need to set a time first.
+Hôm nay đã đi tới đâu, việc có giờ nằm ở đoạn nào.	How far along the day is, and where your timed tasks sit.
+Việc có giờ kế tiếp, đổi màu khi gần tới.	Your next timed task. It changes color as it gets close.
+Còn mấy ngày nữa tới ba dịp gần nhất.	How many days until the next three dates you're counting down to.
+Mỗi habit còn mấy ngày nữa là đủ tuần này.	How many more days each habit needs this week.
+Tới giờ thì phủ cả màn hình. Chỉ hiện với việc bạn bật “Nhắc to”.	Fills the whole screen when it's time. Only for tasks with “Loud reminder” on.
+Bấm phím “Thêm task” thì một ô nhỏ hiện ngay trên app đang dùng.	Press the “Add task” shortcut and a small box opens over the app you're using.
+Ghi vội một ý lúc đang làm, hết lượt mới xem lại.	Jot down an idea while you work, and look at it after the session.
+Viết một dòng về việc vừa làm được.	Write a line about what you just got done.
+Kéo file lại gần để gửi tạm, lúc cần thì mở.	Drag files here to keep them handy, and open them when you need them.
+Lịch tháng nhỏ, bấm một ngày để xem việc hôm đó.	A small month calendar. Press a day to see its tasks.
+Board vừa sửa, bấm là mở đúng board đó.	The boards you edited last. Press one to open it.
+Làm lâu thì Zét rủ nghỉ, và chờ tới khi bạn ngừng gõ.	After a long stretch Zét suggests a break, and waits until you stop typing.
+Zét ngồi làm việc cạnh bạn trong lượt tập trung.	Zét sits and works next to you during a focus session.
+Tiếng mưa, sóng biển, quán cà phê để nghe lúc làm việc.	Rain, ocean waves or a coffee shop to listen to while you work.
+Bài đang phát trên máy, kèm nút dừng và chuyển bài.	What's playing on this PC, with pause and skip buttons.
+Những việc và habit đã xong hôm nay, mới nhất ở trên.	The tasks and habits you finished today, newest first.
+Để dành giờ công sức cho một món quà thật.	Save up hours of work for a real gift.
+Mỗi ngày hỏi về một việc cũ: làm, để sau hay thôi.	Asks about one old task a day: do it, save it for someday, or drop it.
+Từ 18:00, nhìn lại việc đã xong rồi chọn việc cho ngày mai.	From 18:00, look back at what you finished and pick tasks for tomorrow.
+Mỗi ô một ngày, càng nhiều việc xong càng đậm.	One square a day. The more you finish, the darker it gets.
+Mỗi ô một tuần, tô theo Project được làm nhiều nhất.	One square a week, colored by the Project you worked on most.
+Mấy con thú của bạn đi lại ở mép dưới màn hình.	Your pets walk along the bottom of the screen.
+Ảnh bạn đã thêm vào Habit, Task hay Profile.	Photos you've added to Habits, Tasks or your Profile.
+Tiếng nền	Sound
+Tắt khi hết lượt	Stop when the session ends
+Treo thành dây ba tấm	Hang three in a row
+Hôm nay nhẹ nhàng, vậy cũng ổn.	A light day today, and that's fine.
+Mai có {n} việc đang đợi	{n} {n:task is|tasks are} waiting for tomorrow
+Mai tính tiếp	We'll see tomorrow
+Xem lại hôm nay	Look back at today
+Mai định làm gì?	What's the plan for tomorrow?
+Để tối mai	Ask tomorrow night
+Hẹn mai nhé!	See you tomorrow!
+và {n} việc nữa	and {n} more
+Cứ từ từ thôi	Take your time
+Xong việc nào thì việc đó nằm lại ở đây.	Everything you finish stays here for the day.
+Còn {} giờ công sức nữa là đầy	{} more {0:hour|hours} of work to fill it
+{} trên {} giờ	{} of {} {1:hour|hours}
+Xong việc 1 tiếng thì hũ thêm 1 giờ.	Finish a 1-hour task and the jar gains 1 hour.
+Món đầu nên {least} đến {most} giờ, vài ngày là đầy.	For your first gift, {least} to {most} hours fills up in a few days.
+Đặt một món quà	Choose a gift
+Đầy rồi, nhận quà	Full, take your gift
+đầy	full
+{} giờ	{} {0:hour|hours}
+nữa là đầy hũ	to fill the jar
+Quà của bạn đây: {}	Here's your gift: {}
+Chưa kéo được file này ra ngoài. Bạn thử lại nhé.	Couldn't drag this file out. Please try again.
+{}. Bấm để mở, hoặc kéo sang app khác	{}. Press to open, or drag into another app
+Hũ “{}” đầy rồi, nhận quà thôi!	Your “{}” jar is full. Time for your gift!
+Bạn đã nhận quà chưa?	Have you picked up your gift?
+Hũ “{}” đầy rồi. Món này bạn tự kiếm được đấy.	Your “{}” jar is full. You earned this one.
+Nhận rồi	Yes, I have
+Quà đã nhận	Gifts you've received
+{} giờ công sức, nhận {}	{} {0:hour|hours} of work, received {}
+{n} lần	{n} {n:time|times}
+Xem cả {} món quà	Show all {} gifts
+Đã thôi hũ “{}”	Dropped the jar “{}”
+Đặt hũ	Start the jar
+Sửa hũ	Edit the jar
+Nhận quà thôi	Take the gift
+Món quà	Gift
+Ví dụ: tai nghe mới	For example: new headphones
+Giá, tính bằng giờ công sức	Price, in hours of work
+Chọn thứ không đi ngược điều bạn đang tập.	Pick something that doesn't work against your habits.
+Thôi hũ này	Drop this jar
+Hỏi về một việc cũ	A question about an old task
+Làm hôm nay	Do it today
+Chưa biết, hỏi lại sau	Not sure, ask me later
+Mỗi ô một tuần	One square a week
+tuần đã lên màu	weeks in color
+Mỗi ô một tuần, mỗi hàng một năm, màu là Project được làm nhiều nhất tuần đó	One square a week, one row a year, colored by the Project you worked on most that week
+Tuần nào có việc xong thì ô đó lên màu.	A week with something finished gets its color.
+Năm {year} còn nguyên phía trước	All of {year} is still ahead
+{n} việc đã xong trong năm {year}	{n} {n:task|tasks} done in {year}
+Mỗi ô một ngày trong năm {}, càng đậm càng nhiều việc xong	One square a day in {}, darker with more tasks done
+ít	fewer
+nhiều	more
+Bấm để mở ra	Click to open
+Hiểu người dùng	Know your users
+Nảy ý, gỡ rối	Ideas and problems
+Chiến lược	Strategy
+Lập kế hoạch	Planning
+Họp và nhìn lại	Meetings and retros
+Thiết kế	Design
+Xem cả {all} mẫu	See all {all} templates
+Thêm mẫu	Add a template
+Đã đặt mẫu “{name}”	Added the “{name}” template
+Mẫu board	Board templates
+Tìm mẫu: persona, roadmap, họp...	Find a template: persona, roadmap, meeting...
+Hay dùng	Popular
+Chưa có mẫu nào như vậy	No template like that yet
+Thử từ khác, hoặc chọn một nhóm ở trên	Try another word, or pick a group above
+Hay quá! Còn {left} việc nữa thôi.	Nice! Just {left} {left:task|tasks} to go.
+Hay quá! Việc cuối của hôm nay đấy.	Nice! That was the last one today.
+Hôm nay xong hết rồi. Nghỉ thôi!	All done for today. Time to rest!
+Hôm nay chưa có việc nào.	Nothing planned for today yet.
+Thêm việc	Add a task
+còn {left} việc	{left} left
+đến giờ rồi	it's time
+còn {m} phút	in {m} {m:minute|minutes}
+còn hơn {h} giờ	in over {h} {h:hour|hours}
+còn {h} giờ	in {h} {h:hour|hours}
+còn hơn {h} giờ {m} phút	in over {h} hr {m} min
+còn {h} giờ {m} phút	in {h} hr {m} min
+Không còn việc nào có giờ	Nothing left with a set time
+Hết việc nhỏ rồi	No small tasks left
+Bốc lại	Draw again
+Bốc một việc	Draw a task
+Còn đúng việc này	Only this one left
+{name}, {n} việc	{name}, {n} {n:task|tasks}
+{name}, không có việc	{name}, no tasks
+Ngày này còn trống	Nothing on this day
++{more} việc	+{more} more
+Quan trọng, làm nhanh	Important, quick
+Quan trọng, tốn sức	Important, takes effort
+Rảnh thì làm	When you have time
+Tốn sức, để sau	Takes effort, later
+Ô này còn trống	Nothing in this box
+Chưa có habit nào	No habits yet
+{name}, hôm nay {n} trên {goal} lần	{name}, {n} of {goal} today
+Bớt một lần: {name}	Remove one: {name}
+Thêm một lần: {name}	Add one: {name}
+{name}, hôm nay đã làm. Bấm để bớt một lần	{name}, done today. Tap to remove one
+{name}, bấm là đã làm một lần	{name}, tap when you have done it
+Hôm nay xong {full} trên {shown} habit	{full} of {shown} habits done today
+Xong việc lớn thì nó hiện ở đây để bạn lưu vào Profile	Finish something big and it shows up here to save to your Profile
+Vừa làm xong, lưu vào Profile?	Just finished. Save to Profile?
+Bỏ khỏi Profile: {title}	Remove from Profile: {title}
+Lưu vào Profile: {title}	Save to Profile: {title}
+Chưa có board nào	No boards yet
+Chưa có ảnh nào	No photos yet
+Chưa có đếm ngày nào	No countdowns yet
+ngày nữa	days to go
+Hoàn tác: {title}	Undo: {title}
+Đánh dấu xong: {title}	Mark as done: {title}
+Sơ đồ này chưa có bước nào để vẽ	There are no steps to draw in this flow yet
+Địa chỉ API chưa đúng. Địa chỉ cần bắt đầu bằng https://, bạn sửa ở {place} nhé.	The API address isn't right. It should start with https://, and you can fix it in {place}.
+Chưa có khóa API của {name}. Bạn dán khóa ở {place} nhé.	There's no API key for {name} yet. Paste one in {place}.
+{name} trả lời lâu quá nên mình dừng lại rồi. Bạn thử lại, hoặc chọn model khác nhé.	{name} took too long, so I stopped waiting. Try again, or pick another model.
+Không nối được tới {name}. Bạn kiểm tra mạng rồi thử lại nhé.	Can't reach {name}. Check your connection and try again.
+{name} trả lời dài bất thường nên mình bỏ. Bạn thử lại nhé.	{name} sent an unusually long answer, so I dropped it. Please try again.
+{name} không nhận khóa này. Bạn xem lại khóa ở {place} nhé.	{name} didn't accept this key. Check it in {place}.
+Tài khoản {name} hết tiền. Bạn nạp thêm, hoặc chọn model miễn phí ở {place} nhé.	Your {name} account is out of credit. Top it up, or pick a free model in {place}.
+{name} không cho khóa này dùng {model}. Bạn chọn model khác ở {place} nhé.	{name} won't let this key use {model}. Pick another model in {place}.
+{name} không có {model}. Bạn chọn model khác ở {place} nhé.	{name} doesn't have {model}. Pick another model in {place}.
+Đoạn này dài quá với {name}. Bạn thử ngắn hơn nhé.	That's too long for {name}. Try something shorter.
+{name} đang hết lượt cho {model}. Bạn thử lại sau, hoặc chọn model khác ở {place} nhé.	You've hit the {name} limit for {model}. Try again later, or pick another model in {place}.
+{name} đang quá tải. Bạn thử lại sau một lát nhé.	{name} is overloaded. Try again in a little while.
+{name} báo lỗi: {why}	{name} reported an error: {why}
+Mình nghe chưa ra. Bạn nói lại giúp mình nhé.	I couldn't make that out. Could you say it again?
+Chưa chọn model của {name}. Bạn chọn ở {place} nhé.	No {name} model chosen yet. Pick one in {place}.
+{model} trả lời sai mẫu. Bạn thử lại, hoặc chọn model khác nhé.	{model} answered in the wrong format. Try again, or pick another model.
+Mình vẽ xong rồi, bạn xem trên Board nhé.	All drawn. Take a look on your Board.
+{app} không có công cụ này.	{app} doesn't have this tool.
+Hệ thống này trả lời lâu quá nên mình dừng lại. Bạn thử lại sau nhé.	This system took too long, so I stopped waiting. Try again later.
+Không nối được tới hệ thống này. Bạn xem lại địa chỉ và mạng nhé.	Can't reach this system. Check the address and your connection.
+Hệ thống này trả lời dài bất thường nên mình bỏ.	This system sent an unusually long answer, so I dropped it.
+Địa chỉ cần bắt đầu bằng https://. Chỉ địa chỉ ngay trên máy này mới dùng http:// được.	The address should start with https://. Only an address on this computer can use http://.
+Không mở được chương trình này. Bạn chạy thử đúng lệnh đó trong cửa sổ dòng lệnh để xem nó báo gì nhé.	Can't open this program. Try the same command in a terminal to see what it says.
+Hệ thống này không nhận mã truy cập. Bạn xem lại mã nhé.	This system didn't accept the access code. Check the code and try again.
+Hệ thống này đang trục trặc. Bạn thử lại sau một lát nhé.	This system is having trouble. Try again in a little while.
+Hệ thống này báo lỗi: {why}	This system reported an error: {why}
+Nơi này không nói chuyện theo kiểu MCP mà app hiểu. Bạn xem lại địa chỉ hoặc lệnh nhé.	This place doesn't speak a kind of MCP the app understands. Check the address or the command.
+công cụ này không còn nữa	this tool is gone
+Công cụ này còn hỏi thêm thông tin, mà app chưa trả lời giúp bạn được.	This tool asked for more details, and the app can't answer that for you yet.
+Hệ thống này đã tắt hoặc đã bị bỏ.	This system is turned off or has been removed.
+Khóa này có chữ lạ, có thể bạn chép dư. Bạn chép lại rồi dán nhé.	This key has odd characters in it, maybe from copying too much. Copy it again and paste it.
+Windows không cất được khóa này. Bạn thử lại nhé.	Windows couldn't store this key. Please try again.
+App chưa cất được khóa trên loại máy này.	The app can't store keys on this kind of device yet.
+Một app khác đang chiếm cổng {port} trên máy này.	Another app is using port {port} on this computer.
+Cửa MCP chưa có mã. Bạn tắt rồi bật lại giúp mình nhé.	The MCP door has no access key. Turn it off and on again.
+Hệ thống ngoài vừa thêm “{title}”	An outside system just added “{title}”
+Hệ thống ngoài vừa sửa “{name}”	An outside system just edited “{name}”
+Hệ thống ngoài vừa đánh dấu xong “{name}”	An outside system just completed “{name}”
+Hệ thống ngoài vừa mở lại “{name}”	An outside system just reopened “{name}”
+Hệ thống ngoài vừa ghi một lần “{name}”	An outside system just logged “{name}” once
+Hệ thống ngoài vừa vẽ “{name}” lên Board	An outside system just drew “{name}” on Board
+AI qua API	AI through an API
+Chọn model trả lời	Choose the answering model
+Chọn model nghe	Choose the listening model
+Nối Zét với một hệ thống	Connect Zét to a system
+App gọi thẳng bằng khóa của bạn. Model nào tính tiền thì dòng dưới ghi rõ	The app calls it directly with your key. Any model that costs money is marked below
+Cho hệ thống khác dùng app này	Let other systems use this app
+Claude Code, Codex hay app khác trên máy này xem, thêm và sửa được task, habit và board, nhưng không xóa được gì	Claude Code, Codex or other apps on this computer can see, add and edit your tasks, habits and boards, but can't delete anything
+Chép cách nối	Copy connection details
+Cho Claude Code	For Claude Code
+Cho Codex	For Codex
+Cho app khác	For another app
+Đổi mã khóa	Change the access key
+Chép	Copy
+Cách nối vào app	How to connect to the app
+{}, chỉ mở trong máy này và cần mã khóa	{}, only open on this computer and needs the access key
+Zét tự đọc khi cần, còn việc làm thay đổi bên đó thì hỏi bạn trước	Zét reads from it when needed, and asks you before changing anything there
+Cho Zét dùng hệ thống khác	Let Zét use other systems
+Nối với hệ thống khác, qua MCP	Connections to other systems, over MCP
+Đọc lại công cụ	Read the tools again
+Bỏ hệ thống này	Remove this system
+{n} công cụ, {place}	{n} {n:tool|tools}, {place}
+Chưa chép được. Bạn thử lại nhé	Couldn't copy it. Please try again
+Đã chép. Dán vào cửa sổ dòng lệnh rồi bấm Enter	Copied. Paste it into a terminal and press Enter
+Đã chép. Dán vào cuối file config.toml của Codex	Copied. Paste it at the end of Codex's config.toml
+Đã chép. Dán vào phần MCP trong cài đặt của app kia	Copied. Paste it into the MCP section of the other app's settings
+Đổi mã khóa? Mọi nơi đang nối vào app sẽ bị ngắt, và cần chép cách nối lại từ đầu.	Change the access key? Everything connected to the app will be cut off, and you'll need to copy the connection details again.
+Đổi mã	Change key
+Đã đổi mã khóa	Access key changed
+Bạn dán địa chỉ hoặc lệnh của hệ thống đó nhé	Paste the address or command of that system first
+Đã nối {name}, có {n} công cụ	Connected {name}, with {n} {n:tool|tools}
+Đọc lại xong, có {n} công cụ	Read it again, {n} {n:tool|tools} found
+Nối	Connect
+App sẽ chạy lệnh này trên máy bạn mỗi khi Zét cần, nên chỉ dán lệnh từ nơi bạn tin.	The app will run this command on your computer whenever Zét needs it, so only paste commands from places you trust.
+Những gì Zét hỏi bên đó sẽ được gửi tới địa chỉ này, nên chỉ nối nơi bạn tin.	Whatever Zét asks there is sent to this address, so only connect places you trust.
+Tên	Name
+Ví dụ: Lịch công ty	For example: Work calendar
+Địa chỉ web, hoặc lệnh mở chương trình	Web address, or a command that opens a program
+Biến môi trường, nếu lệnh cần	Environment variables, if the command needs them
+TÊN=giá trị, cách nhau bằng dấu cách	NAME=value, separated by spaces
+Mã truy cập, nếu có	Access code, if there is one
+Chưa rõ giá, có thể mất tiền	Price unknown, may cost money
+Miễn phí	Free
+{} cho 1 triệu token gửi đi, {} cho 1 triệu token trả lời	{} per 1 million tokens sent, {} per 1 million tokens answered
+{} cho một giờ nói	{} per hour of speech
+Chưa rõ giá	Price unknown
+Tính tiền	Costs money
+Chạy trên máy này	Runs on this computer
+Khóa dùng được	Key works
+Chưa có khóa	No key yet
+Thêm khóa	Add key
+Khóa không đúng	Wrong key
+Thay khóa	Replace key
+Qua {name}, dùng được cả khi không có Codex hay Claude Code	Through {name}. Works even without Codex or Claude Code
+Model trả lời	Answering model
+Theo số {name} báo lại, trong đó có {minutes} phút nói	As reported by {name}, including {minutes} {minutes:minute|minutes} of speech
+Theo số {name} báo lại	As reported by {name}
+Đã trả cho API tháng này	Paid for the API this month
+Chọn model	Choose model
+Chưa chọn model nào	No model chosen yet
+Gói trên máy	Pack on this computer
+Qua API	Through the API
+Nghe bằng gì	Listen with
+Tiếng nói không rời khỏi máy. Nghe qua API thì đúng hơn, nhưng cần mạng và thường tính tiền	Your voice never leaves this computer. The API hears better, but needs internet and usually costs money
+Tiếng nói được gửi tới {name} để đổi thành chữ. Mất mạng thì app dùng gói trên máy, nếu có	Your voice is sent to {name} to be turned into text. When you're offline, the app uses the pack on this computer if there is one
+Model nghe	Listening model
+Bạn thêm khóa API trước nhé	Add an API key first
+{name} không nhận khóa này. Bạn chép lại rồi dán lần nữa nhé	{name} didn't accept this key. Copy it again and paste it once more
+Đã cất khóa, nhưng chưa hỏi được {name} xem khóa có đúng không	The key is stored, but {name} couldn't be asked whether it's right
+Đã nối với {name}	Connected to {name}
+Dùng API luôn	Use the API now
+Đã xóa khóa khỏi máy này	The key has been removed from this computer
+Đã chọn {name}, miễn phí	{name} chosen, free
+Đã chọn {name}. {cost}	{name} chosen. {cost}
+Đang thử	Checking
+Lưu khóa	Save key
+Khóa OpenRouter lấy ở openrouter.ai, mục Keys. Nơi khác có API kiểu OpenAI, kể cả máy chủ chạy ngay trên máy này, thì dán địa chỉ của nó vào ô đầu.	Get an OpenRouter key at openrouter.ai, under Keys. For any other place with an OpenAI-style API, even a server on this computer, paste its address in the first box.
+Địa chỉ API	API address
+Khóa API	API key
+Để trống nếu khóa đã lưu trên máy này	Leave empty if the key is already saved on this computer
+Khóa nằm trong kho mật khẩu của Windows, không vào bản sao lưu và không sang máy khác.	The key stays in the Windows password store. It's never put in backups or sent to your other devices.
+Xóa khóa	Delete key
+Tìm model	Find a model
+Gõ để tìm, hoặc dán đúng tên model	Type to search, or paste the exact model name
+Đang hỏi danh sách model	Asking for the list of models
+Còn nữa. Gõ tên để thấy model khác	There are more. Type a name to see others
+Vẽ user flow đăng nhập	Draw a login user flow
+Vẽ quy trình duyệt bài viết	Draw an article approval process
+Chào bạn! Kể cho mình các bước, mình vẽ lên Board luôn nhé.	Hi! Tell me the steps and I'll draw them on the Board right away.
+Còn phần này bạn xem rồi bấm Làm đi nhé.	There's a bit more here. Take a look, then press Do it.
+Đang mất mạng nên chưa gửi được. Có mạng thì bấm lại nhé.	You're offline, so it can't be sent yet. Press again once you're back online.
+Đợi mình trả lời xong câu này đã nhé.	Let me finish this answer first.
+{} bước	{} {0:step|steps}
+Sơ đồ	Flow
+Hệ thống đã bỏ	Removed system
+Đã gửi cho {}	Sent to {}
+Đã vẽ “{name}” lên Board	Drew “{name}” on Board
+Máy chưa nghe được tiếng Việt. Bạn tải gói nghe, hoặc bật nghe qua API trong Cài đặt nhé.	The app can't hear Vietnamese yet. Download the voice pack, or turn on listening through the API in Settings.

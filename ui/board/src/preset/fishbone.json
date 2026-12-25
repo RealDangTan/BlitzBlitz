@@ -1,0 +1,76 @@
+{
+  "name": "Xương cá",
+  "hint": "Gom nguyên nhân theo sáu nhóm",
+  "group": "ideas",
+  "also": "fishbone ishikawa biểu đồ xương cá nguyên nhân kết quả cause effect",
+  "guide": "Viết vấn đề vào đầu cá, rồi đi từng xương và hỏi: nhóm này có góp phần gây ra không? Gom đủ rồi mới khoanh hai hoặc ba nguyên nhân đáng tìm hiểu trước.",
+  "body": [
+    {
+      "is": "free",
+      "w": 1580,
+      "h": 940,
+      "of": [
+        { "x": 0, "y": 470, "node": { "is": "path", "d": "M0 2h1320M1302 -10l22 12l-22 12", "w": 1324, "h": 4, "size": 7 } },
+        { "x": 1346, "y": 408, "node": { "is": "box", "text": "Cơm tới trễ sau 12 giờ", "hue": "coral", "w": 230, "h": 128 } },
+        { "x": 30, "y": 0, "node": { "is": "box", "text": "Con người", "hue": "pink", "w": 210 } },
+        { "x": 236, "y": 60, "node": { "is": "path", "d": "M0 0L150 402", "w": 150, "h": 404, "size": 5 } },
+        { "x": 30, "y": 76, "node": { "is": "note", "text": "Bếp mới, chưa quen làm 60 suất", "hue": "pink", "w": 196 } },
+        { "x": 56, "y": 204, "node": { "is": "note", "text": "Shipper không biết cổng sau", "hue": "pink", "w": 196 } },
+        { "x": 82, "y": 332, "node": { "is": "note", "text": "Không ai canh giờ", "hue": "pink", "w": 196 } },
+        { "x": 460, "y": 0, "node": { "is": "box", "text": "Cách làm", "hue": "sky", "w": 210 } },
+        { "x": 666, "y": 60, "node": { "is": "path", "d": "M0 0L150 402", "w": 150, "h": 404, "size": 5 } },
+        { "x": 460, "y": 76, "node": { "is": "note", "text": "Nhận đơn sau 10 giờ", "hue": "sky", "w": 196 } },
+        { "x": 486, "y": 204, "node": { "is": "note", "text": "Đóng hộp xong mới gom đơn", "hue": "sky", "w": 196 } },
+        { "x": 512, "y": 332, "node": { "is": "note", "text": "Không có giờ chốt cho bếp", "hue": "sky", "w": 196 } },
+        { "x": 890, "y": 0, "node": { "is": "box", "text": "Dụng cụ", "hue": "yellow", "w": 210 } },
+        { "x": 1096, "y": 60, "node": { "is": "path", "d": "M0 0L150 402", "w": 150, "h": 404, "size": 5 } },
+        { "x": 890, "y": 76, "node": { "is": "note", "text": "Chỉ có hai nồi lớn", "hue": "yellow", "w": 196 } },
+        { "x": 916, "y": 204, "node": { "is": "note", "text": "Túi giữ nhiệt không đủ", "hue": "yellow", "w": 196 } },
+        { "x": 942, "y": 332, "node": { "is": "note", "text": "App shipper hay văng", "hue": "yellow", "w": 196 } },
+        { "x": 30, "y": 888, "node": { "is": "box", "text": "Nguyên liệu", "hue": "mint", "w": 210 } },
+        { "x": 236, "y": 480, "node": { "is": "path", "d": "M150 0L0 404", "w": 150, "h": 404, "size": 5 } },
+        { "x": 82, "y": 502, "node": { "is": "note", "text": "Chợ giao rau trễ", "hue": "mint", "w": 196 } },
+        { "x": 56, "y": 630, "node": { "is": "note", "text": "Hộp hết giữa buổi", "hue": "mint", "w": 196 } },
+        { "x": 30, "y": 758, "node": { "is": "note", "text": "Món kho cần lâu hơn", "hue": "mint", "w": 196 } },
+        { "x": 460, "y": 888, "node": { "is": "box", "text": "Môi trường", "hue": "grape", "w": 210 } },
+        { "x": 666, "y": 480, "node": { "is": "path", "d": "M150 0L0 404", "w": 150, "h": 404, "size": 5 } },
+        { "x": 512, "y": 502, "node": { "is": "note", "text": "Mưa, kẹt xe Cách Mạng Tháng 8", "hue": "grape", "w": 196 } },
+        { "x": 486, "y": 630, "node": { "is": "note", "text": "Thang máy đông lúc 11 giờ 45", "hue": "grape", "w": 196 } },
+        { "x": 460, "y": 758, "node": { "is": "note", "text": "Bảo vệ không cho lên", "hue": "grape", "w": 196 } },
+        { "x": 890, "y": 888, "node": { "is": "box", "text": "Đo lường", "hue": "coral", "w": 210 } },
+        { "x": 1096, "y": 480, "node": { "is": "path", "d": "M150 0L0 404", "w": 150, "h": 404, "size": 5 } },
+        { "x": 942, "y": 502, "node": { "is": "note", "text": "Không ghi giờ rời bếp", "hue": "coral", "w": 196 } },
+        { "x": 916, "y": 630, "node": { "is": "note", "text": "Chỉ biết trễ khi khách gọi", "hue": "coral", "w": 196 } },
+        { "x": 890, "y": 758, "node": { "is": "note", "text": "Mỗi người hiểu “trễ” một kiểu", "hue": "coral", "w": 196 } }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Nghi nhất",
+          "hue": "coral",
+          "ask": "Hai hoặc ba nguyên nhân có khả năng nhất",
+          "of": [{ "is": "notes", "hue": "coral", "cols": 3, "w": 176, "of": ["Nhận đơn sau 10 giờ", "Chỉ có hai nồi lớn", "Không ghi giờ rời bếp"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Kiểm chứng thế nào",
+          "hue": "sky",
+          "ask": "Số liệu nào cho biết đoán đúng hay sai?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "sky",
+              "cols": 2,
+              "w": 240,
+              "of": ["So giờ đặt với giờ rời bếp trong hai tuần", "Đứng ở bếp một buổi sáng, bấm giờ"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

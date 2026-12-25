@@ -1,0 +1,15 @@
+{
+  "name": "blitzblitz-server",
+  "private": true,
+  "scripts": {
+    "dev": "node test/dev.mjs",
+    "test": "tsc -p . && node --test --test-timeout=30000 test/server.test.mjs",
+    "e2e": "node test/e2e.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0",
+    "ws": "^8.23.4"
+  }
+}

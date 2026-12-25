@@ -1,0 +1,101 @@
+{
+  "name": "Start, Stop, Continue",
+  "hint": "Bắt đầu gì, dừng gì, giữ gì",
+  "group": "review",
+  "also": "retro retrospective nhìn lại 4l keep problem try kpt",
+  "guide": "Dùng được cho cả nhóm lẫn một mình bạn. Viết hành động cụ thể, không viết tính cách. Cuối buổi chỉ chọn ba điều, nhiều hơn thì khó giữ.",
+  "body": [
+    {
+      "is": "row",
+      "of": [
+        { "is": "box", "text": "Nhìn lại: tháng 12", "hue": "yellow", "w": 300 },
+        { "is": "box", "text": "Không khí chung: hơi mệt, nhưng vui", "w": 420 },
+        { "is": "box", "text": "Ai tham gia: Minh Anh, Tuấn, Hà", "w": 420 }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 26,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Bắt đầu",
+          "hue": "mint",
+          "ask": "Điều gì chưa làm mà nên thử?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "mint",
+              "w": 200,
+              "cols": 2,
+              "of": [
+                "Cho khách xem bản mẫu mỗi thứ Sáu",
+                "Ghi lại quyết định ngay trong buổi họp",
+                "Ăn trưa cùng bếp mỗi tháng một lần",
+                "Đặt giờ cho mỗi mục họp"
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Dừng lại",
+          "hue": "coral",
+          "ask": "Điều gì tốn sức mà không được gì?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "coral",
+              "w": 200,
+              "cols": 2,
+              "of": ["Nhắn việc sau 20 giờ", "Sửa thiết kế khi chưa ai thử", "Họp tuần khi không có gì mới", "Nhận đơn sau 10 giờ “một lần thôi”"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Tiếp tục",
+          "hue": "sky",
+          "ask": "Điều gì đang tốt, cần giữ?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "sky",
+              "w": 200,
+              "cols": 2,
+              "of": ["Gọi lại khách cho 1 hoặc 2 sao", "Ảnh món do bếp tự chụp", "Mười phút đứng họp buổi sáng", "Khen nhau trước mặt"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 26,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Cảm ơn",
+          "hue": "pink",
+          "ask": "Ai đã giúp bạn, bằng việc gì?",
+          "of": [{ "is": "notes", "hue": "pink", "w": 260, "cols": 2, "of": ["Cảm ơn Hà thức sửa màn trả tiền", "Cảm ơn cô Bảy nấu thêm 15 suất"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Ba điều sẽ giữ lời",
+          "hue": "yellow",
+          "ask": "Ai lo, và khi nào nhìn lại?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "yellow",
+              "w": 246,
+              "cols": 3,
+              "of": ["Khóa đơn lúc 10 giờ, không ngoại lệ. Tuấn", "Thứ Sáu cho khách xem bản mẫu. Hà", "Không nhắn việc sau 20 giờ. Cả nhóm"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

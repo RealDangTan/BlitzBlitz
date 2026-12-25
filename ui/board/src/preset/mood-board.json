@@ -1,0 +1,168 @@
+{
+  "name": "Mood board",
+  "hint": "Ảnh, màu, chữ, chất liệu một chỗ",
+  "group": "design",
+  "also": "moodboard bảng cảm hứng style tile nhận diện thương hiệu brand",
+  "guide": "Bắt đầu từ ba tính từ, rồi mới tìm ảnh. Bấm một ô ảnh rồi thả ảnh vào, hoặc dán bằng Ctrl V. Cuối cùng bỏ bớt: ảnh nào không đúng ba tính từ thì gỡ ra.",
+  "body": [
+    {
+      "is": "row",
+      "gap": 26,
+      "of": [
+        {
+          "is": "col",
+          "gap": 24,
+          "of": [
+            {
+              "is": "frame",
+              "text": "Cảm giác chung",
+              "hue": "yellow",
+              "ask": "Ba tính từ, và một câu tả",
+              "of": [
+                { "is": "text", "text": "Ấm, mộc, vui", "w": 300, "size": 40, "hand": true, "ink": "#c2331f" },
+                {
+                  "is": "text",
+                  "text": "Như bước vào bếp nhà bà lúc 11 giờ trưa: nắng xiên, tiếng nồi, mùi cơm mới.",
+                  "w": 300,
+                  "size": 16,
+                  "ink": "#4b5178"
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Đúng chất",
+              "hue": "mint",
+              "ask": "",
+              "of": [{ "is": "notes", "hue": "mint", "w": 300, "of": ["Ảnh chụp ban ngày, có vết dùng", "Nét vẽ tay hơi lệch", "Chữ to, câu ngắn"] }]
+            },
+            {
+              "is": "frame",
+              "text": "Không phải mình",
+              "hue": "coral",
+              "ask": "",
+              "of": [{ "is": "notes", "hue": "coral", "w": 300, "of": ["Ảnh kho, đồ ăn bóng loáng", "Nền trắng lạnh", "Chữ mảnh, sang quá"] }]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Hình ảnh",
+          "hue": "sky",
+          "ask": "Không gian, chất liệu, ánh sáng, con người. Trộn ảnh toàn cảnh với ảnh cận.",
+          "of": [
+            {
+              "is": "row",
+              "of": [
+                { "is": "col", "of": [{ "is": "pic", "w": 220, "h": 320 }, { "is": "pic", "w": 220, "h": 220 }, { "is": "pic", "w": 220, "h": 280 }] },
+                { "is": "col", "of": [{ "is": "pic", "w": 300, "h": 240 }, { "is": "pic", "w": 300, "h": 360 }, { "is": "pic", "w": 300, "h": 220 }] },
+                { "is": "col", "of": [{ "is": "pic", "w": 220, "h": 220 }, { "is": "pic", "w": 220, "h": 260 }, { "is": "pic", "w": 220, "h": 340 }] }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "gap": 24,
+          "of": [
+            {
+              "is": "frame",
+              "text": "Bảng màu",
+              "hue": "mint",
+              "ask": "Lấy màu từ chính các ảnh bên cạnh",
+              "of": [
+                {
+                  "is": "row",
+                  "gap": 14,
+                  "of": [
+                    {
+                      "is": "col",
+                      "gap": 8,
+                      "of": [
+                        { "is": "dot", "ink": "#ff8a65" },
+                        { "is": "text", "text": "Gạch", "w": 116, "size": 16 },
+                        { "is": "text", "text": "Màu chính, nút", "w": 116, "size": 14, "ink": "#4b5178" }
+                      ]
+                    },
+                    {
+                      "is": "col",
+                      "gap": 8,
+                      "of": [
+                        { "is": "dot", "ink": "#ffd21f" },
+                        { "is": "text", "text": "Nắng", "w": 116, "size": 16 },
+                        { "is": "text", "text": "Nhấn, nhãn mới", "w": 116, "size": 14, "ink": "#4b5178" }
+                      ]
+                    },
+                    {
+                      "is": "col",
+                      "gap": 8,
+                      "of": [
+                        { "is": "dot", "ink": "#2fb873" },
+                        { "is": "text", "text": "Lá chuối", "w": 116, "size": 16 },
+                        { "is": "text", "text": "Xong, đồ chay", "w": 116, "size": 14, "ink": "#4b5178" }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "gap": 14,
+                  "of": [
+                    {
+                      "is": "col",
+                      "gap": 8,
+                      "of": [
+                        { "is": "dot", "ink": "#fff6d6" },
+                        { "is": "text", "text": "Gạo", "w": 116, "size": 16 },
+                        { "is": "text", "text": "Nền trang", "w": 116, "size": 14, "ink": "#4b5178" }
+                      ]
+                    },
+                    {
+                      "is": "col",
+                      "gap": 8,
+                      "of": [
+                        { "is": "dot", "ink": "#07402a" },
+                        { "is": "text", "text": "Rau già", "w": 116, "size": 16 },
+                        { "is": "text", "text": "Chữ tiêu đề", "w": 116, "size": 14, "ink": "#4b5178" }
+                      ]
+                    },
+                    {
+                      "is": "col",
+                      "gap": 8,
+                      "of": [
+                        { "is": "dot", "ink": "#8a5a3b" },
+                        { "is": "text", "text": "Nồi đất", "w": 116, "size": 16 },
+                        { "is": "text", "text": "Nét vẽ", "w": 116, "size": 14, "ink": "#4b5178" }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Kiểu chữ",
+              "hue": "pink",
+              "gap": 10,
+              "of": [
+                { "is": "text", "text": "Hôm nay có gì?", "w": 380, "size": 38 },
+                { "is": "text", "text": "Tiêu đề: đậm, tròn, thân thiện", "w": 380, "size": 16, "ink": "#4b5178" },
+                { "is": "text", "text": "Cô Bảy kho từ sáng sớm", "w": 380, "size": 30, "hand": true },
+                { "is": "text", "text": "Chữ viết tay: lời của bếp, dùng ít thôi", "w": 380, "size": 16, "ink": "#4b5178" }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Hoa văn, chất liệu",
+              "hue": "yellow",
+              "of": [
+                { "is": "row", "of": [{ "is": "pic", "w": 116, "h": 116 }, { "is": "pic", "w": 116, "h": 116 }, { "is": "pic", "w": 116, "h": 116 }] },
+                { "is": "text", "text": "Gạch bông, chiếu cói, giấy gói xôi", "w": 380, "size": 16, "ink": "#4b5178" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

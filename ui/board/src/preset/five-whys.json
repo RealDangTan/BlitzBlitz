@@ -1,0 +1,113 @@
+{
+  "name": "5 Whys",
+  "hint": "Hỏi vì sao tới tận gốc",
+  "group": "ideas",
+  "also": "5 whys năm câu hỏi vì sao tại sao nguyên nhân gốc root cause",
+  "guide": "Viết một chuyện đã xảy ra thật, rồi hỏi vì sao từng tầng. Mỗi câu trả lời phải có bằng chứng. Khi câu trả lời là một cách làm có thể sửa được thì dừng, chưa đủ hoặc quá năm câu cũng không sao.",
+  "wire": "straight",
+  "body": [
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        { "is": "space", "w": 250 },
+        { "is": "text", "text": "Trả lời", "w": 400, "size": 20 },
+        { "is": "text", "text": "Bằng chứng", "w": 394, "size": 20 }
+      ]
+    },
+    {
+      "is": "col",
+      "gap": 40,
+      "of": [
+        {
+          "is": "row",
+          "mid": true,
+          "gap": 28,
+          "of": [
+            { "is": "box", "text": "Chuyện gì xảy ra?", "hue": "coral", "w": 250, "id": "q0" },
+            { "is": "note", "text": "Thứ Ba, 14 trên 60 đơn tới sau 12 giờ.", "hue": "coral", "w": 400 },
+            { "is": "note", "text": "Giờ giao ghi trong app, ngày 15/12", "hue": "gray", "w": 394 }
+          ]
+        },
+        {
+          "is": "row",
+          "mid": true,
+          "gap": 28,
+          "of": [
+            { "is": "box", "text": "Vì sao đơn tới trễ?", "hue": "yellow", "w": 250, "id": "q1" },
+            { "is": "note", "text": "Shipper rời bếp lúc 11 giờ 40, trễ 20 phút.", "hue": "sky", "w": 400 },
+            { "is": "note", "text": "Shipper bấm “đã lấy hàng” lúc 11 giờ 41", "hue": "gray", "w": 394 }
+          ]
+        },
+        {
+          "is": "row",
+          "mid": true,
+          "gap": 28,
+          "of": [
+            { "is": "box", "text": "Vì sao rời bếp trễ?", "hue": "yellow", "w": 250, "id": "q2" },
+            { "is": "note", "text": "Cơm chưa đóng hộp xong khi shipper tới.", "hue": "sky", "w": 400 },
+            { "is": "note", "text": "Bếp kể lại, có ảnh lúc 11 giờ 30", "hue": "gray", "w": 394 }
+          ]
+        },
+        {
+          "is": "row",
+          "mid": true,
+          "gap": 28,
+          "of": [
+            { "is": "box", "text": "Vì sao đóng hộp chưa xong?", "hue": "yellow", "w": 250, "id": "q3" },
+            { "is": "note", "text": "Bếp nấu thêm 15 suất đặt sau 10 giờ.", "hue": "sky", "w": 400 },
+            { "is": "note", "text": "15 đơn từ 10 giờ 02 tới 10 giờ 25", "hue": "gray", "w": 394 }
+          ]
+        },
+        {
+          "is": "row",
+          "mid": true,
+          "gap": 28,
+          "of": [
+            { "is": "box", "text": "Vì sao vẫn nhận đơn sau 10 giờ?", "hue": "yellow", "w": 250, "id": "q4" },
+            { "is": "note", "text": "App không tự khóa giờ đặt, chỉ có dòng chữ nhắc.", "hue": "sky", "w": 400 },
+            { "is": "note", "text": "Thử đặt lúc 10 giờ 30 vẫn được", "hue": "gray", "w": 394 }
+          ]
+        },
+        {
+          "is": "row",
+          "mid": true,
+          "gap": 28,
+          "of": [
+            { "is": "box", "text": "Vì sao app không khóa?", "hue": "yellow", "w": 250, "id": "q5" },
+            { "is": "note", "text": "Lúc viết yêu cầu không ai hỏi bếp cần bao lâu để nấu.", "hue": "sky", "w": 400 },
+            { "is": "note", "text": "Bản yêu cầu không có mục nào về giờ của bếp", "hue": "gray", "w": 394 }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Nguyên nhân gốc",
+          "hue": "coral",
+          "ask": "Sửa điều này thì chuyện có lặp lại không?",
+          "of": [{ "is": "note", "text": "Yêu cầu tính năng được viết mà không hỏi người nấu.", "hue": "coral", "w": 300 }]
+        },
+        {
+          "is": "frame",
+          "text": "Sửa ngay",
+          "hue": "yellow",
+          "ask": "Việc làm được trong tuần này",
+          "of": [{ "is": "note", "text": "Khóa đặt món lúc 10 giờ. Tuấn, xong trước thứ Sáu.", "hue": "yellow", "w": 300 }]
+        },
+        {
+          "is": "frame",
+          "text": "Để không lặp lại",
+          "hue": "mint",
+          "ask": "Đổi cách làm, không chỉ nhắc nhau cẩn thận",
+          "of": [{ "is": "note", "text": "Mỗi yêu cầu mới có thêm một dòng: “Bếp đã xem chưa?”", "hue": "mint", "w": 300 }]
+        }
+      ]
+    }
+  ],
+  "links": [["q0", "q1", "q2", "q3", "q4", "q5"]]
+}

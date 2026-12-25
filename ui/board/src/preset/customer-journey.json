@@ -1,0 +1,158 @@
+{
+  "name": "Customer journey",
+  "hint": "Hành trình từ lúc biết tới lúc quay lại",
+  "group": "user",
+  "also": "customer journey map cjm hành trình khách hàng bản đồ trải nghiệm touchpoint",
+  "guide": "Chọn một persona và một mục tiêu cụ thể, rồi đi từng cột từ trái sang phải. Điều nào mới chỉ đoán thì đổi ghi chú sang màu đỏ để nhớ đi kiểm chứng.",
+  "body": [
+    {
+      "is": "row",
+      "of": [
+        { "is": "box", "text": "Persona: Minh Anh", "hue": "yellow", "w": 260 },
+        { "is": "box", "text": "Mục tiêu: có bữa trưa ngon trước 12 giờ", "w": 420 },
+        { "is": "box", "text": "Phạm vi: lần đặt đầu tiên tới lần thứ ba", "w": 420 }
+      ]
+    },
+    {
+      "is": "lanes",
+      "heads": ["1. Nhận ra nhu cầu", "2. Tìm hiểu", "3. Đặt món", "4. Chờ giao", "5. Ăn trưa", "6. Quay lại"],
+      "hue": "yellow",
+      "w": 190,
+      "rows": [
+        {
+          "text": "Hành động",
+          "hue": "sky",
+          "ask": "Khách làm gì ở bước này?",
+          "cells": [
+            ["Nhìn đồng hồ, hỏi nhóm chat ăn gì"],
+            ["Mở link bạn gửi, xem ba món hôm nay", "Bấm vào tên bếp để xem ai nấu"],
+            ["Chọn món, chọn giờ giao, trả bằng ví"],
+            ["Xem trạng thái đơn hai lần", "Xuống sảnh lấy cơm"],
+            ["Ăn cùng đồng nghiệp, chụp ảnh"],
+            ["Chấm sao, đặt sẵn cho ngày mai"]
+          ]
+        },
+        {
+          "text": "Điểm chạm",
+          "hue": "grape",
+          "ask": "Họ gặp mình ở đâu?",
+          "cells": [
+            ["Nhóm Zalo công ty"],
+            ["Trang giới thiệu, hồ sơ bếp"],
+            ["Màn đặt món, ví điện tử"],
+            ["Thông báo, shipper"],
+            ["Hộp cơm, tờ giấy nhỏ của bếp"],
+            ["Thông báo 9 giờ sáng hôm sau"]
+          ]
+        },
+        {
+          "text": "Suy nghĩ",
+          "hue": "yellow",
+          "ask": "Câu họ tự nói với mình",
+          "cells": [
+            ["“Lại phải nghĩ xem ăn gì.”"],
+            ["“Có ba món thôi à? Cũng tiện.”"],
+            ["“Hứa 11 giờ 45, có thật không?”"],
+            ["“Giờ này chưa thấy ai gọi.”"],
+            ["“Giống cơm nhà thật.”"],
+            ["“Mai đặt tiếp, khỏi nghĩ.”"]
+          ]
+        }
+      ]
+    },
+    {
+      "is": "frame",
+      "text": "Cảm xúc",
+      "hue": "pink",
+      "ask": "Vẽ lại đường này theo cảm xúc của khách: cao là vui, thấp là bực",
+      "of": [
+        {
+          "is": "free",
+          "w": 1220,
+          "h": 230,
+          "of": [
+            { "x": 0, "y": 115, "node": { "is": "path", "d": "M0 1h1220", "w": 1220, "h": 2, "ink": "#4b5178", "size": 3 } },
+            {
+              "x": 60,
+              "y": 34,
+              "node": {
+                "is": "path",
+                "d": "M0 120C70 130 90 96 206 78S360 30 412 48S540 178 618 176S760 6 824 0S950 26 1030 14",
+                "w": 1030,
+                "h": 178,
+                "ink": "#c2331f",
+                "size": 6
+              }
+            },
+            { "x": 0, "y": 176, "node": { "is": "text", "text": "Ngại, hơi đói", "w": 170, "size": 16, "ink": "#4b5178" } },
+            { "x": 215, "y": 128, "node": { "is": "text", "text": "Tò mò", "w": 150, "size": 16, "ink": "#4b5178" } },
+            { "x": 420, "y": 14, "node": { "is": "text", "text": "Yên tâm vì có giờ hẹn", "w": 170, "size": 16, "ink": "#4b5178" } },
+            { "x": 640, "y": 146, "node": { "is": "text", "text": "Sốt ruột", "w": 110, "size": 16, "ink": "#4b5178" } },
+            { "x": 905, "y": 60, "node": { "is": "text", "text": "Vui, bất ngờ", "w": 150, "size": 16, "ink": "#4b5178" } },
+            { "x": 1060, "y": 74, "node": { "is": "text", "text": "Quen dần", "w": 150, "size": 16, "ink": "#4b5178" } }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "lanes",
+      "w": 190,
+      "rows": [
+        {
+          "text": "Nỗi đau",
+          "hue": "coral",
+          "ask": "Chỗ nào làm họ khựng lại?",
+          "cells": [
+            ["Nhóm bàn mãi không chốt"],
+            ["Không biết bếp có sạch không"],
+            ["Phải nhập lại địa chỉ công ty"],
+            ["Không biết cơm đang ở đâu", "Shipper đứng nhầm cổng"],
+            ["Hộp khó mở, canh bị đổ"],
+            ["Quên đặt trước 10 giờ"]
+          ]
+        },
+        {
+          "text": "Cơ hội",
+          "hue": "mint",
+          "ask": "Mình làm được gì tốt hơn?",
+          "cells": [
+            ["Nhắc lúc 9 giờ, kèm ảnh món"],
+            ["Ảnh gian bếp và ngày kiểm tra"],
+            ["Nhớ địa chỉ theo tòa nhà"],
+            ["Báo “còn 5 phút” và chỉ đúng cổng"],
+            ["Hộp hai ngăn, nắp kéo"],
+            ["Đặt sẵn cả tuần, đổi lúc nào cũng được"]
+          ]
+        },
+        { "text": "Ai lo", "hue": "gray", "cells": [["Truyền thông"], ["Nội dung"], ["Thiết kế app"], ["Vận hành"], ["Bếp"], ["Thiết kế app"]] }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Khoảnh khắc quyết định",
+          "hue": "coral",
+          "ask": "Bước nào quyết định khách ở lại hay bỏ đi?",
+          "of": [
+            {
+              "is": "note",
+              "text": "Bước 4. Cơm tới đúng 11 giờ 45 ở lần đầu tiên thì họ đặt lần hai. Trễ một lần là mất khách.",
+              "hue": "coral",
+              "w": 520
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Làm ngay ba việc này",
+          "hue": "mint",
+          "ask": "Chọn từ hàng Cơ hội",
+          "of": [{ "is": "notes", "hue": "mint", "cols": 3, "w": 176, "of": ["Thông báo “còn 5 phút”", "Ảnh cổng nhận cơm", "Đo tỉ lệ giao đúng giờ"] }]
+        }
+      ]
+    }
+  ]
+}

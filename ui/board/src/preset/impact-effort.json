@@ -1,0 +1,120 @@
+{
+  "name": "Impact, effort",
+  "hint": "Việc nào làm trước, việc nào bỏ",
+  "group": "ideas",
+  "also": "ma trận ưu tiên priority matrix prioritization eisenhower tác động công sức",
+  "guide": "Đổ hết ý vào cột bên trái, rồi kéo từng ý sang ô của nó. Hỏi tác động trước, công sức sau. So hai ý với nhau dễ hơn là chấm điểm từng ý.",
+  "body": [
+    {
+      "is": "row",
+      "gap": 26,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Chưa xếp",
+          "hue": "gray",
+          "ask": "Mỗi ý một ghi chú",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "gray",
+              "w": 190,
+              "of": ["Đăng nhập bằng số điện thoại", "Chương trình tích điểm", "Bản tiếng Anh", "Tặng bạn một suất", "Bản đồ theo dõi shipper"]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "gap": 18,
+          "mid": true,
+          "of": [
+            { "is": "text", "text": "Tác động cao", "w": 130, "size": 20 },
+            { "is": "path", "d": "M20 540V6M4 26L20 4L36 26", "w": 40, "h": 540, "size": 5 },
+            { "is": "text", "text": "Tác động thấp", "w": 130, "size": 20 }
+          ]
+        },
+        {
+          "is": "col",
+          "gap": 22,
+          "of": [
+            {
+              "is": "grid",
+              "cols": 2,
+              "gap": 24,
+              "of": [
+                {
+                  "is": "frame",
+                  "text": "Làm ngay",
+                  "hue": "mint",
+                  "ask": "Tác động cao, ít công. Bắt đầu từ đây.",
+                  "of": [
+                    {
+                      "is": "notes",
+                      "hue": "mint",
+                      "cols": 2,
+                      "w": 200,
+                      "of": ["Khóa đặt món lúc 10 giờ", "Nhớ địa chỉ công ty", "Ảnh thật do bếp chụp", "Nhắc lúc 9 giờ sáng"]
+                    }
+                  ]
+                },
+                {
+                  "is": "frame",
+                  "text": "Lên kế hoạch",
+                  "hue": "sky",
+                  "ask": "Tác động cao, tốn công. Chia nhỏ rồi xếp lịch.",
+                  "of": [{ "is": "notes", "hue": "sky", "cols": 2, "w": 200, "of": ["Đặt sẵn cả tuần", "Đặt chung cả phòng", "Chia tuyến giao tự động"] }]
+                },
+                {
+                  "is": "frame",
+                  "text": "Làm khi rảnh",
+                  "hue": "yellow",
+                  "ask": "Tác động thấp, ít công. Có giờ trống thì làm.",
+                  "of": [
+                    {
+                      "is": "notes",
+                      "hue": "yellow",
+                      "cols": 2,
+                      "w": 200,
+                      "of": ["Đổi màu icon app", "Lời chúc theo ngày lễ", "Sửa trang giới thiệu"]
+                    }
+                  ]
+                },
+                {
+                  "is": "frame",
+                  "text": "Bỏ qua",
+                  "hue": "coral",
+                  "ask": "Tác động thấp, tốn công. Nói không cho nhẹ đầu.",
+                  "of": [{ "is": "notes", "hue": "coral", "cols": 2, "w": 200, "of": ["Tự viết hệ thống ví", "App riêng cho máy tính bảng"] }]
+                }
+              ]
+            },
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 16,
+              "of": [
+                { "is": "text", "text": "Ít công sức", "w": 180, "size": 20 },
+                { "is": "path", "d": "M0 14H560M538 0L562 14L538 28", "w": 562, "h": 28, "size": 5 },
+                { "is": "text", "text": "Nhiều công sức", "w": 200, "size": 20 }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Chốt",
+          "hue": "pink",
+          "ask": "Ai làm, bao giờ xong?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "pink",
+              "w": 210,
+              "of": ["**Tuần này:** khóa giờ đặt, nhớ địa chỉ", "**Tháng này:** đặt chung cả phòng", "**Không làm nữa:** ví riêng"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

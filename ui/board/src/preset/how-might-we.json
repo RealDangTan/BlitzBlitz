@@ -1,0 +1,174 @@
+{
+  "name": "How might we, Crazy 8s",
+  "hint": "Từ vấn đề ra câu hỏi, rồi ra tám ý",
+  "group": "ideas",
+  "also": "hmw design sprint brainstorm nảy ý động não design thinking",
+  "guide": "Viết vấn đề, đổi mỗi vấn đề thành một câu “Làm sao để…”, chọn một câu rồi phác tám ý trong tám phút. Lúc nảy ý thì đừng chê, để dành phần chọn cho bước sau.",
+  "body": [
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "1. Vấn đề đã thấy",
+          "hue": "coral",
+          "ask": "Lấy từ phỏng vấn hoặc empathy map",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "coral",
+              "w": 240,
+              "of": ["Chọn món mất mười phút mỗi ngày", "Cơm tới sau 12 giờ là mất giờ nghỉ", "Khách không tin ảnh món trên app"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "2. Làm sao để…",
+          "hue": "yellow",
+          "ask": "Mỗi vấn đề một câu hỏi, chưa gài sẵn lời giải",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "yellow",
+              "cols": 2,
+              "w": 230,
+              "of": [
+                "Làm sao để chọn món xong trong mười giây?",
+                "Làm sao để khách biết chắc mấy giờ có cơm?",
+                "Làm sao để người lạ tin một gian bếp nhà?",
+                "Làm sao để đặt chung cả phòng mà vui?"
+              ]
+            },
+            {
+              "is": "text",
+              "text": "Câu tốt thì đủ rộng để có nhiều lời giải, và đủ hẹp để biết bắt đầu ở đâu.",
+              "w": 476,
+              "size": 16,
+              "ink": "#4b5178"
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "3. Câu được chọn",
+          "hue": "pink",
+          "ask": "Chọn một câu thôi",
+          "of": [
+            { "is": "note", "text": "**Làm sao để chọn món xong trong mười giây?**", "hue": "pink", "w": 280 },
+            {
+              "is": "note",
+              "text": "Vì sao chọn câu này: 3 trên 3 người than mệt vì chọn, và mình tự làm được, không cần thêm bếp.",
+              "hue": "pink",
+              "w": 280
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "frame",
+      "text": "4. Crazy 8s: tám ý, tám phút",
+      "hue": "sky",
+      "ask": "Vẽ ra giấy rồi chụp thả vào ô, hoặc cầm bút vẽ thẳng lên board. Xấu cũng được.",
+      "of": [
+        {
+          "is": "grid",
+          "cols": 4,
+          "gap": 24,
+          "of": [
+            {
+              "is": "col",
+              "gap": 8,
+              "of": [{ "is": "text", "text": "1. Ý đầu tiên trong đầu", "w": 318, "size": 16, "ink": "#4b5178" }, { "is": "pic", "w": 318, "h": 190 }]
+            },
+            {
+              "is": "col",
+              "gap": 8,
+              "of": [{ "is": "text", "text": "2. Ý đó, nhưng gọn hơn", "w": 318, "size": 16, "ink": "#4b5178" }, { "is": "pic", "w": 318, "h": 190 }]
+            },
+            {
+              "is": "col",
+              "gap": 8,
+              "of": [{ "is": "text", "text": "3. Nếu không có app thì sao?", "w": 318, "size": 16, "ink": "#4b5178" }, { "is": "pic", "w": 318, "h": 190 }]
+            },
+            {
+              "is": "col",
+              "gap": 8,
+              "of": [{ "is": "text", "text": "4. Nếu chỉ có một nút?", "w": 318, "size": 16, "ink": "#4b5178" }, { "is": "pic", "w": 318, "h": 190 }]
+            },
+            {
+              "is": "col",
+              "gap": 8,
+              "of": [{ "is": "text", "text": "5. Mượn cách của ngành khác", "w": 318, "size": 16, "ink": "#4b5178" }, { "is": "pic", "w": 318, "h": 190 }]
+            },
+            {
+              "is": "col",
+              "gap": 8,
+              "of": [{ "is": "text", "text": "6. Làm ngược lại hoàn toàn", "w": 318, "size": 16, "ink": "#4b5178" }, { "is": "pic", "w": 318, "h": 190 }]
+            },
+            {
+              "is": "col",
+              "gap": 8,
+              "of": [{ "is": "text", "text": "7. Bản tốn kém nhất", "w": 318, "size": 16, "ink": "#4b5178" }, { "is": "pic", "w": 318, "h": 190 }]
+            },
+            {
+              "is": "col",
+              "gap": 8,
+              "of": [
+                { "is": "text", "text": "8. Bản làm xong trong một ngày", "w": 318, "size": 16, "ink": "#4b5178" },
+                { "is": "pic", "w": 318, "h": 190 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "5. Bỏ phiếu",
+          "hue": "grape",
+          "of": [
+            {
+              "is": "row",
+              "gap": 10,
+              "of": [
+                { "is": "dot", "ink": "#ff8a65" },
+                { "is": "dot", "ink": "#ff8a65" },
+                { "is": "dot", "ink": "#ff8a65" },
+                { "is": "dot", "ink": "#4cc3ff" },
+                { "is": "dot", "ink": "#4cc3ff" },
+                { "is": "dot", "ink": "#4cc3ff" }
+              ]
+            },
+            { "is": "text", "text": "Mỗi người ba chấm, kéo chấm đặt cạnh ý mình thích.", "w": 320, "size": 16, "ink": "#4b5178" }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "6. Ý mang đi thử",
+          "hue": "mint",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "mint",
+              "cols": 4,
+              "w": 226,
+              "of": [
+                "**Ý:** mỗi sáng app chọn sẵn một món, khách chỉ bấm “Được” hoặc “Món khác”",
+                "**Vì sao tin:** người dùng hay gọi lại món cũ",
+                "**Thử thế nào:** nhắn tay cho 10 người trong 5 ngày",
+                "**Đúng khi:** 6 người trở lên bấm “Được” ít nhất 3 ngày"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

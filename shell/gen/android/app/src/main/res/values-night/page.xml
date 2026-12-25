@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trùng với màu page trong bz.css -->
+    <color name="page">#FF141729</color>
+</resources>

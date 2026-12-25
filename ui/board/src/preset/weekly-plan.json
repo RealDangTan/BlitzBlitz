@@ -1,0 +1,92 @@
+{
+  "name": "Kế hoạch tuần",
+  "hint": "Ba việc lớn, bảy ngày, một lần nhìn lại",
+  "group": "plan",
+  "also": "weekly planner lịch tuần thời gian biểu kế hoạch cá nhân",
+  "guide": "Chọn ba việc lớn trước, xếp chúng vào ngày, rồi mới thêm việc nhỏ vào chỗ trống. Chọn một ghi chú và bấm “Thành task” để nó sang Tasks; tick ở đâu thì nơi kia cũng xong.",
+  "body": [
+    {
+      "is": "row",
+      "gap": 24,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Ba việc lớn của tuần",
+          "hue": "coral",
+          "ask": "Nếu tuần này chỉ xong được ba việc thì là gì?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "coral",
+              "cols": 3,
+              "w": 200,
+              "of": ["1. Xong case study Bếp Trưa", "2. Thử bản mẫu với 5 người", "3. Nộp hồ sơ hai công ty"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Chờ người khác",
+          "hue": "grape",
+          "ask": "Hỏi lại ngày nào?",
+          "of": [{ "is": "notes", "hue": "grape", "cols": 2, "w": 180, "of": ["Chị Hà góp ý bản vẽ", "Lịch hẹn của khách"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Để tuần sau",
+          "hue": "gray",
+          "ask": "Cất ở đây cho nhẹ đầu",
+          "of": [{ "is": "notes", "hue": "gray", "cols": 2, "w": 170, "of": ["Dọn thư mục ảnh", "Học phần chuyển động"] }]
+        }
+      ]
+    },
+    {
+      "is": "lanes",
+      "heads": ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"],
+      "hue": "yellow",
+      "w": 201,
+      "rows": [
+        {
+          "text": "Việc chính",
+          "hue": "coral",
+          "ask": "Mỗi ngày một việc, làm vào lúc tỉnh táo nhất",
+          "cells": [["Viết phần Vấn đề"], ["Viết phần Giải pháp"], ["Gọi 3 người thử bản mẫu"], ["Gọi 2 người còn lại"], ["Nộp hồ sơ"], [], []]
+        },
+        {
+          "text": "Việc nhỏ",
+          "hue": "yellow",
+          "cells": [
+            ["Trả lời email", "Hẹn lịch 5 người"],
+            ["Mua vé về quê"],
+            ["Đóng tiền điện"],
+            ["Gửi file cho khách"],
+            ["Sao lưu ảnh"],
+            ["Đi chợ"],
+            ["Giặt đồ"]
+          ]
+        },
+        {
+          "text": "Cho mình",
+          "hue": "mint",
+          "ask": "Ngủ, vận động, người thân, điều mình thích",
+          "cells": [["Chạy 20 phút"], ["Đọc 10 trang"], ["Chạy 20 phút"], ["Ăn tối với bạn"], ["Ngủ trước 23 giờ"], ["Đi cà phê vẽ"], ["Gọi về nhà"]]
+        }
+      ]
+    },
+    {
+      "is": "frame",
+      "text": "Nhìn lại cuối tuần",
+      "hue": "sky",
+      "ask": "Mười phút tối Chủ nhật là đủ. Việc chưa xong thì dời, không cần tiếc.",
+      "of": [
+        {
+          "is": "notes",
+          "hue": "sky",
+          "cols": 4,
+          "w": 365,
+          "of": ["Điều gì chạy tốt?", "Điều gì không như ý, và vì sao?", "Tuần tới làm khác đi điều gì?", "Cảm ơn ai?"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "name": "User flow",
+  "hint": "Từng màn, từng ngã rẽ của người dùng",
+  "group": "design",
+  "also": "flowchart lưu đồ sơ đồ luồng quy trình decision tree cây quyết định",
+  "guide": "Ô tròn là chỗ bắt đầu và kết thúc, ô vuông là màn hình hoặc việc, hình thoi là câu hỏi có hai ngả. Đi thử con đường thuận lợi trước, rồi quay lại từng hình thoi để hỏi: nếu không thì sao?",
+  "wire": "elbow",
+  "body": [
+    {
+      "is": "row",
+      "mid": true,
+      "gap": 26,
+      "of": [
+        { "is": "box", "text": "Bắt đầu, kết thúc", "look": "oval", "hue": "mint", "w": 210 },
+        { "is": "box", "text": "Màn hình, việc", "w": 190 },
+        { "is": "box", "text": "Câu hỏi", "look": "diamond", "hue": "yellow", "w": 230, "h": 96 },
+        { "is": "box", "text": "Chỗ dễ vướng", "hue": "coral", "w": 200 }
+      ]
+    },
+    {
+      "is": "free",
+      "w": 2058,
+      "h": 560,
+      "of": [
+        { "x": 0, "y": 46, "node": { "is": "box", "text": "Bấm thông báo", "id": "mo", "look": "oval", "hue": "mint", "w": 170, "h": 68 } },
+        { "x": 236, "y": 15, "node": { "is": "box", "text": "Trước 10 giờ?", "id": "gio", "look": "diamond", "hue": "yellow", "w": 170, "h": 130 } },
+        { "x": 472, "y": 48, "node": { "is": "box", "text": "Ba món hôm nay", "id": "mon", "w": 170, "h": 64 } },
+        { "x": 708, "y": 15, "node": { "is": "box", "text": "Còn suất?", "id": "con", "look": "diamond", "hue": "yellow", "w": 170, "h": 130 } },
+        { "x": 944, "y": 48, "node": { "is": "box", "text": "Chọn giờ giao", "id": "chon", "w": 170, "h": 64 } },
+        {
+          "x": 1180,
+          "y": 15,
+          "node": { "is": "box", "text": "Đã có địa chỉ?", "id": "quen", "look": "diamond", "hue": "yellow", "w": 170, "h": 130 }
+        },
+        { "x": 1416, "y": 48, "node": { "is": "box", "text": "Trả tiền", "id": "tra", "w": 170, "h": 64 } },
+        { "x": 1652, "y": 15, "node": { "is": "box", "text": "Trả được?", "id": "duoc", "look": "diamond", "hue": "yellow", "w": 170, "h": 130 } },
+        { "x": 1888, "y": 46, "node": { "is": "box", "text": "Đặt xong", "id": "xong", "look": "oval", "hue": "mint", "w": 170, "h": 68 } },
+        { "x": 236, "y": 258, "node": { "is": "box", "text": "Mời đặt cho mai", "id": "mai", "hue": "coral", "w": 170, "h": 64 } },
+        { "x": 708, "y": 258, "node": { "is": "box", "text": "Gợi ý món gần giống", "id": "het", "hue": "coral", "w": 170, "h": 64 } },
+        { "x": 1180, "y": 258, "node": { "is": "box", "text": "Chọn tòa nhà, tầng", "id": "nhap", "w": 170, "h": 64 } },
+        { "x": 1652, "y": 258, "node": { "is": "box", "text": "Báo lỗi, giữ nguyên đơn", "id": "loi", "hue": "coral", "w": 170, "h": 64 } },
+        { "x": 236, "y": 438, "node": { "is": "box", "text": "Hẹn nhắc 9 giờ mai", "id": "nhac", "w": 170, "h": 64 } },
+        { "x": 472, "y": 436, "node": { "is": "box", "text": "Đóng app", "id": "roi", "look": "oval", "w": 170, "h": 68 } },
+        { "x": 1416, "y": 438, "node": { "is": "box", "text": "Đổi cách trả", "id": "cach", "w": 170, "h": 64 } },
+        { "x": 1888, "y": 438, "node": { "is": "box", "text": "Trả tiền mặt", "id": "mat", "w": 170, "h": 64 } },
+        { "x": 414, "y": 24, "node": { "is": "text", "text": "Có →", "w": 74, "size": 16, "ink": "#c2331f" } },
+        { "x": 886, "y": 24, "node": { "is": "text", "text": "Có →", "w": 74, "size": 16, "ink": "#c2331f" } },
+        { "x": 1358, "y": 24, "node": { "is": "text", "text": "Có →", "w": 74, "size": 16, "ink": "#c2331f" } },
+        { "x": 1830, "y": 24, "node": { "is": "text", "text": "Có →", "w": 74, "size": 16, "ink": "#c2331f" } },
+        { "x": 336, "y": 176, "node": { "is": "text", "text": "Không ↓", "w": 74, "size": 16, "ink": "#c2331f" } },
+        { "x": 808, "y": 176, "node": { "is": "text", "text": "Không ↓", "w": 74, "size": 16, "ink": "#c2331f" } },
+        { "x": 1280, "y": 176, "node": { "is": "text", "text": "Không ↓", "w": 74, "size": 16, "ink": "#c2331f" } },
+        { "x": 1752, "y": 176, "node": { "is": "text", "text": "Không ↓", "w": 74, "size": 16, "ink": "#c2331f" } }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 26,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Vào từ đâu",
+          "hue": "mint",
+          "of": [{ "is": "notes", "hue": "mint", "w": 250, "of": ["Thông báo 9 giờ sáng", "Link bạn gửi trong nhóm chat", "Mở app từ màn hình chính"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Mỗi màn cần gì",
+          "hue": "sky",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "sky",
+              "cols": 2,
+              "w": 270,
+              "of": [
+                "**Ba món hôm nay:** ảnh, giá, số suất còn, tên bếp",
+                "**Chọn giờ giao:** ba mốc, mặc định 11 giờ 45",
+                "**Trả tiền:** tổng tiền, ví đã lưu, một nút",
+                "**Đặt xong:** giờ tới, cổng nhận, nút sửa đơn"
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Câu hỏi còn mở",
+          "hue": "coral",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "coral",
+              "w": 270,
+              "of": ["Mất mạng giữa lúc trả tiền thì sao?", "Sửa đơn được tới mấy giờ?", "Khách bấm hai lần liền thì sao?"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Đo ở đâu",
+          "hue": "grape",
+          "of": [{ "is": "notes", "hue": "grape", "w": 250, "of": ["Bao nhiêu người qua được từng hình thoi", "Từ lúc mở tới lúc đặt xong mất bao lâu"] }]
+        }
+      ]
+    }
+  ],
+  "links": [
+    ["mo", "gio", "mon", "con", "chon", "quen", "tra", "duoc", "xong"],
+    ["gio", "mai", "nhac", "roi"],
+    ["con", "het", "mon"],
+    ["quen", "nhap", "tra"],
+    ["duoc", "loi", "cach", "tra"],
+    ["loi", "mat", "xong"]
+  ]
+}

@@ -1,0 +1,442 @@
+//! Lệnh giao diện gọi được. Tên và ô của từng lệnh ghi trong `ui/kit/src/bridge/api.rs`.
+//!
+//! Lệnh đổi dữ liệu chạy lần lượt trên luồng chính, nên hai lần bấm liền nhau không bao giờ đảo thứ tự. Lệnh nào
+//! phải đợi ổ đĩa hay mạng thì chạy ở luồng khác.
+
+use blitz_core::t;
+use crate::{Import, Shell, lock};
+use blitz_core::act::{Action, Later};
+use blitz_core::remind::{Reminder, What};
+use blitz_core::time::Millis;
+use blitz_core::wire::{Backup, DirInfo, Done, Event, Local, Oops, Root, Snapshot, TextFile, Tree};
+use blitz_core::Id;
+use data_encoding::BASE64;
+use serde_json::Value;
+use std::collections::HashMap;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, LazyLock, Mutex};
+use tauri::ipc::{InvokeBody, Request};
+use tauri::{State, WebviewWindow};
+
+pub type Me<'a> = State<'a, Arc<Shell>>;
+
+/// Xem một file chữ thì lấy tối đa chừng này byte.
+const TEXT_MAX: usize = 2_000_000;
+
+/// Chạy một việc phải đợi, ở luồng khác.
+pub async fn away<T: Send + 'static>(f: impl FnOnce() -> Result<T, Oops> + Send + 'static) -> Result<T, Oops> {
+    let done = tauri::async_runtime::spawn_blocking(f).await;
+    done.map_err(|_| Oops(t!("App vừa gặp lỗi. Thử lại nhé.").into()))?
+}
+
+#[tauri::command]
+pub fn open(shell: Me<'_>, window: WebviewWindow) -> Snapshot {
+    let snapshot = shell.home().snapshot();
+    shell.tell_to(window.label(), Event::Sync(lock(&shell.sync_state).clone()));
+    if window.label() == crate::window::MAIN {
+        let go = lock(&shell.go).take();
+        #[cfg(target_os = "android")]
+        let go = go.or_else(crate::widget::bridge::go);
+        if let Some(go) = go {
+            shell.tell_to(window.label(), Event::Go(go));
+        }
+    }
+    snapshot
+}
+
+#[tauri::command]
+pub fn act(shell: Me<'_>, action: Action) -> Result<Done, Oops> {
+    shell.change(|h| h.act(action))
+}
+
+#[tauri::command]
+pub fn undo(shell: Me<'_>, batch: Id) -> Result<Done, Oops> {
+    shell.change(|h| h.undo(&batch))
+}
+
+/// Trả về những phím mà app khác đang giữ.
+#[tauri::command]
+pub fn set_local(shell: Me<'_>, local: Local) -> Result<Vec<String>, Oops> {
+    let old = shell.home().local.clone();
+    shell.home().set_local(local.clone())?;
+    shell.tell(Event::Local(Box::new(local.clone())));
+    #[cfg(desktop)]
+    {
+        if old.boot != local.boot {
+            crate::keys::boot(&shell);
+        }
+        shell.desks.refresh();
+        if old.mcp != local.mcp {
+            crate::door::set(&shell);
+        }
+        if old.keys != local.keys {
+            return Ok(crate::keys::set(&shell));
+        }
+    }
+    let _ = old;
+    Ok(Vec::new())
+}
+
+#[tauri::command]
+pub async fn roots() -> Result<Vec<Root>, Oops> {
+    away(|| Ok(blitz_files::roots())).await
+}
+
+#[tauri::command]
+pub async fn dirs(path: PathBuf) -> Result<Vec<DirInfo>, Oops> {
+    away(move || Ok(blitz_files::dirs(&path)?)).await
+}
+
+#[tauri::command]
+pub async fn link(shell: Me<'_>, project: Id, path: Option<PathBuf>) -> Result<(), Oops> {
+    let me = shell.inner().clone();
+    away(move || {
+        // Đọc thử một lần, để không nối vào chỗ không mở được.
+        if let Some(p) = &path {
+            blitz_files::dirs(p)?;
+        }
+        me.home().link(&project, path.map(|p| p.to_string_lossy().into_owned()))?;
+        me.watch();
+        me.tell(Event::Folder(project));
+        Ok(())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn tree(shell: Me<'_>, project: Id) -> Result<Tree, Oops> {
+    // Giữ lần đọc trước, để ảnh chưa đổi khỏi phải mở lại.
+    static LAST: LazyLock<Mutex<HashMap<PathBuf, blitz_files::Scan>>> = LazyLock::new(Mutex::default);
+    let root = shell.home().root(&project)?;
+    away(move || {
+        let before = lock(&LAST).get(&root).cloned();
+        let now = blitz_files::scan(&root, before.as_ref())?;
+        lock(&LAST).insert(root, now.clone());
+        let blitz_files::Scan { dirs, files, skipped, unread, cut } = now;
+        Ok(Tree { dirs, files, skipped, unread, cut })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn read_text(shell: Me<'_>, project: Id, path: String) -> Result<TextFile, Oops> {
+    let root = shell.home().root(&project)?;
+    away(move || {
+        let blitz_files::Text { text, cut } = blitz_files::read_text(&root, &path, TEXT_MAX)?;
+        Ok(TextFile { text, cut })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn open_file(shell: Me<'_>, project: Id, path: String) -> Result<(), Oops> {
+    let root = shell.home().root(&project)?;
+    away(move || Ok(blitz_files::open(&blitz_files::resolve(&root, &path)?)?)).await
+}
+
+#[tauri::command]
+pub async fn reveal_file(shell: Me<'_>, project: Id, path: String) -> Result<(), Oops> {
+    let root = shell.home().root(&project)?;
+    away(move || Ok(blitz_files::reveal(&blitz_files::resolve(&root, &path)?)?)).await
+}
+
+// ---- Kéo file vào Linked folder: gom đủ ở thư mục tạm rồi mới chép vào, để không bao giờ có file dở dang trong đó.
+
+#[tauri::command]
+pub async fn import_start(shell: Me<'_>, project: Id, name: String) -> Result<String, Oops> {
+    let me = shell.inner().clone();
+    away(move || {
+        me.home().root(&project)?;
+        let ticket = format!("{:016x}", getrandom::u64().map_err(|e| Oops(e.to_string()))?);
+        let dir = me.places.cache.join("import").join(&ticket);
+        std::fs::create_dir_all(&dir).map_err(disk)?;
+        let file = dir.join(plain_name(&name)?);
+        std::fs::File::create(&file).map_err(disk)?;
+        lock(&me.imports).insert(ticket.clone(), Import { project, file });
+        Ok(ticket)
+    })
+    .await
+}
+
+/// Thân lệnh là các byte, vé nằm trong header.
+#[tauri::command]
+pub async fn import_piece(shell: Me<'_>, request: Request<'_>) -> Result<(), Oops> {
+    let (ticket, bytes) = raw(&request)?;
+    let file = lock(&shell.imports).get(&ticket).map(|i| i.file.clone()).ok_or_else(stale)?;
+    away(move || {
+        let mut out = std::fs::OpenOptions::new().append(true).open(&file).map_err(disk)?;
+        out.write_all(&bytes).map_err(disk)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn import_end(shell: Me<'_>, ticket: String) -> Result<String, Oops> {
+    let import = lock(&shell.imports).remove(&ticket).ok_or_else(stale)?;
+    let root = shell.home().root(&import.project)?;
+    away(move || {
+        let made = blitz_files::import(&root, &import.file);
+        if let Some(dir) = import.file.parent() {
+            let _ = std::fs::remove_dir_all(dir);
+        }
+        Ok(made?)
+    })
+    .await
+}
+
+fn stale() -> Oops {
+    Oops(t!("Lần thêm file này đã dừng. Bạn kéo file vào lại nhé.").into())
+}
+
+fn disk(e: std::io::Error) -> Oops {
+    match e.kind() {
+        std::io::ErrorKind::StorageFull => Oops(t!("Ổ đĩa đã đầy. Hãy dọn bớt chỗ trống rồi thử lại.").into()),
+        _ => Oops(t!("App không ghi được file tạm: {e}", e)),
+    }
+}
+
+/// Tên file, không kèm đường dẫn nào.
+fn plain_name(name: &str) -> Result<String, Oops> {
+    let bad = |c: char| c.is_control() || r#"\/:*?"<>|"#.contains(c);
+    let name = name.trim().trim_end_matches('.');
+    match name {
+        "" | "." | ".." => Err(Oops(t!("File này không có tên.").into())),
+        n if n.contains(bad) => Err(Oops(t!("Tên file này có ký tự mà máy không nhận.").into())),
+        n => Ok(n.to_owned()),
+    }
+}
+
+/// Tên và các byte của một lệnh gửi thẳng byte.
+pub fn raw(request: &Request<'_>) -> Result<(String, Vec<u8>), Oops> {
+    unpack(request.body(), request.headers().get("x-name").and_then(|v| v.to_str().ok()))
+}
+
+/// Có ba cách các byte tới được đây, tùy đường mà Tauri đi:
+///
+/// - Windows: đúng các byte đó.
+/// - Android: Tauri chỉ chở được JSON, nên giao diện gửi `{"base64": "..."}`.
+/// - Windows khi đường chính bị chặn: Tauri tự chuyển sang JSON và đổi các byte thành một mảng số.
+///
+/// Tên nằm trong header ở cả ba cách, đã đổi sang ASCII vì header không chở được chữ có dấu.
+fn unpack(body: &InvokeBody, name: Option<&str>) -> Result<(String, Vec<u8>), Oops> {
+    let odd = || Oops(t!("App vừa gặp lỗi. Thử lại nhé.").into());
+    let name = percent_encoding::percent_decode_str(name.ok_or_else(odd)?).decode_utf8().map_err(|_| odd())?;
+    let bytes = match body {
+        InvokeBody::Raw(bytes) => bytes.clone(),
+        InvokeBody::Json(Value::Array(all)) => {
+            let byte = |v: &Value| v.as_u64().and_then(|n| u8::try_from(n).ok());
+            all.iter().map(byte).collect::<Option<_>>().ok_or_else(odd)?
+        }
+        InvokeBody::Json(v) => {
+            let text = v.get("base64").and_then(Value::as_str).ok_or_else(odd)?;
+            BASE64.decode(text.as_bytes()).map_err(|_| odd())?
+        }
+    };
+    Ok((name.into_owned(), bytes))
+}
+
+/// Cất một ảnh hoặc file. Ảnh thì được nén lại, xem [`blitz_files::keep`].
+#[tauri::command]
+pub async fn media_add(shell: Me<'_>, request: Request<'_>) -> Result<Id, Oops> {
+    let (name, bytes) = raw(&request)?;
+    let me = shell.inner().clone();
+    away(move || {
+        let packed = blitz_files::keep(&name, bytes)?;
+        let (id, done) = me.home().add_media(&name, &packed)?;
+        me.changed(&done);
+        Ok(id)
+    })
+    .await
+}
+
+/// Mở một file đã cất bằng app mặc định của máy.
+#[tauri::command]
+pub async fn open_media(shell: Me<'_>, id: Id) -> Result<(), Oops> {
+    // Android không cho app khác đọc thẳng file nằm trong app này.
+    if cfg!(target_os = "android") {
+        return Err(Oops(t!("Bản Android chưa mở được loại file này. Bạn mở nó trên máy tính nhé.").into()));
+    }
+    let copy = named_copy(&shell, &id).await?;
+    away(move || Ok(blitz_files::open(&copy)?)).await
+}
+
+/// Bản chép của một file đã cất, để đưa cho app khác. Bản trong kho mang tên là băm và không được đổi, còn bản này mang
+/// đúng tên cũ: app kia có lưu đè thì cũng chỉ đè lên bản chép.
+pub async fn named_copy(shell: &Shell, id: &str) -> Result<PathBuf, Oops> {
+    let (from, name) = {
+        let home = shell.home();
+        let from = home.store.media_path(id).ok_or_else(|| Oops(t!("File này chưa về tới máy này.").into()))?;
+        (from, home.data().media.get(id).map(|m| m.name.clone()).unwrap_or_default())
+    };
+    let dir = shell.places.cache.join("mo").join(id);
+    away(move || {
+        std::fs::create_dir_all(&dir).map_err(disk)?;
+        let copy = dir.join(shown_name(&name, &from));
+        // Đang mở sẵn trong app khác thì không ghi đè được, và cũng không cần.
+        if !copy.is_file() {
+            std::fs::copy(&from, &copy).map_err(disk)?;
+        }
+        Ok(copy)
+    })
+    .await
+}
+
+/// Tên cho bản chép: tên người dùng thấy, với đuôi của đúng thứ đang cất (ảnh SVG được cất thành PNG).
+fn shown_name(name: &str, kept: &Path) -> String {
+    let kept_as = kept.file_name().unwrap_or_default().to_string_lossy();
+    let name = plain_name(name).unwrap_or_default();
+    match kept.extension().map(|e| e.to_string_lossy()) {
+        _ if name.is_empty() => kept_as.into_owned(),
+        Some(ext) if !name.to_lowercase().ends_with(&format!(".{ext}")) => {
+            let stem = name.rsplit_once('.').map_or(name.as_str(), |(stem, _)| stem);
+            format!("{stem}.{ext}")
+        }
+        _ => name,
+    }
+}
+
+// ---- Sao lưu
+
+fn shown(b: blitz_store::Backup) -> Backup {
+    Backup { path: b.path.to_string_lossy().into_owned(), at: b.at, before_restore: b.before_restore }
+}
+
+/// Sao lưu ngay và nhớ lúc đã làm.
+pub fn make_backup(shell: &Shell) -> Result<Backup, Oops> {
+    let made = blitz_store::backup(&shell.places.data, &shell.backup_dir(), crate::home::now())?;
+    let local = {
+        let mut home = shell.home();
+        let local = Local { backup_at: Some(made.at), ..home.local.clone() };
+        home.set_local(local.clone())?;
+        local
+    };
+    shell.tell(Event::Local(Box::new(local)));
+    Ok(shown(made))
+}
+
+#[tauri::command]
+pub async fn backup_now(shell: Me<'_>) -> Result<Backup, Oops> {
+    let me = shell.inner().clone();
+    away(move || make_backup(&me)).await
+}
+
+#[tauri::command]
+pub async fn backups(shell: Me<'_>) -> Result<Vec<Backup>, Oops> {
+    let dir = shell.backup_dir();
+    away(move || Ok(blitz_store::backups(&dir)?.into_iter().map(shown).collect())).await
+}
+
+#[tauri::command]
+pub async fn restore(shell: Me<'_>, path: PathBuf) -> Result<(), Oops> {
+    let me = shell.inner().clone();
+    away(move || {
+        let dir = me.backup_dir();
+        if !blitz_store::backups(&dir)?.iter().any(|b| b.path == path) {
+            return Err(Oops(t!("Bản sao lưu này không còn ở đó.").into()));
+        }
+        let done = me.home().restore(&path, &dir)?;
+        me.changed(&done);
+        me.watch();
+        me.tell(Event::Local(Box::new(me.home().local.clone())));
+        #[cfg(desktop)]
+        crate::door::set(&me);
+        Ok(())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn open_backups(shell: Me<'_>) -> Result<(), Oops> {
+    let dir = shell.backup_dir();
+    away(move || {
+        std::fs::create_dir_all(&dir).map_err(disk)?;
+        Ok(blitz_files::open(&dir)?)
+    })
+    .await
+}
+
+// ---- Lời nhắc
+
+#[tauri::command]
+pub fn due(shell: Me<'_>) -> Vec<Reminder> {
+    let home = shell.home();
+    let clock = home.clock();
+    let mut due = lock(&shell.due);
+    due.retain(|r| r.still_due(home.data(), &clock));
+    due.clone()
+}
+
+#[tauri::command]
+pub fn due_close(shell: Me<'_>, id: Id) {
+    answered(&shell, id);
+}
+
+fn answered(shell: &Shell, id: Id) {
+    lock(&shell.due).retain(|r| r.id != id);
+    shell.tell(Event::Answered(id));
+}
+
+/// "Báo lại" ở thẻ nhắc của một Habit. Trả về giờ sẽ nhắc. Tắt app thì thôi: mai Habit lại tới giờ của nó.
+#[tauri::command]
+pub fn habit_later(shell: Me<'_>, id: Id, to: Later) -> Millis {
+    let at = {
+        let home = shell.home();
+        to.at(&home.data().prefs(), &home.clock())
+    };
+    {
+        let mut again = lock(&shell.again);
+        again.retain(|r| r.id != id);
+        again.push(Reminder { at, what: What::Habit, id: id.clone() });
+    }
+    answered(&shell, id);
+    #[cfg(mobile)]
+    crate::phone::plan(&shell);
+    at
+}
+
+/// Dọn các file kéo vào dở dang và các bản chép để mở, từ lần chạy trước.
+pub fn sweep_imports(cache: &Path) {
+    let _ = std::fs::remove_dir_all(cache.join("import"));
+    let _ = std::fs::remove_dir_all(cache.join("mo"));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_dropped_file_can_never_name_another_folder() {
+        assert_eq!(plain_name("Ảnh quán.png").unwrap(), "Ảnh quán.png");
+        for bad in ["", "..", "../a.txt", r"..\a.txt", "C:a.txt", "a\0b"] {
+            assert!(plain_name(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn bytes_arrive_whole_by_every_road() {
+        let bytes: Vec<u8> = (0..=255).collect();
+        let name = Some("%E1%BA%A2nh%20qu%C3%A1n%20(1).jpg");
+        let roads = [
+            InvokeBody::Raw(bytes.clone()),
+            InvokeBody::Json(serde_json::json!({ "base64": BASE64.encode(&bytes) })),
+            InvokeBody::Json(serde_json::json!(bytes)),
+        ];
+        for road in &roads {
+            assert_eq!(unpack(road, name).unwrap(), ("Ảnh quán (1).jpg".to_owned(), bytes.clone()));
+        }
+        assert!(unpack(&roads[0], None).is_err());
+        for bad in [serde_json::json!({}), serde_json::json!({ "base64": "a" }), serde_json::json!([1, 256]), serde_json::json!([1, "2"])] {
+            assert!(unpack(&InvokeBody::Json(bad.clone()), name).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn an_opened_copy_has_the_name_the_user_knows() {
+        let at = |n: &str| PathBuf::from(format!("kho/ab/{n}"));
+        assert_eq!(shown_name("Báo giá v2.PDF", &at("ab12.pdf")), "Báo giá v2.PDF");
+        assert_eq!(shown_name("hình vẽ.svg", &at("ab12.png")), "hình vẽ.png");
+        assert_eq!(shown_name("README", &at("ab12")), "README");
+        assert_eq!(shown_name("../x", &at("ab12.pdf")), "ab12.pdf");
+    }
+}

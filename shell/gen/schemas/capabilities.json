@@ -1,0 +1,1 @@
+{"blitz":{"identifier":"blitz","description":"Giao diện chỉ được nghe tin và gọi các lệnh của app, không chạm thẳng vào máy.","local":true,"windows":["main","desk-*"],"permissions":["core:event:allow-listen","core:event:allow-unlisten"]}}

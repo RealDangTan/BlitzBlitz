@@ -1,0 +1,118 @@
+{
+  "name": "Service blueprint",
+  "hint": "Khách thấy gì, phía sau làm gì",
+  "group": "user",
+  "also": "bản thiết kế dịch vụ frontstage backstage quy trình phục vụ",
+  "guide": "Bắt đầu từ hàng Khách làm, rồi đi xuống từng hàng và hỏi: để bước này chạy được thì ai phải làm gì? Ba đường đỏ cho biết khách chạm tới đâu, thấy tới đâu.",
+  "body": [
+    {
+      "is": "lanes",
+      "heads": ["1. Mở app", "2. Chọn món", "3. Trả tiền", "4. Nhận cơm", "5. Phản hồi"],
+      "hue": "yellow",
+      "w": 220,
+      "rows": [
+        {
+          "text": "Thứ khách cầm, khách thấy",
+          "hue": "yellow",
+          "cells": [["Thông báo 9 giờ, ảnh món"], ["Trang món, hồ sơ bếp"], ["Màn xác nhận, hóa đơn"], ["Túi giấy có tên, hộp cơm"], ["Tin cảm ơn của bếp"]]
+        },
+        {
+          "text": "Khách làm",
+          "hue": "sky",
+          "cells": [
+            ["Bấm thông báo để xem ba món"],
+            ["Đọc thành phần, chọn món và giờ"],
+            ["Trả bằng ví điện tử"],
+            ["Xuống sảnh lấy cơm"],
+            ["Chấm sao, viết một câu"]
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "mid": true,
+      "gap": 14,
+      "of": [
+        { "is": "text", "text": "Đường tương tác", "w": 330, "size": 16, "ink": "#c2331f" },
+        { "is": "path", "d": "M0 1h850", "w": 850, "h": 2, "ink": "#c2331f", "size": 3 }
+      ]
+    },
+    {
+      "is": "lanes",
+      "w": 220,
+      "rows": [
+        {
+          "text": "Người của mình, khách thấy",
+          "hue": "pink",
+          "ask": "Ai nói chuyện trực tiếp với khách?",
+          "cells": [[], ["Trả lời câu hỏi về dị ứng"], [], ["Shipper đưa tận tay, đọc đúng tên"], ["Gọi xin lỗi khi được 1 hoặc 2 sao"]]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "mid": true,
+      "gap": 14,
+      "of": [
+        { "is": "text", "text": "Đường khách nhìn thấy", "w": 330, "size": 16, "ink": "#c2331f" },
+        { "is": "path", "d": "M0 1h850", "w": 850, "h": 2, "ink": "#c2331f", "size": 3 }
+      ]
+    },
+    {
+      "is": "lanes",
+      "w": 220,
+      "rows": [
+        {
+          "text": "Hậu trường",
+          "hue": "grape",
+          "ask": "Việc phải xong mà khách không thấy",
+          "cells": [
+            ["Bếp chốt món trước 20 giờ hôm trước"],
+            ["Cập nhật số suất còn lại"],
+            ["Đối soát tiền mỗi tối"],
+            ["Gom đơn theo tòa nhà, xếp túi", "Kiểm nhiệt độ hộp trước khi đi"],
+            ["Đọc phản hồi lúc 15 giờ"]
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "mid": true,
+      "gap": 14,
+      "of": [
+        { "is": "text", "text": "Đường nội bộ", "w": 330, "size": 16, "ink": "#c2331f" },
+        { "is": "path", "d": "M0 1h850", "w": 850, "h": 2, "ink": "#c2331f", "size": 3 }
+      ]
+    },
+    {
+      "is": "lanes",
+      "w": 220,
+      "rows": [
+        {
+          "text": "Hệ thống hỗ trợ",
+          "hue": "mint",
+          "cells": [["Hẹn giờ gửi thông báo"], ["Kho món, ảnh, thành phần"], ["Cổng thanh toán"], ["Chia tuyến giao"], ["Bảng theo dõi điểm từng bếp"]]
+        },
+        {
+          "text": "Dễ hỏng ở đâu",
+          "hue": "coral",
+          "ask": "Chuyện gì hay hỏng, và hỏng thì làm gì?",
+          "cells": [
+            ["Khách tắt thông báo"],
+            ["Hết suất mà app chưa báo"],
+            ["Trừ tiền hai lần"],
+            ["Trễ vì mưa: báo trước 11 giờ 30"],
+            ["Không ai trả lời phản hồi"]
+          ]
+        },
+        {
+          "text": "Thời gian, chỉ số",
+          "hue": "gray",
+          "cells": [["Mở app trong 10 giây"], ["Chọn xong trong 1 phút"], ["Dưới 1% lỗi trả tiền"], ["95% tới trước 11 giờ 50"], ["Trả lời trong 2 giờ"]]
+        }
+      ]
+    }
+  ]
+}

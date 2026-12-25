@@ -1,0 +1,88 @@
+{
+  "name": "Roadmap",
+  "hint": "Bây giờ, tiếp theo, sau này",
+  "group": "plan",
+  "also": "lộ trình sản phẩm product roadmap now next later timeline mốc thời gian",
+  "guide": "Càng gần thì càng cụ thể, càng xa thì chỉ cần nói vấn đề muốn giải quyết. Không ghi ngày cho cột Sau này. Kéo ghi chú sang trái khi tới lượt nó.",
+  "wire": "straight",
+  "body": [
+    {
+      "is": "frame",
+      "text": "Các mốc đã hứa",
+      "hue": "yellow",
+      "of": [
+        {
+          "is": "row",
+          "gap": 60,
+          "of": [
+            { "is": "box", "text": "15/1 Khóa đơn 10 giờ", "hue": "mint", "w": 262, "id": "a" },
+            { "is": "box", "text": "6/2 Đặt chung bản đầu", "hue": "sky", "w": 262, "id": "b" },
+            { "is": "box", "text": "13/3 Mở cho mọi tòa nhà", "hue": "sky", "w": 262, "id": "c" },
+            { "is": "box", "text": "Tháng 6: gói công ty", "w": 262, "id": "d" }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "lanes",
+      "heads": ["Bây giờ (tháng 1, 2)", "Tiếp theo (tháng 3, 4)", "Sau này"],
+      "hue": "yellow",
+      "w": 398,
+      "rows": [
+        {
+          "text": "Khách đặt cơm",
+          "hue": "sky",
+          "cells": [
+            ["**Đặt chung cả phòng**: một link, trả riêng từng người", "Nhớ địa chỉ theo tòa nhà"],
+            ["**Đặt sẵn cả tuần**, đổi món tới 20 giờ hôm trước", "Lọc món chay, món dị ứng"],
+            ["Người ở nhà cũng đặt được?", "Gợi ý theo khẩu vị"]
+          ]
+        },
+        {
+          "text": "Bếp",
+          "hue": "yellow",
+          "cells": [["Bảng số suất cần nấu, chốt lúc 10 giờ"], ["Trả tiền mỗi tối", "Bếp tự đăng món, tự chụp"], ["Lớp học nhỏ cho bếp mới"]]
+        },
+        {
+          "text": "Giao hàng",
+          "hue": "mint",
+          "cells": [["Ghi giờ rời bếp", "Báo khách trước 5 phút"], ["Tự gom đơn theo tòa nhà"], ["Tủ giữ nóng ở sảnh"]]
+        },
+        {
+          "text": "Nền móng",
+          "hue": "gray",
+          "cells": [["Sửa lỗi trừ tiền hai lần"], ["Đo được giữ chân theo tuần"], ["Chịu được 1.000 đơn một ngày"]]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Vì sao xếp như vậy",
+          "hue": "pink",
+          "ask": "Viết ra để sau này khỏi cãi lại",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "pink",
+              "w": 270,
+              "cols": 2,
+              "of": ["Đặt chung làm trước vì đơn lớn gấp năm", "Gợi ý khẩu vị để sau vì chưa đủ dữ liệu"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Đã nói không",
+          "hue": "coral",
+          "ask": "Để khỏi bàn lại mỗi tháng",
+          "of": [{ "is": "notes", "hue": "coral", "w": 270, "cols": 2, "of": ["Tự làm ví riêng", "Bán đồ ăn vặt"] }]
+        }
+      ]
+    }
+  ],
+  "links": [["a", "b", "c", "d"]]
+}

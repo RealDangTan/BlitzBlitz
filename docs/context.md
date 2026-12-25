@@ -1,0 +1,322 @@
+# Bối cảnh BlitzBlitz
+
+Cập nhật 24/12/2026. Từ viết hoa có nghĩa như trong [GLOSSARY.md](../GLOSSARY.md). Lý do của các quyết định kỹ thuật nằm trong [adr/](adr/). Luật chi tiết của Task, Habit, XP và Result nằm trong [development-note.md](development-note.md); đọc file đó trước khi làm các phần này. Thành tích và game nuôi thú nằm trong [game-nuoi-thu.md](game-nuoi-thu.md).
+
+## Vì sao có app này
+
+Từ nhỏ người dùng đã muốn một app theo dõi cuộc sống và biến nó thành level, kỹ năng, huy hiệu, như một mạng xã hội nhưng để tự tốt lên. Vì vậy phần lên level là lý do app tồn tại, không phải đồ trang trí. Quản lý Task vẫn là tính năng chính; Habit đứng bên cạnh.
+
+Một nỗi đau cụ thể cần giải quyết: người mới đi làm có nhiều dự án nhưng quên ghi lại, tới lúc viết CV thì không nhớ.
+
+## Bốn màn
+
+Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và cài đặt ở dưới cùng; thanh tab trên điện thoại cũng theo thứ tự đó (người dùng đổi ngày 24/12/2026). Chỉ tab đang mở có màu nền, phủ kín ô và không bo góc; các ô khác không có nền, chỉ ngăn nhau bằng vạch. Tab Profile hiện Avatar của người dùng thay cho icon. Mở app là vào thẳng Inbox, trừ lần đầu tiên.
+
+| Màn | Có gì |
+|---|---|
+| **Tasks** | All, Inbox, Today ghim trên cùng, rồi các Task folder; Archive nằm ở đáy dock, cùng chỗ cho Someday và Dropped (chưa vẽ). Kiểu xem: list, Kanban (mặc định, mỗi Section một cột), priority matrix, lịch theo ngày, tháng hoặc năm |
+| **Habit** | Bong bóng to theo số ngày làm đủ trong 7, 30 hoặc 365 ngày qua, gom theo section. Không có dock |
+| **Board** | Mặt vẽ với 8 món công cụ, xếp theo thư mục. Bấm một thư mục thì mọi board trong đó hiện thành lưới |
+| **Profile** | Main, rồi các Project hiện thành lưới Pinterest |
+
+## Hành vi đã chốt
+
+**Task**
+- Thêm nhanh: gõ rồi Enter. Không chọn gì thì Effort là 15 phút, Priority là None, không có ngày. App nhớ Effort đó là mặc định chứ không phải người dùng chọn.
+- Thanh Add task: dấu + ở đầu là đính kèm (ảnh, file, board, link); ba nút ở cuối là giọng nói, ngày, ma trận. Mỗi thứ đã chọn thành một chip có dấu x ở bên trong, phía phải. Nút ma trận mở một priority matrix nhỏ: chỉ có 2 trục và 1 hình tròn để gạt, lên cao là quan trọng hơn, sang phải là tốn effort hơn. Gạt một lần là chọn cả Priority lẫn Effort, nên không có nút Priority riêng.
+- Ngày của Task là Planned date (định làm): một ngày hoặc một khoảng liền nhau, như 24 – 27/12. Deadline (hạn chót) là ô riêng, tùy chọn. Chỉ việc quá Deadline mới là việc trễ.
+- Ngày và giờ của Task luôn chọn bằng picker, không bắt gõ (người dùng yêu cầu 24/12/2026). Bảng chọn ngày có lịch và vài ngày chọn nhanh, dưới đó là bốn dòng Giờ, Nhắc, Lặp lại, Hạn chót, mỗi dòng mở một trang riêng. Giờ và phút là hai bánh xe để cuộn, phút đi từng 1 (người dùng yêu cầu 25/12/2026). Trang Giờ đọc từ trái sang: Bắt đầu, Kéo dài, Kết thúc; bánh xe Kết thúc chỉ hiện khi việc có giờ kết thúc. Đổi giờ bắt đầu thì giữ nguyên độ dài, và không qua nửa đêm.
+- Ngoài xong và xóa, một Task còn có thể để sau (Someday) hoặc thôi không làm (Dropped). Cả hai đều lấy lại được.
+- Chọn nơi để task: danh sách hiện đúng các Task folder như ở dock, mở ra là các Section bên trong.
+- Mô tả viết bằng Markdown, ngay dưới tên task. Gõ tới đâu hiện định dạng tới đó, và dán ảnh thẳng vào được. Trong thanh Add task, ô này cao lên khi bấm vào, và có nút phóng to để viết gần kín màn.
+- Task có ảnh trong mô tả thì ảnh đầu tiên thành ảnh bìa của thẻ.
+- Ảnh và file đưa vào Tasks bằng nút chọn, bằng cách dán, hoặc kéo từ ngoài vào. Tasks và ghi chú nhận mọi loại file tới 8 MB; Board và ảnh của Habit chỉ nhận ảnh. Ảnh HEIC (iPhone) và TIFF chưa đọc được, app nói rõ file nào bị bỏ. Bảng "All" cũng hiện ảnh và ghi chú, ở cột của Task folder chứa chúng. Ảnh và file kéo xếp thứ tự được, xen giữa các task (người dùng yêu cầu 25/12/2026); khi nhóm theo thứ khác Section thì ảnh và file đứng ở cột riêng và chưa xếp được.
+- Tag do người dùng tự đặt tên, icon và màu, thêm bằng nút "+ Add tag" trong bảng chi tiết. Một task mang được nhiều tag.
+- Tick xong thì task rời danh sách ngay và vào Archive. Archive xếp theo ngày xong; bỏ tick ở đó thì task về chỗ cũ.
+- Thêm bằng giọng nói: nói, đổi thành chữ, AI tách ra tên, ngày, Priority, Effort. Luôn cho xem lại bản nháp trước khi thêm. Không có AI hoặc mất mạng thì câu nói thành tên task. Nghe bằng gói trên máy (mặc định) hoặc qua API, chuẩn hơn và rất rẻ, theo [ADR 0007](adr/0007-ai-va-nghe-qua-api.md).
+- Thanh trên có Group by và Filter. Group by chia nhóm theo Section, Priority, ngày, Effort hoặc tag, và chọn luôn cách sắp xếp bên trong. Kéo task sang nhóm khác là đổi thuộc tính đó. Dock của Tasks không có nút sắp xếp riêng.
+- Ctrl K là nhảy vào ô tìm, ở cả Tasks và Board.
+- Inbox, Today, All và từng Task folder nhớ cách sắp xếp riêng, và cách đó đồng bộ sang máy khác. Kéo một task, ghi chú, đếm ngày, ảnh hay file là nó nằm đúng chỗ vừa thả, ở kiểu xếp nào cũng vậy: lần kéo đầu giữ nguyên thứ tự đang thấy rồi chuyển nơi đó sang "Tự kéo", hoàn tác được trong một lần bấm.
+- Thứ tự tự kéo của Today, và của All khi không chia theo Task folder, là thứ tự riêng, không làm xáo trộn bên trong Task folder.
+- Mọi danh sách mặc định xếp theo Priority, không xếp theo XP. Today xếp: Pick (tối đa 3 việc trọng tâm), việc tới hoặc quá Deadline, việc còn lại theo Priority, một dòng thu gọn "4 việc từ hôm trước", rồi Habit chưa làm.
+- Priority matrix là một bản đồ để ngắm và suy ngẫm: trục dọc là Priority, trục ngang là Effort, mỗi task là một chấm. Rê chuột vào chấm mới hiện chi tiết. Chấm đặt đâu cũng được và đứng yên đúng chỗ đó. Mỗi trục chia thành 4 mốc bằng nhau, chỉ dùng để ghi Priority và Effort của task theo chỗ chấm đứng. Trên trục chỉ ghi ý nghĩa của trục, không ghi mốc. Mỗi góc có một màu nền nhạt riêng; góc đang kéo chấm vào thì đậm lên. Các chấm che nhau gần hết thì gộp thành một vòng tròn có số, bấm vào thì tách ra.
+- Trên lịch, rê vào cạnh task rồi kéo để đổi nhanh. Lịch tháng: cạnh trái là ngày bắt đầu, cạnh phải là ngày kết thúc. Lịch ngày: cạnh trên là giờ bắt đầu, cạnh dưới là giờ kết thúc, từng nấc 15 phút. Task chưa kéo thì chưa có giờ kết thúc, và cao theo Effort. Kéo giờ không đổi Effort (bản vẽ tự chọn, người dùng chưa duyệt).
+- Lịch theo ngày hiện việc theo giờ. Lịch theo năm là bản đồ nhiệt, ngày càng nhiều việc màu càng đậm.
+- Nút hình con mắt ở thanh trên ẩn thanh Add task và góc mascot, để nhìn trọn bảng.
+- Bấm mascot thì mở khung chat nhỏ để nhờ AI. AI chỉ đề nghị thay đổi; người dùng bấm "Làm đi" thì mới đổi, và hoàn tác được. Riêng vẽ sơ đồ lên Board thì làm luôn, có Hoàn tác (người dùng chốt 25/12/2026).
+- AI chạy bằng ChatGPT hoặc Claude theo gói tháng. Khi hai bên đó không dùng được thì người dùng tự chuyển sang API trong Cài đặt; app không bao giờ tự chuyển, và model nào tính tiền thì ghi rõ (người dùng chốt 25/12/2026).
+- Nối với hệ thống khác qua MCP, cả hai chiều, theo [ADR 0008](adr/0008-mcp-hai-chieu.md): Claude Code, Codex hay app khác trên máy này điều khiển được BlitzBlitz (mặc định tắt), và Zét dùng được công cụ của hệ thống mà người dùng thêm vào. Chỉ có trên PC.
+- Task mở trong bảng bên phải, tự lưu khi gõ. Bảng là một trang Markdown liền mạch: Sub-task, ảnh và file nằm ngay trong trang, không chia thành các mục như một form. Bảng việc còn hẹp dưới 480 px thì bảng này nằm đè lên thay vì ép bảng việc nhỏ thêm.
+- Dock ở Tasks, Board và Profile: nhấn giữ một thư mục rồi kéo là đổi thứ tự. Thứ nằm trong thư mục (section, board, project, file) cũng kéo được; board kéo sang thư mục khác được (người dùng yêu cầu 25/12/2026). Dock của Board đang xem theo tên mà kéo thì chuyển sang "Tự kéo", giữ nguyên thứ tự đang thấy.
+- Đổi tên, đổi icon, đổi màu, xóa Task folder: bấm ⋯ trên dòng của nó ở dock. Lúc tạo hoặc đổi tên cũng chọn được icon. Không có nút menu ☰.
+- Đầu mỗi Section có, theo thứ tự: chấm để cầm kéo, tên, số task, nút + để thêm task vào đó, rồi ⋯. Giữ đầu Section rồi kéo là đổi thứ tự Section, ở Kanban và List.
+- Kanban: Section dài hơn màn hình thì cuộn riêng trong Section đó, cả bảng chỉ cuộn ngang (người dùng yêu cầu 25/12/2026).
+- Thêm Section bằng ô "Thêm section" ở cuối bảng. Ba món kéo thả ở góc mascot là Media, Task, Ghi chú.
+- Danh sách luôn chừa chỗ cho góc mascot và thanh Add task, không để che mất task.
+- Xóa Task folder thì task chưa xong về Inbox. Xóa gì cũng hoàn tác được, và đồ đã xóa nằm trong Thùng rác 30 ngày.
+- Trên PC, thẻ nhắc luôn hiện ngoài desktop kèm tiếng, dù cửa sổ app có đang mở hay không. Công tắc "Hiện thẻ nhắc ra ngoài desktop" ở trang Nhắc giờ, mặc định bật, nhớ riêng ở từng máy. Tắt thì không có gì tự bật lên desktop: thẻ nhắc chỉ hiện trong app, câu báo hết Pomodoro, câu báo hũ quà đầy và Zét rủ nghỉ thì không hiện; tiếng vẫn kêu (người dùng yêu cầu 25/12/2026, để lúc họp hay chia sẻ màn hình không ai thấy).
+- Thẻ nhắc giờ nhỏ, chỉ có hai nút Xong và Báo lại (10 phút, 1 tiếng, tối nay, ngày mai), cùng dấu x để tắt mà không đổi gì ở task (người dùng yêu cầu 24/12/2026). Bấm vào chữ thì mở đúng task hay habit đó. Phím ` tắt thẻ ngay ở mọi app: phím này chỉ được giữ trong lúc thẻ đang hiện, và app không giành bàn phím của app đang gõ.
+- Trên điện thoại, tới giờ nhắc của task hay habit thì thẻ nhắc hiện kín màn hình, kể cả khi máy đang tắt màn hình hay đang khóa, cùng bộ nút với thẻ trên PC và trả lời được ngay ở đó (người dùng yêu cầu 25/12/2026). Đang dùng app khác thì cần cấp quyền "Hiển thị trên ứng dụng khác"; chưa cấp thì chỉ có thông báo. Tắt "Hiện thông báo trên màn hình khóa" ở trang Nhắc giờ thì chỉ còn thông báo thường. Các chi tiết sau do code tự chọn, người dùng chưa duyệt: kêu và rung một lần chứ không reo liên tục; nhiều lời nhắc cùng lúc thì xếp hàng, hiện từng thẻ; bấm vào chữ lúc máy đang khóa thì mở khóa rồi mới vào app; Android hiện icon báo thức trên thanh trạng thái khi có lời nhắc đang chờ.
+- Sticky note và countdown là hai dạng của Task (người dùng yêu cầu 24/12/2026). Cả hai không có ô tick, không có Priority và Effort, không vào Today trừ khi được đặt ngày, và mở trong bảng bên phải như mọi task. Sticky note chọn được màu giấy. Task đổi được thành sticky note và ngược lại.
+- Countdown nằm trong bảng chọn ngày: trên cùng có hai trang "Ngày" và "Đếm ngày". Đặt được còn bao lâu hay đã bao lâu, lặp lại mỗi năm theo lịch dương hoặc lịch âm, kiểu thẻ, màu, icon, cách đếm, và nhắc trước mấy ngày.
+- Bấm vào chỗ nào trên thẻ task cũng mở task. Thẻ có chuông khi task có nhắc giờ, và "+5" khi có 5 Sub-task có nhắc giờ.
+- Rê chuột vào một Sub-task thì bên phải hiện hai icon: đặt giờ nhắc và xóa.
+
+**Habit**
+- Nhấn giữ bong bóng là ghi hôm nay đã làm: vòng viền đầy, màu nhạt đi, icon thành dấu tick. Habit có Daily goal nhiều lần thì mỗi lần ghi vòng đầy thêm một phần, đủ mới thành dấu tick. Bong bóng chỉ to lên khi xong một ngày; giữ thêm nữa thì chỉ đếm số lần. Bấm một cái thì mở chi tiết.
+- Tạo habit theo luồng của app Atoms (người dùng chốt 25/12/2026): điền dần một câu "Mình sẽ [việc gì], [khi nào], để trở thành người [thế nào]", mỗi bước một câu hỏi, có gợi ý để bấm. Bước cuối đọc lại cả câu; mục tiêu, section, icon, bản nhẹ và nhật ký nằm gọn trong các hàng, bấm mới mở. Bấm vào chỗ nào trong câu thì sửa chỗ đó.
+- Chọn giờ luôn bằng bánh xe, không bắt gõ (người dùng chốt 25/12/2026).
+- Habit nối nhau thành một **Stack**: trên canvas có đường nối cong với khóa nối ở giữa và số thứ tự trên từng bong bóng. Làm xong habit trước thì đường nối sáng lên và chạy về phía habit kế. Bấm chuột phải vào bong bóng, hoặc vào bảng chi tiết, để thêm một habit nối sau.
+- Habit chỉ bắt buộc có tên. Tùy chọn: một Cue (kiểu giờ thì đặt được nhiều giờ), "Mình là người...", mức tối thiểu và mức đầy đủ (trên màn hình là "bản nhẹ cho ngày bận"), Weekly goal, Daily goal. Làm giờ nào cũng tính đủ. Habit không bao giờ trễ, và ghi bù được ngày cũ, mỗi lần bấm trên lịch là một lần.
+- Mục tiêu là để giữ Streak (người dùng chốt 24/12/2026): Habit mỗi ngày thì đếm ngày làm đủ, Habit có Weekly goal thì hết tuần mới chốt và đếm tuần. Đứt thì không trừ gì.
+- Icon của Habit, tag và Task folder chọn từ cùng một kho nhiều icon màu, chia nhóm và tìm được.
+- Màn Habit là một mặt canvas **có giới hạn**, không vô tận (người dùng chốt ngày 24/12/2026), để đặt ảnh kỷ niệm làm động lực cạnh các bong bóng. Bong bóng, tên section, ghi chú và ảnh đều kéo đi được; kéo tên section thì cả nhóm đi theo. Chưa ai kéo gì thì app tự xếp; lần kéo đầu tiên ghi lại chỗ của mọi thứ.
+- Mở chi tiết Habit trên desktop thì canvas zoom nhẹ vào bong bóng đó, đóng thì về đúng chỗ cũ. Bong bóng không xếp lại để né bảng.
+- Từng Habit bật được **Nhật ký**, mặc định tắt: làm xong thì app hỏi sức hôm nay và hôm nay làm thế nào, luôn bỏ qua được. Luật ở mục 5 của [development-note.md](development-note.md).
+
+**Profile**
+- Project, thư mục và file trong Profile chỉ ở máy này, không có cách nào đưa lên cloud (người dùng chốt 25/12/2026).
+- Người dùng muốn (comment trên bản vẽ, 25/12/2026): Main giống một trang mạng xã hội, xếp bằng các khối, hiện mọi thứ trong `MYSELF.md`, file họ dùng để làm CV. Đã vẽ lại theo bảy góp ý, desktop lẫn điện thoại. **Người dùng duyệt bản vẽ ngày 25/12/2026**, chưa có code. Các màn: `Profile-main`, `Profile-khoi`, `Profile-bia`, `Profile-sua`, `Profile-myself`, `Profile-thanh-tich`, `Profile-ket-qua`.
+  - File của mỗi người viết một kiểu nên app **không tự đọc file gốc**. Nút MYSELF.md mở một bảng hướng dẫn: chép câu lệnh, gửi cho một AI kèm file, rồi dán đoạn Markdown nó trả về. App xem trước các khối rồi mới đưa vào, đưa vào rồi vẫn hoàn tác được. Khối trùng đề mục thì thay, đề mục khác giữ nguyên.
+  - Khung Markdown dùng cho cả đưa vào lẫn xuất ra: `#` là tên, chữ ngay dưới là câu giới thiệu và liên kết. Mỗi `##` thành một khối, hình của khối theo cách viết: có `###` là mốc thời gian, "Tên: a, b" là thẻ, "Tên: chữ" là hai cột, gạch đầu dòng ngắn là ô. Đề mục lạ vẫn thành khối.
+  - Nội dung khối nằm trong app và sửa được: bút chì ở đầu khối mở ô sửa, có "Thêm khối" và "Xóa khối". Xuất ra là một file `.md` mới, kèm các Result đã bật "Đưa vào CV". File gốc không bao giờ bị ghi.
+  - Núm trên đầu khối chỉ hiện lúc sắp khối, mỗi núm là một cột. Lúc xem thì khối phẳng.
+  - Ảnh bìa: tám mẫu có sẵn, ảnh trong Profile, hoặc ảnh từ máy (kéo để chỉnh chỗ). Bật tắt được Zét đứng trên ảnh.
+  - Mỗi sở thích nối được với một Habit và hiện số ngày đã làm trong tháng. Sở thích chưa nối thì mời tạo Habit hoặc nối với cái có sẵn.
+  - Khối Thành tích khoe ba cái người dùng tự chọn; "Xem tất cả" mở trang đủ Đã có, Chưa có, Bí mật. Danh sách lấy từ mục 5.9 của [game-nuoi-thu.md](game-nuoi-thu.md). Bốn thành tích bí mật trên bản vẽ là gợi ý, thread Gamification chốt.
+  - Khối Kết quả nổi bật hiện tối đa ba Result được ghim. Bấm vào thì mở trang riêng: câu kết quả, đã làm gì, chỗ khó, làm cùng ai, từ project và task nào, công tắc "Hiện trên Main" và "Đưa vào CV".
+  - App góp thêm bốn khối: Level, Thành tích, Kết quả nổi bật, Project. Tên và Avatar vẫn của app, đặt lúc mở app lần đầu.
+  - Nút "Sắp khối": kéo để dời, đổi độ rộng một tới ba cột, cất xuống khay. Thứ tự, độ rộng và khối đang cất lưu trong app, không ghi vào file.
+- Người dùng muốn (comment, 25/12/2026): trang Skill cũ thành **Shop**, nơi mua widget và đồ trong game nuôi thú, trông như một quầy hàng. Mục Shop nằm dưới Main trong dock. Đã vẽ ở `Profile-shop` và `Profile-shop-mua`. **Người dùng duyệt bản vẽ ngày 25/12/2026**, chưa có code.
+  - Trả bằng Xu, không bán gì bằng tiền thật. Tám món cho đảo lấy tên và giá từ [game-nuoi-thu.md](game-nuoi-thu.md). Bốn widget mẫu (Đếm ngày, Khung ảnh, Tuần này, Bốc một việc) và giá của chúng là số tạm. Sáu widget đầu vẫn có sẵn, không phải mua. Shop có sân khấu cho món đang xem, Sạp hôm nay theo mục 3.6 của file đó, và màn mừng khi mua xong.
+  - Chưa khớp với [game-nuoi-thu.md](game-nuoi-thu.md): file đó ghi Xu chỉ tiêu trong game, cửa hàng nằm trong Widget của game, và ngoài game không hiện Xu. Người dùng đã duyệt Shop nằm trong Profile, nên thread Gamification cần sửa file đó trước khi dựng Shop.
+- App không có Skill nữa: người dùng bỏ nút "Add skill" rồi bỏ luôn trang Skill trong Profile (24/12/2026). `core` vẫn giữ bản ghi và ô Skill cũ để đọc được dữ liệu và đồng bộ với bản app cũ, nhưng không màn nào hiện hay sửa.
+- Xong một việc lớn thì app hỏi Result bằng một câu, luôn bỏ qua được. Việc lớn là Effort từ nửa ngày trở lên.
+- Khép một Project thì app hỏi bốn dòng: đã làm gì, kết quả, chỗ khó, làm cùng ai. Nhờ vậy dự án toàn việc nhỏ cũng được ghi lại.
+- Bản đầu chỉ đánh dấu mục nào "Đưa vào CV", chưa xuất file CV.
+
+**Board**
+- Ghi chú thành Task: vào Task folder của Project mà board gắn với, chưa gắn thì vào Inbox. Chọn nhiều ghi chú thì thành nhiều task một lượt.
+- Mỗi board và mỗi thư mục board ở một trong hai trạng thái: **chỉ ở máy này** (mặc định) hoặc **trên cloud**. Người dùng bấm "Đưa lên cloud" trong menu ⋯ thì nó mới rời máy, và các Device khác thấy nó đổi theo ngay (người dùng chốt 25/12/2026). Thứ đang ở trên cloud có hình đám mây cạnh nút ⋯.
+  - Đưa thư mục lên thì mọi board trong đó lên theo, và board tạo hay chuyển vào đó cũng lên. Tắt riêng một board thì thư mục thôi tự đưa board mới lên, còn các board khác giữ nguyên.
+  - Chọn "Chỉ để ở máy này" thì máy khác giữ bản đã nhận và thôi nhận thay đổi mới. Thứ người dùng xóa thì máy khác vẫn xóa theo.
+  - Ảnh lấy từ Profile đặt lên board chỉ là một đường dẫn trên máy này, nên máy khác chưa thấy được ảnh đó.
+- Task đặt lên board thì mở ra sửa ngay trên mặt vẽ, tại chỗ của thẻ, đủ mọi thuộc tính như ở Tasks. Không mở bảng bên phải (người dùng yêu cầu 25/12/2026). Bấm ra ngoài hoặc Esc thì thẻ gọn lại. Điện thoại vẫn mở thành một trang riêng vì màn hình nhỏ.
+- Kéo món Task từ khay ra thì một ô gõ hiện tại chỗ thả: gõ tên rồi Enter là tạo task mới, hoặc chọn task có sẵn.
+- Thẻ gọn trên board hiện nơi để, ô tick, tên (tối đa hai dòng), Priority, ngày giờ và chuông nhắc. Có hạn chót, Sub-task hoặc tag thì thẻ cao thêm một dòng cho chúng. Nội dung này do lúc làm tự chọn.
+- Ảnh lấy từ Profile hoặc từ máy, và giữ đúng tỉ lệ của ảnh gốc. Ở màn Habit cũng vậy.
+- Mọi thao tác trên board đều hoàn tác được. Board tự lưu, không có nút lưu.
+- Xóa thư mục board thì các board trong đó chuyển sang thư mục còn lại; luôn còn ít nhất một thư mục.
+- Zét đứng ở góc phải của màn Board trên PC. Nhờ vẽ user flow hay quy trình thì Zét vẽ luôn vào chỗ trống của board đang mở, chưa mở board nào thì tạo board mới, rồi đưa màn hình tới đó. Các ô và mũi tên là món thật, kéo và sửa được (người dùng yêu cầu 25/12/2026).
+- Để sau: lưu board thành ảnh, và để Zét sửa sơ đồ đã có.
+- Tick ở board hay ở Tasks thì hai nơi cùng xong. Xóa ghi chú trên board thì task vẫn còn.
+
+**Canvas của Board và Habit** (người dùng chốt ngày 24/12/2026)
+- Khay công cụ không có món "Chọn". Không cầm công cụ nào thì bấm và kéo như thường; bấm lại công cụ đang cầm là thả nó ra.
+- Zoom tới mức nào, kéo tới đâu cũng không lộ viền hay phần ngoài canvas: nền chấm phủ kín khung nhìn. Màn Habit vẫn có giới hạn, chỉ là tới giới hạn thì dừng lại chứ không vẽ mép.
+- Nút bàn tay để kéo mặt canvas mà không đụng gì trên đó, nút "Xem toàn bộ nội dung", và cụm thu phóng đứng cạnh nhau, ở cả Board và Habit. Trên desktop chúng nằm trên thanh trên; trên điện thoại thì nổi ngay trên khay công cụ (người dùng yêu cầu 25/12/2026).
+- "Xem toàn bộ nội dung" đưa khung nhìn về cho thấy trọn mọi món, ở Board là cả tên board, nên kéo đi xa mấy cũng không lạc. Sau đó đổi cỡ cửa sổ vẫn thấy trọn, tới khi người dùng tự dời hoặc zoom.
+- Dán ảnh (Ctrl+V) lúc không gõ ở đâu thì ảnh lên canvas, ở cả Board và Habit. Ở Habit ảnh nằm chỗ trống gần giữa phần đang thấy.
+- Canvas của Habit không có nhịp trượt hay nảy khi đổi chỗ: thả ở đâu là đứng ngay ở đó. Thanh trên của Habit phẳng như màn Tasks, canvas bắt đầu ngay dưới nó (người dùng yêu cầu 25/12/2026).
+- Chuột phải kéo là dời canvas, kể cả khi bắt đầu trên một món; bấm chuột phải mà không kéo thì vẫn mở menu. Bánh lăn phóng to, thu nhỏ quanh con trỏ; giữ Shift thì dời ngang.
+- Món trên khay của Board kéo thẳng ra mặt vẽ được, và hiện đúng món thật dưới con trỏ. Cầm Ghi chú, Hình hoặc Chữ rồi kéo trên mặt vẽ thì món to đúng bằng khung vừa kéo; bấm một cái thì lấy cỡ có sẵn.
+- Ô chữ rộng theo chữ. Kéo cạnh trái hoặc phải để đổi bề ngang, chữ tự xuống dòng; kéo góc thì cỡ chữ đổi theo.
+- Mũi tên bám vào viền hình, ghi chú, ảnh, và vào mũi tên khác. Bám vào giữa món thì mũi tên tự chọn phía; bám vào một điểm trên viền thì giữ đúng điểm đó. Dời món thì mũi tên đi theo. Kéo chấm ở hai đầu để nối sang chỗ khác. Xóa một hình thì mũi tên nối vào nó đi theo; xóa một mũi tên thì mũi tên bám vào nó chỉ buông ra và đứng yên.
+- Do lúc làm tự chọn, người dùng chưa duyệt: giữ Shift để dời ngang, kéo góc ô chữ thì đổi cỡ chữ, thu nhỏ được tới 20% ở Board, và chuyện gì xảy ra với mũi tên khi xóa thứ nó bám vào.
+- Ghi chú kéo đổi cỡ được. Kéo nhỏ hơn chữ thì chữ bị cắt bớt, không tràn ra ngoài.
+- Chữ trên mọi ghi chú dán, ở mọi màn và cả widget, hiện dạng Markdown.
+- Trên điện thoại chỉ mặt canvas zoom được bằng hai ngón, giao diện app thì không. Khay công cụ chật thì cuộn ngang.
+
+**Mẫu board (Preset)** (người dùng yêu cầu 25/12/2026, tham khảo thư viện mẫu của Miro)
+- Có 31 mẫu, chia sáu nhóm: Hiểu người dùng, Nảy ý gỡ rối, Chiến lược, Lập kế hoạch, Họp và nhìn lại, Thiết kế. Người dùng muốn mẫu thật chi tiết chứ không sơ sài, và sau này còn thêm nhiều nữa.
+- Mỗi mẫu có sẵn nội dung ví dụ, phần lớn kể về một app tưởng tượng tên Bếp Trưa, để nhìn là hiểu từng ô viết gì. Mọi thứ trong mẫu là món bình thường của Board: sửa, dời, xóa, hoặc biến ghi chú thành Task được.
+- Board trống mời ba hoặc bốn mẫu hay dùng và nút "Xem cả 31 mẫu". Board đang có đồ thì mở thư viện bằng nút "Thêm mẫu" ở thanh trên, hoặc trong menu chuột phải.
+- Đặt mẫu là một bước, hoàn tác một lần là gỡ hết. Board trống thì mẫu nằm ngay dưới tên board, còn không thì nằm bên phải những thứ đang có, không đè lên gì.
+- Mẫu nằm sẵn trong app, không cần mạng, và theo ngôn ngữ đang dùng lúc đặt. Đặt xong rồi đổi ngôn ngữ thì chữ trên board giữ nguyên.
+- Do lúc làm tự chọn, người dùng chưa duyệt: danh sách 31 mẫu, chín mẫu "Hay dùng", nội dung ví dụ, và bỏ hẳn ba kiểu bắt đầu cũ (Ghi chú, Mood board sơ sài, Luồng).
+- Chưa có: tự lưu board của mình thành mẫu.
+
+**Chung**
+- Ngày mới bắt đầu lúc 4 giờ sáng, để việc làm lúc thức khuya vẫn tính cho hôm đó.
+- Ngoài Weekly review, app tự hỏi tối đa một câu mỗi ngày.
+- PC tự sao lưu dữ liệu mỗi ngày.
+
+**Cài đặt** (đã vẽ, người dùng chưa duyệt từng trang)
+- Mở bằng bánh răng ở cuối rail. Bảy trang: Chung, Nhắc giờ, Widget, Phím tắt, AI và giọng nói, Máy và sao lưu, Thùng rác.
+- Đóng cửa sổ thì app vẫn chạy ngầm, trừ khi người dùng tắt. Tắt rồi thì không có nhắc giờ và widget.
+- Phím tắt đổi được, trùng phím thì app báo đang dùng cho việc gì.
+- Trang Chung có mục Giao diện: Sáng, Tối, Theo máy (mặc định). Đổi là thấy ngay. Ghi chú dán, ảnh và Zét giữ màu gốc. Nét "Mực đen" trên Board hiện sáng khi nền tối, dữ liệu đã lưu không đổi (người dùng chốt 25/12/2026).
+- Trang Chung có mục Ngôn ngữ: Tiếng Việt (mặc định), English. Đổi thì màn hình tự tải lại một lần. Ngày giờ, lời nhắc, menu khay, widget và Zét đổi theo; những gì người dùng tự gõ thì không dịch (người dùng chốt 25/12/2026).
+- Chưa làm: gõ nhanh chỉ hiểu ngày giờ viết bằng tiếng Việt, và đồ mẫu ở lần đầu mở app luôn là tiếng Việt.
+- Các giá trị mặc định trên bản vẽ (giờ của "tối nay" và "mai", giờ không nhắc, phím tắt) là đề xuất, chưa ai chốt.
+
+**Lần đầu mở app** (người dùng yêu cầu 24/12/2026, đã vẽ, chưa duyệt chi tiết)
+- Người dùng muốn: hỏi tên và Avatar; Avatar đứng cạnh tên trong Profile và thay icon ở tab Profile; xong thì có sẵn vài task và habit mẫu.
+- Các chi tiết sau do bản vẽ tự chọn:
+  - Hai bước, tên rồi Avatar. Phải có tên mới đi tiếp. Không có tài khoản, không cần mạng.
+  - Avatar là một trong 8 nhân vật với 6 màu nền, hoặc ảnh của người dùng. Bấm Avatar cạnh tên trong Profile để đổi, mọi nơi đổi theo.
+  - Đồ mẫu: 6 task trong Inbox (3 việc làm quen, 3 việc thường ngày), 3 habit chưa có lượt nào, 1 board có 2 ghi chú. Profile để trống và chỉ chỗ bắt đầu.
+  - Mascot hỏi một lần ở Inbox: giữ lại hay xóa hết việc mẫu. Xóa rồi vẫn hoàn tác được. Nút này chỉ xóa task mẫu.
+- Backend sẽ cần: tên; Avatar (nhân vật và màu, hoặc bản sao của ảnh, không đụng ảnh gốc); dấu đã qua lần đầu; bộ dữ liệu mẫu. Đồ mẫu chỉ tạo trên Device đầu tiên, để nối máy thứ hai không bị thêm lần nữa.
+
+## Khung code
+
+Code có từ đêm 24/12/2026. Kiểu dữ liệu, lệnh và sự kiện là chuẩn trong `core`; bảng này chỉ nói thứ gì nằm ở đâu.
+
+| Phần | Việc | Thread |
+|---|---|---|
+| `core` | Kiểu dữ liệu và mọi luật. Không đọc ghi gì, nên giao diện cũng dùng được. Con số chỉnh được gom ở `rules.rs`, lệnh ở `act.rs`, kiểu trao đổi với `ui` ở `wire.rs` | Khung; luật tính điểm do Gamification quyết |
+| `store` | SQLite, nhật ký thay đổi, kho ảnh, sao lưu | Backend |
+| `files` | Đọc Linked folder, làm ảnh thu nhỏ, theo dõi thay đổi | Backend |
+| `sync` | Mã hóa, gộp thay đổi, nối tới server | Backend |
+| `server` | Worker và Durable Object, viết bằng TypeScript ([ADR 0003](adr/0003-dong-bo-qua-durable-object-mien-phi.md)) | Backend |
+| `ai` | Gọi `claude` và `codex`, và giọng nói, trên PC ([ADR 0006](adr/0006-ai-chay-bang-goi-co-san-tren-may.md)) | Backend |
+| `shell` | Vỏ Tauri: cửa sổ, khay, lớp trong suốt trên desktop, phím tắt, nhắc giờ. `gen/android` là dự án Android ([android.md](android.md)) | Backend |
+| `ui` | Giao diện Leptos, mỗi màn một crate ([ui/README.md](../ui/README.md)) | Frontend |
+| `scripts` | Lệnh dựng app | Khung |
+
+**Ranh giới giữa hai bên:** `ui` chỉ nói chuyện với phần còn lại qua lệnh Tauri để đọc và sửa, và qua sự kiện Tauri để biết dữ liệu vừa đổi, kể cả khi thay đổi đến từ máy khác. SQLite, file và mạng nằm hết phía sau ranh giới này. Mở bằng trình duyệt thường thì `ui/kit/src/bridge/web.rs` đóng vai phần nền, với cùng một `core`.
+
+**Đã chốt khi viết code:**
+
+- Kiểu lặp: mỗi N ngày, tuần (chọn thứ), tháng, năm, tính theo lịch. Chưa có kiểu lặp tính từ ngày làm xong. Lượt bị lỡ không dồn: việc mang ngày của lượt mới nhất.
+- Hai máy cùng sửa một ô thì sửa sau thắng; một máy xóa trong khi máy kia sửa thì việc vẫn ở Thùng rác ([ADR 0002](adr/0002-sqlite-moi-may-gop-theo-tung-o.md)).
+- Giá trị cũ giữ 60 ngày.
+
+## Thứ tự làm
+
+1. Tasks
+2. Habit và Main
+3. Đồng bộ và Android
+4. Profile
+5. Board
+
+**Tình trạng ngày 24/12/2026:** người dùng đổi ý, cho làm cả năm bước một lượt. Code của cả năm bước đã có, bản Windows đã chạy thử trên app thật. Những gì chưa thử hoặc chưa có nằm trong [báo cáo nghiệm thu](../reports/nghiem-thu-24-12-2026.md).
+
+Phần Task, Habit và tiến bộ còn món nào chưa làm thì xem mục 2 của [development-note.md](development-note.md).
+
+Desktop trước vì dễ kiểm thử. Còn một chỗ rủi ro cần thử sớm: một lời nhắc trên điện thoại Android thật.
+
+## Thiết kế
+
+- **[Bản vẽ](https://claude.ai/artifact/7DowZsNeVWgGy7CPkyXdwQ)**: 55 màn desktop, 57 màn mobile, component và 9 luồng thao tác (tab "Hệ thống", bước đánh số 1.1, 2.4...).
+- **[Design system](https://claude.ai/artifact/UQYZKfT6x8LvivFMyzoW5P)**: màu, chữ, khoảng cách, giọng viết. `project/tokens.json` là nguồn của mọi giá trị.
+- **Icon**: chỉ dùng [Lucide](https://lucide.dev) (giấy phép ISC), không tự vẽ. Tô hai màu, nét mặc định dày 2, gọi theo tên trên lucide.dev. Trong Leptos dùng crate `lucide-leptos`. Chuyển động khi rê chuột viết bằng CSS.
+
+Cả hai chỉ chủ dự án mở được. Đọc bằng `list_files` rồi `read_file` của server claude-artifacts; `read_artifact` không đọc được loại này.
+
+Người dùng đã chốt hình thức 4 màn, và mọi điểm từ A đến H cùng K trong tab "Hệ thống". Chỗ nào bản vẽ khác file này thì theo file này. Hiện chỉ có giao diện sáng. Màn nào đã vẽ thì xem trên bản vẽ.
+
+Cách vẽ người dùng muốn: mỗi trạng thái quan trọng là một màn riêng trên [tab Desktop](https://claude.ai/artifact/7DowZsNeVWgGy7CPkyXdwQ#page-desktop), xếp theo từng phần của app. Chỉ thêm màn khi giao diện đổi nhiều; thay đổi nhỏ thì bấm ngay trong màn đó. Không vẽ mũi tên nối màn. Bấm Play trên một màn để đi tiếp bằng các nút. Người dùng mới chốt hình thức bốn màn chính, chưa duyệt các màn còn lại.
+
+Mọi màn dùng chung component: tám màn lớn là `TasksScreen`, `BoardScreen`, `HabitScreen`, `ProfileScreen`, `SettingsScreen`, `WidgetScreen` (desktop ngoài app), `OnboardScreen` (lần đầu mở app), `PhoneHome` (màn hình chính và màn hình khóa của điện thoại), còn mỗi màn trên canvas chỉ ghi phần khác biệt. Sửa một component là mọi màn đổi theo, cả desktop lẫn mobile: bản mobile là nhánh `phone` trong cùng component. Kéo thả, giọng nói, AI và nhắc giờ chỉ là mô phỏng.
+
+**Mobile: đã vẽ đủ 57 màn (24/12/2026), người dùng chưa duyệt.** Nằm ở [tab Mobile](https://claude.ai/artifact/7DowZsNeVWgGy7CPkyXdwQ#page-mobile), khung 412 x 892, cùng dữ liệu mẫu và tên màn với desktop, thêm `M-` ở đầu tên file. Các điểm khác desktop do bản vẽ tự chọn:
+
+- Rail thành thanh tab ở đáy; Dock thành ngăn kéo mở bằng nút ba gạch; bảng nhỏ thành tấm trượt từ dưới lên; chi tiết task và habit thành trang riêng.
+- Tasks mở ra ở kiểu List. Chuột phải và kéo thả thành nhấn giữ.
+
+**Tablet: bố cục theo chiều cầm máy (người dùng chốt ngày 24/12/2026).** Nằm ngang thì theo bố cục desktop, cầm dọc thì theo bố cục mobile. Mốc đổi do lúc làm tự chọn: bố cục desktop cần bề ngang từ 960 và màn hình cao từ 560, nên điện thoại xoay ngang hay tablet chia đôi màn hình vẫn là bố cục mobile. Không vẽ màn riêng cho tablet.
+- Board mở ra vừa bề ngang màn hình nên chữ nhỏ; bấm vào chữ để viết thì tự phóng to.
+- Habit: cùng mặt canvas với desktop, chưa ai kéo gì thì các section xếp dọc; mở ra ở cỡ đọc được tên từ section đầu, muốn thấy hết thì bấm "Xem toàn bộ nội dung"; một ngón kéo mặt canvas, hai ngón zoom; bấm bong bóng để mở chi tiết, nhấn giữ để ghi một lần, giữ rồi kéo để dời.
+- Profile: đường dẫn trên PC không hiện. Thêm file là chép bản sao vào app, file gốc giữ nguyên.
+- Cài đặt không có trang Phím tắt, mục mở cùng Windows và thanh widget ở góc.
+
+Thư mục `prototypes/` là bản nháp để chọn hướng mascot, không phải code của app.
+
+## Đang để ngỏ
+
+**Gamification: đã chốt hướng (24/12/2026), phần lớn đã có trong code.** Người dùng đồng ý với các hướng trong ba báo cáo ở `reports/`. Luật và danh sách đã làm hay chưa nằm trong [development-note.md](development-note.md). Tóm tắt:
+
+- XP tính theo thời gian, nên chia nhỏ việc không lời hơn. XP chỉ giảm khi người dùng tự bỏ tick, và chỉ hiện khi vừa xong việc hoặc ở Main.
+- Không có Streak chung cho cả app. Từng Habit có Streak, Weekly goal và tổng số ngày; Streak không cộng XP.
+- Lời nhắc Habit bị lờ thì tự im: đã chạy trong app. Còn thiếu nút bật lại ở chi tiết Habit và câu hỏi trong Weekly review (development-note.md, mục 9).
+- Gift jar (hũ quà) để đổi công sức lấy quà thật: đã viết code đủ các phần và build ngày 25/12/2026. Trên điện thoại chưa có chỗ đặt hũ, nhưng vẫn hỏi và vẫn xem được quà đã nhận.
+- Các con số cụ thể là mặc định do thread Gamification chọn, người dùng chưa duyệt từng số.
+- Thành tích và game nuôi thú: đã chốt cách chơi và nội dung bản 0.1, phần sau còn là nháp, ở [game-nuoi-thu.md](game-nuoi-thu.md). **Bản 0.1 của game đã viết code, build và qua test (25/12/2026), chưa ai chơi thật.** Người dùng bảo viết code cho game ngay, nên nó có trước Gift jar và thành tích. Người dùng muốn một hệ thống nhiều lớp, thêm nội dung dần theo thời gian, và tự kiểm soát nội dung qua file đó.
+  - **Đã vẽ 19 khung, đánh số G1 tới G19 (25/12/2026).** Nằm cuối tab Desktop của bản vẽ, trong bốn khung tên bắt đầu bằng "Đảo nhỏ". G6 tới G14 là bản 0.1. G15 tới G19 là các bản sau, chỉ là nháp, đừng code theo.
+  - Người dùng đã chọn kiểu vẽ thú A, nhìn thẳng (25/12/2026). `Pet` là kiểu đó; `PetFrame` và `PetSketch` chỉ còn để tham khảo.
+  - Code nằm ở: luật `core/src/isle.rs` và `core/src/act/play.rs`, con số `core/src/rules.rs`, loài và món đồ `core/src/isle/pack.rs`, màn hình `ui/widgets/src/desk/isle.rs` và thư mục `isle/` cạnh nó, hình vẽ `ui/widgets/src/parts/`.
+  - Widget Đảo nhỏ mặc định tắt, bật trong Cài đặt, mục Widget. Chỉ có trên PC; điện thoại chưa có.
+  - Trong túi có gì được chốt lúc đội đi, không phải lúc mở, để hai máy mở ra như nhau.
+  - Chưa làm trong 0.1: đếm số lần mở và số phút trên đảo (game-nuoi-thu.md, mục 9).
+  - Bản vẽ và code tự chọn, chưa ai duyệt: widget tên "Đảo nhỏ", rộng 312 trong thanh và 560 khi ghim; mở đảo thì Zét đứng ở bến trên đảo; quả trứng không chọn lúc đầu ở lại đợi ấp; mua thêm đất trong lúc sắp đồ; chữ trên bưu thiếp ở G18.
+- Chưa bàn: phần "khả năng suy nghĩ" trong Profile. Câu hỏi còn lại ở mục 10 của development note.
+- Frontend trình flow cho phần này trước khi vẽ.
+
+Backend không phải đợi phần này: nó lưu Completion, còn mọi luật tính điểm nằm ở một chỗ trong `core` để đổi sau.
+
+**Giọng nói: đã chọn kỹ thuật, chưa thử với giọng thật.** Đổi giọng nói thành chữ bằng `whisper.cpp` chạy ngay trên PC, model `small` nặng 466 MB, tải một lần trong Cài đặt. Nó chạy ở tiến trình riêng, nên lỗi gì cũng không kéo app theo. Sau đó Codex hoặc Claude Code tách câu nói thành task nháp; không có AI thì app tự đọc ngày, giờ và tag theo luật. Trên điện thoại chưa có.
+
+**Widget ngoài desktop: người dùng đã chốt sáu widget đầu và cách mở (23/12/2026).**
+
+- Người dùng muốn: đưa chuột lên góc trên bên trái của bất kỳ màn hình nào thì một thanh trượt ra từ trái, cao hết màn hình. Có thêm loại widget ghim thẳng lên desktop và kéo đi khắp nơi. Bật tắt trong Cài đặt, mục Widget, và thêm dần theo thời gian như plugin.
+- Sửa theo góp ý ngày 24/12/2026: Zét mặc định tắt; bật lên thì kéo được tới mọi chỗ trên màn hình, chuột phải có menu (cỡ, đi dạo, tắt), bấm vào thì mở Inbox để thêm, tick và sửa việc ngay tại chỗ. Có nhắc giờ thì Zét nhảy lên cầm thẻ nhắc, trả lời xong thì nhảy xuống; đang tắt cũng vậy, và sau đó không còn gì ở lại. Widget kéo sát mép màn hình thì nép vào thành một nấc nhỏ, rê chuột vào thì trượt ra. Pomodoro chọn được task và số phút, hết giờ có chuông.
+- Sáu widget đầu: Ghi chú dán, Hôm nay, Pomodoro, Habit hôm nay nằm được cả trong thanh lẫn trên desktop; Zét chỉ đứng ngoài desktop; trò Zét nhảy chỉ có trong thanh. Ban đầu nó chỉ mở được trong giờ nghỉ Pomodoro; ngày 24/12/2026 người dùng đổi: mặc định mở lúc nào cũng được, ai muốn khóa thì bật "Chỉ mở trong giờ nghỉ" (code chưa đổi: `rest_only` trong `core/src/wire.rs`).
+- Ghi chú dán trên desktop đổi cỡ được: rê chuột vào thì có núm ở góc dưới phải để kéo (người dùng yêu cầu 25/12/2026). Kéo rồi thì tờ giấy giữ đúng cỡ đó, chữ thừa bị cắt bớt như ở Board; chưa kéo thì tự cao theo chữ. Cỡ nhớ riêng ở từng máy. Đang nép vào mép thì phải kéo ra mới đổi cỡ được.
+- Mở thanh: giữ chuột ở góc khoảng 0,3 giây; đổi được góc; không mở khi có app toàn màn hình; có phím tắt thay thế. "Plugin" nghĩa là module có sẵn trong app, chưa cho cài từ bên ngoài.
+- Đã vẽ bốn màn: widget ghim, thanh đang mở, đang chạy Pomodoro, giờ nghỉ có trò chơi. Các chi tiết sau do bản vẽ tự chọn, người dùng chưa duyệt: rời chuột khỏi thanh thì thanh tự đóng, có nút khóa để giữ mở; ghim bằng nút ghim hoặc kéo widget ra desktop; mỗi ghi chú chỉ ở một nơi, trong thanh hoặc trên desktop; Pomodoro ghim ra desktop thì thu thành đồng hồ nhỏ; chạm khối trong Zét nhảy không thua, không trừ gì.
+- Backend sẽ cần: dữ liệu của lượt Pomodoro, cửa sổ thanh và cửa sổ ghim trong `shell`, vị trí từng widget ghim, phím tắt dùng được ở mọi app.
+
+**Widget desktop thêm: 30 mẫu, người dùng bảo code hết (25/12/2026). Đã build và thử trên bản demo, chưa ai dùng thật.**
+
+- Lấy từ [báo cáo widget desktop](../reports/Widget%20desktop%20giúp%20tập%20trung.md), giữ nguyên mã D1 tới D30. Nằm ở tab Desktop của bản vẽ, dưới khung "Widget ngoài desktop", trong bảy khung tên bắt đầu bằng "Widget desktop để chọn". Khung đầu là ba cảnh ghép thử cả màn hình, sáu khung sau xếp theo nhóm.
+- Code ở `ui/widgets/src/desk/more/`, mỗi mẫu một file. Luật của chúng ở `core/src/{focus,glance,recap,jar}.rs`. Chỉ có trên PC; điện thoại không hiện chúng trong Cài đặt.
+- Sáu điều chung cho cả 30 (thu nhỏ được, tắt được, vạch thay cho số nhảy, đang gõ thì đợi, không có gì để nói thì ẩn, đọc được trên nền sáng và tối) ghi ở đầu `more/mod.rs`.
+- Mặc định chỉ bật Thêm nhanh và Nhắc to, vì hai cái đó tự hiện khi được gọi. 28 cái còn lại bật trong Cài đặt, mục Widget, xếp theo bảy nhóm.
+- Các điều sau do lúc code tự chọn, người dùng chưa duyệt:
+  - Nút x trên widget là tắt hẳn, có Hoàn tác, và nó nhớ chỗ đứng cho lần bật sau. Widget này không nằm trong thanh bên trái.
+  - Phím thêm nhanh giờ mở ô nhỏ ngay trên app đang dùng. Tắt widget Thêm nhanh, hay đang có app phủ kín màn hình chính, thì phím mở cửa sổ chính như trước.
+  - Đếm xuôi: cứ 5 phút làm thì được nghỉ 1 phút, ít nhất 3 và nhiều nhất 30 phút; tự dừng sau 12 tiếng.
+  - "Nhắc to" là công tắc riêng của từng Task. Tắt widget Nhắc to thì các Task đó nhắc bằng thẻ thường. Đang gõ thì nó đợi, lâu nhất 6 giây.
+  - Việc đang làm: bấm Xong thì nó khen và mời việc tiếp theo, 20 giây sau tự nhường chỗ. "Đổi sang việc khác" chuyển cả lượt đang chạy sang việc mới.
+  - Chồng việc: ngắt thì đồng hồ dừng, chỉ khi quay về tới việc đầu tiên đồng hồ mới chạy tiếp. Bấm chạy lại đồng hồ cũng tính là đã quay về.
+  - Thêm nhanh và "Chợt nghĩ ra gì à?" luôn thêm vào Inbox.
+  - Zét rủ nghỉ: ngồi liền 50 phút thì rủ, chờ lúc ngừng tay 5 giây mới hỏi. Rời máy 4 phút tính là đã nghỉ. "Lát nữa" là 20 phút, không trả lời trong 2 phút cũng vậy.
+  - Kệ thả file chép file vào kho của app, file gốc không bị đụng tới. Kéo file từ kệ sang app khác thì app đó nhận một bản chép, file vẫn nằm trên kệ. Âm nền bật được nhiều tiếng một lúc, tự tắt khi hết lượt, chưa có nút chỉnh to nhỏ.
+  - Hũ quà: bỏ dở một hũ thì mất phần đã để dành, có Hoàn tác. Bỏ tick một việc thì hũ vơi đi đúng phần đó, không bao giờ xuống dưới 0. Vừa đầy thì Zét trên desktop báo một lần. Từ hôm sau, Zét ở màn Tasks hỏi "Bạn đã nhận quà chưa?"; bấm "Để sau" thì hôm khác hỏi lại. Quà đã nhận và những việc đã đổi lấy nó nằm ở Profile, tab Main.
+  - Khép ngày hiện từ 18 giờ. Năm của tôi tính theo năm dương lịch.
+
+**Widget trên điện thoại: người dùng bảo đưa lên điện thoại (25/12/2026). Đã viết code và build cả 12 mẫu cho Android, chưa thử trên điện thoại thật.**
+
+- Nằm ở tab Mobile của bản vẽ, khung "Widget để chọn", giữ nguyên mã W1 tới W12: Zét nhắc việc, Thêm nhanh, Việc kế tiếp, Bốc một việc, Tuần này, Priority Matrix, Một habit, Bong bóng habit, Đưa vào Profile, Board gần đây, Khung ảnh, Đếm ngày.
+- Màn hình chính Android chỉ cho widget nhận bấm và cuộn dọc, nên không có nhấn giữ, kéo thả hay gõ chữ: habit ghi bằng một lần bấm, cần gõ thì mở app. Widget chỉ đổi hình, không chạy hoạt ảnh.
+- Code ở `shell/src/widget/` (tính hình và chỗ bấm) và ba file `Widgets.kt`, `Painter.kt`, `HabitPick.kt` trong `shell/gen/android`. Cách chạy ở [android.md](android.md).
+- Bấm widget khi app đã tắt vẫn ghi thật vào dữ liệu. Các máy khác thấy sau khi mở app, vì chỉ đồng bộ lúc app mở.
+- Các chi tiết sau do code tự chọn, người dùng chưa duyệt:
+  - Tick xong thì việc còn đứng đó 6 giây, bấm lại là hoàn tác.
+  - Thêm nhanh không có nút micro như bản vẽ, vì app Android chưa có giọng nói.
+  - Việc kế tiếp: còn trên 2 giờ thì chỉ nói "còn hơn", tới giờ rồi thì việc còn đứng thêm 1 tiếng.
+  - Bốc một việc chọn trong các việc 15 phút, hết thì tới việc 1 tiếng.
+  - Tuần này sang hôm sau thì về lại hôm nay.
+  - Một habit: chọn habit lúc đặt widget, giữ tay vào widget để đổi. Chưa chọn thì lấy habit đầu tiên.
+  - Đưa vào Profile: việc lớn xong trong 7 ngày qua mà chưa lưu. "Lớn" theo cùng mức với câu hỏi trong Cài đặt.
+  - Board gần đây: mũi tên vẽ thẳng, không uốn như trên board.
+- Cả 12 widget đang miễn phí. Shop dự tính bán bốn cái trong số đó (Đếm ngày, Khung ảnh, Tuần này, Bốc một việc); điện thoại có theo không thì chưa chốt.
+
+**Chưa ai hỏi người dùng:**
+
+- Dock của Profile trong bản vẽ có mục "Behance" và "Figma". Tạm hiểu là Linked folder bình thường, không phải kết nối tới hai dịch vụ đó.
+- Tên "Zét" của mascot là tên tạm.
+
+## Dịch vụ bên ngoài
+
+Tình trạng ngày 24/12/2026. Kiểm tra lại bằng lệnh, đừng tin bảng này.
+
+| Dịch vụ | Dùng để | Tình trạng | Kiểm tra |
+|---|---|---|---|
+| Cloudflare | Đồng bộ | Đã đăng nhập, server chạy ở địa chỉ ghi trong `.tools/dia-chi-server.md`, đã chạy thử | mở địa chỉ đó |
+| Codex (gói ChatGPT) | AI trên PC | Đã đăng nhập, đã chạy thử | `codex login status` |
+| Claude Code (gói Claude) | AI trên PC | Đã đăng nhập, đã chạy thử | `claude auth status` |
+| OpenRouter, hoặc nơi khác có API kiểu OpenAI | AI và nghe giọng nói trên PC, khi người dùng tự chọn | Code xong 25/12/2026, chưa chạy với khóa thật. Người dùng tự dán khóa trong Cài đặt. Trên điện thoại thì để sau | Cài đặt, mục AI và giọng nói |
+
+Cloudflare không cần API key: Wrangler đăng nhập qua trình duyệt. Không đăng ký R2 và không nâng lên Workers Paid.
+
+## Máy của người dùng
+
+Kiểm tra ngày 23/12/2026:
+
+- Rust đang là 1.77.2, và plugin thông báo của Tauri cần từ 1.94. Toolchain mặc định là `gnu`, trong khi Tauri trên Windows cần `msvc`.
+- Đã có C++ Build Tools 2019 và Windows SDK 10.0.19041. Chưa có Android Studio.
+- Ổ C còn khoảng 8 GB, ổ D còn 42 GB. Đặt toolchain, thư mục build và Android SDK ở ổ D.
+- Các máy sẽ dùng app: một PC Windows, một điện thoại Android, một tablet Android.

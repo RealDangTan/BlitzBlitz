@@ -1,0 +1,198 @@
+{
+  "name": "Opportunity tree",
+  "hint": "Từ kết quả muốn có xuống tới thử nghiệm",
+  "group": "ideas",
+  "also": "opportunity solution tree cây cơ hội giải pháp teresa torres ost",
+  "guide": "Trên cùng là một con số muốn thay đổi. Dưới nó là điều khách cần, rồi mới tới giải pháp, rồi tới cách thử nhỏ nhất. Giải pháp nào không nối được lên một nhu cầu thì để riêng ra.",
+  "wire": "elbow",
+  "body": [
+    {
+      "is": "row",
+      "gap": 50,
+      "of": [
+        {
+          "is": "col",
+          "gap": 20,
+          "of": [
+            { "is": "box", "text": "Kết quả muốn có", "hue": "yellow", "w": 170 },
+            { "is": "space", "w": 1, "h": 40 },
+            { "is": "box", "text": "Cơ hội", "hue": "sky", "w": 170 },
+            { "is": "space", "w": 1, "h": 40 },
+            { "is": "box", "text": "Giải pháp", "hue": "mint", "w": 170 },
+            { "is": "space", "w": 1, "h": 40 },
+            { "is": "box", "text": "Thử nghiệm", "hue": "gray", "w": 170 }
+          ]
+        },
+        {
+          "is": "col",
+          "mid": true,
+          "gap": 76,
+          "of": [
+            {
+              "is": "note",
+              "text": "**Khách đặt lần thứ hai trong 7 ngày: từ 40% lên 60%**, trước cuối tháng 3",
+              "hue": "yellow",
+              "w": 420,
+              "id": "muc"
+            },
+            {
+              "is": "row",
+              "gap": 50,
+              "of": [
+                {
+                  "is": "col",
+                  "mid": true,
+                  "gap": 66,
+                  "of": [
+                    { "is": "note", "text": "“Ngày nào cũng phải nghĩ ăn gì, mệt lắm.”", "hue": "sky", "w": 300, "id": "chon" },
+                    {
+                      "is": "row",
+                      "gap": 22,
+                      "of": [
+                        {
+                          "is": "col",
+                          "gap": 60,
+                          "of": [
+                            { "is": "note", "text": "App chọn sẵn một món mỗi sáng", "hue": "mint", "w": 200, "id": "chons0" },
+                            {
+                              "is": "col",
+                              "gap": 14,
+                              "of": [
+                                { "is": "note", "text": "Nhắn tay cho 10 người trong 5 ngày", "hue": "gray", "w": 200, "id": "chons0t0" },
+                                { "is": "note", "text": "Đúng khi 6 người bấm “Được”", "hue": "gray", "w": 200, "id": "chons0t1" }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "is": "col",
+                          "gap": 60,
+                          "of": [
+                            { "is": "note", "text": "Đặt sẵn cả tuần", "hue": "mint", "w": 200, "id": "chons1" },
+                            {
+                              "is": "col",
+                              "gap": 14,
+                              "of": [
+                                { "is": "note", "text": "Biểu mẫu chọn món cho thứ Hai tới thứ Sáu", "hue": "gray", "w": 200, "id": "chons1t0" },
+                                { "is": "note", "text": "Đúng khi 3 trên 10 người điền đủ", "hue": "gray", "w": 200, "id": "chons1t1" }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "col",
+                  "mid": true,
+                  "gap": 66,
+                  "of": [
+                    { "is": "note", "text": "“Cơm trễ là mất luôn giờ nghỉ.”", "hue": "sky", "w": 300, "id": "gio" },
+                    {
+                      "is": "row",
+                      "gap": 22,
+                      "of": [
+                        {
+                          "is": "col",
+                          "gap": 60,
+                          "of": [
+                            { "is": "note", "text": "Hẹn giờ và báo trước 5 phút", "hue": "mint", "w": 200, "id": "gios0" },
+                            {
+                              "is": "col",
+                              "gap": 14,
+                              "of": [
+                                { "is": "note", "text": "Tự tay nhắn Zalo cho một tòa nhà", "hue": "gray", "w": 200, "id": "gios0t0" },
+                                { "is": "note", "text": "Đúng khi số cuộc gọi hỏi đơn giảm nửa", "hue": "gray", "w": 200, "id": "gios0t1" }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "is": "col",
+                          "gap": 60,
+                          "of": [
+                            { "is": "note", "text": "Trễ thì tặng suất hôm sau", "hue": "mint", "w": 200, "id": "gios1" },
+                            {
+                              "is": "col",
+                              "gap": 14,
+                              "of": [
+                                { "is": "note", "text": "Thử hai tuần với một bếp", "hue": "gray", "w": 200, "id": "gios1t0" },
+                                { "is": "note", "text": "Đúng khi chi phí dưới 5% doanh thu", "hue": "gray", "w": 200, "id": "gios1t1" }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "col",
+                  "mid": true,
+                  "gap": 66,
+                  "of": [
+                    { "is": "note", "text": "“Mình không biết ai nấu, có sạch không.”", "hue": "sky", "w": 300, "id": "tin" },
+                    {
+                      "is": "row",
+                      "gap": 22,
+                      "of": [
+                        {
+                          "is": "col",
+                          "gap": 60,
+                          "of": [
+                            { "is": "note", "text": "Hồ sơ bếp có mặt người", "hue": "mint", "w": 200, "id": "tins0" },
+                            {
+                              "is": "col",
+                              "gap": 14,
+                              "of": [
+                                { "is": "note", "text": "Trang mẫu của ba bếp, hỏi 5 khách", "hue": "gray", "w": 200, "id": "tins0t0" },
+                                { "is": "note", "text": "Đúng khi khách kể lại được tên bếp", "hue": "gray", "w": 200, "id": "tins0t1" }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "is": "col",
+                          "gap": 60,
+                          "of": [
+                            { "is": "note", "text": "Khách tới thăm bếp", "hue": "mint", "w": 200, "id": "tins1" },
+                            {
+                              "is": "col",
+                              "gap": 14,
+                              "of": [
+                                { "is": "note", "text": "Mời 5 khách ăn trưa tại bếp", "hue": "gray", "w": 200, "id": "tins1t0" },
+                                { "is": "note", "text": "Đúng khi họ đăng ảnh", "hue": "gray", "w": 200, "id": "tins1t1" }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    ["muc", "tin"],
+    ["muc", "gio"],
+    ["muc", "chon"],
+    ["chon", "chons0"],
+    ["chons0", "chons0t0"],
+    ["chon", "chons1"],
+    ["chons1", "chons1t0"],
+    ["gio", "gios0"],
+    ["gios0", "gios0t0"],
+    ["gio", "gios1"],
+    ["gios1", "gios1t0"],
+    ["tin", "tins0"],
+    ["tins0", "tins0t0"],
+    ["tin", "tins1"],
+    ["tins1", "tins1t0"]
+  ]
+}

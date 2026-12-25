@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name" translatable="false">"BlitzBlitz"</string>
+    <string name="main_activity_title" translatable="false">"BlitzBlitz"</string>
+    <string name="widget_zet">Zét nhắc việc</string>
+    <string name="widget_zet_about">Zét nói việc kế tiếp của hôm nay. Xong thì bấm ngay tại chỗ.</string>
+    <string name="widget_add">Thêm nhanh</string>
+    <string name="widget_add_about">Bấm một cái là gõ được việc mới.</string>
+    <string name="widget_next">Việc kế tiếp</string>
+    <string name="widget_next_about">Mấy giờ phải làm gì, và còn bao lâu nữa.</string>
+    <string name="widget_lot">Bốc một việc</string>
+    <string name="widget_lot_about">Không biết làm gì thì bốc đại một việc nhỏ.</string>
+    <string name="widget_week">Tuần này</string>
+    <string name="widget_week_about">Bảy ngày của tuần này. Bấm vào ngày để xem việc.</string>
+    <string name="widget_matrix">Priority Matrix</string>
+    <string name="widget_matrix_about">Việc nào quan trọng, việc nào tốn sức. Bấm vào ô để xem việc.</string>
+    <string name="widget_habit">Một habit</string>
+    <string name="widget_habit_about">Một habit bạn chọn. Mỗi lần làm thì bấm một cái.</string>
+    <string name="widget_bubbles">Bong bóng habit</string>
+    <string name="widget_bubbles_about">Các habit của hôm nay. Bấm vào bong bóng là đã làm.</string>
+    <string name="widget_profile">Đưa vào Profile</string>
+    <string name="widget_profile_about">Việc lớn vừa xong. Bấm để lưu vào Profile.</string>
+    <string name="widget_board">Board gần đây</string>
+    <string name="widget_board_about">Hình thu nhỏ của board bạn vừa dùng.</string>
+    <string name="widget_photo">Khung ảnh</string>
+    <string name="widget_photo_about">Ảnh bạn đã đưa vào app. Bấm để xem ảnh khác.</string>
+    <string name="widget_count">Đếm ngày</string>
+    <string name="widget_count_about">Còn bao nhiêu ngày nữa. Bấm để xem ngày khác.</string>
+    <string name="widget_habit_pick">Chọn habit cho widget này</string>
+</resources>

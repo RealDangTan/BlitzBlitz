@@ -1,0 +1,116 @@
+{
+  "name": "Business model canvas",
+  "hint": "Cả mô hình kinh doanh trên một trang",
+  "group": "strategy",
+  "also": "bmc mô hình kinh doanh khung kinh doanh 9 ô",
+  "guide": "Bắt đầu từ Nhóm khách hàng và Giá trị, rồi đi sang phải, sang trái, cuối cùng mới tới tiền. Mỗi ghi chú vài chữ. Điều nào chưa chắc thì đánh dấu hỏi để đi kiểm chứng.",
+  "body": [
+    {
+      "is": "row",
+      "gap": 20,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Đối tác chính",
+          "hue": "grape",
+          "ask": "Ai giúp mình làm được việc này?",
+          "of": [{ "is": "notes", "hue": "grape", "w": 200, "of": ["Bếp nhà ở Quận 3", "Đội giao hàng địa phương", "Ban quản lý tòa nhà", "Ví điện tử"] }]
+        },
+        {
+          "is": "col",
+          "of": [
+            {
+              "is": "frame",
+              "text": "Hoạt động chính",
+              "hue": "sky",
+              "ask": "Việc gì phải làm thật tốt?",
+              "of": [{ "is": "notes", "hue": "sky", "w": 200, "of": ["Tuyển và kiểm tra bếp", "Gom đơn, giao trước 12 giờ"] }]
+            },
+            {
+              "is": "frame",
+              "text": "Nguồn lực chính",
+              "hue": "sky",
+              "ask": "Mình cần có gì trong tay?",
+              "of": [{ "is": "notes", "hue": "sky", "w": 200, "of": ["Mạng lưới 12 bếp", "App và dữ liệu món"] }]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Giá trị mang lại",
+          "hue": "yellow",
+          "ask": "Mình giải quyết điều gì, vì sao khách chọn mình?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "yellow",
+              "w": 220,
+              "of": ["**Cơm nhà nấu, tới trước 12 giờ**", "Mỗi ngày ba món, khỏi phải nghĩ", "Biết rõ ai nấu, nấu bằng gì", "Với bếp: có thu nhập ở nhà"]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "of": [
+            {
+              "is": "frame",
+              "text": "Quan hệ khách hàng",
+              "hue": "pink",
+              "ask": "Giữ khách bằng cách nào?",
+              "of": [{ "is": "notes", "hue": "pink", "w": 200, "of": ["Tin nhắn cảm ơn từ bếp", "Trễ thì tặng suất hôm sau"] }]
+            },
+            {
+              "is": "frame",
+              "text": "Kênh",
+              "hue": "pink",
+              "ask": "Khách biết và mua qua đâu?",
+              "of": [{ "is": "notes", "hue": "pink", "w": 200, "of": ["Nhóm chat công ty", "Tờ rơi ở sảnh tòa nhà"] }]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Nhóm khách hàng",
+          "hue": "mint",
+          "ask": "Mình làm cho ai? Ai quan trọng nhất?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "mint",
+              "w": 200,
+              "of": ["**Dân văn phòng 24 tới 35 tuổi**", "Trưởng phòng đặt cho cả nhóm", "Người ăn chay, ăn kiêng", "Công ty nhỏ không có căng tin?"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 20,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Chi phí",
+          "hue": "coral",
+          "ask": "Tốn nhất ở đâu?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "coral",
+              "w": 165,
+              "cols": 4,
+              "of": ["Trả bếp: 70% giá suất", "Giao hàng: 8 nghìn một suất", "Hộp, túi: 3 nghìn", "Người chăm khách"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Doanh thu",
+          "hue": "mint",
+          "ask": "Khách trả tiền cho điều gì, trả thế nào?",
+          "of": [{ "is": "notes", "hue": "mint", "w": 180, "cols": 3, "of": ["55 nghìn một suất", "Gói tuần 260 nghìn", "Hợp đồng với công ty?"] }]
+        }
+      ]
+    }
+  ]
+}

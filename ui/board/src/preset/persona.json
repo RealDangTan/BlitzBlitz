@@ -1,0 +1,275 @@
+{
+  "name": "Persona",
+  "hint": "Một người dùng thật rõ mặt",
+  "group": "user",
+  "also": "user persona chân dung người dùng khách hàng đối tượng",
+  "guide": "Viết từ phỏng vấn thật, đừng đoán. Một dự án chỉ cần 2 tới 4 persona. Chữ trong mẫu là ví dụ về Bếp Trưa, app đặt cơm trưa nhà nấu cho dân văn phòng.",
+  "body": [
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "col",
+          "gap": 26,
+          "of": [
+            {
+              "is": "frame",
+              "text": "Hồ sơ",
+              "hue": "yellow",
+              "of": [
+                { "is": "pic", "w": 252, "h": 230 },
+                { "is": "text", "text": "Minh Anh, 27 tuổi", "w": 252, "size": 24 },
+                { "is": "text", "text": "Chuyên viên marketing, Quận 3, TP.HCM", "w": 252, "size": 16, "ink": "#4b5178" },
+                {
+                  "is": "notes",
+                  "hue": "yellow",
+                  "w": 252,
+                  "of": [
+                    "Ở cùng bạn, đi làm 9 giờ, về 18 giờ",
+                    "Lương 15 triệu, bữa trưa dưới 60 nghìn",
+                    "Làm gì cũng bằng điện thoại, hay đặt đồ lúc đang họp"
+                  ]
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Câu nói để nhớ",
+              "hue": "pink",
+              "of": [{ "is": "text", "text": "“Mình muốn ăn tử tế mà không phải nghĩ mỗi ngày.”", "w": 252, "size": 26, "hand": true }]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "gap": 26,
+          "of": [
+            {
+              "is": "frame",
+              "text": "Câu chuyện",
+              "hue": "sky",
+              "ask": "Kể một chuyện có thật để người đọc thương được nhân vật",
+              "of": [
+                {
+                  "is": "note",
+                  "text": "Minh Anh bắt đầu nghĩ tới bữa trưa lúc 10 giờ 30, đúng lúc họp dồn dập nhất. Mở app giao đồ ăn thì trăm quán như nhau, lướt mười phút rồi lại gọi món hôm qua. Cơm tới lúc 12 giờ 20, nguội và nhiều dầu. Chiều buồn ngủ, tối về lại tự hứa mai sẽ mang cơm.",
+                  "hue": "sky",
+                  "w": 744
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Một ngày của Minh Anh",
+              "hue": "yellow",
+              "ask": "Bữa trưa chen vào ngày của họ ở chỗ nào?",
+              "of": [
+                {
+                  "is": "row",
+                  "of": [
+                    {
+                      "is": "col",
+                      "gap": 10,
+                      "of": [{ "is": "box", "text": "7:00", "w": 174 }, { "is": "note", "text": "Uống cà phê, chạy xe 40 phút", "hue": "yellow", "w": 174 }]
+                    },
+                    {
+                      "is": "col",
+                      "gap": 10,
+                      "of": [{ "is": "box", "text": "10:30", "w": 174 }, { "is": "note", "text": "Họp, vừa nghe vừa tìm cơm", "hue": "yellow", "w": 174 }]
+                    },
+                    {
+                      "is": "col",
+                      "gap": 10,
+                      "of": [
+                        { "is": "box", "text": "12:20", "w": 174 },
+                        { "is": "note", "text": "Cơm mới tới, ăn vội mười phút", "hue": "yellow", "w": 174 }
+                      ]
+                    },
+                    {
+                      "is": "col",
+                      "gap": 10,
+                      "of": [
+                        { "is": "box", "text": "21:00", "w": 174 },
+                        { "is": "note", "text": "Xem video nấu ăn, hẹn mai sẽ nấu", "hue": "yellow", "w": 174 }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "is": "row",
+              "gap": 24,
+              "of": [
+                {
+                  "is": "frame",
+                  "text": "Mục tiêu của họ",
+                  "hue": "mint",
+                  "ask": "Họ muốn đạt được điều gì?",
+                  "of": [
+                    {
+                      "is": "notes",
+                      "hue": "mint",
+                      "w": 200,
+                      "of": ["Ăn đủ rau, đủ chất, không ngán", "Quyết món trong một phút", "Giữ tiền ăn trưa dưới 1,3 triệu một tháng"]
+                    }
+                  ]
+                },
+                {
+                  "is": "frame",
+                  "text": "Điều làm khó",
+                  "hue": "coral",
+                  "ask": "Điều gì làm họ bực hoặc bỏ cuộc?",
+                  "of": [
+                    {
+                      "is": "notes",
+                      "hue": "coral",
+                      "w": 200,
+                      "of": ["Quá nhiều quán, không biết tin quán nào", "Cơm tới trễ là mất giờ nghỉ", "Ảnh đẹp, món thật thì khác"]
+                    }
+                  ]
+                },
+                {
+                  "is": "frame",
+                  "text": "Động lực",
+                  "hue": "grape",
+                  "ask": "Vì sao điều đó quan trọng với họ?",
+                  "of": [
+                    {
+                      "is": "notes",
+                      "hue": "grape",
+                      "w": 200,
+                      "of": ["Khỏe hơn, bớt buồn ngủ buổi chiều", "Nhớ cơm mẹ nấu", "Được đồng nghiệp hỏi “đặt ở đâu đấy”"]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "gap": 26,
+          "of": [
+            {
+              "is": "frame",
+              "text": "Tính cách",
+              "hue": "grape",
+              "gap": 12,
+              "of": [
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 12,
+                  "of": [
+                    { "is": "text", "text": "Cẩn thận", "w": 118, "size": 16 },
+                    {
+                      "is": "free",
+                      "w": 210,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h210", "w": 210, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 50, "y": 0, "node": { "is": "dot", "ink": "#7a3fd1" } }
+                      ]
+                    },
+                    { "is": "text", "text": "Bốc đồng", "w": 118, "size": 16 }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 12,
+                  "of": [
+                    { "is": "text", "text": "Thích quen", "w": 118, "size": 16 },
+                    {
+                      "is": "free",
+                      "w": 210,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h210", "w": 210, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 108, "y": 0, "node": { "is": "dot", "ink": "#7a3fd1" } }
+                      ]
+                    },
+                    { "is": "text", "text": "Thích mới", "w": 118, "size": 16 }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 12,
+                  "of": [
+                    { "is": "text", "text": "Tiết kiệm", "w": 118, "size": 16 },
+                    {
+                      "is": "free",
+                      "w": 210,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h210", "w": 210, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 66, "y": 0, "node": { "is": "dot", "ink": "#7a3fd1" } }
+                      ]
+                    },
+                    { "is": "text", "text": "Chịu chi", "w": 118, "size": 16 }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 12,
+                  "of": [
+                    { "is": "text", "text": "Tự quyết", "w": 118, "size": 16 },
+                    {
+                      "is": "free",
+                      "w": 210,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h210", "w": 210, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 133, "y": 0, "node": { "is": "dot", "ink": "#7a3fd1" } }
+                      ]
+                    },
+                    { "is": "text", "text": "Hỏi bạn bè", "w": 118, "size": 16 }
+                  ]
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Thói quen và kênh hay dùng",
+              "hue": "sky",
+              "ask": "Họ ở đâu, tin ai, làm theo nếp nào?",
+              "of": [
+                {
+                  "is": "notes",
+                  "hue": "sky",
+                  "cols": 2,
+                  "w": 196,
+                  "of": [
+                    "Zalo nhóm công ty: rủ nhau đặt chung",
+                    "TikTok: xem review món buổi tối",
+                    "Trả tiền bằng ví điện tử",
+                    "Chỉ đọc đánh giá có ảnh thật"
+                  ]
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Thiết kế cần nhớ",
+              "hue": "yellow",
+              "ask": "Biết người này rồi thì làm khác đi điều gì?",
+              "of": [
+                {
+                  "is": "notes",
+                  "hue": "yellow",
+                  "cols": 2,
+                  "w": 196,
+                  "of": ["Mỗi ngày chỉ mời 3 món", "Hứa giờ giao và giữ lời", "Đặt chung cả nhóm trong một link", "Ảnh thật do bếp tự chụp"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

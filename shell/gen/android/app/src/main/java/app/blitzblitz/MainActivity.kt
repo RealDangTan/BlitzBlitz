@@ -1,0 +1,84 @@
+package app.blitzblitz
+
+import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+
+class MainActivity : TauriActivity() {
+  override fun onCreate(savedInstanceState: Bundle?) {
+    // Lúc mới mở thì theo máy. Trang nạp xong sẽ báo lại qua `BlitzBars`, vì người dùng có thể chọn khác máy.
+    val bar = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
+    enableEdgeToEdge(bar, bar)
+    // Mở lại từ danh sách app gần đây thì Android đưa lại đúng Intent cũ. Lần đó không phải một lần bấm widget.
+    val again = savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+    if (!again) go(intent, false)
+    super.onCreate(savedInstanceState)
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    go(intent, true)
+  }
+
+  /** Người dùng rời app, và có thể sắp nhìn thấy màn hình chính. */
+  override fun onStop() {
+    super.onStop()
+    Widgets.refresh(this)
+  }
+
+  private fun go(intent: Intent, ready: Boolean) {
+    intent.getStringExtra(Widgets.GO)?.let { Core.go(it, ready) }
+  }
+
+  /**
+   * Bàn phím mở ra thì thu trang lại phía trên nó. Phần tai thỏ, thanh trạng thái và vạch vuốt thì báo cho trang
+   * bằng biến CSS: WebView cũ không điền `env(safe-area-inset-*)`.
+   */
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    // Chụm hai ngón là việc của mặt vẽ trong Board và Habit, không phải để phóng cả app như một bức ảnh.
+    webView.settings.apply {
+      setSupportZoom(false)
+      builtInZoomControls = false
+      displayZoomControls = false
+    }
+    webView.addJavascriptInterface(Bars(), "BlitzBars")
+    val root = window.decorView.findViewById<android.view.View>(android.R.id.content)
+    var css = ""
+    val tell = {
+      if (css.isNotEmpty()) webView.evaluateJavascript(css, null)
+    }
+    ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+      val keys = insets.getInsets(WindowInsetsCompat.Type.ime())
+      view.updatePadding(left = bars.left, right = bars.right, bottom = keys.bottom)
+      val scale = resources.displayMetrics.density
+      val bottom = if (keys.bottom > 0) 0f else bars.bottom / scale
+      css = "document.documentElement.style.cssText += ';--safe-top:${bars.top / scale}px;--safe-bottom:${bottom}px'"
+      tell()
+      insets
+    }
+    // Trang nạp xong sau lần báo đầu tiên thì biến vừa đặt đã mất.
+    for (wait in longArrayOf(300, 1000, 2500)) webView.postDelayed({ tell() }, wait)
+    ViewCompat.requestApplyInsets(root)
+  }
+
+  /** `look.js` gọi mỗi khi giao diện đổi sáng tối, để chữ trên thanh trạng thái vẫn đọc được. */
+  inner class Bars {
+    @JavascriptInterface
+    fun dark(on: Boolean) = runOnUiThread {
+      WindowCompat.getInsetsController(window, window.decorView).apply {
+        isAppearanceLightStatusBars = !on
+        isAppearanceLightNavigationBars = !on
+      }
+    }
+  }
+}

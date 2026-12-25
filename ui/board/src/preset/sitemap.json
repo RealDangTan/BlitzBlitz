@@ -1,0 +1,165 @@
+{
+  "name": "Sitemap",
+  "hint": "App hay web có những trang nào",
+  "group": "design",
+  "also": "sơ đồ trang information architecture cấu trúc thông tin ia website",
+  "guide": "Mỗi khung là một mục trên thanh điều hướng, mỗi ô là một trang. Dòng chữ nhỏ nói trang đó để làm gì. Trang nào không nói được để làm gì thì bỏ.",
+  "wire": "elbow",
+  "body": [
+    {
+      "is": "col",
+      "mid": true,
+      "gap": 20,
+      "of": [
+        { "is": "box", "text": "Trang chủ: ba món hôm nay", "hue": "yellow", "w": 760, "h": 76, "id": "nha" },
+        { "is": "space", "w": 1, "h": 26 },
+        {
+          "is": "row",
+          "gap": 28,
+          "of": [
+            {
+              "is": "frame",
+              "text": "Đặt món",
+              "hue": "coral",
+              "id": "dat",
+              "gap": 14,
+              "of": [
+                {
+                  "is": "col",
+                  "gap": 6,
+                  "of": [
+                    { "is": "box", "text": "Chi tiết món", "look": "rect", "w": 210 },
+                    { "is": "text", "text": "Thành phần, bếp, đánh giá", "w": 210, "size": 15, "ink": "#4b5178" }
+                  ]
+                },
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Chọn giờ, địa chỉ", "look": "rect", "w": 210 }] },
+                {
+                  "is": "col",
+                  "gap": 6,
+                  "of": [
+                    { "is": "box", "text": "Trả tiền", "look": "rect", "w": 210 },
+                    { "is": "text", "text": "Ví, thẻ, tiền mặt", "w": 210, "size": 15, "ink": "#4b5178" }
+                  ]
+                },
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Đặt xong", "look": "rect", "w": 210 }] }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Đơn của tôi",
+              "hue": "sky",
+              "id": "don",
+              "gap": 14,
+              "of": [
+                {
+                  "is": "col",
+                  "gap": 6,
+                  "of": [
+                    { "is": "box", "text": "Đơn đang tới", "look": "rect", "w": 210 },
+                    { "is": "text", "text": "Giờ tới và cổng nhận", "w": 210, "size": 15, "ink": "#4b5178" }
+                  ]
+                },
+                {
+                  "is": "col",
+                  "gap": 6,
+                  "of": [
+                    { "is": "box", "text": "Đơn đã xong", "look": "rect", "w": 210 },
+                    { "is": "text", "text": "Đặt lại bằng một nút", "w": 210, "size": 15, "ink": "#4b5178" }
+                  ]
+                },
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Đánh giá món", "look": "rect", "w": 210 }] }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Bếp",
+              "hue": "mint",
+              "id": "bep",
+              "gap": 14,
+              "of": [
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Danh sách bếp", "look": "rect", "w": 210 }] },
+                {
+                  "is": "col",
+                  "gap": 6,
+                  "of": [
+                    { "is": "box", "text": "Hồ sơ một bếp", "look": "rect", "w": 210 },
+                    { "is": "text", "text": "Ảnh bếp, món tủ, lịch nấu", "w": 210, "size": 15, "ink": "#4b5178" }
+                  ]
+                },
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Món của bếp", "look": "rect", "w": 210 }] }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Đặt chung",
+              "hue": "grape",
+              "id": "nhom",
+              "gap": 14,
+              "of": [
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Tạo nhóm", "look": "rect", "w": 210 }] },
+                {
+                  "is": "col",
+                  "gap": 6,
+                  "of": [
+                    { "is": "box", "text": "Link mời", "look": "rect", "w": 210 },
+                    { "is": "text", "text": "Người nhận mở được khi chưa có app", "w": 210, "size": 15, "ink": "#4b5178" }
+                  ]
+                },
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Ai đã chọn gì", "look": "rect", "w": 210 }] },
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Trả riêng", "look": "rect", "w": 210 }] }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Tôi",
+              "hue": "pink",
+              "id": "toi",
+              "gap": 14,
+              "of": [
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Địa chỉ", "look": "rect", "w": 210 }] },
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Cách trả tiền", "look": "rect", "w": 210 }] },
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Dị ứng, món không ăn", "look": "rect", "w": 210 }] },
+                { "is": "col", "gap": 6, "of": [{ "is": "box", "text": "Thông báo", "look": "rect", "w": 210 }] },
+                {
+                  "is": "col",
+                  "gap": 6,
+                  "of": [
+                    { "is": "box", "text": "Trợ giúp", "look": "rect", "w": 210 },
+                    { "is": "text", "text": "Gọi, nhắn, câu hỏi hay gặp", "w": 210, "size": 15, "ink": "#4b5178" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Có mặt ở mọi trang",
+          "hue": "gray",
+          "of": [{ "is": "notes", "hue": "gray", "cols": 2, "w": 240, "of": ["Thanh dưới: Hôm nay, Đơn, Bếp, Tôi", "Dải báo khi đơn đang tới"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Trang không ai để ý",
+          "hue": "yellow",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "yellow",
+              "cols": 4,
+              "w": 160,
+              "of": ["Chưa đăng nhập", "Mất mạng", "Không có gì để hiện", "Không tìm thấy trang"]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [["nha", "dat"], ["nha", "don"], ["nha", "bep"], ["nha", "nhom"], ["nha", "toi"]]
+}

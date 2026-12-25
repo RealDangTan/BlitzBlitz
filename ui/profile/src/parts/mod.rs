@@ -1,0 +1,32 @@
+//! Các component nhỏ của màn Profile.
+mod cv_switch;
+mod drop_veil;
+mod file_art;
+mod file_card;
+mod file_thumb;
+mod hobby_tile;
+mod look;
+mod media_bar;
+mod name_card;
+mod note_preview;
+mod page_sheet;
+mod profile_hero;
+mod project_card;
+mod result_card;
+mod sound_wave;
+
+pub use cv_switch::CvSwitch;
+pub use drop_veil::DropVeil;
+pub use file_art::FileArt;
+pub use file_card::FileCard;
+pub use file_thumb::FileThumb;
+pub use hobby_tile::HobbyTile;
+pub use look::{Look, kind_hue, kind_icon};
+pub use media_bar::MediaBar;
+pub use name_card::NameCard;
+pub use note_preview::NotePreview;
+pub use page_sheet::PageSheet;
+pub use profile_hero::ProfileHero;
+pub use project_card::ProjectCard;
+pub use result_card::ResultCard;
+pub use sound_wave::SoundWave;

@@ -1,0 +1,147 @@
+//! Nhịp chạy nền, hai lần mỗi giây: nhắc giờ, Pomodoro hết giờ, sang ngày mới, sao lưu mỗi ngày.
+
+use crate::{Shell, commands, lock};
+use blitz_core::act::{Action, pomo_over};
+use blitz_core::remind::{self, Reminder, What};
+use blitz_core::time::{DAY_MS, HOUR_MS, Millis};
+use blitz_core::wire::Event;
+use blitz_core::Day;
+use std::sync::Arc;
+use std::time::Duration;
+
+/// Lời nhắc đã tính tới lúc nào, để tắt app rồi mở lại vẫn nhắc bù mà không nhắc hai lần.
+const REMINDED: &str = "reminded";
+/// Mở app muộn hơn chừng này thì thôi nhắc bù.
+const LATE: Millis = 12 * HOUR_MS;
+/// Đồng hồ nhảy quá chừng này giữa hai nhịp nghĩa là máy vừa ngủ dậy.
+const SLEPT: Millis = 10_000;
+/// Kho ảnh nhỏ được chiếm tối đa.
+const THUMBS: u64 = 300_000_000;
+
+pub fn start(shell: Arc<Shell>) {
+    std::thread::Builder::new()
+        .name("nhip".into())
+        .spawn(move || {
+            commands::sweep_imports(&shell.places.cache);
+            let mut beat = Beat::new(&shell);
+            loop {
+                beat.once(&shell);
+                std::thread::sleep(Duration::from_millis(500));
+            }
+        })
+        .expect("máy cấp được luồng");
+}
+
+struct Beat {
+    reminded: Millis,
+    saved: Millis,
+    last: Millis,
+    today: Day,
+    /// Lần dọn dẹp gần nhất từ khi mở app.
+    cleaned: Option<Millis>,
+}
+
+impl Beat {
+    fn new(shell: &Shell) -> Beat {
+        let home = shell.home();
+        let clock = home.clock();
+        let reminded = home.store.get(REMINDED).ok().flatten().unwrap_or(clock.now).clamp(clock.now - LATE, clock.now);
+        Beat { reminded, saved: 0, last: clock.now, today: clock.today(), cleaned: None }
+    }
+
+    fn once(&mut self, shell: &Shell) {
+        let clock = shell.home().clock();
+        if clock.now - self.last > SLEPT
+            && let Some(sync) = lock(&shell.sync).as_ref()
+        {
+            sync.retry();
+        }
+        self.last = clock.now;
+        if clock.today() != self.today {
+            self.today = clock.today();
+            let _ = shell.change(|h| h.act(Action::Roll));
+            shell.tell(Event::NewDay);
+        }
+        self.remind(shell, clock.now);
+        pomo(shell, clock.now);
+        #[cfg(desktop)]
+        crate::window::forget_hidden(shell);
+        self.clean(shell, clock.now);
+    }
+
+    fn remind(&mut self, shell: &Shell, to: Millis) {
+        // Người dùng chỉnh đồng hồ lùi lại thì tính tiếp từ giờ mới.
+        let from = self.reminded.min(to);
+        self.reminded = to;
+        let found = {
+            let home = shell.home();
+            let mut found = remind::fresh(home.data(), &home.clock(), from, to);
+            // Habit được bấm "Báo lại" thì nằm ở danh sách riêng, vì trong dữ liệu nó chỉ có giờ của mỗi ngày.
+            let again: Vec<Reminder> = lock(&shell.again).extract_if(.., |r| r.at <= to).collect();
+            found.extend(again.into_iter().filter(|r| r.still_due(home.data(), &home.clock())));
+            if !found.is_empty() || to - self.saved > 5 * 60_000 {
+                self.saved = to;
+                let _ = home.store.set(REMINDED, &to);
+            }
+            found
+        };
+        if found.is_empty() {
+            return;
+        }
+        let cards = {
+            let home = shell.home();
+            if cfg!(desktop) { home.local.popup } else { home.data().prefs().card }
+        };
+        for r in found {
+            let mut due = lock(&shell.due);
+            due.retain(|d| d.id != r.id);
+            due.push(r.clone());
+            drop(due);
+            // Tắt thẻ trong Cài đặt thì có thể người dùng chưa hề thấy lời nhắc, nên không tính là lờ đi.
+            if cards && r.what == What::Habit {
+                let _ = shell.change(|h| h.act(Action::Nudged { habit: r.id.clone(), at: r.at }));
+            }
+            show(shell, r);
+        }
+    }
+
+    fn clean(&mut self, shell: &Shell, now: Millis) {
+        if self.cleaned.is_some_and(|at| now - at < HOUR_MS) {
+            return;
+        }
+        self.cleaned = Some(now);
+        let (due, paired) = {
+            let home = shell.home();
+            let due = home.local.backup && home.local.backup_at.is_none_or(|at| now - at >= DAY_MS || at > now);
+            (due, home.store.get::<serde_json::Value>(crate::peer::CONFIG).ok().flatten().is_some())
+        };
+        if due && let Err(e) = commands::make_backup(shell) {
+            eprintln!("sao lưu: {e}");
+        }
+        let home = shell.home();
+        let _ = home.store.trim_log(now, paired);
+        let _ = home.store.media_sweep(home.data(), now);
+        drop(home);
+        let _ = blitz_files::sweep_thumbs(&shell.places.cache.join("thumbs"), THUMBS);
+    }
+}
+
+/// Cửa sổ nào cũng được báo, dù cửa sổ chính có đang mở hay không. Lớp desktop rung chuông, và thẻ thì chỉ hiện một nơi:
+/// cạnh Zét trên desktop, hoặc trong cửa sổ chính khi người dùng đã tắt `Local::popup`. Zét đứng ở màn hình nào thì chỉ
+/// giao diện biết, nên nơi vẽ thẻ do từng cửa sổ tự xét.
+fn show(shell: &Shell, r: Reminder) {
+    #[cfg(desktop)]
+    for label in shell.desks.on_top() {
+        shell.tell_to(&label, Event::Remind(r.clone()));
+    }
+    shell.tell_to(crate::window::MAIN, Event::Remind(r));
+}
+
+/// Lượt đang chạy đã hết giờ thì sang lượt sau.
+fn pomo(shell: &Shell, now: Millis) {
+    let over = pomo_over(shell.home().data(), now);
+    let Some((kind, next)) = over else { return };
+    if shell.change(|h| h.act(next)).is_ok() {
+        shell.tell(Event::Pomo(kind));
+    }
+}

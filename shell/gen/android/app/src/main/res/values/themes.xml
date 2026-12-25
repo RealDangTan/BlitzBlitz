@@ -1,0 +1,13 @@
+<resources>
+    <!-- Theo chế độ tối của máy, để trang web biết máy đang sáng hay tối. App tự vẽ màu tối nên không cho máy tự đảo màu. -->
+    <style name="Theme.blitz_shell" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:forceDarkAllowed" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="29">false</item>
+    </style>
+
+    <!-- Màn chọn habit cho widget: chỉ có hộp chọn nổi trên màn hình chính. -->
+    <style name="Theme.blitz_shell.Pick">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+</resources>

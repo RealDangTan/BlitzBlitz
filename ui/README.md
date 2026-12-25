@@ -1,0 +1,189 @@
+# Giao diện
+
+Leptos (Rust, chạy trong trình duyệt nhúng của Tauri). Đây là workspace riêng vì nó build ra WebAssembly.
+
+| Crate | Có gì |
+|---|---|
+| `kit` | Nền: kho dữ liệu `App`, cầu nối `bridge`, cú pháp `view.rs`, danh sách `Each`, và các component cơ bản (nút, icon, chip, Zét...) |
+| `parts` | Component dùng chung cỡ lớn: dòng task, khung chi tiết, lịch chọn ngày, Markdown... |
+| `tasks` `board` `habit` `profile` `settings` `widgets` | Mỗi màn một crate; `settings` có cả màn chào lần đầu |
+| `app` | Khung ngoài: mở dữ liệu, chọn màn, bản máy tính hay điện thoại, lớp trên desktop. CSS và font nằm ở `app/assets` |
+| `demo` | Dữ liệu của bản vẽ, để so màn và xem app trong trình duyệt |
+
+Nhấn giữ rồi kéo để sắp xếp các dòng trong dock là `sort_in` ở `kit/src/sort.rs`; dock của Tasks, Board và Profile cùng dùng nó.
+
+Mũi tên của Board tính ở `board/src/wire.rs`, bằng hai thư viện chạy trên máy: [kurbo](https://github.com/linebender/kurbo) cho viền hình, đường cong và điểm gần nhất; [connector-routing](https://github.com/sunsided/connector-routing) cho đường gấp khúc vòng qua hình. Độ võng của đường cong lấy theo công thức của React Flow.
+
+## Thêm một mẫu board
+
+Mẫu nằm ở `board/src/preset/`, mỗi mẫu một file JSON. Không cần viết code:
+
+1. Viết `<tên>.json`. Chỉ kể món nào nằm cạnh món nào (`row`, `col`, `grid`, `frame`, `lanes`, `notes`...); chỗ đứng do `layout.rs` tính theo độ dài chữ, nên bản tiếng Anh dài ngắn khác đi vẫn không đè nhau. Danh sách các loại nằm ở đầu `layout.rs`; xem `persona.json` cho mẫu dạng thẻ, `customer-journey.json` cho dạng bảng, `user-flow.json` cho dạng có mũi tên.
+2. Thêm tên file vào `FILES` trong `preset/mod.rs`. Muốn board trống mời nó thì thêm vào `OFTEN`.
+3. Chạy `node scripts/lang.mjs --new`, dịch các câu in ra rồi dán vào `core/src/en.tsv`.
+
+Các bài test trong `preset/mod.rs` soát mọi mẫu: đọc được file, mũi tên trỏ đúng chỗ, không món nào đè nhau hay tràn khỏi khung.
+
+## Bản vẽ là chuẩn
+
+Mỗi component ứng với một file `.dc.html` cùng tên trên bản vẽ. Chuỗi `style`, tên `keyframes`, thời lượng, thứ tự thẻ và chữ được chép nguyên văn. Màn mới hoặc đổi luồng lớn thì vẽ trước rồi mới code.
+
+Góp ý lẻ trên app nháp thì sửa code trước, rồi cập nhật bản vẽ trong cùng đợt (người dùng chốt ngày 24/12/2026):
+
+1. Liệt kê file của bản vẽ, lưu kết quả ra file, chạy `python .tools/art-diff.py <file đó>`. File nào khác bản ở `.tools/design/` là có người vừa sửa: đọc lại file đó trước.
+2. Sửa component cùng tên trong `.tools/design/`, chạy `same.mjs` để chắc hai bên khớp.
+3. Gửi lên đúng những file đã đổi, rồi ghi phiên bản mới vào `.tools/design-version.txt`.
+
+Đợt sửa ngày 24/12/2026 không gửi lên: người dùng bảo không cần cập nhật bản vẽ trên mạng. Vì vậy `.tools/design/` đang mới hơn bản trên mạng, và `art-diff.py` sẽ báo khác ở các file đó.
+
+Ngày 25/12/2026 đã gửi lên phần Profile: Main xếp bằng khối (`Profile-main`, `Profile-khoi`) và Shop (`Profile-shop`) thay cho trang Skill, cả bản điện thoại. `ui/profile` chưa có code phần này.
+
+Sau bảy góp ý cùng ngày, phần này đã vẽ lại, gửi lên và được người dùng duyệt. `ProfileHero`, `HobbyTile`, `ResultCard`, `CvSwitch` trong `ui/profile` còn theo bản vẽ cũ, nên `same.mjs` báo khác cho tới khi dựng xong. Thêm sáu màn (`Profile-bia`, `Profile-sua`, `Profile-myself`, `Profile-thanh-tich`, `Profile-ket-qua`, `Profile-shop-mua`, có cả bản `M-`) và các component `Dialog`, `Banner`, `BannerPick`, `WinMedal`, `WinShelf`, `WinDetail`, `WinsView`, `ResultDetail`, `ResultsView`, `BlockForm`, `MyselfPanel`, `SaleTag`, `ShopCard`, `ShopGot`. `Shop` thôi dùng `ShopItem`; `PetGame` vẫn dùng. Vì `bz.css` trên mạng chưa có đủ biến, các file này được đổi `var(--…)` thành mã màu sáng lúc gửi, nên `art-diff.py` sẽ báo khác dù nội dung giống nhau.
+
+Cùng ngày đã gửi lên 30 mẫu widget desktop để chọn (`Dw*`), ba cảnh ghép (`Widget-dang-lam`, `Widget-ban-trong`, `Widget-cuoi-ngay`) và bốn mảnh dùng chung (`WidgetMini`, `DeskCut`, `EdgeBar`, `IsleStrip`). `WidgetBox` có thêm `onFold`. Cùng ngày người dùng bảo code cả 30 mẫu: code nằm trong `widgets/src/desk/more/`, mỗi mẫu một file, bảng tên ở đầu `more/mod.rs`. Ba cảnh ghép thì không có code, chúng chỉ để xem thử.
+
+Ngày 25/12/2026, mã màu trong `.tools/design/` đổi thành `var(--…)` để có bản tối. Đợt này cũng chưa gửi lên mạng. Các bản vẽ `Dw*` vẫn còn mã màu cứng; code của chúng đã dùng `var(--…)`.
+
+Cùng ngày, `HabitScreen` và `BoardScreen` đổi theo góp ý về canvas: thanh trên của Habit phẳng và giữ luôn nút bàn tay, nút "Xem toàn bộ nội dung", cụm thu phóng; Board có thêm nút đó; thứ trên canvas Habit thôi trượt khi đổi chỗ. Cũng chưa gửi lên mạng.
+
+Đảo nhỏ có code cùng ngày, cho bản 0.1: `PetGame`, `PetIsle`, `Pet`, `PetLand`, `Curio`, `EnergyTag`, `CoinTag`, `ShopItem`, `ShopArt`. Bản vẽ của chúng trong `.tools/design/` đã đổi màu khung và chữ sang `var(--…)`; màu của hình minh họa để nguyên, vì hòn đảo luôn là ban ngày. `WidgetArt` có thêm hình `isle`. Phần của các bản sau (ghép đôi, bản đồ, sổ, khách) chỉ có trên bản vẽ.
+
+`NotePin` và `WidgetScreen` có thêm núm kéo đổi cỡ ghi chú (25/12/2026), cũng chưa gửi lên mạng.
+
+`PresetTile` thay cho `StartTile`, và `BoardScreen` có lời chào mới cùng thư viện mẫu (25/12/2026), cũng chưa gửi lên mạng. Bản vẽ chỉ chứa bốn mẫu đầu; đủ bộ thì xem trong code.
+
+`SettingsScreen` (trang AI) và `BoardScreen` có thêm phần AI qua API, nghe qua API, MCP và góc của Zét trên Board (25/12/2026), cũng chưa gửi lên mạng. Ba bảng nhập khóa, chọn model và nối hệ thống chỉ có trong code (`settings/src/screen/remote.rs`, `links.rs`), chưa có trên bản vẽ. Chưa chạy `same.mjs`.
+
+Ngày 25/12/2026, `MarkdownDoc` đổi theo góp ý: bấm ảnh là mở `PhotoViewer` (xem to, phóng, kéo), nút "Bỏ ảnh" chuyển vào đó. Chưa gửi lên mạng, chưa chạy `same.mjs`. Trên bản vẽ, `PhotoViewer` chỉ phóng bằng nút và bấm đúp; bánh lăn, kéo và chụm hai ngón chỉ có trong code.
+
+Riêng `app/assets/bz.css` là bản sao của `bz.css` trên bản vẽ.
+
+Bản vẽ chép về máy ở `.tools/design/`. Bộ chuyển `.tools/dc2rs.mjs` dịch phần thẻ của một file sang `view!`; phần tính toán (`renderVals`) thì dịch tay.
+
+## Cách bản vẽ dựng thẻ
+
+App dựng đúng như vậy, bộ chuyển đã lo sẵn:
+
+- Mỗi component là một `<div>` trống bọc ngoài, bên trong mới là thẻ của nó. Trong khung flex thì chính `<div>` này là món được xếp, nên bỏ đi là lệch bố cục. Nơi dùng muốn đặt style cho `<div>` đó thì viết `<RailItem label="Tasks" {..} style="height: 100%" />`.
+- Chữ chèn vào nằm trong `<span>` (trong `<text>` của SVG thì là `<tspan>`).
+
+## Cú pháp
+
+`use kit::prelude::*;` rồi viết gần như bản vẽ:
+
+```rust
+#[component]
+pub fn CountBadge(
+    #[prop(into)] count: Signal<f64>,
+    #[prop(into, default = "sky".into())] hue: Signal<&'static str>,
+    #[prop(into, optional)] on_press: On,
+) -> impl IntoView {
+    let many = calc(move || count.get() > 99.0);
+    view! {
+        <div>
+            <button type="button" data-hue=at!(hue) on:click=fire!(on_press) style=css!("width: {}px", count)>
+                <Show when=yes!(many)>"99+"</Show>
+                <span>{txt!(count)}</span>
+            </button>
+        </div>
+    }
+}
+```
+
+- Prop luôn là `Signal<T>` với `#[prop(into)]`, nhận được giá trị thường, `RwSignal`, `Memo`, hoặc `calc(move || ...)`. Closure trần thì không nhận, bọc bằng `calc`.
+- Chữ cố định (`hue`, `kind`, `priority`) là `&'static str`; chữ của người dùng là `String`; số là `f64`.
+- Việc khi bấm là `On` (sự kiện chuột) hoặc `On<T>` (giá trị được chọn). Để trống được. Gọi bằng `fire!(x)` trong `view!`, `x.call(v)` trong code.
+- `calc` tính lại mỗi lần đọc. Phép tính duyệt nhiều bản ghi thì dùng `app.memo(...)` hoặc `Memo::new`.
+- Nhiều biến tính ra từ cùng chỗ: gộp vào một struct, `let v = calc(...)`, rồi `css!("{}px", v.pad)`.
+- Danh sách: `<Each list=rows key=|_, row| row.id.clone() let:row>`, `row` là `Signal`. Thứ có thể kéo, xóa hay đang gõ dở thì khóa bằng id.
+- Thuộc tính vắng mặt: để `Option`, `at!` tự bỏ thuộc tính khi `None`.
+- Ô nhập: `prop:value=...` và `on:input`, không dùng `value=`.
+- Trong `<svg>`, nét tĩnh viết `d={"M1 2"}` (có ngoặc nhọn). Viết `d="M1 2"` thì Leptos bọc thêm một thẻ `<g>`, làm hỏng các luật CSS đếm con.
+- Hình SVG tĩnh lớn để thành file trong `art/` rồi `inner_html=include_str!(...)`.
+
+## Màu và chữ
+
+Màu, cả trong code lẫn bản vẽ:
+
+- Chỉ viết `var(--tên)`. Biến khai báo ở `bz.css` bằng `light-dark(màu sáng, màu tối)`. Thiếu màu thì thêm biến ở đó.
+- Chữ mang màu nhãn: `--hink` khi nằm trên `--face`, `--tink` khi nằm trên nền nhạt hoặc trên giấy. Dùng nhầm thì chữ chìm trong nền tối.
+- Thứ luôn giữ màu sáng, như giấy ghi chú, đặt `color-scheme: light`.
+- Màu nét vẽ của Board lưu bằng mã gốc, lúc hiện mới qua `pen(...)`.
+
+Chữ hiện ra màn hình:
+
+- Viết `t!("câu tiếng Việt")`, có biến thì `t!("Còn {n} việc", n)`. Câu tiếng Việt cũng là khóa tra trong `core/src/en.tsv`, mỗi dòng là câu Việt, dấu tab, câu Anh. Chưa dịch thì hiện tiếng Việt.
+- Trong `const` thì viết `vi!("…")`, nơi dùng gọi `t!(TÊN)`.
+- Một từ hai nghĩa thì ghi thêm nơi dùng: `t!("Lịch" @ "habit")`, khóa trong bảng là `Lịch@habit`.
+- Số nhiều tiếng Anh viết trong bảng: `{n:task|tasks}`.
+- `node scripts/lang.mjs` kể câu thiếu, dòng sai và dòng thừa.
+- Đừng nhận nút hay ô theo chữ đang hiện, vì chữ đổi theo ngôn ngữ.
+
+## Dữ liệu
+
+```rust
+let app = App::here();
+let title = app.memo(move |d, clock| d.tasks.get(&id).map(|t| t.title.clone()));
+app.send(Action::Done { id, on: None });                      // không cần kết quả
+let reply = app.act(action).await?;                            // cần kết quả
+app.send_undoable(action, |_| "Đã xóa".into());               // báo kèm nút Hoàn tác
+app.say("Chưa đọc được file này");
+```
+
+Ảnh và file của người dùng:
+
+- Hiện bằng `Photo`, không dùng `Pic`. `Pic` chỉ vẽ hình có sẵn của app, nên ảnh thật sẽ thành cái cốc cà phê. Bản vẽ vẫn dùng `Pic` ở những chỗ đó.
+- Nhận file bằng `keep_files` (mọi loại) hoặc `keep_photos` (chỉ ảnh) trong `parts/src/attach.rs`. Hai hàm này lo đổi loại ảnh, thu nhỏ và báo file nào bị bỏ. Lấy file từ hộp chọn thì dùng `browse`: nó nhận closure thường, vì `On` chết theo tấm trượt đã đóng.
+- Trên Android, Tauri chỉ gửi được JSON, nên `bridge` tự đổi byte sang base64. Lệnh mới có gửi byte thì đọc bằng `raw()` ở `shell/src/commands.rs`.
+
+Giao diện không tự sửa dữ liệu và không tự tính luật (XP, lịch lặp, việc hôm nay...): luật nằm trong `core`. Thiếu hàm thì thêm vào `core` kèm test.
+
+## Thử và so với bản vẽ
+
+```bash
+bash .tools/show.sh kit                      # dựng trang trưng bày của crate
+cd .tools/pw && node same.mjs kit Button     # so từng giá trị của từng prop với bản vẽ
+```
+
+`same.mjs` báo giống khi cây DOM trùng từng dòng và ảnh lệch dưới 0,1%. Mỗi crate có `examples/show.rs` nối tên component với prop. Tên màn trên bản vẽ cũng dùng được (`node same.mjs tasks Hom-nay M-Hom-nay`): công cụ lấy trạng thái của màn đó từ bản vẽ, bấm theo, và bỏ qua thanh trạng thái, bàn phím giả. Máy đang bận mà báo khác thì thử lại với `--steps '[["wait",1500]]'`, vì bản vẽ có thể chưa tải xong.
+
+Clippy và test phần tính toán của các crate: `bash .tools/ui-check.sh kit parts tasks`.
+
+Bản nháp đang mở thì `node wait-live.mjs <file vừa sửa...>` (trong `.tools/pw`) đợi nó dựng xong và in lỗi biên dịch, khỏi chạy thêm một lượt `cargo`.
+
+Xem cả app trong trình duyệt, không cần vỏ Tauri: `node scripts/build.mjs ui --demo` ở thư mục gốc, rồi mở `ui/dist-demo` qua một máy chủ tĩnh. Dữ liệu nằm trong trình duyệt. `?sample` nạp dữ liệu của bản vẽ, `?phone` là bản điện thoại, `?tablet` là tablet (đổi bố cục theo cỡ cửa sổ), `?desk` là lớp trên desktop.
+
+Các bài thử cả app, chạy trong `.tools/pw`:
+
+| Lệnh | Thử gì |
+|---|---|
+| `node app-try.mjs` | Mở từng màn trên `ui/dist-demo`, xem có lỗi console không |
+| `node tablet-try.mjs` | Tablet nằm ngang, cầm dọc, xoay ở từng màn: đúng bố cục, không tràn, không mất chữ đang gõ; bàn phím mở; kéo, chụm và nút Back bằng ngón tay |
+| `node monkey.mjs 35 2` | Bấm, kéo, gõ ngẫu nhiên 35 giây mỗi màn; số sau là hạt giống, giữ nguyên thì lặp lại đúng chuỗi đó. Thêm `tablet` ở cuối thì thử bản tablet, có xoay máy và nút Back |
+| `node use-try.mjs <exe>` | Ngày đầu dùng app, có đóng mở lại. Bỏ `<exe>` thì chạy trên `ui/dist-demo` |
+| `node canvas-try.mjs` | Chuột thật trên bản nháp đang chạy: dời và phóng canvas ở Board, Habit; kéo món từ khay, vẽ hình, mũi tên bám, ô chữ |
+| `node go-try.mjs` | Phím tắt mở app từ mọi màn: con trỏ phải vào đúng ô |
+| `node pair-try.mjs <exe>` | Ghép hai app thật qua server chạy trên máy này |
+| `node desk-try.mjs <exe>` | Lớp desktop, phím tắt, khay, nhắc giờ. Bài này dời chuột thật nên chỉ chạy khi không ai dùng máy, và chạy sau `use-try` |
+| `node keys-try.mjs <exe>` | Thẻ nhắc trên app thật mà không đụng chuột phím: Zét nhảy lên và xuống, phím ` chỉ bị giữ khi đang có thẻ. `<exe>` nên là bản chép, đừng chạy thẳng file của app nháp |
+
+Bài nào mở exe cũng dùng dữ liệu riêng trong `.tools/tmp`, không đụng dữ liệu thật.
+
+## Chỗ khác bản vẽ
+
+Tài liệu thắng bản vẽ, nên vài màn cố ý khác: trong Profile, trang Project có thêm dòng "N việc đã xong, N kết quả" và nút "Xong project", Main có thêm ô Level và dòng nhắc việc cũ; màn tạo Habit trên bản vẽ chỉ chọn được một giờ, không giữ Cue sau khi thêm và không tự cuộn tới phần vừa mở, còn bảng chi tiết Habit có thêm phần luật ở `docs/development-note.md`. Khung màn trên bản vẽ có cỡ tối thiểu 1100×700; `app/assets/app.css` bỏ giới hạn đó để cửa sổ nhỏ không bị cắt.
+
+## Cửa sổ hẹp
+
+Màn Tasks tự thu gọn theo bề rộng còn lại của bảng việc, không theo cỡ cửa sổ. Mọi mốc nằm ở `tasks/src/screen/fit.rs`; cần mốc mới thì thêm vào đó, đừng viết số lẻ trong component. Phần chỉ cần CSS (dòng task xuống hàng) nằm ở các luật `@container` trong `app/assets/app.css`.
+
+## Điện thoại và tablet
+
+- Cùng một component. `Frame::here()` có hai cờ, đừng dùng lẫn:
+  - `phone`: bố cục điện thoại. Dùng khi xếp chỗ và chọn cỡ.
+  - `touch`: đang chạy trên Android, ở bố cục nào cũng vậy. Dùng cho thao tác ngón tay, nút Back, và những thứ chỉ PC làm được.
+- Tablet nằm ngang có `touch` mà không có `phone`. Mốc đổi bố cục nằm ở `phone_layout` trong `kit/src/screen.rs`. Mốc tính theo chiều cao của màn hình chứ không phải của app, để bàn phím bật lên không làm đổi bố cục.
+- Xoay máy là dựng lại màn. Thứ cần sống qua lần xoay thì để trong `State` của màn đó.
+- Bố cục máy tính trên tablet: `back_escapes(root, ...)` cho nút Back làm thay phím Esc, còn CSS cho ngón tay nằm ở nhóm `[data-tablet]` trong `app.css`. Bản vẽ không có màn tablet, nên có hai chỗ khác bản desktop: ẩn gợi ý phím `Ctrl K`, và trong Project có nút dấu cộng để chép file vì không kéo file vào được.
+- Thứ gì mở đè lên màn thì gọi `back_closes(...)` lúc dựng, để nút Back của Android đóng nó thay vì thoát app. `Sheet` và `Page` tự lo.
+- Mép máy: `var(--safe-top)` và `var(--safe-bottom)` do `MainActivity.kt` đặt.

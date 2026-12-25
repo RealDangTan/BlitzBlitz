@@ -1,0 +1,234 @@
+{
+  "name": "OKR",
+  "hint": "Mục tiêu của quý và con số để biết đã tới",
+  "group": "plan",
+  "also": "okr objectives key results mục tiêu kết quả then chốt smart kpi",
+  "guide": "Hai hoặc ba mục tiêu là đủ. Mục tiêu viết cho có hứng, kết quả then chốt phải là con số. Mỗi tuần kéo chấm xanh tới chỗ đang đứng. Đạt 70% đã là tốt.",
+  "body": [
+    {
+      "is": "row",
+      "of": [
+        { "is": "box", "text": "Quý 1 năm 2027", "hue": "yellow", "w": 220 },
+        { "is": "box", "text": "Điều quan trọng nhất năm nay: khách quay lại, chứ không phải khách mới", "w": 640 }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 26,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Mục tiêu 1",
+          "hue": "mint",
+          "gap": 18,
+          "of": [
+            { "is": "box", "text": "Khách ăn một lần là muốn ăn tiếp", "hue": "mint", "w": 396 },
+            { "is": "text", "text": "Kết quả then chốt: từ đâu, tới đâu, bao giờ", "w": 396, "size": 16, "ink": "#4b5178" },
+            {
+              "is": "col",
+              "gap": 14,
+              "of": [
+                {
+                  "is": "row",
+                  "mid": true,
+                  "of": [
+                    { "is": "note", "text": "Đặt lại trong 7 ngày: từ 40% lên 60%", "hue": "mint", "w": 230 },
+                    {
+                      "is": "free",
+                      "w": 150,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h150", "w": 150, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 48, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "of": [
+                    { "is": "note", "text": "Điểm món trung bình: từ 4,5 lên 4,8", "hue": "mint", "w": 230 },
+                    {
+                      "is": "free",
+                      "w": 150,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h150", "w": 150, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 64, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "of": [
+                    { "is": "note", "text": "Khách đặt gói tuần: từ 0 lên 80", "hue": "mint", "w": 230 },
+                    {
+                      "is": "free",
+                      "w": 150,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h150", "w": 150, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 16, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            { "is": "text", "text": "Việc sẽ làm", "w": 396, "size": 16, "ink": "#4b5178" },
+            { "is": "notes", "hue": "gray", "cols": 2, "w": 190, "of": ["Gói đặt sẵn cả tuần", "Gọi khách cho 1 hoặc 2 sao", "Đổi bếp mỗi thứ Hai"] }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Mục tiêu 2",
+          "hue": "sky",
+          "gap": 18,
+          "of": [
+            { "is": "box", "text": "Nói 11 giờ 45 là đúng 11 giờ 45", "hue": "sky", "w": 396 },
+            { "is": "text", "text": "Kết quả then chốt: từ đâu, tới đâu, bao giờ", "w": 396, "size": 16, "ink": "#4b5178" },
+            {
+              "is": "col",
+              "gap": 14,
+              "of": [
+                {
+                  "is": "row",
+                  "mid": true,
+                  "of": [
+                    { "is": "note", "text": "Giao trước 12 giờ: từ 86% lên 97%", "hue": "sky", "w": 230 },
+                    {
+                      "is": "free",
+                      "w": 150,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h150", "w": 150, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 74, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "of": [
+                    { "is": "note", "text": "Cuộc gọi hỏi đơn: từ 25 xuống 5 một ngày", "hue": "sky", "w": 230 },
+                    {
+                      "is": "free",
+                      "w": 150,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h150", "w": 150, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 53, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "of": [
+                    { "is": "note", "text": "Giờ rời bếp được ghi: từ 0 lên 100%", "hue": "sky", "w": 230 },
+                    {
+                      "is": "free",
+                      "w": 150,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h150", "w": 150, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 106, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            { "is": "text", "text": "Việc sẽ làm", "w": 396, "size": 16, "ink": "#4b5178" },
+            { "is": "notes", "hue": "gray", "cols": 2, "w": 190, "of": ["Khóa đơn lúc 10 giờ", "Báo trước 5 phút", "Thêm một shipper ngày mưa"] }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Mục tiêu 3",
+          "hue": "grape",
+          "gap": 18,
+          "of": [
+            { "is": "box", "text": "Bếp nào cũng muốn ở lại với mình", "hue": "grape", "w": 396 },
+            { "is": "text", "text": "Kết quả then chốt: từ đâu, tới đâu, bao giờ", "w": 396, "size": 16, "ink": "#4b5178" },
+            {
+              "is": "col",
+              "gap": 14,
+              "of": [
+                {
+                  "is": "row",
+                  "mid": true,
+                  "of": [
+                    { "is": "note", "text": "Bếp ở lại sau 3 tháng: từ 70% lên 90%", "hue": "grape", "w": 230 },
+                    {
+                      "is": "free",
+                      "w": 150,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h150", "w": 150, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 37, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "of": [
+                    { "is": "note", "text": "Thu nhập trung bình: từ 6 lên 8 triệu", "hue": "grape", "w": 230 },
+                    {
+                      "is": "free",
+                      "w": 150,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h150", "w": 150, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 42, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "of": [
+                    { "is": "note", "text": "Trả tiền bếp trong 24 giờ: từ 50% lên 100%", "hue": "grape", "w": 230 },
+                    {
+                      "is": "free",
+                      "w": 150,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h150", "w": 150, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 85, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            { "is": "text", "text": "Việc sẽ làm", "w": 396, "size": 16, "ink": "#4b5178" },
+            { "is": "notes", "hue": "gray", "cols": 2, "w": 190, "of": ["Trả tiền mỗi tối", "Họp bếp mỗi tháng", "Chung tiền mua hộp"] }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "lanes",
+      "heads": ["Tuần 2", "Tuần 5", "Tuần 8", "Tuần 11", "Cuối quý"],
+      "hue": "yellow",
+      "w": 254,
+      "rows": [
+        {
+          "text": "Nhìn lại",
+          "hue": "yellow",
+          "ask": "Số đang ở đâu, vướng gì, đổi gì?",
+          "cells": [["Mục tiêu 2 đi nhanh nhờ khóa đơn"], ["Gói tuần chưa ai mua, hỏi 5 khách"], [], [], ["Chấm điểm từng kết quả, từ 0 tới 1"]]
+        }
+      ]
+    }
+  ]
+}

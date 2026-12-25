@@ -1,0 +1,165 @@
+{
+  "name": "Mind map",
+  "hint": "Một ý ở giữa, tỏa ra các nhánh",
+  "group": "ideas",
+  "also": "sơ đồ tư duy bản đồ tư duy brainstorm",
+  "guide": "Đổi ô ở giữa thành chủ đề của bạn, rồi sửa sáu nhánh. Chọn một ô, bấm chấm ở cạnh để mọc thêm ô nối sẵn. Mỗi ô vài chữ thôi.",
+  "body": [
+    {
+      "is": "row",
+      "mid": true,
+      "gap": 110,
+      "of": [
+        {
+          "is": "col",
+          "gap": 56,
+          "of": [
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 60,
+              "of": [
+                {
+                  "is": "col",
+                  "gap": 10,
+                  "of": [
+                    { "is": "box", "text": "Dân văn phòng Quận 3", "look": "rect", "w": 230, "id": "khach0" },
+                    { "is": "box", "text": "Đặt chung cả phòng", "look": "rect", "w": 230, "id": "khach1" },
+                    { "is": "box", "text": "Người ăn chay", "look": "rect", "w": 230, "id": "khach2" },
+                    { "is": "box", "text": "Người mới đi làm", "look": "rect", "w": 230, "id": "khach3" }
+                  ]
+                },
+                { "is": "box", "text": "Khách hàng", "hue": "pink", "w": 190, "id": "khach" }
+              ]
+            },
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 60,
+              "of": [
+                {
+                  "is": "col",
+                  "gap": 10,
+                  "of": [
+                    { "is": "box", "text": "Ba món mỗi ngày", "look": "rect", "w": 230, "id": "mon0" },
+                    { "is": "box", "text": "Đổi món theo mùa", "look": "rect", "w": 230, "id": "mon1" },
+                    { "is": "box", "text": "Ghi rõ thành phần", "look": "rect", "w": 230, "id": "mon2" },
+                    { "is": "box", "text": "Bếp nhà của ai", "look": "rect", "w": 230, "id": "mon3" }
+                  ]
+                },
+                { "is": "box", "text": "Món ăn", "hue": "yellow", "w": 190, "id": "mon" }
+              ]
+            },
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 60,
+              "of": [
+                {
+                  "is": "col",
+                  "gap": 10,
+                  "of": [
+                    { "is": "box", "text": "Gom theo tòa nhà", "look": "rect", "w": 230, "id": "giao0" },
+                    { "is": "box", "text": "Hẹn trước 12 giờ", "look": "rect", "w": 230, "id": "giao1" },
+                    { "is": "box", "text": "Trời mưa thì sao", "look": "rect", "w": 230, "id": "giao2" }
+                  ]
+                },
+                { "is": "box", "text": "Giao hàng", "hue": "sky", "w": 190, "id": "giao" }
+              ]
+            }
+          ]
+        },
+        { "is": "box", "text": "Ra mắt Bếp Trưa", "hue": "coral", "look": "oval", "w": 250, "h": 120, "id": "goc" },
+        {
+          "is": "col",
+          "gap": 56,
+          "of": [
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 60,
+              "of": [
+                { "is": "box", "text": "Tiền", "hue": "mint", "w": 190, "id": "tien" },
+                {
+                  "is": "col",
+                  "gap": 10,
+                  "of": [
+                    { "is": "box", "text": "Giá 55 nghìn một suất", "look": "rect", "w": 230, "id": "tien0" },
+                    { "is": "box", "text": "Bếp nhận 70%", "look": "rect", "w": 230, "id": "tien1" },
+                    { "is": "box", "text": "Gói cả tuần", "look": "rect", "w": 230, "id": "tien2" },
+                    { "is": "box", "text": "Phí ship chia đều", "look": "rect", "w": 230, "id": "tien3" }
+                  ]
+                }
+              ]
+            },
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 60,
+              "of": [
+                { "is": "box", "text": "Lan truyền", "hue": "grape", "w": 190, "id": "loan" },
+                {
+                  "is": "col",
+                  "gap": 10,
+                  "of": [
+                    { "is": "box", "text": "Mời đồng nghiệp", "look": "rect", "w": 230, "id": "loan0" },
+                    { "is": "box", "text": "Video bếp nấu", "look": "rect", "w": 230, "id": "loan1" },
+                    { "is": "box", "text": "Tuần đầu ăn thử", "look": "rect", "w": 230, "id": "loan2" }
+                  ]
+                }
+              ]
+            },
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 60,
+              "of": [
+                { "is": "box", "text": "Đội ngũ", "hue": "coral", "w": 190, "id": "nguoi" },
+                {
+                  "is": "col",
+                  "gap": 10,
+                  "of": [
+                    { "is": "box", "text": "Ai lo bếp", "look": "rect", "w": 230, "id": "nguoi0" },
+                    { "is": "box", "text": "Ai lo app", "look": "rect", "w": 230, "id": "nguoi1" },
+                    { "is": "box", "text": "Ai trả lời khách", "look": "rect", "w": 230, "id": "nguoi2" },
+                    { "is": "box", "text": "Cần thuê thêm ai", "look": "rect", "w": 230, "id": "nguoi3" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    ["goc", "nguoi"],
+    ["goc", "loan"],
+    ["goc", "tien"],
+    ["goc", "giao"],
+    ["goc", "mon"],
+    ["goc", "khach"],
+    ["khach", "khach0"],
+    ["khach", "khach1"],
+    ["khach", "khach2"],
+    ["khach", "khach3"],
+    ["mon", "mon0"],
+    ["mon", "mon1"],
+    ["mon", "mon2"],
+    ["mon", "mon3"],
+    ["giao", "giao0"],
+    ["giao", "giao1"],
+    ["giao", "giao2"],
+    ["tien", "tien0"],
+    ["tien", "tien1"],
+    ["tien", "tien2"],
+    ["tien", "tien3"],
+    ["loan", "loan0"],
+    ["loan", "loan1"],
+    ["loan", "loan2"],
+    ["nguoi", "nguoi0"],
+    ["nguoi", "nguoi1"],
+    ["nguoi", "nguoi2"],
+    ["nguoi", "nguoi3"]
+  ]
+}

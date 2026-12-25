@@ -1,0 +1,46 @@
+# Bản Android
+
+Cùng một code với bản Windows. Điện thoại dùng bố cục điện thoại. Tablet cầm dọc cũng vậy, còn nằm ngang thì dùng bố cục máy tính, xoay là đổi ngay. Còn phần nền bỏ khay, widget desktop, phím tắt, AI và giọng nói vì những thứ đó chỉ chạy trên PC. Điện thoại có widget riêng ở màn hình chính.
+
+## Cài một lần
+
+Mở PowerShell trong thư mục này:
+
+```powershell
+node scripts/setup-android.mjs
+```
+
+Script giải thích sẽ tải gì, rồi đợi bạn gõ `dong y`. Google hỏi thêm vài giấy phép, gõ `y` rồi Enter cho từng cái. Mọi thứ nằm trong `.tools/`, xóa thư mục đó là sạch. Cần khoảng 8 GB trống ở ổ D.
+
+## Tạo file APK
+
+```powershell
+node scripts/build.mjs apk
+```
+
+File nằm ở `dist/BlitzBlitz.apk`. Chép sang điện thoại rồi bấm vào để cài; Android sẽ hỏi có cho cài từ nguồn này không.
+
+APK được ký bằng khóa mà Android tự tạo trên PC này, nằm ở `.tools/android-home/debug.keystore`. Giữ file đó: mất nó thì bản mới không cài đè lên bản cũ được, phải gỡ app cũ trước (dữ liệu trên điện thoại mất theo, trừ khi đã ghép máy).
+
+## Khác bản Windows
+
+- Lời nhắc được giao trước cho Android (14 ngày tới, tối đa 120 lời), nên app đã tắt vẫn nhắc. Mở app, bấm widget hay khởi động lại máy thì giao lại theo dữ liệu mới. Việc mới thêm ở PC chỉ được nhắc trên điện thoại sau khi điện thoại mở app và đồng bộ.
+- Chỉ đồng bộ khi app đang mở.
+- Vài hãng điện thoại tự tắt app chạy ngầm và làm trễ lời nhắc. Nếu gặp, vào cài đặt pin của máy và cho BlitzBlitz chạy không giới hạn.
+- `shell/gen/android` là dự án Android. Nó được sinh từ mẫu của Tauri rồi sửa tay: `MainActivity.kt` (bàn phím và mép màn hình), `themes.xml`, quyền, chữ ký, icon, và mọi thứ của widget. Đừng chạy lại `tauri android init`.
+
+## Widget ở màn hình chính
+
+Giữ tay vào chỗ trống trên màn hình chính, chọn Widget rồi tìm BlitzBlitz. Có 12 cái, danh sách và luật ở mục "Widget trên điện thoại" trong [context.md](context.md).
+
+- **Ai làm gì:** `shell/src/widget/` tính ra danh sách nét vẽ và chỗ bấm. `Painter.kt` biến nó thành ảnh. `Widgets.kt` đưa ảnh lên màn hình chính và chuyển mỗi lần bấm về Rust. Thêm hay sửa widget thì gần như chỉ sửa `faces.rs`.
+- **App đang tắt:** Rust tự mở dữ liệu trong lần bấm đó rồi đóng lại. Khóa `LIVE` trong `bridge.rs` giữ cho app và widget không cùng mở dữ liệu một lúc.
+- **Khi nào vẽ lại:** lúc bấm, lúc rời app, lúc đổi cỡ, lúc hình sắp cũ (Rust báo giờ), và 30 phút một lần.
+- **Thêm một widget mới:** thêm vào `Kind` và `faces.rs`, một lớp trong `Widgets.kt`, một `<receiver>` trong manifest, một `res/xml/widget_*.xml`, tên và câu tả trong `values` và `values-en`, một ảnh xem trước trong `drawable-hdpi`. Đừng đổi tên lớp đã có: widget người dùng đã đặt sẽ mất.
+- **Phông chữ:** `res/font/` gộp từ các file woff2 trong `ui/app/assets/fonts`, vì Android không đọc woff2.
+- **Ảnh xem trước:** chụp từ bản vẽ `.tools/design/Wg*.dc.html`.
+- **Xem 12 widget trên PC, không cần điện thoại:** lệnh dưới ghi ra `.tools/tmp/widget.html`, có cả bản sáng và tối.
+
+```bash
+source .tools/env.sh && cargo test -p blitz-shell --lib widget::tests::gallery -- --ignored
+```

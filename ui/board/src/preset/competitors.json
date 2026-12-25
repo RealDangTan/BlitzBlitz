@@ -1,0 +1,98 @@
+{
+  "name": "So sánh đối thủ",
+  "hint": "Họ làm gì tốt, mình khác ở đâu",
+  "group": "strategy",
+  "also": "competitive analysis competitor benchmark đối thủ cạnh tranh định vị positioning",
+  "guide": "Tính cả cách làm mà khách đang dùng thay cho mình, không chỉ các app giống mình. Tự dùng thử từng bên và ghi điều thấy tận mắt. Bản đồ ở dưới giúp thấy chỗ còn trống.",
+  "body": [
+    {
+      "is": "lanes",
+      "heads": ["Bếp Trưa (mình)", "App giao đồ ăn lớn", "Quán cơm gần công ty", "Tự mang cơm"],
+      "hue": "yellow",
+      "w": 272,
+      "rows": [
+        {
+          "text": "Hợp với ai",
+          "hue": "sky",
+          "cells": [["Người muốn ăn cơm nhà mà không có giờ nấu"], ["Người thích nhiều lựa chọn"], ["Người cần ăn liền"], ["Người có giờ và thích nấu"]]
+        },
+        {
+          "text": "Giá một bữa",
+          "hue": "yellow",
+          "cells": [["55 nghìn, đã gồm giao"], ["60 tới 90 nghìn, chưa gồm ship"], ["40 tới 50 nghìn"], ["25 tới 35 nghìn, và 45 phút nấu"]]
+        },
+        {
+          "text": "Điểm mạnh",
+          "hue": "mint",
+          "ask": "Khách khen gì?",
+          "cells": [["Ngon, đúng giờ, biết ai nấu"], ["Món gì cũng có, giao tận bàn"], ["Nhanh, nhìn món rồi mới chọn"], ["Rẻ, sạch, đúng ý mình"]]
+        },
+        {
+          "text": "Điểm yếu",
+          "hue": "coral",
+          "ask": "Khách chê gì?",
+          "cells": [["Ít món, phải đặt trước 10 giờ"], ["Khó chọn, hay trễ, nhiều dầu"], ["Nóng, đông, phải xếp hàng"], ["Mất công, dễ quên, dễ ngán"]]
+        },
+        {
+          "text": "Mình học được gì",
+          "hue": "grape",
+          "cells": [
+            ["Giữ lời hứa giờ giao bằng mọi giá"],
+            ["Màn theo dõi đơn của họ rất rõ"],
+            ["Cho xem ảnh suất thật hôm nay"],
+            ["Cho chọn ít cơm, thêm rau"]
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Bản đồ định vị",
+          "hue": "sky",
+          "ask": "Hai trục là hai điều khách quan tâm nhất khi chọn. Chỗ nào đang trống?",
+          "of": [
+            {
+              "is": "free",
+              "w": 720,
+              "h": 520,
+              "of": [
+                { "x": 0, "y": 258, "node": { "is": "path", "d": "M0 12H716M696 0L718 12L696 24", "w": 718, "h": 24, "size": 4 } },
+                { "x": 348, "y": 0, "node": { "is": "path", "d": "M12 520V4M0 24L12 2L24 24", "w": 24, "h": 520, "size": 4 } },
+                { "x": 384, "y": 0, "node": { "is": "text", "text": "Ngon như ở nhà", "w": 200, "size": 16, "ink": "#4b5178" } },
+                { "x": 384, "y": 496, "node": { "is": "text", "text": "Ăn cho xong bữa", "w": 200, "size": 16, "ink": "#4b5178" } },
+                { "x": 0, "y": 292, "node": { "is": "text", "text": "Phải tự lo nhiều", "w": 160, "size": 16, "ink": "#4b5178" } },
+                { "x": 580, "y": 292, "node": { "is": "text", "text": "Không phải nghĩ", "w": 140, "size": 16, "ink": "#4b5178" } },
+                { "x": 560, "y": 78, "node": { "is": "dot", "ink": "#ff8a65" } },
+                { "x": 470, "y": 128, "node": { "is": "text", "text": "Bếp Trưa", "w": 230, "size": 20, "ink": "#c2331f" } },
+                { "x": 90, "y": 60, "node": { "is": "dot", "ink": "#5fdd9d" } },
+                { "x": 30, "y": 110, "node": { "is": "text", "text": "Tự mang cơm", "w": 200, "size": 18 } },
+                { "x": 480, "y": 360, "node": { "is": "dot", "ink": "#4cc3ff" } },
+                { "x": 420, "y": 410, "node": { "is": "text", "text": "App giao đồ ăn", "w": 220, "size": 18 } },
+                { "x": 230, "y": 380, "node": { "is": "dot", "ink": "#c794ff" } },
+                { "x": 120, "y": 430, "node": { "is": "text", "text": "Quán gần công ty", "w": 210, "size": 18 } }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Kết luận",
+          "hue": "yellow",
+          "ask": "Chỗ nào mình thắng, chỗ nào thôi không đua?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "yellow",
+              "w": 340,
+              "of": ["**Chỗ của mình:** ngon như nhà mà không phải tự lo", "**Đừng đua:** số món và giảm giá", "**Phải bằng họ:** màn theo dõi đơn"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

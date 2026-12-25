@@ -1,0 +1,16 @@
+[package]
+name = "blitz-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+blitz-core.workspace = true
+chrono.workspace = true
+getrandom = "0.4.4"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11.3"
+thiserror.workspace = true

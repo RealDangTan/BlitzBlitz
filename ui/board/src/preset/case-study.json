@@ -1,0 +1,245 @@
+{
+  "name": "Case study",
+  "hint": "Kể một dự án để đưa vào portfolio, CV",
+  "group": "design",
+  "also": "portfolio cv hồ sơ năng lực kể dự án star behance",
+  "guide": "Viết để người tuyển dụng đọc trong ba phút. Nói rõ phần nào là bạn làm, vì sao chọn cách đó, và kết quả đo được. Quyết định quan trọng hơn quy trình.",
+  "wire": "straight",
+  "body": [
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Mở đầu",
+          "hue": "yellow",
+          "of": [
+            { "is": "text", "text": "Bếp Trưa: đặt cơm nhà trong 30 giây", "w": 420, "size": 30 },
+            { "is": "pic", "w": 420, "h": 250 },
+            { "is": "text", "text": "Một câu: chuyện gì khó, mình làm gì, kết quả ra sao", "w": 420, "size": 16, "ink": "#4b5178" }
+          ]
+        },
+        {
+          "is": "col",
+          "gap": 24,
+          "of": [
+            {
+              "is": "frame",
+              "text": "Thông tin nhanh",
+              "hue": "sky",
+              "ask": "Người đọc nhìn chỗ này đầu tiên",
+              "of": [
+                {
+                  "is": "notes",
+                  "hue": "sky",
+                  "cols": 2,
+                  "w": 230,
+                  "of": [
+                    "**Vai trò:** thiết kế sản phẩm, một mình",
+                    "**Thời gian:** 10 tuần, đầu 2027",
+                    "**Cùng làm:** 1 lập trình viên, 12 bếp",
+                    "**Công cụ:** Figma, giấy bút, BlitzBlitz"
+                  ]
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Vấn đề",
+              "hue": "coral",
+              "ask": "Ai gặp khó, khó tới mức nào, sao biết?",
+              "of": [
+                {
+                  "is": "notes",
+                  "hue": "coral",
+                  "cols": 2,
+                  "w": 230,
+                  "of": ["Dân văn phòng mất mười phút mỗi ngày để chọn cơm, và 14% đơn tới sau 12 giờ", "“Trễ một lần là mình xóa app.” Tuấn, 34"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Việc của mình",
+          "hue": "pink",
+          "ask": "Nói thật phần nào là của mình",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "pink",
+              "w": 270,
+              "of": [
+                "**Tự làm:** phỏng vấn, luồng, giao diện, thử với người dùng",
+                "**Làm chung:** chọn tính năng cho bản đầu",
+                "**Không làm:** viết code, chụp ảnh món"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "frame",
+      "text": "Mình đã đi thế nào",
+      "hue": "grape",
+      "ask": "Mỗi bước một điều bất ngờ hoặc một quyết định, không kể lại lý thuyết",
+      "of": [
+        {
+          "is": "row",
+          "gap": 56,
+          "of": [
+            {
+              "is": "col",
+              "gap": 14,
+              "of": [
+                { "is": "box", "text": "1. Tìm hiểu", "hue": "grape", "w": 248, "id": "c1" },
+                { "is": "note", "text": "5 phỏng vấn, 2 buổi ngồi ở bếp", "hue": "grape", "w": 248 },
+                { "is": "pic", "w": 248, "h": 140 }
+              ]
+            },
+            {
+              "is": "col",
+              "gap": 14,
+              "of": [
+                { "is": "box", "text": "2. Xác định", "hue": "grape", "w": 248, "id": "c2" },
+                { "is": "note", "text": "Vấn đề là chọn món, không phải thiếu món", "hue": "grape", "w": 248 },
+                { "is": "pic", "w": 248, "h": 140 }
+              ]
+            },
+            {
+              "is": "col",
+              "gap": 14,
+              "of": [
+                { "is": "box", "text": "3. Nảy ý", "hue": "grape", "w": 248, "id": "c3" },
+                { "is": "note", "text": "24 phác thảo, giữ lại 2", "hue": "grape", "w": 248 },
+                { "is": "pic", "w": 248, "h": 140 }
+              ]
+            },
+            {
+              "is": "col",
+              "gap": 14,
+              "of": [
+                { "is": "box", "text": "4. Thử", "hue": "grape", "w": 248, "id": "c4" },
+                { "is": "note", "text": "2 vòng, 10 người, sửa 7 chỗ", "hue": "grape", "w": 248 },
+                { "is": "pic", "w": 248, "h": 140 }
+              ]
+            },
+            {
+              "is": "col",
+              "gap": 14,
+              "of": [
+                { "is": "box", "text": "5. Ra mắt", "hue": "grape", "w": 248, "id": "c5" },
+                { "is": "note", "text": "3 tòa nhà, 4 tuần đo đạc", "hue": "grape", "w": 248 },
+                { "is": "pic", "w": 248, "h": 140 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Quyết định khó nhất",
+          "hue": "sky",
+          "ask": "Bạn đã cân nhắc gì, bỏ gì, vì sao?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "sky",
+              "w": 330,
+              "of": [
+                "**Chọn:** mỗi ngày chỉ ba món",
+                "**Đã bỏ:** ô tìm và bộ lọc, dù ai cũng xin",
+                "**Vì sao:** người thử chọn nhanh gấp sáu lần, và không ai thấy thiếu"
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Trước và sau",
+          "hue": "gray",
+          "of": [
+            {
+              "is": "row",
+              "gap": 22,
+              "of": [
+                { "is": "col", "of": [{ "is": "pic", "w": 210, "h": 320 }, { "is": "text", "text": "Trước: 11 bước", "w": 210, "size": 17 }] },
+                {
+                  "is": "col",
+                  "of": [{ "is": "pic", "w": 210, "h": 320 }, { "is": "text", "text": "Sau: 3 bước", "w": 210, "size": 17, "ink": "#1f8a56" }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "gap": 24,
+          "of": [
+            {
+              "is": "frame",
+              "text": "Kết quả đạt được",
+              "hue": "mint",
+              "ask": "Có số thì đưa số. Chưa có thì kể một câu khách nói.",
+              "of": [
+                {
+                  "is": "row",
+                  "of": [
+                    {
+                      "is": "col",
+                      "gap": 4,
+                      "of": [
+                        { "is": "text", "text": "10 → 1 phút", "w": 190, "size": 28, "ink": "#1f8a56" },
+                        { "is": "text", "text": "thời gian chọn món", "w": 190, "size": 16, "ink": "#4b5178" }
+                      ]
+                    },
+                    {
+                      "is": "col",
+                      "gap": 4,
+                      "of": [
+                        { "is": "text", "text": "86 → 97%", "w": 190, "size": 28, "ink": "#1f8a56" },
+                        { "is": "text", "text": "đơn tới trước 12 giờ", "w": 190, "size": 16, "ink": "#4b5178" }
+                      ]
+                    },
+                    {
+                      "is": "col",
+                      "gap": 4,
+                      "of": [
+                        { "is": "text", "text": "4,8 sao", "w": 190, "size": 28, "ink": "#1f8a56" },
+                        { "is": "text", "text": "từ 320 đánh giá", "w": 190, "size": 16, "ink": "#4b5178" }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Học được gì",
+              "hue": "yellow",
+              "ask": "Làm lại thì bạn đổi điều gì?",
+              "of": [
+                {
+                  "is": "notes",
+                  "hue": "yellow",
+                  "cols": 2,
+                  "w": 262,
+                  "of": ["Ít lựa chọn hơn có khi lại là tính năng", "Lần sau sẽ ngồi ở bếp từ tuần đầu"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [["c1", "c2", "c3", "c4", "c5"]]
+}

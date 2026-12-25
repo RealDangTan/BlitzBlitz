@@ -1,0 +1,151 @@
+{
+  "name": "Lean canvas",
+  "hint": "Thử một ý khởi nghiệp trong 20 phút",
+  "group": "strategy",
+  "also": "khởi nghiệp startup ash maurya mô hình tinh gọn",
+  "guide": "Điền theo số thứ tự, mỗi ô vài phút. Đây là các giả định, chưa phải sự thật: điền xong thì khoanh giả định nguy hiểm nhất và đi kiểm chứng nó trước.",
+  "body": [
+    {
+      "is": "row",
+      "gap": 20,
+      "of": [
+        {
+          "is": "col",
+          "of": [
+            {
+              "is": "frame",
+              "text": "1. Vấn đề",
+              "hue": "coral",
+              "ask": "Ba vấn đề lớn nhất của khách",
+              "of": [
+                {
+                  "is": "notes",
+                  "hue": "coral",
+                  "w": 200,
+                  "of": ["Mệt vì ngày nào cũng phải chọn món", "Cơm hay tới sau 12 giờ", "Không biết ai nấu"]
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Họ đang xoay xở ra sao",
+              "hue": "gray",
+              "ask": "",
+              "of": [{ "is": "notes", "hue": "gray", "w": 200, "of": ["App giao đồ ăn, quán gần công ty, tự mang cơm"] }]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "of": [
+            {
+              "is": "frame",
+              "text": "4. Giải pháp",
+              "hue": "sky",
+              "ask": "Cách đơn giản nhất cho từng vấn đề",
+              "of": [{ "is": "notes", "hue": "sky", "w": 200, "of": ["Mỗi ngày chỉ ba món", "Khóa đơn lúc 10 giờ, giao theo tòa nhà", "Hồ sơ từng bếp"] }]
+            },
+            {
+              "is": "frame",
+              "text": "8. Chỉ số chính",
+              "hue": "sky",
+              "ask": "Nhìn số nào là biết đang tốt lên?",
+              "of": [{ "is": "notes", "hue": "sky", "w": 200, "of": ["Tỉ lệ đặt lại trong 7 ngày", "Tỉ lệ giao trước 12 giờ"] }]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "of": [
+            {
+              "is": "frame",
+              "text": "3. Giá trị khác biệt",
+              "hue": "yellow",
+              "ask": "Một câu để khách dừng lại nghe",
+              "of": [{ "is": "notes", "hue": "yellow", "w": 230, "of": ["**Cơm nhà nấu, tới bàn trước 12 giờ. Khỏi phải nghĩ.**"] }]
+            },
+            {
+              "is": "frame",
+              "text": "Nói cho nhanh",
+              "hue": "yellow",
+              "ask": "Giống cái gì mà ai cũng biết?",
+              "of": [{ "is": "notes", "hue": "yellow", "w": 230, "of": ["“Cơm mẹ nấu, đặt như gọi xe”"] }]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "of": [
+            {
+              "is": "frame",
+              "text": "9. Lợi thế khó chép",
+              "hue": "pink",
+              "ask": "Điều người khác không mua hay chép được",
+              "of": [{ "is": "notes", "hue": "pink", "w": 200, "of": ["Quen 12 bếp nhà từ trước", "Được ba tòa nhà cho vào"] }]
+            },
+            {
+              "is": "frame",
+              "text": "5. Kênh",
+              "hue": "pink",
+              "ask": "Đường tới khách",
+              "of": [{ "is": "notes", "hue": "pink", "w": 200, "of": ["Nhóm chat công ty", "Ăn thử ở sảnh"] }]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "of": [
+            {
+              "is": "frame",
+              "text": "2. Khách hàng",
+              "hue": "mint",
+              "ask": "Ai gặp vấn đề này nhiều nhất?",
+              "of": [{ "is": "notes", "hue": "mint", "w": 200, "of": ["Dân văn phòng 24 tới 35 tuổi", "Trưởng phòng đặt cho cả nhóm"] }]
+            },
+            {
+              "is": "frame",
+              "text": "Khách đầu tiên",
+              "hue": "mint",
+              "ask": "Người chịu dùng dù mới có một nửa",
+              "of": [{ "is": "notes", "hue": "mint", "w": 200, "of": ["Nhóm marketing ở tòa nhà A, đặt cơm mỗi ngày"] }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 20,
+      "of": [
+        {
+          "is": "frame",
+          "text": "7. Chi phí",
+          "hue": "coral",
+          "ask": "Tiền đi đâu?",
+          "of": [{ "is": "notes", "hue": "coral", "w": 170, "cols": 3, "of": ["Bếp 38 nghìn một suất", "Giao hàng 8 nghìn", "Hộp 3 nghìn"] }]
+        },
+        {
+          "is": "frame",
+          "text": "6. Doanh thu",
+          "hue": "mint",
+          "ask": "Tiền tới từ đâu?",
+          "of": [{ "is": "notes", "hue": "mint", "w": 200, "cols": 2, "of": ["55 nghìn một suất, lãi 6 nghìn", "Gói tuần 260 nghìn"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Giả định nguy hiểm nhất",
+          "hue": "grape",
+          "ask": "Sai điều này là hỏng hết. Kiểm chứng nó trước.",
+          "of": [
+            {
+              "is": "note",
+              "text": "Khách chịu chỉ có ba món mỗi ngày. Thử: nhắn thực đơn ba món cho 20 người trong một tuần.",
+              "hue": "grape",
+              "w": 380
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

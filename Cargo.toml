@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["core", "store", "files", "sync", "ai", "shell"]
+# Giao diện chạy bằng WebAssembly nên là một workspace riêng, xem ui/README.md
+exclude = ["ui"]
+default-members = ["core", "store", "files", "sync", "ai"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+blitz-core = { path = "core" }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["serde", "std"] }
+thiserror = "2"
+
+# Nhẹ ổ đĩa và nhanh khi sửa: không giữ thông tin gỡ lỗi của thư viện
+[profile.dev]
+debug = "line-tables-only"
+incremental = true
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true

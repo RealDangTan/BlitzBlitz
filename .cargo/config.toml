@@ -1,0 +1,3 @@
+# Máy có 16 GB RAM: giữ số việc build song song vừa phải để không tràn bộ nhớ
+[build]
+jobs = 4

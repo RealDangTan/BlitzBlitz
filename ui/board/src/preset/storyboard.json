@@ -1,0 +1,90 @@
+{
+  "name": "Storyboard",
+  "hint": "Kể câu chuyện dùng app bằng sáu cảnh",
+  "group": "design",
+  "also": "kịch bản hình ảnh truyện tranh phân cảnh video quảng cáo scenario",
+  "guide": "Mỗi cảnh trả lời ba điều: ở đâu, chuyện gì xảy ra, nhân vật thấy thế nào. Vẽ người que là đủ. App chỉ nên xuất hiện từ cảnh ba, vì câu chuyện là về con người.",
+  "body": [
+    {
+      "is": "row",
+      "of": [
+        { "is": "box", "text": "Nhân vật: Minh Anh, 27 tuổi", "hue": "yellow", "w": 300 },
+        { "is": "box", "text": "Bối cảnh: văn phòng, thứ Ba, 10 giờ 30", "w": 440 },
+        { "is": "box", "text": "Người xem nhớ: “khỏi phải nghĩ”", "w": 388 }
+      ]
+    },
+    {
+      "is": "grid",
+      "cols": 3,
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Cảnh 1: Vấn đề",
+          "hue": "coral",
+          "gap": 14,
+          "of": [
+            { "is": "pic", "w": 320, "h": 200 },
+            { "is": "note", "text": "Họp vừa tan. Bụng réo. Minh Anh mở app, trăm quán hiện ra.", "hue": "coral", "w": 320 },
+            { "is": "text", "text": "Cảm xúc: mệt, bối rối. Góc máy: cận tay lướt điện thoại.", "w": 320, "size": 16, "ink": "#4b5178" }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Cảnh 2: Tệ hơn",
+          "hue": "coral",
+          "gap": 14,
+          "of": [
+            { "is": "pic", "w": 320, "h": 200 },
+            { "is": "note", "text": "12 giờ 25, cơm mới tới, nguội ngắt. Đồng nghiệp đã ăn xong.", "hue": "coral", "w": 320 },
+            { "is": "text", "text": "Cảm xúc: tủi, bực. Góc máy: toàn cảnh, một mình bên bàn.", "w": 320, "size": 16, "ink": "#4b5178" }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Cảnh 3: Gặp",
+          "hue": "yellow",
+          "gap": 14,
+          "of": [
+            { "is": "pic", "w": 320, "h": 200 },
+            { "is": "note", "text": "Hôm sau, bạn cùng phòng đẩy sang một link: “Ăn thử cơm cô Bảy đi.”", "hue": "yellow", "w": 320 },
+            { "is": "text", "text": "Cảm xúc: tò mò. Góc máy: qua vai, thấy tin nhắn.", "w": 320, "size": 16, "ink": "#4b5178" }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Cảnh 4: Dùng thử",
+          "hue": "sky",
+          "gap": 14,
+          "of": [
+            { "is": "pic", "w": 320, "h": 200 },
+            { "is": "note", "text": "Chỉ có ba món. Bấm một cái, chọn 11 giờ 45, xong.", "hue": "sky", "w": 320 },
+            { "is": "text", "text": "Cảm xúc: ngạc nhiên vì nhanh. Góc máy: cận màn hình.", "w": 320, "size": 16, "ink": "#4b5178" }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Cảnh 5: Kết quả",
+          "hue": "mint",
+          "gap": 14,
+          "of": [
+            { "is": "pic", "w": 320, "h": 200 },
+            { "is": "note", "text": "11 giờ 45, hộp cơm còn nóng, có tờ giấy nhỏ: “Trưa nay cá tươi lắm nha con.”", "hue": "mint", "w": 320 },
+            { "is": "text", "text": "Cảm xúc: ấm lòng. Góc máy: cận tờ giấy, hơi nóng bay lên.", "w": 320, "size": 16, "ink": "#4b5178" }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Cảnh 6: Về sau",
+          "hue": "grape",
+          "gap": 14,
+          "of": [
+            { "is": "pic", "w": 320, "h": 200 },
+            { "is": "note", "text": "Cả phòng ngồi ăn chung, cười nói. Đồng hồ chỉ 12 giờ.", "hue": "grape", "w": 320 },
+            { "is": "text", "text": "Cảm xúc: vui, thuộc về. Góc máy: toàn cảnh, lùi dần ra.", "w": 320, "size": 16, "ink": "#4b5178" }
+          ]
+        }
+      ]
+    }
+  ]
+}

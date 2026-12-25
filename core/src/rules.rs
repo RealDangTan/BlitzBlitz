@@ -1,0 +1,134 @@
+//! Mọi con số của luật chơi nằm ở đây, và chỉ ở đây (docs/development-note.md).
+//!
+//! Thread Gamification chọn các số này làm mặc định; người dùng chưa duyệt từng số.
+
+use crate::model::{Effort, TripLen};
+use crate::time::Minute;
+
+/// XP cho mỗi giờ công sức.
+pub const XP_PER_HOUR: f64 = 40.0;
+/// XP cho ngày đầu tiên nhấn một Habit trong ngày.
+pub const XP_HABIT_DAY: i64 = 10;
+/// Mừng quay lại: cộng bấy nhiêu...
+pub const XP_WELCOME_BACK: i64 = 20;
+/// ...sau ít nhất chừng này ngày trọn không có việc nào xong...
+pub const WELCOME_AFTER_DAYS: i64 = 3;
+/// ...và nhiều nhất một lần trong chừng này ngày.
+pub const WELCOME_EVERY_DAYS: i64 = 7;
+/// Level n cần tổng cộng `LEVEL_STEP × n × (n − 1)` XP.
+pub const LEVEL_STEP: i64 = 100;
+
+/// Số Pick tối đa mỗi ngày trên một Device.
+pub const PICKS_A_DAY: usize = 3;
+/// Việc nhỏ vào Today khi còn chừng này ngày tới Deadline.
+pub const DEADLINE_NEAR: i64 = 1;
+/// Việc từ nửa ngày trở lên thì sớm hơn.
+pub const DEADLINE_NEAR_BIG: i64 = 3;
+/// Tổng Effort trong ngày vượt chừng này giờ thì hỏi "Việc nào chờ được?".
+pub const FULL_DAY_HOURS: f64 = 6.0;
+
+/// Cold task: dời bấy nhiêu lần kể từ lần hỏi trước...
+pub const COLD_POSTPONES: usize = 3;
+/// ...hoặc bấy nhiêu ngày không ai đụng tới.
+pub const COLD_DAYS: i64 = 14;
+/// Đã hỏi về một Task thì ít nhất bấy nhiêu ngày sau mới hỏi lại.
+pub const COLD_ASK_AGAIN: i64 = 30;
+/// Số Cold task xử lý trong một Weekly review.
+pub const COLD_IN_REVIEW: usize = 10;
+
+/// Daily goal cao nhất đặt được.
+pub const DAILY_GOAL_MOST: u8 = 48;
+/// Đủ bấy nhiêu ngày có làm thì hỏi Habit đã thành nếp chưa.
+pub const SETTLE_DAYS: u32 = 60;
+/// Trả lời "Chưa" thì hỏi lại sau bấy nhiêu ngày có làm nữa.
+pub const SETTLE_ASK_AGAIN: u32 = 30;
+/// Thẻ nhắc của một Habit bị lờ bấy nhiêu lần liền thì thôi hiện.
+pub const NUDGES_TO_REST: usize = 3;
+/// Đủ bấy nhiêu ngày có làm thì nhắc theo giờ thường làm, và giờ đó tính từ bấy nhiêu ngày gần nhất.
+pub const STEADY_DAYS: usize = 14;
+
+/// Sức của một ngày trong lời kể Habit đi từ 1 tới mức này.
+pub const FEELS: u8 = 5;
+
+/// Xong việc lớn thì đợi bấy nhiêu giây không tick thêm gì rồi mới hỏi Result.
+pub const RESULT_WAIT_SECS: i64 = 60;
+/// Hỏi lại "Có kết quả gì thêm không?" sau bấy nhiêu ngày.
+pub const ASK_AGAIN_DAYS: i64 = 21;
+/// Số câu app tự hỏi mỗi ngày.
+pub const ASKS_A_DAY: usize = 1;
+/// Bỏ qua cùng một loại câu hỏi bấy nhiêu lần liền...
+pub const SKIPS_TO_REST: usize = 3;
+/// ...thì loại đó nghỉ bấy nhiêu ngày.
+pub const SKIP_REST_DAYS: i64 = 14;
+
+/// Đếm ngày không chọn giờ thì nhắc lúc này, tính bằng phút trong ngày.
+pub const COUNT_AT: Minute = 9 * 60;
+
+/// Một lượt làm Pomodoro dài ít nhất và nhiều nhất bấy nhiêu phút, thêm bớt từng nấc.
+pub const POMO_LEAST: u16 = 5;
+pub const POMO_MOST: u16 = 180;
+pub const POMO_STEP: u16 = 5;
+/// Các độ dài bấm một cái là chọn được, cho lượt làm và cho giờ nghỉ.
+pub const POMO_WORKS: [u16; 4] = [15, 25, 45, 60];
+pub const POMO_RESTS: [u16; 3] = [5, 10, 15];
+
+/// Đếm xuôi dừng hẳn sau bấy nhiêu phút, để quên tắt thì cũng không chạy qua đêm.
+pub const FLOW_MOST: u16 = 12 * 60;
+/// Đếm xuôi làm bấy nhiêu phút thì được nghỉ một phút, và mỗi lần nghỉ dài ít nhất, nhiều nhất bấy nhiêu phút.
+pub const FLOW_PER_REST: u16 = 5;
+pub const FLOW_REST_LEAST: u16 = 3;
+pub const FLOW_REST_MOST: u16 = 30;
+
+/// Đồ trong Thùng rác được giữ bấy nhiêu ngày.
+pub const TRASH_DAYS: i64 = 30;
+
+// ---- Đảo nhỏ, theo mục 3 của docs/game-nuoi-thu.md
+
+/// Bấy nhiêu XP có từ lúc mở đảo thì được một năng lượng.
+pub const XP_PER_ENERGY: i64 = 10;
+/// Quà lúc mở đảo lần đầu.
+pub const GIFT_ENERGY: i64 = 20;
+pub const GIFT_COINS: i64 = 40;
+/// Ấp một quả trứng tốn bấy nhiêu năng lượng, và nằm trong ổ bấy nhiêu phút.
+pub const NEST_ENERGY: i64 = 8;
+pub const NEST_MINUTES: i64 = 12 * 60;
+/// Con non ăn bấy nhiêu lần, mỗi lần một năng lượng, thì lớn.
+pub const MEALS_TO_GROW: usize = 8;
+/// Một đội có nhiều nhất bấy nhiêu con.
+pub const CREW_MOST: usize = 3;
+/// Mỗi con đúng sở trường thêm bấy nhiêu phần trăm xu. Cộng hết rồi mới làm tròn lên một lần.
+pub const CREW_BONUS: i64 = 10;
+/// Vùng đã đủ đồ lạ thì mỗi lần gặp đổi thành bấy nhiêu xu.
+pub const CURIO_COINS: i64 = 8;
+/// Tiêu bấy nhiêu năng lượng ở Đồng Lá Non mà chưa gặp đồ lạ thì chuyến sau chắc chắn có.
+pub const MEADOW_PITY: i64 = 32;
+/// Số ô đất có sẵn, và giá các ô sau.
+pub const PLOTS_FREE: usize = 2;
+pub const PLOT_PRICES: [i64; 2] = [200, 300];
+
+/// Một cỡ chuyến thám hiểm.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TripRule {
+    pub minutes: i64,
+    pub energy: i64,
+    pub coins: i64,
+    /// Khả năng gặp đồ lạ, phần trăm.
+    pub find: usize,
+}
+
+pub fn trip_rule(len: TripLen) -> TripRule {
+    match len {
+        TripLen::Short => TripRule { minutes: 30, energy: 2, coins: 5, find: 10 },
+        TripLen::Medium => TripRule { minutes: 3 * 60, energy: 5, coins: 15, find: 30 },
+        TripLen::Long => TripRule { minutes: 8 * 60, energy: 8, coins: 26, find: 50 },
+    }
+}
+
+/// Xu trong Hộp Level khi vừa lên Level này.
+pub fn level_box(level: i64) -> i64 {
+    50 + 10 * level
+}
+
+pub fn effort_xp(effort: Effort) -> i64 {
+    (effort.hours() * XP_PER_HOUR) as i64
+}

@@ -1,0 +1,5 @@
+[build]
+target = "wasm32-unknown-unknown"
+jobs = 4
+# Bỏ kiểu của view ở ranh giới component: build nhanh hơn nhiều và file wasm nhỏ hơn
+rustflags = ["--cfg", "erase_components"]

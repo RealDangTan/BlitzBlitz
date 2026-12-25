@@ -1,0 +1,52 @@
+[package]
+name = "blitz-ui-habit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "habit"
+
+[dependencies]
+blitz-core.workspace = true
+kit.workspace = true
+parts.workspace = true
+leptos.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+js-sys.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+chrono = { version = "0.4", default-features = false }
+futures = { version = "0.3", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+demo.workspace = true
+kit = { workspace = true, features = ["demo"] }
+
+[dependencies.web-sys]
+workspace = true
+features = [
+    "AddEventListenerOptions",
+    "CssStyleDeclaration",
+    "Document",
+    "DomRect",
+    "Element",
+    "Event",
+    "EventTarget",
+    "File",
+    "FocusOptions",
+    "HtmlElement",
+    "HtmlImageElement",
+    "HtmlInputElement",
+    "HtmlTextAreaElement",
+    "KeyboardEvent",
+    "MouseEvent",
+    "Node",
+    "PointerEvent",
+    "ResizeObserver",
+    "ScrollBehavior",
+    "ScrollToOptions",
+    "Window",
+]

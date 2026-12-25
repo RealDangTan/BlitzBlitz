@@ -1,0 +1,119 @@
+{
+  "name": "SWOT",
+  "hint": "Mạnh, yếu, cơ hội, nguy cơ, và việc cần làm",
+  "group": "strategy",
+  "also": "swot tows điểm mạnh điểm yếu cơ hội thách thức đe dọa",
+  "guide": "Hai ô trên là chuyện bên trong mình, hai ô dưới là chuyện bên ngoài. Viết điều cụ thể, có số càng tốt. Điền xong đừng dừng ở đó: ghép từng cặp ở phần dưới để ra việc cần làm.",
+  "body": [
+    {
+      "is": "row",
+      "of": [
+        { "is": "box", "text": "Đang xét: Bếp Trưa, trước khi mở thêm hai tòa nhà", "hue": "yellow", "w": 520 },
+        { "is": "box", "text": "Ngày xem lại: cuối quý 1", "w": 320 }
+      ]
+    },
+    {
+      "is": "grid",
+      "cols": 2,
+      "gap": 26,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Điểm mạnh",
+          "hue": "mint",
+          "ask": "Mình làm tốt điều gì hơn người khác?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "mint",
+              "w": 250,
+              "cols": 2,
+              "of": ["Món nhà nấu, 4,8 sao trên 320 đánh giá", "95% đơn tới trước 12 giờ", "Quen thân 12 bếp", "Khách tự rủ nhau, tốn ít quảng cáo"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Điểm yếu",
+          "hue": "coral",
+          "ask": "Chỗ nào mình còn thiếu hoặc hay hỏng?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "coral",
+              "w": 250,
+              "cols": 2,
+              "of": ["Tối đa 150 suất một ngày", "Lãi mỏng, 6 nghìn một suất", "Chưa có người chăm khách", "Trời mưa là trễ"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Cơ hội",
+          "hue": "sky",
+          "ask": "Bên ngoài đang có gì lợi cho mình?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "sky",
+              "w": 250,
+              "cols": 2,
+              "of": ["Ba tòa nhà mới mở gần đó", "Nhiều công ty bỏ căng tin", "Người trẻ quan tâm ăn sạch", "Tết: đặt cơm cho cả phòng"]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Nguy cơ",
+          "hue": "grape",
+          "ask": "Điều gì ngoài kia có thể làm mình khó?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "grape",
+              "w": 250,
+              "cols": 2,
+              "of": ["App lớn mở mục “cơm nhà”", "Giá thực phẩm tăng", "Quy định mới cho bếp tại nhà", "Bếp giỏi tách ra bán riêng"]
+            }
+          ]
+        }
+      ]
+    },
+    { "is": "text", "text": "Ghép lại thành việc cần làm", "w": 700, "size": 24 },
+    {
+      "is": "grid",
+      "cols": 4,
+      "gap": 20,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Mạnh + Cơ hội",
+          "hue": "mint",
+          "ask": "Dùng điểm mạnh để nắm cơ hội",
+          "of": [{ "is": "notes", "hue": "mint", "w": 236, "of": ["Mời ba tòa nhà mới ăn thử, khoe số giao đúng giờ"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Yếu + Cơ hội",
+          "hue": "sky",
+          "ask": "Vá điểm yếu nhờ cơ hội",
+          "of": [{ "is": "notes", "hue": "sky", "w": 236, "of": ["Hợp đồng với công ty để biết trước số suất"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Mạnh + Nguy cơ",
+          "hue": "yellow",
+          "ask": "Dùng điểm mạnh để chặn nguy cơ",
+          "of": [{ "is": "notes", "hue": "yellow", "w": 236, "of": ["Kể chuyện từng bếp, thứ app lớn không có"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Yếu + Nguy cơ",
+          "hue": "coral",
+          "ask": "Giảm thiệt hại nếu xấu nhất",
+          "of": [{ "is": "notes", "hue": "coral", "w": 236, "of": ["Chia thêm lãi cho bếp gắn bó trên sáu tháng"] }]
+        }
+      ]
+    }
+  ]
+}

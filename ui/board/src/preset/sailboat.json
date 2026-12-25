@@ -1,0 +1,164 @@
+{
+  "name": "Retro thuyền buồm",
+  "hint": "Gió đẩy, neo giữ, đá ngầm và hòn đảo",
+  "group": "review",
+  "also": "sailboat retrospective retro nhìn lại sprint cải tiến tàu",
+  "guide": "Đảo là nơi muốn tới, gió đẩy mình đi, neo giữ mình lại, đá ngầm là thứ chưa va phải nhưng có thể. Mỗi người viết riêng năm phút, đọc lên, rồi chọn một hoặc hai điều để đổi.",
+  "body": [
+    {
+      "is": "free",
+      "w": 1500,
+      "h": 990,
+      "of": [
+        {
+          "x": 1130,
+          "y": 0,
+          "node": {
+            "is": "path",
+            "d": "M60 10a50 50 0 1 0 .1 0M60 -14v-22M126 60h22M-6 60h-22M107 13l15 -15M13 13l-15 -15",
+            "w": 120,
+            "h": 120,
+            "ink": "#e0a800",
+            "size": 7
+          }
+        },
+        {
+          "x": 560,
+          "y": 60,
+          "node": {
+            "is": "path",
+            "d": "M130 0V300M130 14C230 70 270 170 262 262H130M130 40C70 90 30 180 28 262H130M0 306H300C284 372 250 396 210 396H92C50 396 16 366 0 306Z",
+            "w": 300,
+            "h": 396,
+            "size": 7
+          }
+        },
+        {
+          "x": 0,
+          "y": 446,
+          "node": {
+            "is": "path",
+            "d": "M0 14q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0q15 -18 30 0t30 0",
+            "w": 1500,
+            "h": 30,
+            "ink": "#2560f0",
+            "size": 6
+          }
+        },
+        {
+          "x": 470,
+          "y": 470,
+          "node": { "is": "path", "d": "M130 0C120 90 60 110 58 214M58 190V262M24 226C26 262 90 262 92 226M36 204H80", "w": 130, "h": 262, "size": 6 }
+        },
+        { "x": 900, "y": 520, "node": { "is": "path", "d": "M0 190L46 70L92 118L142 20L214 190Z", "w": 214, "h": 190, "ink": "#7a3fd1", "size": 7 } },
+        {
+          "x": 1180,
+          "y": 330,
+          "node": {
+            "is": "path",
+            "d": "M0 116C60 50 210 40 290 116M150 62C146 10 156 -30 170 -64M170 -64C140 -86 112 -78 100 -54M170 -64C196 -92 230 -84 240 -56M170 -64C160 -100 176 -118 200 -122",
+            "w": 290,
+            "h": 116,
+            "ink": "#1f8a56",
+            "size": 7
+          }
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "node": {
+            "is": "frame",
+            "text": "Gió: điều đẩy ta đi",
+            "hue": "mint",
+            "ask": "Điều gì giúp mình đi nhanh? Giữ lại.",
+            "of": [
+              {
+                "is": "notes",
+                "hue": "mint",
+                "cols": 2,
+                "w": 210,
+                "of": ["Khách tự rủ đồng nghiệp", "Họp ngắn mỗi sáng", "Bếp báo sớm khi thiếu đồ", "Hà vẽ nhanh, sửa nhanh"]
+              }
+            ]
+          }
+        },
+        {
+          "x": 0,
+          "y": 520,
+          "node": {
+            "is": "frame",
+            "text": "Neo: điều giữ ta lại",
+            "hue": "coral",
+            "ask": "Điều gì làm mình chậm?",
+            "of": [
+              {
+                "is": "notes",
+                "hue": "coral",
+                "cols": 2,
+                "w": 210,
+                "of": ["Việc gấp chen ngang mỗi ngày", "Đợi duyệt ba ngày", "Không ai rõ ai lo phần nào", "Thử tay mỗi lần sửa"]
+              }
+            ]
+          }
+        },
+        {
+          "x": 860,
+          "y": 730,
+          "node": {
+            "is": "frame",
+            "text": "Đá ngầm: điều có thể đâm phải",
+            "hue": "grape",
+            "ask": "Rủi ro nào đang ở phía trước?",
+            "of": [
+              {
+                "is": "notes",
+                "hue": "grape",
+                "cols": 3,
+                "w": 180,
+                "of": ["Tết: bếp và shipper cùng nghỉ", "Chỉ Tuấn biết phần trả tiền", "App lớn làm giống mình"]
+              }
+            ]
+          }
+        },
+        {
+          "x": 900,
+          "y": 176,
+          "node": {
+            "is": "frame",
+            "text": "Đảo: nơi muốn tới",
+            "hue": "yellow",
+            "of": [{ "is": "note", "text": "30 phòng đặt chung mỗi tuần, không ai phải đi đòi tiền", "hue": "yellow", "w": 210 }]
+          }
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 28,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Chọn đổi một hoặc hai điều",
+          "hue": "pink",
+          "ask": "Điều gì đổi được ngay trong hai tuần tới?",
+          "of": [{ "is": "notes", "hue": "pink", "w": 280, "cols": 2, "of": ["Giờ không làm phiền: 9 tới 11 giờ", "Hà học phần trả tiền cùng Tuấn"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Làm thế nào",
+          "hue": "sky",
+          "ask": "Ai lo, bao giờ xem lại?",
+          "of": [
+            {
+              "is": "notes",
+              "hue": "sky",
+              "w": 280,
+              "cols": 2,
+              "of": ["Minh Anh treo lịch, xem lại ngày 30/1", "Tuấn mở hai buổi, mỗi buổi một giờ"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

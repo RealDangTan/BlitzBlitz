@@ -1,0 +1,189 @@
+{
+  "name": "Wireframe app",
+  "hint": "Bốn màn điện thoại, sửa là dùng",
+  "group": "design",
+  "also": "wireframe mockup phác giao diện ui lo-fi low fidelity điện thoại mobile",
+  "guide": "Chưa cần đẹp, chỉ cần đúng thứ tự: trên mỗi màn, người ta nhìn gì trước, bấm gì sau. Nhân đôi một khung để làm màn mới. Ghi chú bên dưới giải thích điều hình vẽ không nói được.",
+  "wire": "straight",
+  "body": [
+    {
+      "is": "row",
+      "gap": 72,
+      "of": [
+        {
+          "is": "frame",
+          "text": "1. Hôm nay",
+          "hue": "gray",
+          "id": "s1",
+          "w": 314,
+          "gap": 14,
+          "of": [
+            {
+              "is": "row",
+              "gap": 16,
+              "mid": true,
+              "of": [{ "is": "text", "text": "Hôm nay có gì?", "w": 206, "size": 22 }, { "is": "dot", "ink": "#c9cfe6" }]
+            },
+            { "is": "box", "text": "Giao tới: Tòa nhà A, tầng 5", "look": "rect", "w": 266 },
+            { "is": "pic", "w": 266, "h": 130 },
+            {
+              "is": "row",
+              "gap": 12,
+              "of": [
+                { "is": "text", "text": "Cá kho tộ, rau luộc", "w": 180, "size": 16 },
+                { "is": "text", "text": "55.000đ", "w": 74, "size": 16, "ink": "#c2331f" }
+              ]
+            },
+            { "is": "path", "d": "M0 1h180", "w": 180, "h": 2, "ink": "#c9cfe6", "size": 8 },
+            { "is": "pic", "w": 266, "h": 90 },
+            {
+              "is": "row",
+              "gap": 12,
+              "of": [
+                { "is": "text", "text": "Gà kho gừng", "w": 180, "size": 16 },
+                { "is": "text", "text": "Còn 8 suất", "w": 74, "size": 14, "ink": "#4b5178" }
+              ]
+            },
+            { "is": "path", "d": "M0 1h150", "w": 150, "h": 2, "ink": "#c9cfe6", "size": 8 },
+            { "is": "space", "w": 1, "h": 6 },
+            {
+              "is": "row",
+              "gap": 6,
+              "of": [
+                { "is": "text", "text": "Hôm nay", "w": 62, "size": 13, "ink": "#4b5178" },
+                { "is": "text", "text": "Đơn", "w": 62, "size": 13, "ink": "#4b5178" },
+                { "is": "text", "text": "Bếp", "w": 62, "size": 13, "ink": "#4b5178" },
+                { "is": "text", "text": "Tôi", "w": 62, "size": 13, "ink": "#4b5178" }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "2. Chi tiết món",
+          "hue": "gray",
+          "id": "s2",
+          "w": 314,
+          "gap": 14,
+          "of": [
+            { "is": "pic", "w": 266, "h": 180 },
+            { "is": "text", "text": "Cá kho tộ, rau luộc", "w": 266, "size": 20 },
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 14,
+              "of": [
+                { "is": "dot", "ink": "#ff8a65" },
+                {
+                  "is": "col",
+                  "gap": 4,
+                  "of": [
+                    { "is": "text", "text": "Cô Bảy, Quận 3", "w": 190, "size": 16 },
+                    { "is": "text", "text": "4,9 sao, nấu 12 năm", "w": 190, "size": 14, "ink": "#4b5178" }
+                  ]
+                }
+              ]
+            },
+            { "is": "path", "d": "M0 1h266", "w": 266, "h": 2, "ink": "#c9cfe6", "size": 8 },
+            { "is": "path", "d": "M0 1h230", "w": 230, "h": 2, "ink": "#c9cfe6", "size": 8 },
+            { "is": "path", "d": "M0 1h250", "w": 250, "h": 2, "ink": "#c9cfe6", "size": 8 },
+            { "is": "path", "d": "M0 1h140", "w": 140, "h": 2, "ink": "#c9cfe6", "size": 8 },
+            {
+              "is": "row",
+              "of": [{ "is": "box", "text": "Ít cơm", "look": "round", "w": 125 }, { "is": "box", "text": "Thêm rau", "look": "round", "w": 125 }]
+            },
+            { "is": "box", "text": "Chọn món này", "hue": "coral", "w": 266, "h": 56 }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "3. Đặt và trả tiền",
+          "hue": "gray",
+          "id": "s3",
+          "w": 314,
+          "gap": 14,
+          "of": [
+            { "is": "text", "text": "Đơn của bạn", "w": 266, "size": 22 },
+            {
+              "is": "row",
+              "mid": true,
+              "of": [{ "is": "pic", "w": 76, "h": 64 }, { "is": "text", "text": "1 cá kho tộ, ít cơm", "w": 174, "size": 16 }]
+            },
+            { "is": "text", "text": "Giờ giao", "w": 266, "size": 16, "ink": "#4b5178" },
+            {
+              "is": "row",
+              "of": [
+                { "is": "box", "text": "11:30", "w": 78 },
+                { "is": "box", "text": "11:45", "hue": "yellow", "w": 78 },
+                { "is": "box", "text": "12:00", "w": 78 }
+              ]
+            },
+            { "is": "text", "text": "Trả bằng", "w": 266, "size": 16, "ink": "#4b5178" },
+            { "is": "box", "text": "Ví điện tử đã lưu", "look": "rect", "w": 266 },
+            { "is": "path", "d": "M0 1h266", "w": 266, "h": 2, "ink": "#c9cfe6", "size": 8 },
+            { "is": "row", "of": [{ "is": "text", "text": "Tổng", "w": 150, "size": 20 }, { "is": "text", "text": "55.000đ", "w": 100, "size": 20 }] },
+            { "is": "box", "text": "Đặt cơm", "hue": "coral", "w": 266, "h": 56 }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "4. Theo dõi đơn",
+          "hue": "gray",
+          "id": "s4",
+          "w": 314,
+          "gap": 14,
+          "of": [
+            { "is": "text", "text": "Cơm tới lúc 11:45", "w": 266, "size": 22 },
+            { "is": "pic", "w": 266, "h": 170 },
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 14,
+              "of": [{ "is": "dot", "ink": "#5fdd9d" }, { "is": "text", "text": "Bếp đã nhận", "w": 200, "size": 17 }]
+            },
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 14,
+              "of": [{ "is": "dot", "ink": "#5fdd9d" }, { "is": "text", "text": "Đang nấu", "w": 200, "size": 17 }]
+            },
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 14,
+              "of": [{ "is": "dot", "ink": "#ffd21f" }, { "is": "text", "text": "Đang giao, còn 5 phút", "w": 200, "size": 17 }]
+            },
+            {
+              "is": "row",
+              "mid": true,
+              "gap": 14,
+              "of": [{ "is": "dot", "ink": "#c9cfe6" }, { "is": "text", "text": "Nhận ở cổng B", "w": 200, "size": 17 }]
+            },
+            { "is": "box", "text": "Gọi shipper", "w": 266 },
+            {
+              "is": "row",
+              "gap": 6,
+              "of": [
+                { "is": "text", "text": "Hôm nay", "w": 62, "size": 13, "ink": "#4b5178" },
+                { "is": "text", "text": "Đơn", "w": 62, "size": 13, "ink": "#4b5178" },
+                { "is": "text", "text": "Bếp", "w": 62, "size": 13, "ink": "#4b5178" },
+                { "is": "text", "text": "Tôi", "w": 62, "size": 13, "ink": "#4b5178" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 72,
+      "of": [
+        { "is": "notes", "hue": "yellow", "w": 314, "of": ["Nhìn đầu tiên: ba tấm ảnh, không phải ô tìm", "Hết suất thì mờ đi, không biến mất"] },
+        { "is": "notes", "hue": "yellow", "w": 314, "of": ["Tên và mặt người nấu ngay dưới ảnh", "Nút luôn nằm trong tầm ngón cái"] },
+        { "is": "notes", "hue": "yellow", "w": 314, "of": ["Chọn sẵn 11:45 vì đa số chọn giờ này", "Địa chỉ đã nhớ nên không hỏi lại"] },
+        { "is": "notes", "hue": "yellow", "w": 314, "of": ["Câu to nhất trả lời câu hỏi lớn nhất: mấy giờ có cơm?", "Trễ thì báo ngay ở đây"] }
+      ]
+    }
+  ],
+  "links": [["s1", "s2", "s3", "s4"]]
+}

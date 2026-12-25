@@ -1,0 +1,240 @@
+{
+  "name": "Nhìn lại một năm",
+  "hint": "Bốn mùa đã qua và điều mang theo",
+  "group": "review",
+  "also": "year in review tổng kết năm annual review năm mới bánh xe cuộc đời wheel of life",
+  "guide": "Pha một ly nước, mở lại album ảnh và lịch, rồi đi từng quý. Không cần điền hết. Chữ trong mẫu chỉ là ví dụ, xóa đi và viết chuyện của bạn.",
+  "body": [
+    {
+      "is": "lanes",
+      "heads": ["Tháng 1 tới 3", "Tháng 4 tới 6", "Tháng 7 tới 9", "Tháng 10 tới 12"],
+      "hue": "yellow",
+      "w": 301,
+      "rows": [
+        {
+          "text": "Khoảnh khắc đáng nhớ",
+          "hue": "pink",
+          "ask": "Lật lại ảnh, chọn một hoặc hai",
+          "cells": [["Chuyến xe về quê đón Tết"], ["Lần đầu trình bày trước 50 người"], ["Đi biển một mình ba ngày"], ["Nhận nuôi con mèo"]]
+        },
+        {
+          "text": "Điều mình tự hào",
+          "hue": "mint",
+          "ask": "Cả việc nhỏ cũng tính",
+          "cells": [["Chạy đều 40 buổi"], ["Xong khóa thiết kế"], ["Nói lời xin lỗi trước"], ["Ra mắt dự án đầu tiên"]]
+        },
+        {
+          "text": "Điều khó khăn",
+          "hue": "coral",
+          "ask": "Mình đã đi qua nó thế nào?",
+          "cells": [["Đổi việc, hai tháng bấp bênh"], ["Bị từ chối bốn lần"], ["Mẹ ốm"], ["Làm quá sức, mất ngủ"]]
+        },
+        {
+          "text": "Điều học được",
+          "hue": "sky",
+          "cells": [["Nghỉ trước khi mệt"], ["Hỏi sớm đỡ tốn công"], ["Ở một mình cũng vui"], ["Việc nào cũng cần ngày xong"]]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 26,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Từng mặt của cuộc sống",
+          "hue": "grape",
+          "ask": "Kéo chấm: trái là còn thiếu, phải là đang đủ đầy",
+          "of": [
+            {
+              "is": "grid",
+              "cols": 2,
+              "gap": 18,
+              "of": [
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 14,
+                  "of": [
+                    { "is": "text", "text": "Sức khỏe", "w": 150, "size": 17 },
+                    {
+                      "is": "free",
+                      "w": 260,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h260", "w": 260, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 130, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 14,
+                  "of": [
+                    { "is": "text", "text": "Gia đình", "w": 150, "size": 17 },
+                    {
+                      "is": "free",
+                      "w": 260,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h260", "w": 260, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 162, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 14,
+                  "of": [
+                    { "is": "text", "text": "Bạn bè", "w": 150, "size": 17 },
+                    {
+                      "is": "free",
+                      "w": 260,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h260", "w": 260, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 108, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 14,
+                  "of": [
+                    { "is": "text", "text": "Công việc", "w": 150, "size": 17 },
+                    {
+                      "is": "free",
+                      "w": 260,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h260", "w": 260, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 151, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 14,
+                  "of": [
+                    { "is": "text", "text": "Tiền bạc", "w": 150, "size": 17 },
+                    {
+                      "is": "free",
+                      "w": 260,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h260", "w": 260, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 86, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 14,
+                  "of": [
+                    { "is": "text", "text": "Học hỏi", "w": 150, "size": 17 },
+                    {
+                      "is": "free",
+                      "w": 260,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h260", "w": 260, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 173, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 14,
+                  "of": [
+                    { "is": "text", "text": "Niềm vui riêng", "w": 150, "size": 17 },
+                    {
+                      "is": "free",
+                      "w": 260,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h260", "w": 260, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 76, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "is": "row",
+                  "mid": true,
+                  "gap": 14,
+                  "of": [
+                    { "is": "text", "text": "Nơi ở", "w": 150, "size": 17 },
+                    {
+                      "is": "free",
+                      "w": 260,
+                      "h": 44,
+                      "of": [
+                        { "x": 0, "y": 21, "node": { "is": "path", "d": "M0 1h260", "w": 260, "h": 2, "ink": "#4b5178", "size": 3 } },
+                        { "x": 140, "y": 0, "node": { "is": "dot", "ink": "#5fdd9d" } }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "frame",
+          "text": "Người của năm",
+          "hue": "yellow",
+          "ask": "Nhắn cho họ một câu nhé?",
+          "of": [{ "is": "notes", "hue": "yellow", "w": 250, "of": ["Người nâng mình dậy", "Người mới quen mà thân", "Người muốn gặp nhiều hơn"] }]
+        }
+      ]
+    },
+    {
+      "is": "row",
+      "gap": 26,
+      "of": [
+        {
+          "is": "frame",
+          "text": "Để lại năm cũ",
+          "hue": "gray",
+          "ask": "Thói quen, nỗi lo, lời hứa không còn hợp",
+          "of": [{ "is": "notes", "hue": "gray", "w": 250, "of": ["Trả lời tin nhắn việc lúc nửa đêm", "So mình với người khác"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Mang sang năm mới",
+          "hue": "mint",
+          "ask": "",
+          "of": [{ "is": "notes", "hue": "mint", "w": 250, "of": ["Chạy buổi sáng", "Viết ba dòng mỗi tối"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Ba điều mong nhất",
+          "hue": "sky",
+          "ask": "Ngày này năm sau, điều gì đã xảy ra?",
+          "of": [{ "is": "notes", "hue": "sky", "w": 250, "of": ["Có một việc mình thích", "Đưa ba mẹ đi Đà Lạt", "Đọc 12 cuốn sách"] }]
+        },
+        {
+          "is": "frame",
+          "text": "Một chữ cho năm mới",
+          "hue": "coral",
+          "of": [
+            { "is": "text", "text": "Chậm lại", "w": 280, "size": 54, "hand": true, "ink": "#c2331f" },
+            { "is": "text", "text": "Viết một chữ nhắc mình cả năm, để to vào", "w": 280, "size": 16, "ink": "#4b5178" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "name": "Value proposition",
+  "hint": "Thứ mình làm có khớp với khách không",
+  "group": "strategy",
+  "also": "value proposition canvas vpc giá trị đề xuất jobs to be done jtbd",
+  "guide": "Làm nửa bên phải trước, chỉ viết về khách. Xong mới sang nửa trái và nối từng thứ mình làm với một nỗi đau hoặc mong muốn. Thứ nào không nối được thì có thể chưa cần.",
+  "body": [
+    {
+      "is": "row",
+      "mid": true,
+      "gap": 36,
+      "of": [
+        {
+          "is": "col",
+          "gap": 24,
+          "of": [
+            { "is": "text", "text": "Thứ mình làm", "w": 560, "size": 24 },
+            {
+              "is": "frame",
+              "text": "Làm khách vui hơn",
+              "hue": "mint",
+              "ask": "Nó đem lại điều khách mong bằng cách nào?",
+              "of": [{ "is": "notes", "hue": "mint", "w": 180, "cols": 3, "of": ["Mỗi tuần một bếp mới", "Tờ giấy nhỏ kể về món", "Đếm số bữa đủ rau"] }]
+            },
+            {
+              "is": "frame",
+              "text": "Sản phẩm, dịch vụ",
+              "hue": "yellow",
+              "ask": "Khách dùng được những gì?",
+              "of": [
+                {
+                  "is": "notes",
+                  "hue": "yellow",
+                  "w": 180,
+                  "cols": 3,
+                  "of": ["App đặt cơm, ba món một ngày", "Giao tận sảnh trước 12 giờ", "Gói cả tuần"]
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Làm khách bớt đau",
+              "hue": "coral",
+              "ask": "Nó gỡ khó cho khách ở đâu?",
+              "of": [
+                {
+                  "is": "notes",
+                  "hue": "coral",
+                  "w": 180,
+                  "cols": 3,
+                  "of": ["Chọn xong trong một phút", "Trễ thì tặng suất hôm sau", "Ảnh thật, tên bếp thật"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "mid": true,
+          "gap": 18,
+          "of": [
+            { "is": "box", "text": "Khớp chưa?", "hue": "pink", "look": "diamond", "w": 230, "h": 150 },
+            {
+              "is": "text",
+              "text": "Kéo mũi tên nối từng thứ bên trái sang đúng điều bên phải mà nó giải quyết.",
+              "w": 210,
+              "size": 16,
+              "ink": "#4b5178"
+            }
+          ]
+        },
+        {
+          "is": "col",
+          "gap": 24,
+          "of": [
+            { "is": "text", "text": "Khách của mình", "w": 560, "size": 24 },
+            {
+              "is": "frame",
+              "text": "Mong muốn",
+              "hue": "mint",
+              "ask": "Kết quả nào làm họ hài lòng, bất ngờ?",
+              "of": [{ "is": "notes", "hue": "mint", "w": 180, "cols": 3, "of": ["Ăn ngon như ở nhà", "Khỏe, chiều không buồn ngủ", "Có chuyện để kể"] }]
+            },
+            {
+              "is": "frame",
+              "text": "Việc cần làm xong",
+              "hue": "sky",
+              "ask": "Họ đang cố làm xong việc gì?",
+              "of": [
+                {
+                  "is": "notes",
+                  "hue": "sky",
+                  "w": 180,
+                  "cols": 3,
+                  "of": ["Có bữa trưa trong giờ nghỉ", "Giữ tiền ăn trong mức", "Ăn cùng đồng nghiệp"]
+                }
+              ]
+            },
+            {
+              "is": "frame",
+              "text": "Nỗi đau",
+              "hue": "coral",
+              "ask": "Điều gì cản trở, làm họ lo?",
+              "of": [{ "is": "notes", "hue": "coral", "w": 180, "cols": 3, "of": ["Mười phút lướt app", "Cơm tới trễ, nguội", "Không biết ai nấu"] }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "is": "frame",
+      "text": "Viết thành một câu",
+      "hue": "yellow",
+      "ask": "Tên sản phẩm, giúp ai, làm được gì, nhờ đâu, khác gì với cách họ đang dùng",
+      "of": [
+        {
+          "is": "text",
+          "text": "Bếp Trưa giúp dân văn phòng có bữa trưa tử tế trong giờ nghỉ, vì mỗi ngày chỉ có ba món nhà nấu và cơm luôn tới trước 12 giờ, khác với các app giao đồ ăn phải lướt cả trăm quán.",
+          "w": 1100,
+          "size": 22
+        }
+      ]
+    }
+  ]
+}

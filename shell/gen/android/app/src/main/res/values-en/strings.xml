@@ -1,0 +1,27 @@
+<resources>
+    <string name="widget_zet">Zét’s reminder</string>
+    <string name="widget_zet_about">Zét tells you what is next today. Tap when it is done.</string>
+    <string name="widget_add">Quick add</string>
+    <string name="widget_add_about">One tap and you can type a new task.</string>
+    <string name="widget_next">Up next</string>
+    <string name="widget_next_about">What is coming up, and how long until then.</string>
+    <string name="widget_lot">Draw a task</string>
+    <string name="widget_lot_about">Not sure what to do? Draw a small task.</string>
+    <string name="widget_week">This week</string>
+    <string name="widget_week_about">The seven days of this week. Tap a day to see its tasks.</string>
+    <string name="widget_matrix">Priority Matrix</string>
+    <string name="widget_matrix_about">What matters and what takes effort. Tap a box to see its tasks.</string>
+    <string name="widget_habit">One habit</string>
+    <string name="widget_habit_about">One habit of your choice. Tap each time you do it.</string>
+    <string name="widget_bubbles">Habit bubbles</string>
+    <string name="widget_bubbles_about">Today’s habits. Tap a bubble when you have done it.</string>
+    <string name="widget_profile">Add to Profile</string>
+    <string name="widget_profile_about">Big things you just finished. Tap to save them to your Profile.</string>
+    <string name="widget_board">Recent board</string>
+    <string name="widget_board_about">A small picture of the board you used last.</string>
+    <string name="widget_photo">Photo frame</string>
+    <string name="widget_photo_about">Photos you added to the app. Tap for another one.</string>
+    <string name="widget_count">Countdown</string>
+    <string name="widget_count_about">How many days to go. Tap for another countdown.</string>
+    <string name="widget_habit_pick">Choose a habit for this widget</string>
+</resources>

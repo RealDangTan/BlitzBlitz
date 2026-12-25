@@ -1,0 +1,52 @@
+[package]
+name = "blitz-ui-settings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "settings"
+
+[dependencies]
+blitz-core.workspace = true
+kit.workspace = true
+parts.workspace = true
+widgets.workspace = true
+leptos.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+js-sys.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+
+[dev-dependencies]
+demo.workspace = true
+kit = { workspace = true, features = ["demo"] }
+
+[dependencies.web-sys]
+workspace = true
+features = [
+    "BlobPropertyBag",
+    "Blob",
+    "Clipboard",
+    "DomRect",
+    "Element",
+    "Event",
+    "EventTarget",
+    "File",
+    "FileList",
+    "FocusOptions",
+    "HtmlElement",
+    "HtmlInputElement",
+    "ImageBitmap",
+    "KeyboardEvent",
+    "MediaDeviceInfo",
+    "MediaDeviceKind",
+    "MediaDevices",
+    "MouseEvent",
+    "Navigator",
+    "Node",
+    "ResizeObserver",
+    "Window",
+]
