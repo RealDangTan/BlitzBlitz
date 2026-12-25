@@ -40,7 +40,8 @@ impl App {
     fn past(&mut self, id: &str, len: TripLen, curio: Option<&str>) {
         let created = Some(self.clock.now);
         let curio = curio.map(Into::into);
-        let trip = Trip { id: id.into(), created, land: MEADOW.into(), len, cost: trip_rule(len).energy, curio, opened: created, ..Trip::default() };
+        let rule = trip_rule(len);
+        let trip = Trip { id: id.into(), created, land: MEADOW.into(), len, cost: rule.energy, coins: rule.coins, curio, opened: created, ..Trip::default() };
         self.go(Action::Save(vec![trip.into()]));
     }
 

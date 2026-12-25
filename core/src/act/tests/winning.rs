@@ -52,7 +52,7 @@ fn the_first_task_earns_a_win_that_stays_after_unticking() {
 #[test]
 fn work_from_before_wins_existed_counts_on_the_day_it_was_done() {
     let mut a = app();
-    let day = |i: u32| Completion { id: format!("c{i}"), of: "h".into(), what: Did::Habit, at: i64::from(i), day: d(i), ..Completion::default() };
+    let day = |i: u32| Completion { id: format!("c{i}"), created: Some(1), of: "h".into(), what: Did::Habit, at: i64::from(i), day: d(i), ..Completion::default() };
     let habit = Habit { id: "h".into(), created: Some(1), name: "Đi bộ".into(), ..Habit::default() };
     let old: Vec<Write> = (1..=12).map(|i| Write::put(day(i))).chain([Write::put(habit)]).collect();
     a.ledger.commit(1, "cũ".into(), old);
