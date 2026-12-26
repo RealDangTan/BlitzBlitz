@@ -15,7 +15,14 @@ pub fn AddTaskBar(
     #[prop(into, default = (-1).into())] note_line: Signal<i32>,
     #[prop(into, default = "auto".into())] tall: Signal<String>,
     #[prop(into, optional)] big: Signal<bool>,
-    #[prop(into, optional)] mic_on: Signal<bool>,
+    /// Đang nghe người dùng nói: `open` là còn đang mở micro, `listen` đang nghe, `think` đang đợi nốt chữ. Trống là không.
+    /// Khi đó ô tên chỉ hiện chữ nghe được, mọi nút khác nhường chỗ cho Bỏ và Nói xong.
+    #[prop(into, optional)]
+    hearing: Signal<&'static str>, // ["","open","listen","think"]
+    /// Việc Zét đang làm ngầm, như "Zét đang đọc lại…". Thanh vẫn dùng được bình thường. Trống là không có gì.
+    #[prop(into, optional)]
+    thought: Signal<String>,
+    #[prop(into, default = t!("Thêm").into())] send_say: Signal<String>,
     #[prop(into, optional)] date_on: Signal<bool>,
     #[prop(into, optional)] matrix_on: Signal<bool>,
     #[prop(into, optional)] clip_on: Signal<bool>,
@@ -38,6 +45,8 @@ pub fn AddTaskBar(
     #[prop(into, optional)] on_big: On,
     #[prop(into, optional)] on_keep: On,
     #[prop(into, optional)] on_mic: On,
+    #[prop(into, optional)] on_hush: On,
+    #[prop(into, optional)] on_heard: On,
     #[prop(into, optional)] on_date: On,
     #[prop(into, optional)] on_matrix: On,
     #[prop(into, optional)] on_clip: On,
@@ -52,10 +61,22 @@ pub fn AddTaskBar(
     children: Option<ChildrenFn>,
 ) -> impl IntoView {
     let shut = calc(move || phone.get() && !open.get());
+    let busy = calc(move || !hearing.get().is_empty());
+    let listening = calc(move || hearing.get() == "listen");
+    let free = calc(move || !busy.get());
     let tools = calc(move || !shut.get());
+    let level = [14, 26, 18, 30, 16].into_iter().enumerate().map(|(i, h)| (h, 0.7 + (i % 3) as f64 * 0.17)).collect::<Vec<(i32, f64)>>();
+    let level = Signal::stored(level);
+    let halo = calc(move || if listening.get() { "0 0 0 6px var(--tint)" } else { "none" });
+    let thinking = calc(move || hearing.get() == "think");
+    // Đang nghĩ thì màu chữ do `data-think` trong `bz.css` lo.
+    let type_ink = calc(move || if thinking.get() { "" } else { "background: transparent; color: var(--ink)" });
     let fits = move |least: f64| calc(move || open.get() || room.get().is_none_or(|w| w >= least));
     let leveled = calc(move || !plain.get());
     let (pickers, extras) = (fits(PICKERS), fits(EXTRAS));
+    // Thanh mở thì chỗ giữa hàng nút còn trống. Thanh đóng thì chỗ đó là tên việc, nên phải đủ rộng mới có thêm lời này.
+    let thought_open = calc(move || open.get() && !thought.with(String::is_empty));
+    let thought_shut = calc(move || !open.get() && !phone.get() && pickers.get() && !thought.with(String::is_empty));
     let line = calc(move || if extras.get() { "44px minmax(0, 1fr)" } else { "0 minmax(0, 1fr)" });
     let low = calc(move || if shut.get() { 58 } else { 66 });
     let side = calc(move || if shut.get() { 6 } else { 12 });
@@ -101,37 +122,69 @@ pub fn AddTaskBar(
             <div data-bar style=css!("width: 100%; height: {}; min-height: {}px; box-sizing: border-box; {}; padding: 0 {}px; display: grid; grid-template-columns: {} auto; {}; column-gap: 10px; align-items: center; align-content: end; overflow: clip; interpolate-size: allow-keywords; transition: height .26s ease", tall, low, shell, side, line, rows)>
                 <Show when=yes!(extras)>
                     <span style=css!("grid-column: 1; grid-row: {}", base)>
-                        <IconButton icon="plus" label=clip_say size=44.0 glyph=23.0 w=3.2 on=clip_on on_press=on_clip />
+                        <Show when=yes!(free)>
+                            <IconButton icon="plus" label=clip_say size=44.0 glyph=23.0 w=3.2 on=clip_on on_press=on_clip />
+                        </Show>
+                        <Show when=yes!(busy)>
+                            <span aria-hidden="true" data-hue="coral" style=css!("display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; background: var(--face); border-bottom: 5px solid var(--edge); box-shadow: {}; transition: box-shadow .2s ease", halo)>
+                                <Icon icon="mic" size=22.0 fill="#ffffff" stroke="var(--hink)" w=2.2 />
+                            </span>
+                        </Show>
                     </span>
                 </Show>
                 <label data-quiet style=css!("{}; min-width: 0; display: flex; align-items: center", spot)>
-                    <input aria-label=at!(hint) placeholder=at!(hint) node_ref=input_ref prop:value=txt!(value) on:input=fire!(on_text) on:focusin=fire!(on_focus) on:keydown=fire!(on_key) style=css!("flex: 1; min-width: 0; width: 100%; height: 48px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink); text-overflow: ellipsis; {}", type_) />
+                    <input aria-label=at!(hint) placeholder=at!(hint) node_ref=input_ref prop:value=txt!(value) readonly=yes!(busy) data-think=yes!(thinking) on:input=fire!(on_text) on:focusin=fire!(on_focus) on:keydown=fire!(on_key) style=css!("flex: 1; min-width: 0; width: 100%; height: 48px; padding: 0; border: 0; outline: 0; {}; text-overflow: ellipsis; {}", type_ink, type_) />
                 </label>
                 <Show when=yes!(open)>
                     <span on:mousedown=fire!(on_keep) style="grid-column: 1 / -1; grid-row: 1; justify-self: end; align-self: start; padding-top: 8px">
                         <IconButton icon=big_icon label=big_say size=40.0 glyph=19.0 on_press=on_big />
                     </span>
-                    <div data-note role="group" tabindex="0" aria-label=at!(note) on:click=fire!(on_note_press) on:focusin=fire!(on_note_focus) on:keydown=fire!(on_note_key) style=css!("grid-column: 1 / -1; grid-row: 2; align-self: stretch; contain: size; margin: 0 -12px; padding: 2px 18px 8px; box-sizing: border-box; overflow-x: hidden; overflow-y: {}; outline: 0; cursor: text; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; {}", note_scroll, fade)>
+                    <div data-note role="group" tabindex="0" inert=yes!(busy) aria-label=at!(note) on:click=fire!(on_note_press) on:focusin=fire!(on_note_focus) on:keydown=fire!(on_note_key) style=css!("grid-column: 1 / -1; grid-row: 2; align-self: stretch; contain: size; margin: 0 -12px; padding: 2px 18px 8px; box-sizing: border-box; overflow-x: hidden; overflow-y: {}; outline: 0; cursor: text; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; {}", note_scroll, fade)>
                         <MarkdownDoc phone=phone text=note_value pic_height="200" line=note_line on_text=on_note on_escape=on_note_escape on_ready=on_note_ready on_files=on_note_files />
                     </div>
                     <Show when=move || has_chips>
-                        <div data-chips style="grid-column: 1 / -1; grid-row: 3; margin: 0 -12px; padding: 10px 12px 0; border-top: 2px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px">
+                        <div data-chips inert=yes!(busy) style="grid-column: 1 / -1; grid-row: 3; margin: 0 -12px; padding: 10px 12px 0; border-top: 2px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px">
                             {inside()}
                         </div>
                     </Show>
                 </Show>
+                <Show when=yes!(thought_open)>
+                    <span role="status" style="grid-column: 2; grid-row: 4; min-width: 0; justify-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/1.4 Nunito, sans-serif; animation: bz-fade .16s ease">
+                        <span data-think>{txt!(thought)}</span>
+                    </span>
+                </Show>
                 <div style=css!("grid-column: 3; grid-row: {}; height: 58px; display: flex; align-items: center; gap: 8px", base)>
-                    <Show when=yes!(extras)>
-                        <IconButton icon="mic" label=t!("Nói để thêm task") size=44.0 glyph=21.0 on=mic_on on_press=on_mic />
+                    <Show when=yes!(thought_shut)>
+                        <span role="status" style="margin-right: 4px; white-space: nowrap; font: 700 14px/1.4 Nunito, sans-serif; animation: bz-fade .16s ease">
+                            <span data-think>{txt!(thought)}</span>
+                        </span>
                     </Show>
-                    <Show when=yes!(tools)>
-                        <Show when=yes!(pickers)>
-                            <IconButton icon="calendar" label=t!("Ngày") size=44.0 glyph=21.0 on=date_on on_press=on_date />
-                            <Show when=yes!(leveled)>
-                                <IconButton icon="grid-2x2" label=t!("Mức quan trọng và effort") size=44.0 glyph=21.0 on=matrix_on on_press=on_matrix />
-                            </Show>
+                    <Show when=yes!(busy)>
+                        <Show when=yes!(listening)>
+                            <span role="status" aria-label=t!("Đang nghe") data-hue="coral" style="height: 34px; margin-right: 4px; display: flex; align-items: center; gap: 4px">
+                                <Each list=level key=|i, _| i let:b>
+                                    <span style=move || b.with(|(h, s)| format!("width: 5px; height: {h}px; border-radius: 3px; background: var(--face); animation: bz-bar {s}s ease-in-out infinite")) />
+                                </Each>
+                            </span>
                         </Show>
-                        <IconButton icon="arrow-right" label=t!("Thêm") kind="primary" size=48.0 glyph=24.0 on_press=on_send />
+                        <IconButton icon="x" label=t!("Bỏ") size=44.0 glyph=21.0 on_press=on_hush />
+                        <Show when=yes!(listening)>
+                            <IconButton icon="check" label=t!("Nói xong") kind="primary" size=48.0 glyph=24.0 on_press=on_heard />
+                        </Show>
+                    </Show>
+                    <Show when=yes!(free)>
+                        <Show when=yes!(extras)>
+                            <IconButton icon="mic" label=t!("Nói để thêm task") size=44.0 glyph=21.0 on_press=on_mic />
+                        </Show>
+                        <Show when=yes!(tools)>
+                            <Show when=yes!(pickers)>
+                                <IconButton icon="calendar" label=t!("Ngày") size=44.0 glyph=21.0 on=date_on on_press=on_date />
+                                <Show when=yes!(leveled)>
+                                    <IconButton icon="grid-2x2" label=t!("Mức quan trọng và effort") size=44.0 glyph=21.0 on=matrix_on on_press=on_matrix />
+                                </Show>
+                            </Show>
+                            <IconButton icon="arrow-right" label=send_say kind="primary" size=48.0 glyph=24.0 on_press=on_send />
+                        </Show>
                     </Show>
                 </div>
             </div>

@@ -3,7 +3,7 @@
 use super::offer::{asks_today, call_rows, calls_said, due, note_down, rows, said, today_text};
 use super::past::{forget, next_id, open_saved, past_lines, save, start_new, turn_panel};
 use super::trace::{trace_lines, trace_now, trace_spent};
-use super::voice::{close_voice, dictate};
+use super::voice::{dictate, leave_voice};
 use crate::prelude::*;
 use crate::screen::cards::line;
 use blitz_core::act::Action;
@@ -25,7 +25,7 @@ pub fn chat_on(s: State) -> bool {
 }
 
 pub fn open_chat(s: State) {
-    close_voice(s);
+    leave_voice(s);
     feel_net(s);
     batch(|| {
         s.talk.set(None);
@@ -39,10 +39,8 @@ pub fn open_chat(s: State) {
 
 /// Đóng khung chat và trả con trỏ về Zét.
 pub fn close_chat(s: State) {
-    // Khung đóng thì micro cũng tắt.
-    if !s.chat_mic.get_untracked().is_empty() {
-        close_voice(s);
-    }
+    // Khung đóng thì micro cũng tắt. Chữ của câu vừa nói vẫn vào ô gõ, mở lại là thấy.
+    leave_voice(s);
     s.zet.set(false);
     // Tìm trong cả trang, vì khung chat này còn mở trên màn Board.
     s.later("zet", 40, move || {
@@ -353,7 +351,7 @@ fn Chat() -> impl IntoView {
     // Khung không còn trên màn thì micro cũng phải tắt.
     on_cleanup(move || {
         if s.chat_mic.try_get_untracked().is_some_and(|m| !m.is_empty()) {
-            close_voice(s);
+            leave_voice(s);
         }
     });
     let lines = calc(move || {

@@ -39,6 +39,7 @@ mod task_panel;
 mod task_row;
 mod time_quick;
 mod time_wheel;
+mod wall;
 
 pub use alarm_mark::*;
 pub use attach::*;
@@ -68,3 +69,4 @@ pub use task_panel::*;
 pub use task_row::*;
 pub use time_quick::*;
 pub use time_wheel::*;
+pub use wall::*;

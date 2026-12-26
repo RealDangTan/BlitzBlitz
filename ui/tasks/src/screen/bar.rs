@@ -3,13 +3,19 @@ use super::dropped::Drop;
 use super::pick::*;
 use super::toast::{SaidToast, ToastSpot};
 use crate::prelude::*;
-use crate::views::{VoicePop, chat_on, close_voice, listen};
+use crate::views::{Added, added, chat_on, close_voice, finish_voice, hand_over, leave_voice, listen, read_pasted, spoken_so_far, undo_pasted};
 use leptos::wasm_bindgen::{JsCast, closure::Closure};
 
-/// Thêm việc đang gõ. Chưa có tên thì mở thanh ra để gõ; đếm ngày thì không cần tên.
+/// Thêm việc đang gõ, cùng những việc khác tách ra từ câu vừa nói. Chưa có tên thì mở thanh ra để gõ; đếm ngày thì không cần
+/// tên.
 pub fn send(s: State) {
-    let draft = s.draft.get_untracked();
-    if !draft.is_ready() {
+    // Đang nói dở thì bản nháp còn chưa đủ.
+    if s.voice.with_untracked(Option::is_some) {
+        return;
+    }
+    let (draft, more) = (s.draft.get_untracked(), s.more.get_untracked());
+    let ready = draft.is_ready();
+    if !ready && more.is_empty() {
         s.bar.set(true);
         s.focus_bar();
         return;
@@ -23,13 +29,23 @@ pub fn send(s: State) {
         s.app.say(t!("Đang thêm file, xong là task vào bảng luôn"));
         return;
     }
-    let home = untrack(|| s.home());
-    s.add(Draft { folder: home.folder, section: home.section, ..draft }, move |id| {
+    let home = s.home_draft();
+    let all = ready.then(|| draft.clone()).into_iter().chain(more.clone()).map(|d| s.housed(d, &home)).collect();
+    // Zét còn đang đọc câu này thì cứ để đọc nốt, rồi điền tiếp vào chính việc vừa thêm.
+    let (early, seat) = (hand_over(s), s.seat.get_untracked());
+    s.add_all(all, move |tasks| {
+        let mut tasks = tasks.into_iter();
+        let Some(task) = tasks.next() else { return };
+        let id = task.id.clone();
+        if let Some(spoken) = early {
+            added(s, Added { spoken, draft, seat, home, task, more: more.into_iter().zip(tasks).collect() });
+        }
         // Thanh thu lại rồi mới biết việc mới có bị che không.
         s.later("show", 320, move || s.reveal(&id));
     });
     batch(|| {
         s.draft.set(Draft::default());
+        s.more.set(vec![]);
         s.pop.set(Pop::Shut);
         s.big.set(false);
         s.deep.set(false);
@@ -40,7 +56,6 @@ pub fn send(s: State) {
 
 /// Mở hoặc đóng một bảng chọn của thanh.
 fn flip(s: State, to: Pop) {
-    close_voice(s);
     batch(|| {
         let was_open = s.bar.get_untracked();
         s.pop.update(|p| *p = if *p == to { Pop::Shut } else { to });
@@ -85,9 +100,9 @@ fn attach(s: State, a: Attach) {
     });
 }
 
-/// Bấm ra ngoài thanh thì nó thu lại, trừ khi đang gõ dở.
+/// Bấm ra ngoài thanh thì nó thu lại, trừ khi đang gõ dở hay đang nói.
 pub fn press_outside(s: State, e: &ev::PointerEvent) {
-    if !s.bar.get_untracked() || s.pop.get_untracked() != Pop::Shut {
+    if !s.bar.get_untracked() || s.pop.get_untracked() != Pop::Shut || s.voice.with_untracked(Option::is_some) {
         return;
     }
     let inside = e.target().and_then(|t| t.dyn_into::<web_sys::Node>().ok()).is_some_and(|t| s.bar_box.get_untracked().is_some_and(|b| b.contains(Some(&t))));
@@ -99,6 +114,23 @@ pub fn press_outside(s: State, e: &ev::PointerEvent) {
 
 fn enter(e: &ev::KeyboardEvent) -> bool {
     e.key() == "Enter" && !e.is_composing()
+}
+
+/// Chữ đang được dán vào cuối ô tên: những gì đứng trước nó, và chính nó. Dán vào giữa câu hay vào mô tả thì `None`.
+fn pasted_at_end(s: State, e: &ev::ClipboardEvent) -> Option<(String, String)> {
+    let at = e.target()?.dyn_into::<web_sys::HtmlInputElement>().ok()?;
+    if s.bar_in.get_untracked()? != at {
+        return None;
+    }
+    let before = before_end(&at.value(), at.selection_start().ok()??, at.selection_end().ok()??)?;
+    Some((before, e.clipboard_data()?.get_data("text/plain").ok()?))
+}
+
+/// Phần chữ đứng trước chỗ đang chọn, nếu chỗ đó chạy tới hết ô. Trình duyệt đếm theo UTF-16.
+fn before_end(text: &str, from: u32, to: u32) -> Option<String> {
+    let all: Vec<u16> = text.encode_utf16().collect();
+    let before = all.get(..from as usize)?;
+    (to as usize == all.len()).then(|| String::from_utf16_lossy(before))
 }
 
 /// Cửa sổ thấp thì bảng chọn không đủ chỗ ở trên thanh: hạ nó xuống, đè lên ô chữ, chừa lại hàng nút.
@@ -205,7 +237,7 @@ pub fn AddBar() -> impl IntoView {
     let veil = calc(move || phone && s.bar.get() && s.pop.get() == Pop::Shut);
     let toast = calc(move || {
         let covered = phone && (s.sel.with(Option::is_some) || chat_on(s));
-        said.get() && s.pop.get() == Pop::Shut && s.voice.with(Option::is_none) && !covered
+        said.get() && s.pop.get() == Pop::Shut && !covered
     });
     let shut_pop = On::from(move |()| {
         s.pop.set(Pop::Shut);
@@ -229,7 +261,6 @@ pub fn AddBar() -> impl IntoView {
     };
     let on_focus = move |_| {
         if !s.bar.get_untracked() {
-            close_voice(s);
             batch(|| {
                 s.bar.set(true);
                 s.big.set(false);
@@ -239,8 +270,49 @@ pub fn AddBar() -> impl IntoView {
             });
         }
     };
+    // Thanh thu lại, hay sang màn khác, thì micro cũng phải tắt. Câu đã nói vẫn được đọc nốt.
+    Effect::new(move |_| {
+        if !s.bar.get() && s.voice.with_untracked(Option::is_some) {
+            leave_voice(s);
+        }
+    });
+    on_cleanup(move || {
+        if s.voice.try_with_untracked(Option::is_some) == Some(true) {
+            leave_voice(s);
+        }
+    });
+    let hearing = calc(move || match s.voice.with(|v| v.as_ref().map(|v| v.step)) {
+        None => "",
+        Some(VoiceStep::Open) => "open",
+        Some(VoiceStep::Listen) => "listen",
+        Some(VoiceStep::Think) => "think",
+    });
+    let hint = calc(move || match hearing.get() {
+        "open" => t!("Đang mở micro…"),
+        "listen" => t!("Bạn nói đi…"),
+        "think" => t!("Đang đổi giọng nói thành chữ…"),
+        _ => "Add task",
+    }.to_owned());
+    let thought = calc(move || {
+        let reading = hearing.get().is_empty() && s.spoken.with(|x| x.as_ref().is_some_and(|x| x.busy));
+        if reading { t!("Zét đang đọc lại…").to_owned() } else { String::new() }
+    });
+    let send_say = calc(move || match s.more.with(Vec::len) + 1 {
+        1 => t!("Thêm").to_owned(),
+        n => t!("Thêm {n} task", n),
+    });
     let on_key = move |e: ev::KeyboardEvent| {
-        if enter(&e) && !e.shift_key() {
+        if s.voice.with_untracked(Option::is_some) {
+            if enter(&e) {
+                e.prevent_default();
+                finish_voice(s);
+            }
+            return;
+        }
+        let undo = (e.ctrl_key() || e.meta_key()) && !e.shift_key() && !e.alt_key() && e.key().eq_ignore_ascii_case("z");
+        if undo && undo_pasted(s) {
+            e.prevent_default();
+        } else if enter(&e) && !e.shift_key() {
             e.prevent_default();
             send(s);
         } else if e.key() == "ArrowDown" || enter(&e) {
@@ -276,10 +348,19 @@ pub fn AddBar() -> impl IntoView {
             None => attach(s, a),
         });
     };
-    // Dán ảnh vào ô tên thì nó vào mô tả. Trang mô tả tự lo phần dán của nó.
+    // Dán ảnh vào ô tên thì nó vào mô tả, dán chữ thì đọc như câu nói. Trang mô tả tự lo phần dán của nó.
     let on_paste = move |e: ev::ClipboardEvent| {
+        if e.default_prevented() {
+            return;
+        }
         let files = pasted(&e);
-        if e.default_prevented() || files.is_empty() {
+        if files.is_empty() {
+            // Đang nói thì ô này khóa, chữ dán không vào được.
+            if s.voice.with_untracked(Option::is_none)
+                && let Some((before, said)) = pasted_at_end(s, &e)
+            {
+                read_pasted(s, before, said);
+            }
             return;
         }
         e.prevent_default();
@@ -291,6 +372,10 @@ pub fn AddBar() -> impl IntoView {
         </Show>
         <Show when=yes!(veil)>
             <button type="button" data-cover tabindex="-1" aria-label=t!("Thu gọn thanh Add") on:click=move |_| {
+                // Đang nói mà lỡ chạm ra ngoài thì không được mất câu nói. Muốn thôi thì có nút Bỏ.
+                if s.voice.with_untracked(Option::is_some) {
+                    return;
+                }
                 s.bar.set(false);
                 s.big.set(false);
                 s.blur_bar();
@@ -318,17 +403,19 @@ pub fn AddBar() -> impl IntoView {
                         <PickFile give=move |a| attach(s, a) take=move |files| take(s, files, move |a| attach(s, a)) />
                     </div>
                 </Show>
-                <VoicePop />
                 <Show when=yes!(toast)>
                     <SaidToast at=ToastSpot::Bar />
                 </Show>
             </div>
             <div node_ref=s.bar_box on:paste=on_paste>
                 <AddTaskBar phone=phone room=room open=s.bar note_size=note_size tall=tall big=grown
-                    value=calc(move || s.draft.with(|d| d.title.clone()))
+                    hint=hint
+                    value=calc(move || spoken_so_far(s).unwrap_or_else(|| s.draft.with(|d| d.title.clone())))
                     note_value=calc(move || s.draft.with(|d| d.note.clone()))
                     input_ref=s.bar_in
-                    mic_on=calc(move || s.voice.with(Option::is_some))
+                    hearing=hearing
+                    thought=thought
+                    send_say=send_say
                     date_on=calc(move || s.pop.get() == Pop::Date || (shut.get() && chosen_day.get()))
                     matrix_on=calc(move || s.pop.get() == Pop::Matrix || (shut.get() && chosen_level.get()))
                     clip_on=calc(move || s.pop.get() == Pop::Clip)
@@ -349,7 +436,9 @@ pub fn AddBar() -> impl IntoView {
                     on_note_escape=move |e: ev::KeyboardEvent| super::keys(s, e)
                     on_note_ready=move |d| doc.set_value(Some(d))
                     on_note_files=from_note
-                    on_mic=move |_| if s.voice.with_untracked(Option::is_some) { close_voice(s) } else { listen(s) }
+                    on_mic=move |_| listen(s)
+                    on_hush=move |_| close_voice(s)
+                    on_heard=move |_| finish_voice(s)
                     on_date=move |_| flip(s, Pop::Date)
                     on_matrix=move |_| flip(s, Pop::Matrix)
                     on_clip=move |_| {
@@ -362,6 +451,7 @@ pub fn AddBar() -> impl IntoView {
                     }
                     on_send=move |_| send(s)>
                     <PickChips x=x open=On::from(move |p| flip(s, p)) />
+                    <MoreTasks />
                 </AddTaskBar>
             </div>
         </div>
@@ -417,5 +507,21 @@ fn NewTiles() -> impl IntoView {
             {tile(t!("Ghi chú"), "sticky-note", "grape", |s| s.new_note(Drop::Home))}
             {tile("Media", "image", "coral", |s| s.add_media(Drop::Home))}
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_text_pasted_at_the_end_is_read() {
+        assert_eq!(before_end("", 0, 0).as_deref(), Some(""));
+        assert_eq!(before_end("Gọi ", 4, 4).as_deref(), Some("Gọi "));
+        // chọn hết rồi dán đè
+        assert_eq!(before_end("Gọi", 0, 3).as_deref(), Some(""));
+        assert_eq!(before_end("Gọi khách", 3, 3), None);
+        // biểu tượng này là hai đơn vị trong UTF-16
+        assert_eq!(before_end("😀 a", 4, 4).as_deref(), Some("😀 a"));
     }
 }

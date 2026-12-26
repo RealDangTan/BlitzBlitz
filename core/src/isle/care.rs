@@ -630,6 +630,7 @@ pub fn book(data: &Data, clock: &Clock) -> Book {
     let grown = scene.pets.iter().filter(|m| m.adult()).count();
     let opened = data.trips.values().filter(|t| t.opened.is_some()).count();
     let level = progress::level(data).level as usize;
+    let locks = shop::locks(data);
     let have = |need: Need| match need {
         Need::Foods(n) => (book.foods.len(), n),
         Need::Washes(n) => (count(CareAct::Wash), n),
@@ -644,6 +645,7 @@ pub fn book(data: &Data, clock: &Clock) -> Book {
         Need::Trips(n) => (opened, n),
         Need::Grown(n) => (grown, n),
         Need::Gift(code) => (level, rewards::level_of(Gift::Wear(code)).map_or(usize::MAX, |n| n as usize)),
+        Need::Shop(code) => (usize::from(locks(Gift::Wear(code)).is_none()), 1),
     };
     let wears = WEARS.iter().map(|w| (w, have(w.need))).map(|(w, (now, goal))| (w, now.min(goal), goal)).collect();
     Book { wears, ..book }

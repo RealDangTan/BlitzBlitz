@@ -370,7 +370,7 @@ impl App {
 
     /// Thêm xu bằng những chuyến đã xong.
     fn rich(&mut self) {
-        (0..10).for_each(|i| self.past(&format!("giàu {i}"), TripLen::Long, None));
+        (0..40).for_each(|i| self.past(&format!("giàu {i}"), TripLen::Long, None));
     }
 }
 
@@ -448,7 +448,67 @@ fn a_widget_is_bought_once_and_never_lands_on_the_isle() {
 fn nothing_is_sold_before_the_isle_opens() {
     let mut a = app();
     assert_eq!(a.no(Play::Buy { item: "widget-week".into() }), Refused::Missing);
-    assert_eq!((a.stall().len(), shop::wares(a.data(), &a.clock, &[]).len()), (STALL_SIZE, GOODS.len() + shop::WIDGETS.len()));
+    assert_eq!((a.stall().len(), shop::wares(a.data(), &a.clock, &[]).len()), (STALL_SIZE, GOODS.len() + shop::WIDGETS.len() + shop::DRESS.len()));
+}
+
+#[test]
+fn a_dress_good_is_bought_once_and_leaves_every_place_when_returned() {
+    let mut a = opened();
+    a.rich();
+    let wall = Gift::Wall { code: "zet", name: "Zét khắp nơi" };
+    let shut = |a: &App, thing| shop::locks(a.data())(thing);
+    assert!(matches!(shut(&a, wall), Some(shop::Lock::Shop(g)) if g.price == 180));
+    assert!(matches!(shut(&a, Gift::Look(CountLook::Candy)), Some(shop::Lock::Level(3))));
+    assert_eq!(shut(&a, Gift::Look(CountLook::Plain)), None);
+    let coins = a.money().1;
+    let codes = ["wall-zet", "cover-ca-phe", "look-melon", "wear-non-la"];
+    let paid: i64 = codes.iter().map(|c| a.ware(c).price).sum();
+    for code in codes {
+        a.buy(code);
+        a.buy(code);
+    }
+    assert_eq!(a.money().1, coins - paid);
+    assert!(a.isle().decor.is_empty() && codes.iter().all(|c| a.ware(c).is_mine()));
+    assert_eq!(shut(&a, wall), None);
+    // Đem ra dùng hết, rồi trả lại hết.
+    let day = a.add(named("Sinh nhật"));
+    let count = Some(Count { look: CountLook::Melon, ..Count::default() });
+    a.go(Action::Save(vec![
+        Prefs { wall: "zet".into(), ..a.data().prefs() }.into(),
+        Front { cover: Cover { art: "ca-phe".into(), y: 20.0, ..Cover::default() }, ..a.data().front() }.into(),
+        Task { count, ..a.data().tasks[&day].clone() }.into(),
+    ]));
+    a.play(Play::Wear { pet: turtle(), item: "non-la".into() });
+    for code in codes {
+        let id = shop::to_return(a.data(), code).unwrap().id.clone();
+        a.play(Play::GiveBack { decor: id });
+    }
+    assert_eq!(a.money().1, coins);
+    let front = a.data().front();
+    assert_eq!((a.data().prefs().wall.as_str(), front.cover.art.as_str(), front.cover.y), ("", "nang", 20.0));
+    assert_eq!(a.data().tasks[&day].count.as_ref().map(|c| c.look), Some(CountLook::Plain));
+    assert!(a.data().pets[&turtle()].wear.is_empty());
+    assert_eq!(a.no(Play::Wear { pet: turtle(), item: "non-la".into() }), Refused::Missing);
+}
+
+#[test]
+fn a_bought_egg_can_go_back_until_it_is_in_the_nest() {
+    let mut a = opened();
+    // Chỉ thêm xu, vì những chuyến đi thật thì tiêu hết năng lượng để ấp.
+    let rich = Trip { id: "giàu".into(), coins: 900, opened: Some(1), ..Trip::default() };
+    a.go(Action::Save(vec![rich.into()]));
+    let coins = a.money().1;
+    let back = |a: &App| Play::GiveBack { decor: shop::to_return(a.data(), "egg-ech-mua").unwrap().id.clone() };
+    let egg = |a: &App| a.isle().eggs.into_iter().find(|p| p.sp == "ech-mua").map(|p| p.id);
+    assert_eq!(egg(&a), None);
+    a.buy("egg-ech-mua");
+    assert!(egg(&a).is_some() && a.data().pets.len() == 2);
+    a.play(back(&a));
+    assert_eq!((egg(&a), a.money().1), (None, coins));
+    a.buy("egg-ech-mua");
+    a.play(Play::Nest { pet: egg(&a).unwrap() });
+    assert!(a.ware("egg-ech-mua").nested && egg(&a).is_none());
+    assert_eq!(a.no(back(&a)), Refused::IsleMoved);
 }
 
 // ---- Quà lên Level, xem `rewards.rs`

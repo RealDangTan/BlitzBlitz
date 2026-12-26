@@ -147,7 +147,7 @@ Bậc tính ra từ tổng **XP**.
 _Tránh_: rank, hạng
 
 **Level gift**:
-Món mở ra khi tới một **Level**: hộp **Coin**, một **Widget**, một **Wear**, một quả trứng, một kiểu thẻ đếm ngày hoặc một ảnh bìa. Tới Level nào thì có mọi món tới Level đó, không phải bấm nhận. Trên màn hình gọi là "Quà lên Level".
+Món mở ra khi tới một **Level**: hộp **Coin**, một **Widget**, một **Wear**, một quả trứng, một kiểu thẻ đếm ngày, một ảnh bìa hoặc một **Wallpaper**. Tới Level nào thì có mọi món tới Level đó, không phải bấm nhận. Trên màn hình gọi là "Quà lên Level".
 _Tránh_: **Gift jar**, **Achievement**, phần thưởng
 
 **Gift jar**:
@@ -205,7 +205,7 @@ Một trò **Pet** học được khi đủ **Bond**, bấm vào thì nó diễn
 _Tránh_: **Whim**, trò chơi, kỹ năng
 
 **Wear**:
-Một món **Pet** đeo được, mở bằng cách chăm hoặc là **Level gift**, chứ không mua bằng **Coin**. Trên màn hình gọi là "Đồ đeo".
+Một món **Pet** đeo được: mở bằng cách chăm, là **Level gift**, hoặc mua một lần ở **Shop**. Mỗi món chỉ có một đường. Trên màn hình gọi là "Đồ đeo".
 _Tránh_: **Decor**, skin, vật phẩm
 
 **Isle**:
@@ -267,12 +267,16 @@ Một khối trên **Main**: một phần người dùng kể về mình như Ki
 _Tránh_: card, widget, section
 
 **Shop**:
-Quầy hàng trong Profile, nơi dùng Xu (**Coin**) mua widget và đồ cho game nuôi thú. Không bán gì bằng tiền thật.
+Quầy hàng trong Profile, nơi dùng Xu (**Coin**) mua widget, đồ làm đẹp cho app và đồ cho game nuôi thú. Không bán gì bằng tiền thật.
 _Tránh_: store, chợ
 
 **Avatar**:
 Hình đại diện của người dùng: một nhân vật có sẵn hoặc ảnh của họ. Hiện cạnh tên trong Profile và ở tab Profile.
 _Tránh_: mascot (đó là nhân vật của app), icon, logo
+
+**Wallpaper**:
+Tranh nằm sau màn Tasks, chọn trong Cài đặt. Có mấy tấm sẵn, còn lại là **Level gift** hoặc mua ở **Shop**. Trên màn hình gọi là "Hình nền".
+_Tránh_: ảnh bìa (cái đó ở đầu **Main**), theme, background
 
 ## Ngoài cửa sổ app
 

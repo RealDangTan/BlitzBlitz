@@ -11,6 +11,7 @@ use crate::rules::level_box;
 use crate::wire::WidgetKind;
 use crate::{isle, progress, t, vi};
 
+/// Một thứ mà Level tặng. Shop cũng bán những thứ cùng loại, xem [`crate::shop::DRESS`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Gift {
     /// Hộp xu.
@@ -25,38 +26,94 @@ pub enum Gift {
     Look(CountLook),
     /// Một ảnh bìa có sẵn. Tranh nằm ở giao diện, dưới cùng mã và cùng tên này.
     Cover { code: &'static str, name: &'static str },
+    /// Một hình nền của màn Tasks. Tranh cũng nằm ở giao diện, dưới cùng mã và cùng tên này.
+    Wall { code: &'static str, name: &'static str },
 }
 
-/// Quà của từng Level, chưa kể xu. Món lớn nằm ở Level chia hết cho năm. Mã đã phát hành thì không đổi, và một món đã có
-/// chỗ thì chỉ được dời lên sớm hơn, để không ai mất thứ đang dùng.
-const LADDER: [(i64, &[Gift]); 23] = [
-    (2, &[Gift::Cover { code: "cau-vong", name: vi!("Cầu vồng") }]),
+const fn cover(code: &'static str, name: &'static str) -> Gift {
+    Gift::Cover { code, name }
+}
+
+const fn wall(code: &'static str, name: &'static str) -> Gift {
+    Gift::Wall { code, name }
+}
+
+/// Quà của từng Level, chưa kể xu. Level nào cũng có một món riêng, và món lớn nằm ở Level chia hết cho năm. Mã đã phát
+/// hành thì không đổi, và một món đã có chỗ thì chỉ được dời lên sớm hơn, để không ai mất thứ đang dùng.
+const LADDER: [(i64, &[Gift]); 69] = [
+    (2, &[cover("cau-vong", vi!("Cầu vồng"))]),
     (3, &[Gift::Look(CountLook::Candy)]),
     (4, &[Gift::Wear("mu-ech")]),
     (5, &[Gift::Egg("cu-den")]),
     (6, &[Gift::Wear("kinh-tim")]),
     (7, &[Gift::Look(CountLook::Waves)]),
-    (8, &[Gift::Cover { code: "rung-nam", name: vi!("Rừng nấm") }]),
+    (8, &[cover("rung-nam", vi!("Rừng nấm"))]),
     (9, &[Gift::Wear("ca-vat")]),
     (10, &[Gift::Widget(WidgetKind::Jar), Gift::Wear("mu-phu-thuy")]),
     (11, &[Gift::Look(CountLook::Chalk)]),
-    (12, &[Gift::Cover { code: "xu-keo", name: vi!("Xứ kẹo") }]),
+    (12, &[cover("xu-keo", vi!("Xứ kẹo"))]),
     (13, &[Gift::Wear("kinh-pixel")]),
+    (14, &[wall("ca-ro", vi!("Giấy ca rô"))]),
     (15, &[Gift::Egg("meo-may"), Gift::Widget(WidgetKind::Photo)]),
     (16, &[Gift::Look(CountLook::Night)]),
     (17, &[Gift::Wear("tai-nghe")]),
-    (18, &[Gift::Cover { code: "day-bien", name: vi!("Đáy biển") }]),
+    (18, &[cover("day-bien", vi!("Đáy biển"))]),
+    (19, &[wall("rung-thong", vi!("Rừng thông"))]),
     (20, &[Gift::Widget(WidgetKind::Mate), Gift::Wear("ao-choang")]),
+    (21, &[Gift::Wear("mu-cao-boi")]),
     (22, &[Gift::Look(CountLook::Neon)]),
-    (24, &[Gift::Cover { code: "ngan-ha", name: vi!("Ngân hà") }]),
+    (23, &[wall("pho-len-den", vi!("Phố lên đèn"))]),
+    (24, &[cover("ngan-ha", vi!("Ngân hà"))]),
     (25, &[Gift::Egg("de-suong"), Gift::Widget(WidgetKind::Year)]),
+    (26, &[Gift::Wear("kinh-sao")]),
     (27, &[Gift::Wear("sung-ky-lan")]),
-    (28, &[Gift::Cover { code: "dao-bay", name: vi!("Đảo bay") }]),
-    (LAST, &[Gift::Look(CountLook::Gold), Gift::Widget(WidgetKind::Weeks)]),
+    (28, &[cover("dao-bay", vi!("Đảo bay"))]),
+    (29, &[wall("bien-som", vi!("Biển sớm"))]),
+    (30, &[Gift::Look(CountLook::Gold), Gift::Widget(WidgetKind::Weeks)]),
+    (31, &[Gift::Wear("vong-hat")]),
+    (32, &[Gift::Look(CountLook::Snow)]),
+    (33, &[cover("mua-thu", vi!("Mùa thu"))]),
+    (34, &[Gift::Wear("mu-len")]),
+    (35, &[Gift::Egg("gau-mat")]),
+    (36, &[Gift::Look(CountLook::Wood)]),
+    (37, &[wall("la-nhiet-doi", vi!("Lá nhiệt đới"))]),
+    (38, &[cover("sa-mac", vi!("Sa mạc"))]),
+    (39, &[Gift::Wear("kinh-3d")]),
+    (40, &[wall("dong-hoa", vi!("Đồng hoa"))]),
+    (41, &[Gift::Look(CountLook::Sakura)]),
+    (42, &[cover("nui-tuyet", vi!("Núi tuyết"))]),
+    (43, &[wall("may-bay-giay", vi!("Máy bay giấy"))]),
+    (44, &[Gift::Wear("vong-den")]),
+    (45, &[Gift::Egg("cut-tuyet")]),
+    (46, &[Gift::Look(CountLook::Circuit)]),
+    (47, &[cover("khinh-khi-cau", vi!("Khinh khí cầu"))]),
+    (48, &[wall("duoi-nuoc", vi!("Dưới làn nước"))]),
+    (49, &[Gift::Wear("mu-cuop-bien")]),
+    (50, &[wall("hoang-hon", vi!("Núi hoàng hôn"))]),
+    (51, &[Gift::Look(CountLook::Aurora)]),
+    (52, &[cover("tau-dem", vi!("Chuyến tàu đêm"))]),
+    (53, &[wall("tram-vu-tru", vi!("Trạm vũ trụ"))]),
+    (54, &[Gift::Wear("kinh-mat-meo")]),
+    (55, &[Gift::Egg("huou-sao")]),
+    (56, &[Gift::Look(CountLook::Glass)]),
+    (57, &[cover("vuon-tre", vi!("Vườn tre"))]),
+    (58, &[wall("mua-roi", vi!("Mưa bên cửa sổ"))]),
+    (59, &[Gift::Wear("khan-sao")]),
+    (60, &[wall("den-troi", vi!("Đèn trời"))]),
+    (61, &[cover("lau-dai", vi!("Lâu đài"))]),
+    (62, &[wall("gach-bong", vi!("Gạch bông"))]),
+    (63, &[cover("pho-may", vi!("Phố trên mây"))]),
+    (64, &[Gift::Wear("sung-rong")]),
+    (65, &[Gift::Egg("rong-than")]),
+    (66, &[wall("rung-dom-dom", vi!("Rừng đom đóm"))]),
+    (67, &[cover("cong-vien", vi!("Công viên trò chơi"))]),
+    (68, &[Gift::Look(CountLook::Holo)]),
+    (69, &[Gift::Wear("nguyet-que")]),
+    (LAST, &[wall("dai-ngan-ha", vi!("Dải ngân hà"))]),
 ];
 
 /// Bậc cao nhất có quà riêng. Qua bậc này thì mỗi Level vẫn có hộp xu.
-pub const LAST: i64 = 30;
+pub const LAST: i64 = 70;
 
 /// Quà của một Level: món riêng đứng trước, xu đứng cuối.
 pub fn gifts(level: i64) -> Vec<Gift> {
@@ -64,27 +121,9 @@ pub fn gifts(level: i64) -> Vec<Gift> {
     own.chain((level > 1).then(|| Gift::Coins(level_box(level)))).collect()
 }
 
-/// Level đầu tiên có quà như vậy. `None` là món không nằm trong bảng.
-fn level_with(is_it: impl Fn(&Gift) -> bool) -> Option<i64> {
-    LADDER.iter().find(|(_, gifts)| gifts.iter().any(&is_it)).map(|(n, _)| *n)
-}
-
+/// Level tặng món này. `None` là không Level nào tặng.
 pub fn level_of(gift: Gift) -> Option<i64> {
-    level_with(|g| *g == gift)
-}
-
-/// Level mở ảnh bìa này. `None` là mẫu ai cũng dùng được.
-pub fn cover_level(code: &str) -> Option<i64> {
-    level_with(|g| matches!(g, Gift::Cover { code: c, .. } if *c == code))
-}
-
-/// Level mở kiểu thẻ đếm ngày này. `None` là kiểu ai cũng dùng được.
-pub fn look_level(look: CountLook) -> Option<i64> {
-    level_of(Gift::Look(look))
-}
-
-pub fn has_look(data: &Data, look: CountLook) -> bool {
-    look_level(look).is_none_or(|n| progress::level(data).level >= n)
+    LADDER.iter().find(|(_, gifts)| gifts.contains(&gift)).map(|(n, _)| *n)
 }
 
 /// Mọi quả trứng của các Level tới `level`: Level nào, loài nào.
@@ -154,6 +193,7 @@ impl Gift {
             }
             Gift::Look(look) => t!("Thẻ đếm ngày {}", look.label()),
             Gift::Cover { name, .. } => t!("Ảnh bìa {}", t!(name)),
+            Gift::Wall { name, .. } => t!("Hình nền {}", t!(name)),
         }
     }
 }
@@ -178,16 +218,15 @@ mod tests {
     }
 
     #[test]
-    fn every_level_gives_something_and_every_fifth_one_gives_something_big() {
+    fn every_level_gives_something_of_its_own_and_every_fifth_one_gives_something_big() {
         assert!(gifts(0).is_empty() && gifts(1).is_empty());
         for n in 2..=LAST + 20 {
             assert_eq!(gifts(n).last(), Some(&Gift::Coins(level_box(n))), "Level {n}");
         }
+        assert!((2..=LAST).eq(LADDER.iter().map(|l| l.0)) && LADDER.iter().all(|l| !l.1.is_empty()));
         for n in (5..=LAST).step_by(5) {
-            assert!(gifts(n).iter().any(|g| matches!(g, Gift::Egg(_) | Gift::Widget(_))), "Level {n}");
+            assert!(gifts(n).iter().any(|g| matches!(g, Gift::Egg(_) | Gift::Widget(_) | Gift::Wall { .. })), "Level {n}");
         }
-        assert!(LADDER.windows(2).all(|w| w[0].0 < w[1].0));
-        assert_eq!(LADDER[LADDER.len() - 1].0, LAST);
     }
 
     #[test]
@@ -213,21 +252,17 @@ mod tests {
     }
 
     #[test]
-    fn the_six_special_looks_open_one_by_one_and_the_rest_are_free() {
-        let special = [CountLook::Candy, CountLook::Waves, CountLook::Chalk, CountLook::Night, CountLook::Neon, CountLook::Gold];
-        let levels: Vec<i64> = special.iter().map(|l| look_level(*l).expect("phải có trong bảng")).collect();
-        assert!(levels.windows(2).all(|w| w[0] < w[1]), "{levels:?}");
-        for look in CountLook::ALL {
-            assert_eq!(look_level(look).is_some(), special.contains(&look), "{look:?}");
-            assert_eq!(has_look(&Data::default(), look), !special.contains(&look), "{look:?}");
-        }
+    fn the_special_looks_open_one_by_one() {
+        let looks: Vec<CountLook> = all().into_iter().filter_map(|(_, g)| if let Gift::Look(l) = g { Some(l) } else { None }).collect();
+        // Mười hai kiểu đầu ai cũng có, bốn kiểu cuối bán ở Shop, còn lại là quà, xếp đúng thứ tự sẽ mở.
+        assert_eq!(looks, CountLook::ALL[12..CountLook::ALL.len() - 4]);
     }
 
     /// Bảng cân bằng ở mục 3.12 của docs/game-nuoi-thu.md. Đổi quà thì đổi cả hai nơi.
     #[test]
     fn the_ladder_stays_a_modest_share_of_what_there_is_to_buy() {
         let worth = |level: i64| (2..=level).flat_map(gifts).map(price).sum::<i64>();
-        assert_eq!([10, 20, LAST].map(worth), [1_090, 3_490, 6_960]);
+        assert_eq!([10, 20, 30, LAST].map(worth), [1_090, 3_490, 6_960, 29_160]);
         let widgets: i64 = shop::WIDGETS.iter().map(|w| w.1.price).sum();
         assert!(worth(20) < widgets);
         // Phần tặng thêm so với hộp xu vốn có: nhiều nhất một phần tư giá của mọi widget.
@@ -236,15 +271,15 @@ mod tests {
     }
 
     #[test]
-    fn the_next_gift_skips_levels_with_only_coins() {
-        assert_eq!([1, 13, 14, 29].map(next), [2, 15, 15, 30]);
-        assert_eq!(next(LAST), LAST + 1);
+    fn the_next_gift_is_one_level_away() {
+        assert_eq!([1, 13, 29, LAST - 1, LAST].map(next), [2, 14, 30, LAST, LAST + 1]);
     }
 
     #[test]
     fn good_news_names_the_gifts_and_adds_up_the_coins() {
         assert_eq!(told(1, 3, true), ["Ảnh bìa Cầu vồng", "Thẻ đếm ngày Viên kẹo", "150 xu"]);
         assert_eq!(told(4, 5, false), ["Trứng Cú Đèn"]);
-        assert!(told(13, 14, false).is_empty() && told(5, 5, true).is_empty());
+        assert_eq!(told(13, 14, false), ["Hình nền Giấy ca rô"]);
+        assert!(told(LAST, LAST + 1, false).is_empty() && told(5, 5, true).is_empty());
     }
 }

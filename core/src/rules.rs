@@ -102,7 +102,7 @@ pub const MEALS_TO_TEEN: usize = 2;
 pub const MEALS_TO_GROW: usize = 8;
 pub const TREATS_A_DAY: usize = 2;
 /// Trên đảo có nhiều nhất bấy nhiêu con, tính cả trứng.
-pub const PETS_MOST: usize = 12;
+pub const PETS_MOST: usize = 14;
 /// Một đội có nhiều nhất bấy nhiêu con.
 pub const CREW_MOST: usize = 3;
 /// Mỗi con đúng sở trường thêm bấy nhiêu phần trăm xu. Cộng hết rồi mới làm tròn lên một lần.

@@ -26,13 +26,16 @@ use tauri::ipc::Request;
 
 /// Đợi người dùng đăng nhập trong cửa sổ của công cụ tối đa chừng này.
 const LOGIN_WAIT: Duration = Duration::from_secs(300);
-/// Số lần gọi AI gần nhất còn giữ cho bảng Tracing. Chỉ nằm trong bộ nhớ, tắt app là hết.
-const TRACES: usize = 30;
+/// Số lần gọi AI gần nhất còn giữ cho bảng Tracing. Chỉ nằm trong bộ nhớ, tắt app là hết. Vừa nói vừa chép lời thì một câu
+/// đã là vài lần gọi, nên giữ rộng tay.
+const TRACES: usize = 100;
 
 pub struct Brain {
     dir: PathBuf,
     pack: Pack,
     asking: Mutex<Stop>,
+    /// Nghe có chỗ dừng riêng: nói thêm một việc thì câu Zét đang trả lời trong khung chat vẫn chạy tiếp.
+    hearing: Mutex<Stop>,
     loading: Mutex<Option<Stop>>,
     /// Lần mới nhất đứng trước.
     traces: Mutex<VecDeque<Trace>>,
@@ -44,6 +47,7 @@ impl Brain {
             dir: places.cache.join("ai"),
             pack: Pack::new(places.data.join("voice")),
             asking: Mutex::new(Stop::new()),
+            hearing: Mutex::new(Stop::new()),
             loading: Mutex::default(),
             traces: Mutex::default(),
         }
@@ -51,10 +55,15 @@ impl Brain {
 
     /// Câu hỏi mới thay câu cũ: câu đang chờ thì dừng.
     fn ask(&self) -> Stop {
-        let fresh = Stop::new();
-        std::mem::replace(&mut *lock(&self.asking), fresh.clone()).stop();
-        fresh
+        renew(&self.asking)
     }
+}
+
+/// Dừng việc đang chạy ở chỗ này, và đưa cờ dừng mới cho việc sắp chạy.
+fn renew(slot: &Mutex<Stop>) -> Stop {
+    let fresh = Stop::new();
+    std::mem::replace(&mut *lock(slot), fresh.clone()).stop();
+    fresh
 }
 
 /// Bản chép của dữ liệu, để AI nghĩ nửa phút mà app vẫn dùng được bình thường.
@@ -94,6 +103,8 @@ fn think<T>(shell: &Shell, local: &Local, job: &str, f: impl FnOnce(&dyn blitz_a
     match local.ai.tool() {
         Some(tool) => {
             let tool = Tool::new(tool, &shell.brain.dir);
+            // Điền các ô của một câu nói thì cần nhanh hơn cần giỏi.
+            let tool = if job == "draft" { tool.light() } else { tool };
             let out = f(&tool);
             note(shell, job, tool.traces());
             out
@@ -178,15 +189,15 @@ pub async fn ai_chat(shell: Me<'_>, turns: Vec<Turn>, board: Option<Id>, calls: 
     .await
 }
 
-/// Một đoạn nói thành một task nháp. AI không trả lời được thì tự đọc theo luật, nên lúc nào cũng có nháp.
+/// Một câu nói thành các task nháp, nhờ AI đọc. AI không trả lời được thì không có lệnh nào, và giao diện giữ bản của
+/// [`spoken`]. Đã nhờ là đọc tới cùng: nói câu mới hay bấm chỗ khác đều không dừng câu đang đọc.
 #[tauri::command]
 pub async fn ai_draft(shell: Me<'_>, said: String) -> Result<Plan, Oops> {
     let me = shell.inner().clone();
-    let stop = me.brain.ask();
     away(move || {
         let (data, clock, local) = copy(&me);
-        let draft = think(&me, &local, "draft", |brain| blitz_ai::draft(brain, &said, &data, &clock, &stop));
-        Ok(Plan { actions: vec![Action::Add(draft)], ..Plan::default() })
+        let drafts = think(&me, &local, "draft", |brain| blitz_ai::drafts(brain, &said, &data, &clock, &Stop::new()));
+        Ok(Plan { actions: drafts.into_iter().flatten().map(Action::Add).collect(), ..Plan::default() })
     })
     .await
 }
@@ -220,6 +231,13 @@ pub fn ai_traces(shell: Me<'_>) -> Tracing {
 pub fn quick(shell: Me<'_>, text: String) -> Draft {
     let home = shell.home();
     blitz_ai::quick(&text, home.data(), &home.clock())
+}
+
+/// Đọc một câu vừa nói ngay tại máy: ngày giờ, mức quan trọng, thư mục và tag. Đủ nhanh để gọi trong lúc còn đang nói.
+#[tauri::command]
+pub fn spoken(shell: Me<'_>, said: String) -> Draft {
+    let home = shell.home();
+    blitz_ai::spoken(&said, home.data(), &home.clock())
 }
 
 #[tauri::command]
@@ -275,11 +293,17 @@ pub async fn voice_remove(shell: Me<'_>) -> Result<(), Oops> {
     away(move || me.brain.pack.remove()).await
 }
 
+/// Bỏ câu đang nghe, vì người dùng không cần nữa.
+#[tauri::command]
+pub fn voice_quiet(shell: Me<'_>) {
+    renew(&shell.brain.hearing);
+}
+
 #[tauri::command]
 pub async fn voice_hear(shell: Me<'_>, request: Request<'_>) -> Result<String, Oops> {
     let (_, wav) = raw(&request)?;
     let me = shell.inner().clone();
-    let stop = me.brain.ask();
+    let stop = renew(&me.brain.hearing);
     away(move || {
         let set = me.home().local.api.clone();
         if set.hears {

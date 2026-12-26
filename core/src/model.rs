@@ -1104,8 +1104,8 @@ pub struct Front {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Cover {
-    /// Mẫu có sẵn: `nang`, `doi`, `bien`, `dem`, `gach`, `pho`, `giay`, `hoa`, và các mẫu tặng khi lên Level
-    /// ([`crate::rewards`]).
+    /// Mẫu có sẵn: `nang`, `doi`, `bien`, `dem`, `gach`, `pho`, `giay`, `hoa`, các mẫu tặng khi lên Level
+    /// ([`crate::rewards`]) và các mẫu mua ở Shop ([`crate::shop`]).
     pub art: String,
     /// Ảnh của người dùng, dùng thay mẫu: `media:<id>` hoặc `file:<id project>/<đường dẫn>`.
     pub photo: String,
@@ -1300,6 +1300,8 @@ pub struct Prefs {
     pub day_start: u8,
     pub sunday_first: bool,
     pub theme: Theme,
+    /// Mã hình nền của màn Tasks, tranh nằm ở `ui/parts/src/wall.rs`. Trống là nền trơn.
+    pub wall: String,
     pub lang: Lang,
     /// Zét nhảy mừng khi xong việc.
     pub cheer: bool,
@@ -1344,6 +1346,7 @@ impl Default for Prefs {
             day_start: 0,
             sunday_first: false,
             theme: Theme::Auto,
+            wall: String::new(),
             lang: Lang::Vi,
             cheer: true,
             sound: true,
@@ -1502,7 +1505,8 @@ pub struct Trip {
     pub opened: Option<Millis>,
 }
 
-/// Một món đã mua bằng Xu: đồ trang trí cho đảo, hoặc một widget trong [`crate::shop::WIDGETS`]. Widget thì `at` luôn trống.
+/// Một món đã mua bằng Xu: đồ trang trí cho đảo, một widget trong [`crate::shop::WIDGETS`], hoặc một món làm đẹp trong
+/// [`crate::shop::DRESS`]. Hai loại sau thì `at` luôn trống.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Decor {

@@ -1,7 +1,7 @@
 //! Từ ShopCard.dc.html của bản vẽ. Một món trong tiệm. Giá nền trắng là đủ Xu; nền nhạt là để dành thêm, không nhắc thiếu
 //! ngay trên thẻ.
 use crate::prelude::*;
-use ::parts::{Coin, ShopArt};
+use ::parts::Coin;
 use blitz_core::rules::SALE_OFF;
 use blitz_core::shop::Ware;
 
@@ -41,7 +41,7 @@ pub fn ShopCard(
     let sell = calc(move || !mine.get());
     let tag = calc(move || if mine.get() { t!("Đã có").to_owned() } else { w.with(|w| w.price).to_string() });
     let was = calc(move || w.with(|w| w.sale.then(|| w.good.price.to_string())));
-    let count = calc(move || w.with(|w| if w.widget.is_none() && w.have > 0 { t!("Có {}", w.have) } else { String::new() }));
+    let count = calc(move || w.with(|w| if w.thing.is_none() && w.have > 0 { t!("Có {}", w.have) } else { String::new() }));
     // Widget mà một Level phía trước sẽ tặng: nói ra để người dùng tự chọn mua luôn hay đợi.
     let gift = calc(move || w.with(|w| w.gift.filter(|_| !w.is_mine())).map(|n| t!("Tặng ở Level {n}", n)).unwrap_or_default());
     let kept = calc(move || w.with(|w| w.kept));
@@ -74,7 +74,7 @@ pub fn ShopCard(
                 <span style=format!("position: relative; height: {}px; display: flex; align-items: flex-end; justify-content: center", f.top)>
                     <span aria-hidden="true" style=format!("position: absolute; bottom: -4px; width: {}px; height: 13px; border-radius: 50%; background: rgba(35, 40, 74, .2)", f.shadow) />
                     <span style="position: relative">
-                        <ShopArt art=art size=f.art />
+                        <WareArt art=art size=f.art />
                     </span>
                 </span>
                 <span style=format!("position: relative; margin: 12px 8px 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: {}px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis", f.name)>

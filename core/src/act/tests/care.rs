@@ -467,8 +467,8 @@ fn eighty_energy_without_an_egg_makes_the_next_one_certain_and_new() {
     }
     let eggs: BTreeSet<_> = (0..200).filter_map(|n| go(&a, n)).collect();
     assert_eq!((lucky(&a), eggs.len()), (200, 6));
-    // Đủ mười hai con thì đảo hết chỗ.
-    let more = (0..10).map(|n| Pet { id: format!("p{n}"), sp: "tho-la".into(), ..Pet::default() }.into()).collect();
+    // Đủ mười bốn con thì đảo hết chỗ.
+    let more = (0..12).map(|n| Pet { id: format!("p{n}"), sp: "tho-la".into(), ..Pet::default() }.into()).collect();
     a.go(Action::Save(more));
     assert_eq!(lucky(&a), 0);
 }

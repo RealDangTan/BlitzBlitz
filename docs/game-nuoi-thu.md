@@ -325,11 +325,12 @@ Ví dụ: hai con đều trông Trơn nhưng đều ẩn gen Sao. Ghép với nh
 
 ### 3.6. Xu và cửa hàng
 
-- **Có xu từ:** thám hiểm, và Hộp Level. Lên một Level thì được **50 + 10 × Level** xu: Level 2 được 70, Level 10 được 150. Chỉ tính những Level lên sau khi mở đảo. Ngoài xu, gần như Level nào cũng mở thêm một món (mục 3.12). Quà mở đầu là **40** xu.
+- **Có xu từ:** thám hiểm, và Hộp Level. Lên một Level thì được **50 + 10 × Level** xu: Level 2 được 70, Level 10 được 150. Chỉ tính những Level lên sau khi mở đảo. Ngoài xu, Level nào từ 2 tới 70 cũng mở thêm một món (mục 3.12). Quà mở đầu là **40** xu.
 - **Tiêu xu vào:** đồ trang trí, đất, đường tới vùng mới, đồ mặc và đồ phòng (mục 5.18), widget, nhuộm đồ, đêm hội.
 - **Cửa hàng** bán mọi món đã mở khóa, giá không đổi, mua bao nhiêu cái cũng được. Trả lại thì nhận đúng số xu đã trả.
+- **Đồ làm đẹp trong Shop:** 26 món, tổng **4.430** xu (người dùng yêu cầu 26/12/2026, tên và giá do Claude tự chọn). Bảy hình nền 120 tới 260 xu, năm ảnh bìa 120 tới 220, bốn kiểu thẻ đếm ngày 100 tới 160, tám đồ đeo 90 tới 150, trứng Ếch Mưa 400 và trứng Nhím Dâu 480. Mỗi món mua một lần. Trả lại thì nhận đủ xu và app cất món đó khỏi mọi chỗ đang dùng; trứng đã vào ổ thì không trả được. Món nào bán ở đây thì không Level nào tặng, để quà lên Level vẫn là thứ chỉ có nhờ làm việc. Bảng nằm ở `DRESS` trong `core/src/shop.rs`.
 - **Sạp mỗi ngày** có **3** món giảm **25%**, đổi khi sang ngày mới. Sạp chỉ bán món bạn chưa từng mua. Bấm "Giữ lại" thì một món ở nguyên đó cho tới khi bạn mua. Lỡ món nào cũng gặp lại sau. Mua một món ở Sạp thì chỗ đó để trống tới hôm sau. Giá ở Sạp áp dụng cả trong cửa hàng của đảo.
-- **Widget trong Shop:** 30 widget trên desktop phải mua (người dùng muốn khóa hầu hết widget, 26/12/2026). Chín cái có sẵn: Ghi chú dán, Hôm nay, Pomodoro, Habit hôm nay, Zét, Zét nhảy, Đảo nhỏ, Thêm nhanh (gắn với phím tắt) và Nhắc to (gắn với lời nhắc). Giá là số tạm, tổng **3.600** xu, khoảng sáu tuần ở nhịp vừa. Món rẻ nhất đúng **40** xu, bằng quà mở đảo, nên mở đảo xong là mua được ngay một widget. Sạp không bày widget. Mỗi widget mua một lần. Trả lại thì nhận đủ số xu đã trả và widget đó tắt đi. Widget nào đang bật từ trước khi có Shop thì vẫn là của người dùng, khỏi mua. Widget trên điện thoại không bán. Năm widget sẽ được tặng khi đủ Level (mục 3.12); Shop ghi "Tặng ở Level N" lên thẻ để người dùng tự chọn mua luôn hay đợi.
+- **Widget trong Shop:** 30 widget trên desktop phải mua (người dùng muốn khóa hầu hết widget, 26/12/2026). Chín cái có sẵn: Ghi chú dán, Hôm nay, Pomodoro, Habit hôm nay, Zét, Zét nhảy, Đảo nhỏ, Thêm nhanh (gắn với phím tắt) và Nhắc to (gắn với lời nhắc). Giá là số tạm, tổng **3.600** xu, khoảng sáu tuần ở nhịp vừa. Món rẻ nhất đúng **40** xu, bằng quà mở đảo, nên mở đảo xong là mua được ngay một widget. Sạp bày đồ cho đảo và đồ làm đẹp, không bày widget. Mỗi widget mua một lần. Trả lại thì nhận đủ số xu đã trả và widget đó tắt đi. Widget nào đang bật từ trước khi có Shop thì vẫn là của người dùng, khỏi mua. Widget trên điện thoại không bán. Năm widget sẽ được tặng khi đủ Level (mục 3.12); Shop ghi "Tặng ở Level N" lên thẻ để người dùng tự chọn mua luôn hay đợi.
 
   | Giá | Widget |
   |---|---|
@@ -412,8 +413,9 @@ Mọi đồng xu đều truy ngược về việc thật. Ngồi chơi lâu hơn
 | 8 ô đất | 8.450 |
 | Đường tới hai vùng sau | 1.800 |
 | 30 widget trong Shop | 3.600 |
+| 26 món làm đẹp trong Shop | 4.430 |
 | 18 món đồ mặc và đồ phòng (mục 5.18) | 2.330 |
-| **Cộng** | **24.570** |
+| **Cộng** | **29.000** |
 | Nhuộm đồ, đêm hội | Không có điểm dừng |
 
 ### 3.12. Quà lên Level
@@ -427,34 +429,63 @@ Hộp xu ở mục 3.6 thì Level nào cũng có. Bảng này là phần thêm v
 | 2 | Ảnh bìa Cầu vồng | 16 | Thẻ đếm ngày Trời đêm |
 | 3 | Thẻ đếm ngày Viên kẹo | 17 | Tai nghe mèo |
 | 4 | Mũ ếch | 18 | Ảnh bìa Đáy biển |
-| **5** | **Trứng Cú Đèn** | 19 | Chỉ có xu |
+| **5** | **Trứng Cú Đèn** | 19 | Hình nền Rừng thông |
 | 6 | Kính trái tim | **20** | **Widget Zét ngồi làm cùng (200 xu)**, Áo choàng |
-| 7 | Thẻ đếm ngày Sóng biển | 21 | Chỉ có xu |
+| 7 | Thẻ đếm ngày Sóng biển | 21 | Mũ cao bồi |
 | 8 | Ảnh bìa Rừng nấm | 22 | Thẻ đếm ngày Đèn neon |
-| 9 | Cà vạt | 23 | Chỉ có xu |
+| 9 | Cà vạt | 23 | Hình nền Phố lên đèn |
 | **10** | **Widget Hũ quà (100 xu)**, Mũ phù thủy | 24 | Ảnh bìa Ngân hà |
 | 11 | Thẻ đếm ngày Bảng phấn | **25** | **Trứng Dê Sương, widget Năm của tôi (180 xu)** |
-| 12 | Ảnh bìa Xứ kẹo | 26 | Chỉ có xu |
+| 12 | Ảnh bìa Xứ kẹo | 26 | Kính ngôi sao |
 | 13 | Kính ô vuông | 27 | Sừng kỳ lân |
-| 14 | Chỉ có xu | 28 | Ảnh bìa Đảo bay |
-| **15** | **Trứng Mèo Mây, widget Khung ảnh (150 xu)** | 29 | Chỉ có xu |
+| 14 | Hình nền Giấy ca rô | 28 | Ảnh bìa Đảo bay |
+| **15** | **Trứng Mèo Mây, widget Khung ảnh (150 xu)** | 29 | Hình nền Biển sớm |
 | | | **30** | **Thẻ đếm ngày Mạ vàng, widget Đời theo tuần (240 xu)** |
 
-Từ Level 31 thì mỗi Level có hộp xu.
+Level 31 tới 70, thêm ngày 26/12/2026 vì người dùng muốn nâng giới hạn lên khoảng 50 tới 70:
+
+| Level | Quà | Level | Quà |
+|---|---|---|---|
+| 31 | Vòng hạt gỗ | 51 | Thẻ đếm ngày Cực quang |
+| 32 | Thẻ đếm ngày Tuyết rơi | 52 | Ảnh bìa Chuyến tàu đêm |
+| 33 | Ảnh bìa Mùa thu | 53 | Hình nền Trạm vũ trụ |
+| 34 | Mũ len | 54 | Kính mắt mèo |
+| **35** | **Trứng Gấu Mật** | **55** | **Trứng Hươu Sao** |
+| 36 | Thẻ đếm ngày Vân gỗ | 56 | Thẻ đếm ngày Kính màu |
+| 37 | Hình nền Lá nhiệt đới | 57 | Ảnh bìa Vườn tre |
+| 38 | Ảnh bìa Sa mạc | 58 | Hình nền Mưa bên cửa sổ |
+| 39 | Kính 3D | 59 | Khăn choàng sao |
+| **40** | **Hình nền Đồng hoa** | **60** | **Hình nền Đèn trời** |
+| 41 | Thẻ đếm ngày Hoa rơi | 61 | Ảnh bìa Lâu đài |
+| 42 | Ảnh bìa Núi tuyết | 62 | Hình nền Gạch bông |
+| 43 | Hình nền Máy bay giấy | 63 | Ảnh bìa Phố trên mây |
+| 44 | Vòng đèn nháy | 64 | Sừng rồng |
+| **45** | **Trứng Cụt Tuyết** | **65** | **Trứng Rồng Than** |
+| 46 | Thẻ đếm ngày Bảng mạch | 66 | Hình nền Rừng đom đóm |
+| 47 | Ảnh bìa Khinh khí cầu | 67 | Ảnh bìa Công viên trò chơi |
+| 48 | Hình nền Dưới làn nước | 68 | Thẻ đếm ngày Ánh cầu vồng |
+| 49 | Mũ cướp biển | 69 | Vòng nguyệt quế |
+| **50** | **Hình nền Núi hoàng hôn** | **70** | **Hình nền Dải ngân hà** |
+
+Từ Level 71 thì mỗi Level có hộp xu.
 
 - **Tới Level nào thì có mọi quà tới Level đó**, kể cả người đã ở Level cao từ trước. Không phải bấm nhận, không có hạn. Riêng xu chỉ tính những Level lên sau khi mở đảo.
 - **Không cất gì cả.** Có quà hay chưa thì tính lại từ XP, nên hai máy luôn thấy như nhau. Trứng chỉ thành bản ghi lúc vào ổ, với id tính ra từ số Level.
 - **Mua sớm không thiệt.** Đã mua một widget rồi mới tới Level tặng nó thì số xu đã trả tự về ví.
-- **Bỏ tick làm Level tụt** thì món chưa dùng khóa lại, lên lại là có. Ảnh bìa, thẻ đếm ngày và đồ đang dùng thì vẫn ở nguyên đó.
+- **Bỏ tick làm Level tụt** thì món chưa dùng khóa lại, lên lại là có. Hình nền, ảnh bìa, thẻ đếm ngày và đồ đang dùng thì vẫn ở nguyên đó.
 - **Mã đã phát hành thì không đổi.** Một món đã có chỗ thì chỉ được dời lên Level thấp hơn, để không ai mất thứ đang dùng.
 
-**Cân bằng.** Widget tặng chỉ có từ Level 10 và cách nhau ít nhất năm Level. Ảnh bìa, thẻ đếm ngày, đồ đeo không có giá xu, nên không đụng tới kinh tế. Số ngày dưới đây là ở nhịp vừa, khoảng 170 XP một ngày.
+**Cân bằng.** Widget tặng chỉ có từ Level 10 và cách nhau ít nhất năm Level. Hình nền, ảnh bìa, thẻ đếm ngày, đồ đeo và trứng do Level tặng thì không có giá xu, nên không đụng tới kinh tế. Số ngày dưới đây là ở nhịp vừa, khoảng 170 XP một ngày.
 
-| Tới Level | Khoảng | Hộp xu | Widget được tặng | Cộng | So với 24.570 xu của Gói 1 |
+| Tới Level | Khoảng | Hộp xu | Widget được tặng | Cộng | So với 29.000 xu của Gói 1 |
 |---|---|---|---|---|---|
 | 10 | 2 tháng | 990 | 100 | 1.090 | 4% |
-| 20 | 7 tháng | 3.040 | 450 | 3.490 | 14% |
-| 30 | 1 năm rưỡi | 6.090 | 870 | 6.960 | 28% |
+| 20 | 7 tháng | 3.040 | 450 | 3.490 | 12% |
+| 30 | 1 năm rưỡi | 6.090 | 870 | 6.960 | 24% |
+| 50 | 4 năm | 15.190 | 870 | 16.060 | 55% |
+| 70 | gần 8 năm | 28.290 | 870 | 29.160 | 101% |
+
+**Chưa chốt:** đường XP giữ nguyên, nên Level 31 tới 70 là quà cho nhiều năm. Muốn tới sớm hơn thì phải làm đường XP thoải ra từ Level 30.
 
 Hộp xu đã có từ trước, nên phần thật sự thêm vào là 870 xu widget trong một năm rưỡi, bằng 24% giá của cả 30 widget. Test `the_ladder_stays_a_modest_share_of_what_there_is_to_buy` giữ đúng các số này.
 
@@ -507,9 +538,9 @@ Tìm đủ đồ lạ ở vùng trước thì thấy đường sang vùng sau, v
 
 ### 5.2. Loài
 
-*Tình trạng: tám loài đầu trong app, bốn loài ghép đặc biệt còn nháp. Rùa Rêu và Thỏ Lá: đã duyệt*
+*Tình trạng: tám loài đầu và sáu loài làm quà trong app, bốn loài ghép đặc biệt còn nháp. Rùa Rêu và Thỏ Lá: đã duyệt*
 
-**Trứng lạc:** các vùng sau chưa mở, nên trứng của sáu loài từ Cú Đèn tới Dê Sương thỉnh thoảng lạc tới Đồng Lá Non. Khả năng nhặt được: Dạo **2%**, Đi chơi **8%**, Đi xa **15%**. Tiêu **80** năng lượng mà chưa gặp thì chuyến sau chắc chắn có. Loài chưa có thì ra trước. Đảo đã có 12 con, tính cả trứng, thì không gặp thêm. Khi mở vùng thật thì xem lại số này.
+**Trứng lạc:** các vùng sau chưa mở, nên trứng của sáu loài từ Cú Đèn tới Dê Sương thỉnh thoảng lạc tới Đồng Lá Non. Khả năng nhặt được: Dạo **2%**, Đi chơi **8%**, Đi xa **15%**. Tiêu **80** năng lượng mà chưa gặp thì chuyến sau chắc chắn có. Loài chưa có thì ra trước. Đảo đã có 14 con, tính cả trứng, thì không gặp thêm. Sáu loài chỉ có ở quà lên Level hoặc Shop thì không bao giờ là trứng lạc (`Species::wild`). Khi mở vùng thật thì xem lại số này.
 
 | Mã | Loài | Trông thế nào | Tìm ở đâu | Sở trường |
 |---|---|---|---|---|
@@ -521,6 +552,12 @@ Tìm đủ đồ lạ ở vùng trước thì thấy đường sang vùng sau, v
 | `rai-ca-song` | Rái Cá Sóng | Luôn ôm một viên sỏi yêu thích | Bãi Thủy Triều | Bãi Thủy Triều |
 | `meo-may` | Mèo Mây | Mềm tới mức hơi bay lên khi vui | Đỉnh Mây Ngủ | Đỉnh Mây Ngủ |
 | `de-suong` | Dê Sương | Râu đọng sương, đứng chỗ nào cũng vững | Đỉnh Mây Ngủ | Đỉnh Mây Ngủ |
+| `gau-mat` | Gấu Mật | Má dính mật, hỏi thì bảo má tự ngọt | Quà Level 35 | Đồng Lá Non |
+| `cut-tuyet` | Cụt Tuyết | Mặc lễ phục cả ngày, trên đầu vẫn còn tuyết | Quà Level 45 | Đỉnh Mây Ngủ |
+| `huou-sao` | Hươu Sao | Mỗi đốm trên lưng là một ngôi sao, nó bảo thế | Quà Level 55 | Rừng Đèn Lồng |
+| `rong-than` | Rồng Than | Định phun lửa, chỉ ra một cụm khói tròn | Quà Level 65 | Rừng Đèn Lồng |
+| `ech-mua` | Ếch Mưa | Trời chưa mưa mà nó đã ngồi đợi sẵn | Shop, 400 xu | Bãi Thủy Triều |
+| `nhim-dau` | Nhím Dâu | Trông như quả dâu, ngày nào cũng có con ngửi nhầm | Shop, 480 xu | Đồng Lá Non |
 | `rua-den` | Rùa Đèn | Mai là một chiếc đèn lồng | Ghép đặc biệt | Rừng Đèn Lồng |
 | `cao-bien` | Cáo Biển | Đuôi ướt không bao giờ khô | Ghép đặc biệt | Bãi Thủy Triều |
 | `tho-trang` | Thỏ Trăng | Đổi dáng nhẹ theo trăng ngoài đời | Ghép đặc biệt | Đỉnh Mây Ngủ |
@@ -713,7 +750,7 @@ Hai nửa bản đồ là cửa vào Gói 2.
 
 ### 5.10. Chuyện nhỏ
 
-*Tình trạng: tám loài đầu đã viết đủ 24 chuyện và trong app, chưa ai đọc duyệt. Lời đầy đủ nằm ở `STORIES` trong `core/src/isle/life.rs`. Bốn loài ghép đặc biệt mới có ý chính.*
+*Tình trạng: 14 loài trong app đã viết đủ 42 chuyện, chưa ai đọc duyệt. Lời đầy đủ nằm ở `STORIES` trong `core/src/isle/life.rs`. Bốn loài ghép đặc biệt mới có ý chính.*
 
 Chuyện mở khi số ngày bên nhau với một con của loài đó đủ **3**, **10**, rồi **25**. Đọc trong sổ, trang Chuyện.
 
@@ -727,6 +764,12 @@ Chuyện mở khi số ngày bên nhau với một con của loài đó đủ **
 | Rái Cá Sóng | Nó đánh rơi viên sỏi yêu thích | Cả đảo mang sỏi tới, không viên nào đúng | Nó giữ hết, và giờ có rất nhiều viên yêu thích |
 | Mèo Mây | Nó vui quá nên bay lên, không xuống được | Phải kể chuyện buồn để nó hạ xuống | Không ai nỡ kể, nên họ buộc một sợi dây |
 | Dê Sương | Nó đứng trên mọi thứ cao nhất | Nó không chịu nói vì sao | Nó đang canh cho cả đảo ngủ |
+| Gấu Mật | Sáng nào đảo cũng có dấu chân dính mật, nó bảo không biết gì | Trước cửa mỗi nhà có một hũ mật bé, hũ nào cũng vơi một chút | Hũ to của nó cạn, và cả đảo mang hũ bé tới |
+| Cụt Tuyết | Giữa hè, nhúm tuyết trên đầu vẫn không tan | Tuyết của mẹ, nên con nào cũng tiện đường che nắng cho nó | Đêm có tuyết thật, nó cúi chào bạn lần đầu tiên |
+| Hươu Sao | Nó đếm đốm trên lưng, thấy thiếu một | Nó lên đồi gọi ngôi sao xuống | Đốm nấp sau tai, nhưng ngôi sao đã quen nghe chuyện |
+| Rồng Than | Nó tập phun lửa, chỉ ra khói | Nó nấc, và cả đảo đòi xem lại con cá bằng khói | Đêm lạnh, nó thở nhẹ ra một đốm lửa |
+| Ếch Mưa | Ngày nào nó cũng bảo sẽ mưa | Nó lật ngược cái ô để ngồi vào trong | Trời hạn, cả đảo trèo lên mái tưới mưa cho nó |
+| Nhím Dâu | Nó bị hái nhầm ba lần | Nó cắm dâu lên gai mang đi tặng, không ai thấy quả nào | Cả đảo mặc áo bông thật dày tới ôm nó |
 | Rùa Đèn | Ánh đèn trên mai có hình các con vật | Hình đó là những ai từng ngồi cạnh nó | Có một hình là bạn |
 | Cáo Biển | Nó viết thư bỏ vào chai | Không ai trả lời | Chai trôi một vòng rồi quay về, nó tự trả lời mình |
 | Thỏ Trăng | Đêm trăng tròn nó không ngủ | Nó đang đếm xem trăng có thiếu miếng nào không | Nó giữ miếng thiếu, và trả lại mỗi tháng |
@@ -796,6 +839,12 @@ Mỗi dạng chỉ vẽ một lần trên khung thân chung, rồi mọi loài, 
 | Rái Cá Sóng | Nổi rất tốt, không cần bơi. | Trượt từ cửa bếp tới phòng tắm trong một hơi. | Nằm ngửa, đặt viên sỏi lên bụng, kể chuyện cho nó nghe. |
 | Mèo Mây | Một đám mây đã ăn no. | Mây trước cơn gió. | Chạm vào thì như không chạm vào gì, nhưng ấm. |
 | Dê Sương | Đứng trên cái ghế, cái ghế xin nghỉ. | Nhảy lên nóc tủ để lấy đà nhảy xuống. | Râu dài thêm, sương trên râu rơi chậm lại. |
+| Gấu Mật | Bụng tròn như hũ mật, lắc nhẹ nghe óc ách. | Chạy trước đàn ong đúng một bước. | Ôm ai cũng dính, nên ôm hơi lâu. |
+| Cụt Tuyết | Trượt bằng bụng, hãm cũng bằng bụng. | Lạch bạch nhanh tới mức trông như đang bay. | Lông dày thêm một lớp, cho bạn áp tay vào. |
+| Hươu Sao | Không béo lên, chỉ là các đốm xa nhau ra. | Vụt qua một cái, như sao băng có bốn chân. | Đứng yên thì chim tưởng sừng là cành cây. |
+| Rồng Than | Bụng ấm như cái lò, lúc nào cũng có con tới dựa nhờ. | Hai cánh bé đập rất hăng, chân thì vẫn chạm đất. | Than hồng âm ỉ, nướng một củ khoai thì vừa. |
+| Ếch Mưa | Nhảy vào vũng nước là hết vũng nước. | Nhảy giữa hai giọt mưa mà không ướt. | Kêu nho nhỏ, nghe như mưa ngoài hiên. |
+| Nhím Dâu | Quả dâu to nhất vườn, và biết đi. | Cuộn tròn lại rồi lăn, khỏi cần chạy. | Gai mềm ra rồi, giờ thì ôm được. |
 
 Bốn loài ghép đặc biệt viết câu riêng khi loài đó vào app.
 
@@ -950,7 +999,7 @@ Bấm vào tên trò trong trang của nó thì nó diễn. Hai ý cũ chưa là
 
 *Tình trạng: trong app. Người dùng bảo viết code và thêm thật nhiều nội dung (26/12/2026), chưa đọc duyệt từng món*
 
-**Đồ đeo không bán bằng xu.** 18 cái mở bằng cách chăm, 8 cái là quà lên Level (mục 3.12). Không cái nào cần làm liên tục, cái nào cũng ghi rõ còn thiếu bao nhiêu. Mở một lần thì con nào đeo cũng được, mỗi con một mũ, một kính, một món ở cổ.
+**Ba đường có đồ đeo.** 18 cái mở bằng cách chăm, 19 cái là quà lên Level (mục 3.12), 8 cái bán ở Shop (mục 3.6), mỗi cái chỉ có một đường. Trước ngày 26/12/2026 thì không bán cái nào; người dùng xin thêm đồ đeo vào Shop. Không cái nào cần làm liên tục, cái nào cũng ghi rõ còn thiếu bao nhiêu. Mở một lần thì con nào đeo cũng được, mỗi con một mũ, một kính, một món ở cổ.
 
 | Chỗ | Mã | Món | Mở khi |
 | --- | --- | --- | --- |
@@ -976,10 +1025,29 @@ Bấm vào tên trò trong trang của nó thì nó diễn. Hai ý cũ chưa là
 |  | `mu-phu-thuy` | Mũ phù thủy | Level 10 |
 |  | `tai-nghe` | Tai nghe mèo | Level 17 |
 |  | `sung-ky-lan` | Sừng kỳ lân | Level 27 |
+|  | `mu-cao-boi` | Mũ cao bồi | Level 21 |
+|  | `mu-len` | Mũ len | Level 34 |
+|  | `mu-cuop-bien` | Mũ cướp biển | Level 49 |
+|  | `sung-rong` | Sừng rồng | Level 64 |
+|  | `nguyet-que` | Vòng nguyệt quế | Level 69 |
+|  | `non-la` | Nón lá | Shop, 90 xu |
+|  | `mu-nam` | Mũ nấm | Shop, 110 xu |
+|  | `tai-tho` | Băng đô tai thỏ | Shop, 130 xu |
 | Kính | `kinh-tim` | Kính trái tim | Level 6 |
 |  | `kinh-pixel` | Kính ô vuông | Level 13 |
+|  | `kinh-sao` | Kính ngôi sao | Level 26 |
+|  | `kinh-3d` | Kính 3D | Level 39 |
+|  | `kinh-mat-meo` | Kính mắt mèo | Level 54 |
+|  | `kinh-hoa` | Kính bông hoa | Shop, 100 xu |
+|  | `kinh-cau-vong` | Kính cầu vồng | Shop, 130 xu |
 | Cổ | `ca-vat` | Cà vạt | Level 9 |
 |  | `ao-choang` | Áo choàng | Level 20 |
+|  | `vong-hat` | Vòng hạt gỗ | Level 31 |
+|  | `vong-den` | Vòng đèn nháy | Level 44 |
+|  | `khan-sao` | Khăn choàng sao | Level 59 |
+|  | `khan-ran` | Khăn rằn | Shop, 90 xu |
+|  | `vong-co-hoa` | Vòng cổ hoa | Shop, 110 xu |
+|  | `phao-boi` | Phao bơi | Shop, 150 xu |
 
 **Đồ phòng, bán bằng xu.** *Tình trạng: nháp, chưa có code.*
 
@@ -1162,9 +1230,9 @@ Người dùng đã chốt thứ tự: ba luật nhắc Habit, Gift jar, thành 
 ## 11. Còn để ngỏ
 
 1. **Nghe lại sau khi chơi thật:** chỉ một con ở nhà mỗi lúc; thanh Sạch chỉ vơi vì ăn, chơi và đi xa; có phân để dọn. Ba chỗ này mình tự quyết, đã nói với người dùng và chưa bị phản đối.
-2. **Đọc duyệt nội dung đã vào app:** 30 món ăn, 44 khoảnh khắc, 20 trò nũng, 12 trò học, 26 đồ đeo, 24 chuyện, sáu loài mới, dạng Gốc. Sửa lời ở `core/src/isle/life.rs` và `pack.rs`; mã thì giữ nguyên.
+2. **Đọc duyệt nội dung đã vào app:** 30 món ăn, 44 khoảnh khắc, 20 trò nũng, 12 trò học, 45 đồ đeo, 42 chuyện, 12 loài mới, dạng Gốc, 25 hình nền, 14 ảnh bìa mới, 11 kiểu thẻ mới. Sửa lời ở `core/src/isle/life.rs` và `pack.rs`; mã thì giữ nguyên.
 3. **Trước bản 0.5:** duyệt Rừng Đèn Lồng, ba loài và sáu đồ lạ của vùng đó.
 4. **Lúc nào cũng được:** xem lại 24 thành tích và bốn bí mật ở mục 5.9. Đã có code, đổi điều kiện hay tên thì sửa ở `core/src/wins.rs`.
 5. **Trước bản 0.8:** viết 12 chuyện của bốn loài ghép đặc biệt.
-6. **Hình vẽ:** tám loài đều có đủ bốn dạng, ba tuổi, mọi nét mặt và đồ đeo ở cỡ lớn. Hình của bốn loài ghép đặc biệt chưa vẽ.
+6. **Hình vẽ:** 14 loài trong app đều có đủ bốn dạng, ba tuổi, mọi nét mặt và đồ đeo ở cỡ lớn. Hình của bốn loài ghép đặc biệt chưa vẽ.
 7. **Chưa đo được:** cảm giác kéo thả bằng chuột có vui không. Cách rẻ nhất để biết trước là chơi thử [bản web của Pou](https://www.coolmathgames.com/0-pou), bản đó cũng dùng chuột.

@@ -75,10 +75,33 @@ pub enum CountLook {
     Neon,
     /// Mạ vàng.
     Gold,
+    /// Tuyết rơi, đọng ở chân thẻ.
+    Snow,
+    /// Tấm ván gỗ.
+    Wood,
+    /// Cánh hoa rơi.
+    Sakura,
+    /// Bảng mạch điện.
+    Circuit,
+    /// Cực quang trên nền đêm.
+    Aurora,
+    /// Mảnh kính màu có viền chì.
+    Glass,
+    /// Ánh cầu vồng trên giấy bạc.
+    Holo,
+    // Bốn kiểu cuối bán ở Shop, xem [`crate::shop`].
+    /// Phong bì viền xanh đỏ.
+    Airmail,
+    /// Lát dưa hấu.
+    Melon,
+    /// Trang truyện tranh.
+    Comic,
+    /// Trời xanh có mây.
+    Cloud,
 }
 
 impl CountLook {
-    pub const ALL: [CountLook; 18] = [
+    pub const ALL: [CountLook; 29] = [
         CountLook::Plain,
         CountLook::Full,
         CountLook::Frame,
@@ -97,6 +120,17 @@ impl CountLook {
         CountLook::Night,
         CountLook::Neon,
         CountLook::Gold,
+        CountLook::Snow,
+        CountLook::Wood,
+        CountLook::Sakura,
+        CountLook::Circuit,
+        CountLook::Aurora,
+        CountLook::Glass,
+        CountLook::Holo,
+        CountLook::Airmail,
+        CountLook::Melon,
+        CountLook::Comic,
+        CountLook::Cloud,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -119,6 +153,17 @@ impl CountLook {
             CountLook::Night => "night",
             CountLook::Neon => "neon",
             CountLook::Gold => "gold",
+            CountLook::Snow => "snow",
+            CountLook::Wood => "wood",
+            CountLook::Sakura => "sakura",
+            CountLook::Circuit => "circuit",
+            CountLook::Aurora => "aurora",
+            CountLook::Glass => "glass",
+            CountLook::Holo => "holo",
+            CountLook::Airmail => "airmail",
+            CountLook::Melon => "melon",
+            CountLook::Comic => "comic",
+            CountLook::Cloud => "cloud",
         }
     }
 
@@ -142,6 +187,17 @@ impl CountLook {
             CountLook::Night => t!("Trời đêm"),
             CountLook::Neon => t!("Đèn neon"),
             CountLook::Gold => t!("Mạ vàng"),
+            CountLook::Snow => t!("Tuyết rơi"),
+            CountLook::Wood => t!("Vân gỗ"),
+            CountLook::Sakura => t!("Hoa rơi"),
+            CountLook::Circuit => t!("Bảng mạch"),
+            CountLook::Aurora => t!("Cực quang"),
+            CountLook::Glass => t!("Kính màu"),
+            CountLook::Holo => t!("Ánh cầu vồng"),
+            CountLook::Airmail => t!("Bưu thiếp"),
+            CountLook::Melon => t!("Dưa hấu"),
+            CountLook::Comic => t!("Truyện tranh"),
+            CountLook::Cloud => t!("Mây bồng"),
         }
     }
 }

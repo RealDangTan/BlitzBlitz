@@ -90,7 +90,7 @@ Dành cho thread Khung và backend. Thiếu những thứ này thì sau không d
 |---|---|
 | Planned date | Một ngày hoặc một khoảng. Là ô "ngày" hiện có |
 | Deadline | Một ngày, tùy chọn, tách khỏi Planned date |
-| Effort do người chọn hay do mặc định | Gạt priority matrix, sửa tay, hoặc duyệt bản nháp giọng nói là "người chọn" |
+| Effort do người chọn hay do mặc định | Gạt priority matrix, sửa tay, hoặc nói ra rồi bấm thêm là "người chọn" |
 | Từng lần dời | Mỗi lần là một sự việc: từ ngày nào sang ngày nào, lúc nào. Số lần dời là đếm ra |
 | Từng lần Pick | Task nào, cho ngày nào |
 | Lần cuối đụng tới | Sửa nội dung, tick Sub-task, chạy Pomodoro, Pick. Chỉ mở ra xem hoặc nhận đồng bộ thì không tính |

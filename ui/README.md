@@ -68,6 +68,14 @@ Ngày 26/12/2026 thêm đường ra cho mọi hộp nổi và cảnh chuyển kh
 
 Cũng ngày 26/12/2026, các thứ sau mới chỉ có trong code, chưa sửa trên bản vẽ: nút Bây giờ và cộng phút (`TimeQuick`), 14 kiểu thẻ đếm ngày thêm sau cùng ổ khóa theo Level (`CountPaper`, `CountPicker`), kệ thành tích theo độ rộng, chọn ảnh cho kết quả (`PicPick`), icon và màu của thư mục ở Board và Profile, Đảo nhỏ mở trong app trên điện thoại (`IsleSheet`), widget Nuôi thú cho Android, trang Quà lên Level (`screen/levels.rs`, `GiftArt`) cùng dòng quà trong khối Level, sáu ảnh bìa và tám đồ đeo là quà lên Level, nhãn "Tặng ở Level N" trên `ShopCard`, nút "Mở đảo" ở đầu trang Shop khi dùng ngón tay (`ShopStall`), hai nút ở đầu trang Main xuống dòng khi cửa sổ hẹp (`ProfileHero`), nút "Chỉ vẽ bằng bút" ở Board khi dùng ngón tay (`ViewTools`), trang AI và giọng nói trên Android (khóa API, model, công tắc "Nghe qua API"), nút nói và nút Tracing của khung chat trên điện thoại, góc của Zét ở Board trên tablet nằm ngang.
 
+Cũng ngày 26/12/2026, đợt thêm đồ làm đẹp cũng mới chỉ có trong code: hình nền của màn Tasks (`Wall` trong `ui/parts/src/wall.rs`, tranh ở `parts/src/art/wall-*.svg`), bảng chọn hình nền trong Cài đặt (`settings/src/screen/walls.rs`), trang con "Làm đẹp" cùng các kệ mới của Shop, hình món hàng (`WareArt`), nút "Dùng" trên sân khấu cho mọi loại món (`ShopStall` đổi `onSet` thành `useText` và `onUse`), nhãn giá trên ảnh bìa và kiểu thẻ bán ở Shop, 14 ảnh bìa, 11 kiểu thẻ, 19 đồ đeo và 6 loài thú mới.
+
+Thêm một hình nền: vẽ `parts/src/art/wall-<mã>.svg`, thêm một dòng vào `WALLS`, rồi cho nó một chỗ trong `core/src/rewards.rs` (quà lên Level) hoặc `core/src/shop.rs` (`DRESS`). Trong tranh, màu nào cũng viết `light-dark(#ngày,#đêm)`, và không dùng id, gradient hay `<defs>`, vì một tấm có thể hiện nhiều chỗ cùng lúc.
+
+Cũng ngày 26/12/2026, sửa cả code lẫn `.tools/design/`: `HabitDot` nhỏ lại (cột 68px, bong bóng bán kính 21) cho bốn cột vừa thẻ, và `HabitBubble` không có tên thì không in dòng "hôm nay" vào trong hình. Chưa gửi lên mạng, chưa chạy `same.mjs`.
+
+Cũng ngày 26/12/2026, phần nói để thêm task chuyển hẳn vào thanh Add task, sửa cả code lẫn `.tools/design/`: `AddTaskBar` thay prop `micOn` bằng `hearing` (`open`, `listen`, `think`) và có hai nút Bỏ, Nói xong; bỏ component `VoiceCard`; bốn màn `Giong-nghe`, `Giong-xem` và hai bản `M-` vẽ theo cách mới. `AddTaskBar` có thêm `thought` (dòng "Zét đang đọc lại…") và `sendSay`; `TasksScreen` có phần các task tách từ một câu (`more`, trong code là `MoreTasks`), xem ở `Giong-xem` và `M-Giong-xem`. Chip Hạn, chip tag và sơ đồ `Flow1` chưa sửa trên bản vẽ. Chưa gửi lên mạng, chưa build, chưa chạy `same.mjs`.
+
 Riêng `app/assets/bz.css` là bản sao của `bz.css` trên bản vẽ.
 
 Bản vẽ chép về máy ở `.tools/design/`. Bộ chuyển `.tools/dc2rs.mjs` dịch phần thẻ của một file sang `view!`; phần tính toán (`renderVals`) thì dịch tay.
@@ -150,6 +158,7 @@ Thứ gì mở ra có hiệu ứng thì đóng lại cũng có. Phần chạy n�
 - **Đổi chỗ** (đổi màn, đổi thư mục, vào trang con, quay ra): bọc việc đổi trong `scene(Way::In, move || …)`. Việc đó chạy ở khung hình sau, nên thứ gì cần kết quả của nó thì đặt luôn vào trong. `scene` lồng nhau chỉ thành một cảnh. Hình dáng từng hướng nằm ở `data-way` trong `app.css`. Bấm trong lúc cảnh đang chạy thì `motion.js` dừng cảnh, giữ cú bấm rồi chuyển tới đúng thẻ khi trang mới đứng yên; cú chuyển lại có `isTrusted` là `false`.
 - **Dòng trong danh sách** có `data-task` hoặc `data-note`: tự mở ra và khép lại khi thêm hay bớt tối đa ba dòng. Đang kéo thì không.
 - Đừng dùng `AnimatedShow`: nó giữ khối thật sống thêm một lúc, nên bấm và phím tắt vẫn trúng thứ đã đóng.
+- **Đang nghĩ**: chữ nào mang `data-think` thì có dải sáng xám trắng chảy qua (`bz.css`). Nó tự lo màu chữ, nên đừng đặt `color` hay `background` trong `style` của chính khối đó. Giảm chuyển động thì chữ đứng yên một màu.
 - Bật giảm chuyển động thì cả ba đều tắt. Hiệu ứng gọi bằng `animate(...)` phải tự hỏi `calm_motion()`.
 - Bản sao mang `class="bz-leave"` và sống dưới 0,2 giây. Bài thử nào đếm thẻ ngay sau khi đóng thì đợi nó mất, hoặc chạy với `reducedMotion: 'reduce'`.
 
@@ -194,7 +203,7 @@ Các bài thử cả app, chạy trong `.tools/pw`:
 | `node app-try.mjs` | Mở từng màn trên `ui/dist-demo`, xem có lỗi console không |
 | `node tablet-try.mjs` | Tablet nằm ngang, cầm dọc, xoay ở từng màn: đúng bố cục, không tràn, không mất chữ đang gõ; bàn phím mở; kéo, chụm và nút Back bằng ngón tay |
 | `node monkey.mjs 35 2` | Bấm, kéo, gõ ngẫu nhiên 35 giây mỗi màn; số sau là hạt giống, giữ nguyên thì lặp lại đúng chuỗi đó. Thêm `tablet` ở cuối thì thử bản tablet, có xoay máy và nút Back |
-| `node nha-try.mjs [bài...]` | Nhà của thú trong Đảo nhỏ: bốn phòng, sáu trò, sổ, ra đảo, thu nhỏ, bản tối, tiếng Anh. Thêm `loai` để chụp tám loài ở mọi dạng |
+| `node nha-try.mjs [bài...]` | Nhà của thú trong Đảo nhỏ: bốn phòng, sáu trò, sổ, ra đảo, thu nhỏ, bản tối, tiếng Anh. Thêm `loai` để chụp 14 loài ở mọi dạng |
 | `node use-try.mjs <exe>` | Ngày đầu dùng app, có đóng mở lại. Bỏ `<exe>` thì chạy trên `ui/dist-demo` |
 | `node canvas-try.mjs` | Chuột thật trên bản nháp đang chạy: dời và phóng canvas ở Board, Habit; kéo món từ khay, vẽ hình, mũi tên bám, ô chữ |
 | `node go-try.mjs` | Phím tắt mở app từ mọi màn: con trỏ phải vào đúng ô |

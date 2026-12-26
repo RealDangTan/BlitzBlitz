@@ -249,7 +249,6 @@ fn to_look(s: State, look: Look) {
 }
 
 fn flip_bare(s: State) {
-    crate::views::close_voice(s);
     batch(|| {
         s.bare.update(|b| *b = !*b);
         s.bar.set(false);

@@ -2,7 +2,7 @@
 //! trên bản vẽ. Dùng chung cho cả `screen/` và `views/`.
 use crate::prelude::*;
 use blitz_core::list::Place;
-use blitz_core::{Folder, Memo as Bit, Section, fmt};
+use blitz_core::{Folder, Memo as Bit, Section, Task, fmt};
 
 /// Màu xoay vòng cho Section mới.
 const HUES: [Hue; 6] = [Hue::Yellow, Hue::Sky, Hue::Coral, Hue::Grape, Hue::Mint, Hue::Pink];
@@ -280,19 +280,49 @@ impl State {
         self.app.with(|d| seat.filter(|s| seat_lives(d, s))).unwrap_or_else(|| Seat { folder: place.folder().map(Id::from), section: None })
     }
 
+    /// Nơi để và ngày mà chỗ đang mở cho sẵn một việc mới.
+    pub fn home_draft(self) -> Draft {
+        let Seat { folder, section } = untrack(|| self.home());
+        let plan = (self.place.get_untracked() == Place::Today).then(|| Plan::on(self.today()));
+        Draft { folder, section, plan, ..Draft::default() }
+    }
+
+    /// Đặt một bản nháp vào chỗ `home`. Đã nói rõ nơi nào hay ngày nào thì theo lời nói.
+    pub fn housed(self, draft: Draft, home: &Draft) -> Draft {
+        let seat = |d: &Draft| Seat { folder: d.folder.clone(), section: d.section.clone() };
+        let told = Some(seat(&draft)).filter(|x| *x != Seat::default() && self.app.peek(|d| seat_lives(d, x)));
+        let Seat { folder, section } = told.unwrap_or_else(|| seat(home));
+        Draft { folder, section, plan: draft.plan.or(home.plan), ..draft }
+    }
+
     /// Thêm một việc. `then` nhận id của việc mới.
-    pub fn add(self, mut draft: Draft, then: impl FnOnce(Id) + 'static) {
+    pub fn add(self, draft: Draft, then: impl FnOnce(Id) + 'static) {
+        self.add_all(vec![draft], move |all| {
+            if let Some(t) = all.into_iter().next() {
+                then(t.id);
+            }
+        });
+    }
+
+    /// Thêm một lượt nhiều việc, và hoàn tác cũng một lượt. `then` nhận các việc mới, theo đúng thứ tự.
+    pub fn add_all(self, mut drafts: Vec<Draft>, then: impl FnOnce(Vec<Task>) + 'static) {
         let place = self.place.get_untracked();
-        if place == Place::Today && draft.plan.is_none() {
-            draft.plan = Some(Plan::on(self.today()));
+        if place == Place::Today {
+            drafts.iter_mut().for_each(|d| d.plan = d.plan.or_else(|| Some(Plan::on(self.today()))));
         }
-        let to = Seat { folder: draft.folder.clone(), section: draft.section.clone() };
+        let Some(first) = drafts.first() else { return };
+        let to = Seat { folder: first.folder.clone(), section: first.section.clone() };
+        let n = drafts.len();
+        let action = if n == 1 { Action::Add(drafts.remove(0)) } else { Action::Many(drafts.into_iter().map(Action::Add).collect()) };
         spawn_local(async move {
-            let reply = match self.app.act(Action::Add(draft)).await {
+            let reply = match self.app.act(action).await {
                 Ok(reply) => reply,
                 Err(e) => return self.app.say(e.0),
             };
             let Some(id) = reply.made.first().cloned() else { return };
+            // Mô tả có dòng cần tick thì kèm cả Sub-task, không tính.
+            let new = |d: &Data| reply.made.iter().filter_map(|id| d.tasks.get(id)).filter(|t| t.parent.is_none()).cloned().collect();
+            let new: Vec<Task> = self.app.peek(new);
             let elsewhere = place.has_sections() && place.folder() != to.folder.as_deref();
             let hidden = self.filter.with_untracked(|f| {
                 let clock = self.app.now();
@@ -303,7 +333,9 @@ impl State {
                 let today = self.today();
                 self.app.peek(|d| d.tasks.get(&id).and_then(|t| t.counting()).is_some_and(|c| !c.falls_on(today)))
             };
-            if elsewhere || waits {
+            if n > 1 {
+                self.app.say_undo(t!("Đã thêm {n} task", n), reply.batch);
+            } else if elsewhere || waits {
                 self.app.say_undo(t!("Đã thêm vào {}", self.app.peek(|d| seat_name(d, &to))), reply.batch);
             } else if hidden {
                 let title = self.app.peek(|d| d.tasks.get(&id).map(|t| t.title.clone())).unwrap_or_default();
@@ -312,7 +344,7 @@ impl State {
             self.light(id.clone());
             let shown = id.clone();
             self.later("show", 60, move || self.reveal(&shown));
-            then(id);
+            then(new);
         });
     }
 

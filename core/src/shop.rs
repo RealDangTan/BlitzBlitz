@@ -1,18 +1,18 @@
 //! Shop trong Profile: đang bán gì, giá hôm nay, và món nào đã là của người dùng.
 //!
-//! Đồ cho đảo lấy từ [`GOODS`], widget thì nằm ở đây. Cửa hàng bên trong widget Đảo nhỏ cũng hỏi giá ở đây, nên một
-//! món không bao giờ có hai giá. Mua gì cũng thành một [`Decor`](crate::model::Decor).
+//! Đồ cho đảo lấy từ [`GOODS`], widget và đồ làm đẹp thì nằm ở đây. Cửa hàng bên trong widget Đảo nhỏ cũng hỏi giá ở
+//! đây, nên một món không bao giờ có hai giá. Mua gì cũng thành một [`Decor`](crate::model::Decor).
 
 use crate::data::Data;
 use crate::id;
-use crate::isle::{GOODS, Good, ISLE};
-use crate::model::{Decor, Hue, Id};
+use crate::isle::{self, GOODS, Good, ISLE};
+use crate::model::{CountLook, Decor, Hue, Id};
 use crate::progress;
 use crate::rewards::{self, Gift};
 use crate::rules::{SALE_OFF, STALL_SIZE};
 use crate::time::Clock;
-use crate::vi;
 use crate::wire::{Local, WidgetKind};
+use crate::{t, vi};
 
 /// Widget bán bằng Xu, xếp theo nhóm. Các widget có từ đầu, ô thêm nhanh (gắn với phím tắt) và thẻ nhắc to (gắn với lời
 /// nhắc) thì có sẵn, không phải mua. Giá là số tạm; món rẻ nhất vừa đúng số Xu có lúc mới mở đảo.
@@ -53,19 +53,124 @@ const fn sold(kind: WidgetKind, code: &'static str, name: &'static str, line: &'
     (kind, Good { code, name, line, price })
 }
 
+/// Đồ làm đẹp: hình nền, kiểu thẻ, ảnh bìa, đồ đeo và trứng, mỗi món mua một lần. Món nào đã ở đây thì không Level nào
+/// tặng, để quà lên Level vẫn là thứ chỉ có được nhờ làm việc. Tên phải trùng với tên ở nơi vẽ món đó.
+pub const DRESS: [(Gift, Good); 26] = [
+    wall("hoa-cuc", "wall-hoa-cuc", vi!("Cúc trắng"), vi!("Cúc trắng rắc đều, nhìn là thấy sáng sủa."), 120),
+    wall("trai-cay", "wall-trai-cay", vi!("Trái cây"), vi!("Cam, dưa, dâu và một quả chuối lạc bầy."), 140),
+    wall("meo-ngu", "wall-meo-ngu", vi!("Mèo ngủ"), vi!("Mấy chục con mèo, không con nào chịu dậy."), 160),
+    wall("zet", "wall-zet", vi!("Zét khắp nơi"), vi!("Zét, Zét, và thêm vài Zét nữa."), 180),
+    wall("ruong-lua", "wall-ruong-lua", vi!("Ruộng lúa"), vi!("Lúa đang trổ, gió chạy từng luống."), 200),
+    wall("vinh-dao", "wall-vinh-dao", vi!("Vịnh đảo"), vi!("Đảo đá, buồm nâu, nước lặng như gương."), 240),
+    wall("dem-tuyet", "wall-dem-tuyet", vi!("Đêm tuyết"), vi!("Tuyết phủ mái nhà, cửa sổ nào cũng sáng đèn."), 260),
+    dress(Gift::Look(CountLook::Airmail), "look-airmail", vi!("Bưu thiếp"), vi!("Viền xanh đỏ như phong bì gửi từ xa về."), 100),
+    dress(Gift::Look(CountLook::Melon), "look-melon", vi!("Dưa hấu"), vi!("Mỗi ngày trôi qua là một miếng."), 120),
+    dress(Gift::Look(CountLook::Comic), "look-comic", vi!("Truyện tranh"), vi!("Chấm in, viền đậm, con số nói rất to."), 140),
+    dress(Gift::Look(CountLook::Cloud), "look-cloud", vi!("Mây bồng"), vi!("Đếm ngày trên một bầu trời quang."), 160),
+    cover("ca-phe", "cover-ca-phe", vi!("Quán cà phê"), vi!("Bàn cạnh cửa sổ, ly còn bốc khói."), 120),
+    cover("ruong-bac-thang", "cover-ruong-bac-thang", vi!("Ruộng bậc thang"), vi!("Từng bậc nước, bậc nào cũng có một mảnh trời."), 140),
+    cover("thu-vien", "cover-thu-vien", vi!("Thư viện"), vi!("Kệ sách cao tới trần, và một cái thang."), 160),
+    cover("cho-noi", "cover-cho-noi", vi!("Chợ nổi"), vi!("Ghe đầy trái cây, chợ tan trước khi nắng gắt."), 180),
+    cover("trung-thu", "cover-trung-thu", vi!("Đêm Trung thu"), vi!("Trăng tròn và một hàng đèn lồng."), 220),
+    dress(Gift::Wear("non-la"), "wear-non-la", vi!("Nón lá"), vi!("Che nắng, che mưa, quạt cũng được."), 90),
+    dress(Gift::Wear("khan-ran"), "wear-khan-ran", vi!("Khăn rằn"), vi!("Ca rô trắng đen, quàng vào là thấy miền Tây."), 90),
+    dress(Gift::Wear("kinh-hoa"), "wear-kinh-hoa", vi!("Kính bông hoa"), vi!("Nhìn đời qua hai bông hoa."), 100),
+    dress(Gift::Wear("mu-nam"), "wear-mu-nam", vi!("Mũ nấm"), vi!("Đứng yên trong rừng thì không ai nhận ra."), 110),
+    dress(Gift::Wear("vong-co-hoa"), "wear-vong-co-hoa", vi!("Vòng cổ hoa"), vi!("Đeo vào là đi nghỉ, dù vẫn ở nhà."), 110),
+    dress(Gift::Wear("kinh-cau-vong"), "wear-kinh-cau-vong", vi!("Kính cầu vồng"), vi!("Bảy màu, thiếu màu nào thì tự tưởng tượng."), 130),
+    dress(Gift::Wear("tai-tho"), "wear-tai-tho", vi!("Băng đô tai thỏ"), vi!("Thỏ Lá đeo vào thì có bốn cái tai."), 130),
+    dress(Gift::Wear("phao-boi"), "wear-phao-boi", vi!("Phao bơi"), vi!("Phòng khi trong nhà có nước."), 150),
+    dress(Gift::Egg("ech-mua"), "egg-ech-mua", vi!("Trứng Ếch Mưa"), vi!("Vỏ trứng lúc nào cũng hơi ướt."), 400),
+    dress(Gift::Egg("nhim-dau"), "egg-nhim-dau", vi!("Trứng Nhím Dâu"), vi!("Thơm mùi dâu, và hơi nhọn."), 480),
+];
+
+const fn dress(thing: Gift, code: &'static str, name: &'static str, line: &'static str, price: i64) -> (Gift, Good) {
+    (thing, Good { code, name, line, price })
+}
+
+const fn wall(art: &'static str, code: &'static str, name: &'static str, line: &'static str, price: i64) -> (Gift, Good) {
+    dress(Gift::Wall { code: art, name }, code, name, line, price)
+}
+
+const fn cover(art: &'static str, code: &'static str, name: &'static str, line: &'static str, price: i64) -> (Gift, Good) {
+    dress(Gift::Cover { code: art, name }, code, name, line, price)
+}
+
 /// Widget này bán dưới tên và giá nào. `None` là có sẵn.
 pub fn good(kind: WidgetKind) -> Option<Good> {
     WIDGETS.iter().find(|w| w.0 == kind).map(|w| w.1)
 }
 
+/// Món mang mã này là thứ gì. `None` là đồ cho đảo.
+pub fn thing_of(code: &str) -> Option<Gift> {
+    let widget = WIDGETS.iter().find(|w| w.1.code == code).map(|w| Gift::Widget(w.0));
+    widget.or_else(|| DRESS.iter().find(|d| d.1.code == code).map(|d| d.0))
+}
+
+/// Thứ này bán dưới tên và giá nào. `None` là Shop không bán.
+fn sold_as(thing: Gift) -> Option<Good> {
+    match thing {
+        Gift::Widget(kind) => good(kind),
+        _ => DRESS.iter().find(|d| d.0 == thing).map(|d| d.1),
+    }
+}
+
 /// Level tặng món này, xem [`rewards`]. `None` là không Level nào tặng.
 pub fn gift_level(code: &str) -> Option<i64> {
-    WIDGETS.iter().find(|w| w.1.code == code).and_then(|w| rewards::level_of(Gift::Widget(w.0)))
+    thing_of(code).and_then(rewards::level_of)
 }
+
+/// Một thứ chưa dùng được, và cách để có nó.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Lock {
+    /// Quà của Level này.
+    Level(i64),
+    /// Mua ở Shop.
+    Shop(Good),
+}
+
+impl Lock {
+    /// Chữ ngắn để dán lên hình mẫu: "Level 14", "120 xu".
+    pub fn tag(&self) -> String {
+        match self {
+            Lock::Level(n) => format!("Level {n}"),
+            Lock::Shop(good) => t!("{} xu", good.price),
+        }
+    }
+
+    /// Câu trả lời khi người dùng bấm vào món đang khóa.
+    pub fn tell(&self, name: &str) -> String {
+        match self {
+            Lock::Level(level) => t!("“{}” là quà của Level {level}", name, level),
+            Lock::Shop(good) => t!("“{}” có bán trong Shop, giá {} xu", name, good.price),
+        }
+    }
+}
+
+/// Hỏi từng thứ xem còn khóa không. `None` là dùng được: ai cũng có, Level đã tặng, hoặc đã mua. Level chỉ tính một lần cho
+/// cả loạt câu hỏi.
+pub fn locks(data: &Data) -> impl Fn(Gift) -> Option<Lock> + '_ {
+    let level = progress::level(data).level;
+    move |thing| {
+        let gift = rewards::level_of(thing);
+        let good = sold_as(thing);
+        if gift.is_some_and(|n| level >= n) || good.is_some_and(|g| owned(data, g.code).next().is_some()) {
+            return None;
+        }
+        good.map(Lock::Shop).or(gift.map(Lock::Level))
+    }
+}
+
+/// Những quả trứng đã mua: mã món và loài.
+pub(crate) fn eggs(data: &Data) -> impl Iterator<Item = (&'static str, &'static str)> + '_ {
+    let egg = |d: &(Gift, Good)| if let Gift::Egg(sp) = d.0 { Some((d.1.code, sp)) } else { None };
+    DRESS.iter().filter_map(egg).filter(move |(code, _)| owned(data, code).next().is_some())
+}
+
+const HUES: [Hue; 6] = [Hue::Yellow, Hue::Mint, Hue::Coral, Hue::Sky, Hue::Grape, Hue::Pink];
 
 /// Màu thẻ của widget thứ `i`, khác màu của chính widget đó để hình nổi lên.
 fn card_hue(i: usize, kind: WidgetKind) -> Hue {
-    const HUES: [Hue; 6] = [Hue::Yellow, Hue::Mint, Hue::Coral, Hue::Sky, Hue::Grape, Hue::Pink];
     let hue = HUES[i % HUES.len()];
     if hue == kind.look().1 { HUES[(i + 3) % HUES.len()] } else { hue }
 }
@@ -74,8 +179,8 @@ fn card_hue(i: usize, kind: WidgetKind) -> Hue {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Ware {
     pub good: Good,
-    /// `None` là đồ cho đảo, mua mấy cái cũng được. Widget thì chỉ mua một lần.
-    pub widget: Option<WidgetKind>,
+    /// Món này là thứ gì. `None` là đồ cho đảo, mua mấy cái cũng được. Mọi thứ khác chỉ mua một lần.
+    pub thing: Option<Gift>,
     pub hue: Hue,
     /// Giá đang bán. Giá gốc là `good.price`.
     pub price: i64,
@@ -89,42 +194,68 @@ pub struct Ware {
     /// Level tặng món này, và đã tới Level đó chưa.
     pub gift: Option<i64>,
     pub gifted: bool,
+    /// Quả trứng đã vào ổ, nên không trả lại được nữa.
+    pub nested: bool,
 }
 
 impl Ware {
-    /// Widget đã là của người dùng, không mua thêm được nữa.
+    /// Đã là của người dùng, không mua thêm được nữa.
     pub fn is_mine(&self) -> bool {
-        self.given || self.gifted || (self.widget.is_some() && self.have > 0)
+        self.given || self.gifted || (self.thing.is_some() && self.have > 0)
+    }
+
+    pub fn widget(&self) -> Option<WidgetKind> {
+        if let Some(Gift::Widget(kind)) = self.thing { Some(kind) } else { None }
+    }
+
+    /// Loại của món, để ghi lên thẻ và lên đầu nhóm.
+    pub fn kind(&self) -> &'static str {
+        match self.thing {
+            Some(Gift::Widget(_)) => "Widget",
+            Some(Gift::Wall { .. }) => t!("Hình nền"),
+            Some(Gift::Look(_)) => t!("Thẻ đếm ngày"),
+            Some(Gift::Cover { .. }) => t!("Ảnh bìa"),
+            Some(Gift::Wear(_)) => t!("Đồ đeo"),
+            Some(Gift::Egg(_)) => t!("Trứng"),
+            Some(Gift::Coins(_)) | None => t!("Đồ cho đảo"),
+        }
     }
 }
 
-/// Mọi món, widget trước rồi tới đồ cho đảo. `given` là [`Local::given`] của máy này.
+/// Mọi món: widget, rồi đồ làm đẹp, rồi đồ cho đảo. `given` là [`Local::given`] của máy này.
 pub fn wares(data: &Data, clock: &Clock, given: &[WidgetKind]) -> Vec<Ware> {
     let (stall, kept, level) = (stall(data, clock), kept(data), progress::level(data).level);
-    let ware = |good: Good, widget: Option<WidgetKind>, hue: Hue| {
+    let ware = |good: Good, thing: Option<Gift>, hue: Hue| {
         let sale = stall.contains(&good.code);
         let price = if sale { good.price * (100 - SALE_OFF) / 100 } else { good.price };
-        let gift = gift_level(good.code);
+        let gift = thing.and_then(rewards::level_of);
         Ware {
             good,
-            widget,
+            thing,
             hue,
             price,
             sale,
             kept: sale && kept == Some(good.code),
             have: owned(data, good.code).count(),
-            given: widget.is_some_and(|kind| given.contains(&kind)),
+            given: matches!(thing, Some(Gift::Widget(kind)) if given.contains(&kind)),
             gift,
             gifted: gift.is_some_and(|n| level >= n),
+            nested: isle::bought_egg(data, good.code).is_some(),
         }
     };
     const ISLE_HUES: [Hue; 8] = [Hue::Yellow, Hue::Coral, Hue::Grape, Hue::Pink, Hue::Mint, Hue::Pink, Hue::Coral, Hue::Sky];
-    let widgets = WIDGETS.iter().enumerate().map(|(i, (kind, good))| ware(*good, Some(*kind), card_hue(i, *kind)));
-    widgets.chain(GOODS.iter().zip(ISLE_HUES).map(|(good, hue)| ware(*good, None, hue))).collect()
+    let widgets = WIDGETS.iter().enumerate().map(|(i, (kind, good))| ware(*good, Some(Gift::Widget(*kind)), card_hue(i, *kind)));
+    let dress = DRESS.iter().enumerate().map(|(i, (thing, good))| ware(*good, Some(*thing), HUES[i % HUES.len()]));
+    widgets.chain(dress).chain(GOODS.iter().zip(ISLE_HUES).map(|(good, hue)| ware(*good, None, hue))).collect()
 }
 
 pub fn ware(data: &Data, clock: &Clock, code: &str) -> Option<Ware> {
     wares(data, clock, &[]).into_iter().find(|w| w.good.code == code)
+}
+
+/// Mã của những món lên Sạp được: đồ cho đảo và đồ làm đẹp. Widget thì không, vì nó là đồ dùng, không phải đồ chơi.
+fn fair() -> impl Iterator<Item = &'static str> {
+    GOODS.iter().map(|g| g.code).chain(DRESS.iter().map(|d| d.1.code))
 }
 
 /// Những món bớt giá hôm nay. Sạp chỉ bày món chưa từng mua, đổi lúc bắt đầu ngày mới. Món đang giữ thì ở lại tới khi mua.
@@ -133,7 +264,7 @@ pub fn stall(data: &Data, clock: &Clock) -> Vec<&'static str> {
     let today = clock.today();
     let opens = Some(clock.start_of(today));
     let bought = |code: &str| data.decors.values().filter(|d| d.item == code).map(|d| d.created).min();
-    let mut out: Vec<&str> = GOODS.iter().map(|g| g.code).filter(|code| bought(code).is_none_or(|at| at >= opens)).collect();
+    let mut out: Vec<&str> = fair().filter(|code| bought(code).is_none_or(|at| at >= opens)).collect();
     out.sort_by_key(|code| id::roll(&["stall", &today.to_string(), code], 1_000_000));
     // Món đang giữ mà hôm nay không bốc trúng thì đứng đầu, không chen vào giữa hai món mới.
     if let Some(at) = kept(data).and_then(|k| out.iter().position(|code| *code == k)).filter(|at| *at >= STALL_SIZE) {
@@ -147,7 +278,7 @@ pub fn stall(data: &Data, clock: &Clock) -> Vec<&'static str> {
 
 fn kept(data: &Data) -> Option<&'static str> {
     let kept = &data.isles.get(ISLE)?.kept;
-    GOODS.iter().map(|g| g.code).find(|code| code == kept)
+    fair().find(|code| code == kept)
 }
 
 fn owned<'a>(data: &'a Data, code: &'a str) -> impl Iterator<Item = &'a Decor> {
@@ -159,15 +290,14 @@ pub fn to_return<'a>(data: &'a Data, code: &'a str) -> Option<&'a Decor> {
     owned(data, code).max_by_key(|d| (d.at.is_none(), d.created, &d.id))
 }
 
-/// Bản ghi của một widget đã mua. Id tính ra được, nên hai máy cùng mua thì vẫn là một món và chỉ trả một lần.
-pub(crate) fn widget_id(code: &str) -> Id {
+/// Bản ghi của một món chỉ mua một lần. Id tính ra được, nên hai máy cùng mua thì vẫn là một món và chỉ trả một lần.
+pub(crate) fn single_id(code: &str) -> Id {
     id::derived(&["shop", code])
 }
 
 /// Người dùng bật được widget này chưa. Widget đang bật từ trước khi có Shop thì vẫn là của họ, và có món thì một Level tặng.
 pub fn has_widget(data: &Data, local: &Local, kind: WidgetKind) -> bool {
-    let gifted = |code: &str| gift_level(code).is_some_and(|n| progress::level(data).level >= n);
-    good(kind).is_none_or(|good| local.given.contains(&kind) || owned(data, good.code).next().is_some() || gifted(good.code))
+    local.given.contains(&kind) || locks(data)(Gift::Widget(kind)).is_none()
 }
 
 #[cfg(test)]
@@ -184,5 +314,26 @@ mod tests {
                 None => assert!(basic, "{kind:?}"),
             }
         }
+    }
+
+    #[test]
+    fn dress_goods_are_real_and_never_given_by_a_level() {
+        let mut codes: Vec<&str> = WIDGETS.iter().map(|w| w.1.code).chain(fair()).collect();
+        for (thing, good) in DRESS {
+            assert_eq!((thing_of(good.code), rewards::level_of(thing)), (Some(thing), None), "{}", good.code);
+            assert_eq!(locks(&Data::default())(thing), Some(Lock::Shop(good)));
+            match thing {
+                Gift::Wear(code) => assert!(isle::wear_of(code).is_some_and(|w| w.name == good.name && w.need == isle::Need::Shop(code)), "{code}"),
+                Gift::Egg(sp) => assert!(thing.name() == good.name && isle::species(sp).is_some_and(|s| !s.wild), "{sp}"),
+                Gift::Look(look) => assert_eq!(look.label(), good.name),
+                Gift::Wall { name, .. } | Gift::Cover { name, .. } => assert_eq!(name, good.name),
+                Gift::Widget(_) | Gift::Coins(_) => panic!("{} không phải đồ làm đẹp", good.code),
+            }
+        }
+        for w in isle::WEARS {
+            assert_eq!(matches!(w.need, isle::Need::Shop(_)), sold_as(Gift::Wear(w.code)).is_some(), "{}", w.code);
+        }
+        codes.sort_unstable();
+        assert!(codes.windows(2).all(|c| c[0] != c[1]));
     }
 }

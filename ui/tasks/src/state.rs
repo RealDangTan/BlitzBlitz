@@ -61,7 +61,7 @@ impl Span {
     }
 }
 
-/// Bảng chọn đang mở trên thanh Add task (`pop`) hoặc trong thẻ giọng nói (`voice.open`).
+/// Bảng chọn đang mở trên thanh Add task.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Pop {
     #[default]
@@ -84,21 +84,41 @@ pub struct Seat {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum VoiceStep {
+    /// Đang mở micro. Nói lúc này thì chưa nghe được.
     #[default]
+    Open,
     Listen,
+    /// Đã nói xong, đang đợi nốt phần chữ cuối.
     Think,
-    Review,
 }
 
-/// Lượt nói đang mở.
+/// Lượt nói đang mở trên thanh Add task. Nói xong thì hết, còn bản nháp nằm ở `draft` như gõ tay.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Voice {
     pub step: VoiceStep,
+    /// Chữ nghe được tới lúc này.
     pub text: String,
+    /// Bản nháp và thanh Add task trước khi nói. Thôi giữa chừng thì về lại như vậy.
+    pub base: Draft,
+    pub was_open: bool,
+}
+
+/// Câu vừa nói, giữ lại khi nó còn nằm trong thanh Add task.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Spoken {
+    /// Lần nhờ Zét đọc thứ mấy.
+    pub job: u32,
+    pub text: String,
+    /// Bản nháp trước khi nói.
+    pub base: Draft,
+    /// Những task khác đã có sẵn trong thanh trước câu này.
+    pub kept: Vec<Draft>,
+    /// Bản nháp, nơi để và các task khác như app điền lần cuối. Lúc này khác đi là người dùng đã sửa.
     pub draft: Draft,
-    /// `None` là chưa chọn, lấy [`State::home`].
     pub seat: Option<Seat>,
-    pub open: Pop,
+    pub more: Vec<Draft>,
+    /// Zét còn đang đọc.
+    pub busy: bool,
 }
 
 /// Ô sửa tên và màu Section (`editSec`). Chỉ ghi vào dữ liệu khi sửa xong, để hoàn tác một lần là hết.
@@ -413,6 +433,10 @@ pub struct State {
     /// Micro của khung chat: `""` là nghỉ, `open` đang xin micro, `listen` đang nghe, `think` đang đổi thành chữ.
     pub chat_mic: RwSignal<&'static str>,
     pub voice: RwSignal<Option<Voice>>,
+    /// Câu vừa nói mà thanh Add task đang giữ.
+    pub spoken: RwSignal<Option<Spoken>>,
+    /// Những task khác tách ra từ câu đó, sẽ được thêm cùng lúc với `draft`.
+    pub more: RwSignal<Vec<Draft>>,
     /// Không gọi được AI (mất mạng hoặc chưa đăng nhập). Khung chat và giọng nói khi đó chỉ ghi lại thành việc.
     pub offline: RwSignal<bool>,
 
@@ -552,6 +576,8 @@ impl State {
             chat_trace: RwSignal::default(),
             chat_mic: RwSignal::default(),
             voice: RwSignal::default(),
+            spoken: RwSignal::default(),
+            more: RwSignal::default(),
             offline: RwSignal::default(),
             menu: RwSignal::default(),
             drag: RwSignal::default(),

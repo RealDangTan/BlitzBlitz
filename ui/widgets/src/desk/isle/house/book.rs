@@ -80,6 +80,8 @@ pub(super) fn PetPage(den: Den) -> impl IntoView {
         let locked = calc(move || far.with(|(now, goal)| now < goal));
         let on = calc(move || who.with(|m| m.pet.wear.iter().any(|x| x == w.code)));
         let line = calc(move || match far.get() {
+            // Chỉ có một nấc thì "0/1" không nói thêm được gì.
+            (0, 1) => t!(w.how).to_owned(),
             (now, goal) if now < goal => t!("{}, {now}/{goal}", t!(w.how), now, goal),
             _ if on.get() => t!("Đang đeo").to_owned(),
             _ => t!("Bấm để đeo").to_owned(),

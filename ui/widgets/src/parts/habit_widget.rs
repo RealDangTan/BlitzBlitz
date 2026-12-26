@@ -37,9 +37,9 @@ pub fn HabitWidget(
     #[prop(into, optional)] phone: Signal<bool>,
     #[prop(into, optional)] href: Signal<String>,
 ) -> impl IntoView {
-    // Bản vẽ chỉ có bốn habit. Nhiều hơn thì xuống dòng, vẫn thẳng cột với dòng trên.
+    // Thẻ hẹp nhất còn 274px bên trong, vừa bốn cột 68px. Bản vẽ chỉ có bốn habit. Nhiều hơn thì xuống dòng, vẫn thẳng cột với dòng trên.
     let look = calc(move || match (habits.with(Vec::len), phone.get()) {
-        (5.., _) => "display: grid; grid-template-columns: repeat(4, 72px); justify-content: space-between; row-gap: 12px",
+        (5.., _) => "display: grid; grid-template-columns: repeat(4, 68px); justify-content: space-between; row-gap: 12px",
         (_, true) => "display: flex; justify-content: space-around",
         _ => "display: flex; justify-content: space-between",
     });

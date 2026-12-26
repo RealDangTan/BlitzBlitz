@@ -1,25 +1,29 @@
-//! Nói để thêm việc: thu tiếng, đổi thành chữ, tách thành bản nháp, rồi cho xem lại trước khi thêm. Khung chat cũng nói
-//! được, nhưng chỉ đổi thành chữ trong ô gõ.
+//! Nói để thêm việc: chữ hiện dần trong ô Add task, ngày giờ và nơi để thành chip ngay lúc đang nói. Nói xong thì sửa tiếp
+//! hoặc thêm luôn, như một việc gõ tay. Khung chat cũng nói được, nhưng chỉ đổi thành chữ trong ô gõ.
 use super::chat::feel_net;
+use super::ear::{Ear, Heard, Piece, Rest, join};
 use super::mic::Mic;
+use super::spoken::{ask_zet, call_back, in_sight, lay, read};
 use crate::prelude::*;
-use crate::screen::pick::{PickChips, PickDate, PickLevel, PickPlace, Sketch};
-use blitz_core::act::Action;
-use blitz_core::wire::Go;
+use blitz_core::wire::{Go, Oops};
 use kit::bridge::api;
 use std::cell::{Cell, RefCell};
 
 /// Nói lâu hơn thế này thì tự dừng, để quên tắt cũng không thu mãi.
 const LONGEST_MS: u64 = 120_000;
+/// Chừng này mili giây lại xem micro có lời mới không.
+const TICK_MS: u64 = 150;
 
 thread_local! {
-    static MIC: RefCell<Option<Mic>> = const { RefCell::new(None) };
+    static EAR: RefCell<Option<Ear>> = const { RefCell::new(None) };
     /// Lượt nói thứ mấy. Kết quả của lượt đã đóng tới muộn thì bỏ.
     static TURN: Cell<u32> = const { Cell::new(0) };
+    /// Lần dán gần nhất: bản nháp sau khi đọc, và bản nháp còn nguyên chữ đã dán.
+    static PASTED: RefCell<Option<(Draft, Draft)>> = const { RefCell::new(None) };
 }
 
 fn next_turn() -> u32 {
-    MIC.take();
+    EAR.take();
     TURN.set(TURN.get() + 1);
     TURN.get()
 }
@@ -28,31 +32,77 @@ fn over(turn: u32) -> bool {
     TURN.get() != turn
 }
 
-/// Đổi nội dung thẻ. Nút vừa bấm mất theo bước cũ, nên phải giữ con trỏ lại trong màn thì Escape mới còn chạy.
-fn turn_to(s: State, card: Option<Voice>) {
-    s.voice.set(card);
+fn with_ear<T>(f: impl FnOnce(&mut Ear) -> T) -> Option<T> {
+    EAR.with_borrow_mut(|ear| ear.as_mut().map(f))
+}
+
+fn step(s: State) -> Option<VoiceStep> {
+    s.voice.with_untracked(|v| v.as_ref().map(|v| v.step))
+}
+
+/// Sang bước khác. Nút vừa bấm mất theo bước cũ, nên phải giữ con trỏ lại trong màn thì Escape mới còn chạy.
+fn turn_to(s: State, to: VoiceStep) {
+    s.voice.update(|v| {
+        if let Some(v) = v {
+            v.step = to;
+        }
+    });
     s.stay();
 }
 
-/// Mở micro và bắt đầu nghe. Máy chưa nghe được bằng cách nào thì chỉ đường tới Cài đặt.
+/// Chữ hiện trong ô Add task lúc đang nói: những gì đã gõ, rồi tới những gì nghe được. `None` là không nói.
+pub fn spoken_so_far(s: State) -> Option<String> {
+    s.voice.with(|v| v.as_ref().map(|v| join(&v.base.title, &v.text)))
+}
+
+/// Mở micro và nghe ngay trong ô Add task. Đang nghe mà gọi lần nữa là nói xong. Máy chưa nghe được bằng cách nào thì chỉ
+/// đường tới Cài đặt.
 pub fn listen(s: State) {
+    match step(s) {
+        Some(VoiceStep::Listen) => return finish_voice(s),
+        Some(_) => return,
+        None if s.chat_mic.get_untracked() == "think" => return s.app.say(t!("Đợi mình chép xong câu trước đã nhé.")),
+        None => {}
+    }
+    close_voice(s);
+    to_the_bar(s);
+    let was_open = s.bar.get_untracked();
     batch(|| {
         s.pop.set(Pop::Shut);
-        s.bar.set(false);
         s.zet.set(false);
+        s.bare.set(false);
+        s.sent.set(false);
+        if !was_open {
+            s.big.set(false);
+            s.deep.set(false);
+        }
+        s.voice.set(Some(Voice { base: s.draft.get_untracked(), was_open, ..Voice::default() }));
+        s.bar.set(true);
     });
+    s.stay();
     let turn = next_turn();
-    drop_dictation(s);
     spawn_local(async move {
-        let Some(mic) = mic_for(s, turn).await else { return };
-        MIC.set(Some(mic));
-        turn_to(s, Some(Voice::default()));
-        s.later("voice", LONGEST_MS, move || think(s));
+        let Some(ear) = ear_for(s, turn).await else { return };
+        EAR.set(Some(ear));
+        turn_to(s, VoiceStep::Listen);
+        // Có con trỏ trong ô thì Enter là nói xong. Máy chạm thì thôi, kẻo bàn phím che mất màn.
+        if !s.touch {
+            s.focus_bar();
+        }
+        s.later("voice", LONGEST_MS, move || finish_voice(s));
+        tick(s, turn);
     });
 }
 
+/// Archive, Để sau và Đã thôi không có thanh Add task, nên ở đó thì về Inbox.
+pub(super) fn to_the_bar(s: State) {
+    if s.place.with_untracked(|p| matches!(p, Place::Archive | Place::Someday | Place::Dropped)) {
+        s.go(Place::Inbox);
+    }
+}
+
 /// Micro đã mở cho lượt `turn`. `None` là lượt đã bị bỏ, hoặc không mở được và người dùng đã được báo.
-async fn mic_for(s: State, turn: u32) -> Option<Mic> {
+async fn ear_for(s: State, turn: u32) -> Option<Ear> {
     let pack = api::voice_pack().await;
     if over(turn) {
         return None;
@@ -83,7 +133,7 @@ async fn mic_for(s: State, turn: u32) -> Option<Mic> {
         return None;
     }
     match mic {
-        Ok(mic) => Some(mic),
+        Ok(mic) => Some(Ear::new(mic, pack.far)),
         Err(e) => {
             close_voice(s);
             s.app.say(e.0);
@@ -92,18 +142,248 @@ async fn mic_for(s: State, turn: u32) -> Option<Mic> {
     }
 }
 
+/// Trong lúc nghe: có lời mới thì gửi đi để chữ hiện dần.
+fn tick(s: State, turn: u32) {
+    if over(turn) {
+        return;
+    }
+    if let Some(piece) = with_ear(Ear::next).flatten() {
+        send(s, turn, piece);
+    }
+    s.later("ear", TICK_MS, move || tick(s, turn));
+}
+
+fn send(s: State, turn: u32, piece: Piece) {
+    spawn_local(async move {
+        let heard = api::voice_hear(&piece.wav).await;
+        if over(turn) {
+            return;
+        }
+        match with_ear(|ear| ear.got(piece.end, heard)).flatten() {
+            None => {}
+            Some(Heard::SoFar(text)) => show(s, turn, text),
+            Some(Heard::Whole(text, trouble)) => settle(s, turn, text, trouble),
+            Some(Heard::Again) => wrap_up(s, turn),
+        }
+    });
+}
+
+/// Nói xong. Chữ thường đã có gần đủ, nên chỉ còn đợi phần cuối.
+pub fn finish_voice(s: State) {
+    if step(s) != Some(VoiceStep::Listen) {
+        return;
+    }
+    s.never("voice");
+    s.never("ear");
+    turn_to(s, VoiceStep::Think);
+    s.never("mood");
+    s.mood.set("dance");
+    wrap_up(s, TURN.get());
+}
+
+fn wrap_up(s: State, turn: u32) {
+    match with_ear(Ear::finish) {
+        None => close_voice(s),
+        Some(Rest::Ready(text)) => settle(s, turn, text, None),
+        Some(Rest::Wait) => {}
+        Some(Rest::Send(piece)) => send(s, turn, piece),
+    }
+}
+
+/// Chữ tới lúc này: hiện trong ô, và điền trước những chip đã đọc được.
+fn show(s: State, turn: u32, text: String) {
+    if s.voice.with_untracked(|v| v.as_ref().is_none_or(|v| v.text == text)) {
+        return;
+    }
+    s.voice.update(|v| {
+        if let Some(v) = v {
+            v.text = text.clone();
+        }
+    });
+    // Câu dài hơn ô thì cho thấy phần vừa nói.
+    request_animation_frame(move || {
+        if let Some(el) = s.bar_in.get_untracked() {
+            el.set_scroll_left(el.scroll_width());
+        }
+    });
+    spawn_local(async move {
+        let heard = read(&text).await;
+        let base = s.voice.with_untracked(|v| v.as_ref().filter(|v| v.text == text).map(|v| v.base.clone()));
+        if let Some(base) = base.filter(|_| !over(turn)) {
+            fill_in(s, lay(&base, heard));
+        }
+    });
+}
+
+/// Đủ chữ rồi: thành bản nháp trong ô Add task, dùng được ngay. Zét đọc lại ở phía sau cho kỹ hơn.
+fn settle(s: State, turn: u32, text: String, trouble: Option<Oops>) {
+    if text.is_empty() {
+        let seen = in_sight(s);
+        close_voice(s);
+        match trouble {
+            Some(e) => s.app.say(e.0),
+            // Mở micro rồi bỏ đi mà chưa nói gì thì thôi.
+            None if !seen => {}
+            None => s.app.say_button(t!("Mình chưa nghe rõ câu nào."), t!("Nói lại"), move |()| listen(s)),
+        }
+        return;
+    }
+    if let Some(e) = trouble {
+        s.app.say(e.0);
+    }
+    feel_net(s);
+    spawn_local(async move {
+        let heard = read(&text).await;
+        if over(turn) {
+            return;
+        }
+        let Some(base) = s.voice.with_untracked(|v| v.as_ref().map(|v| v.base.clone())) else { return };
+        EAR.take();
+        let (seat, more) = (s.seat.get_untracked(), s.more.get_untracked());
+        let before = s.spoken.get_untracked().filter(|x| x.is_untouched(&base, seat.as_ref(), &more));
+        batch(|| {
+            s.voice.set(None);
+            fill_in(s, lay(&base, heard));
+            s.mood.set("idle");
+        });
+        // Xem lại thấy đúng thì Enter là thêm.
+        if hands_free(s) {
+            if s.touch { s.stay() } else { s.focus_bar() }
+        }
+        if s.offline.get_untracked() {
+            s.spoken.set(None);
+            return call_back(s);
+        }
+        match before {
+            // Câu trước còn nguyên trong thanh thì Zét đọc cả hai, để "à không, 9 giờ" sửa được câu trước.
+            Some(x) => ask_zet(s, format!("{}. {text}", x.text), x.base, x.kept),
+            None => ask_zet(s, text, base, more),
+        }
+    });
+}
+
+/// Con trỏ không ở chỗ nào khác ngoài thanh Add task. Đang gõ dở ở nơi khác thì đừng giành con trỏ.
+fn hands_free(s: State) -> bool {
+    let Some(bar) = s.bar_box.get_untracked().filter(|_| in_sight(s)) else { return false };
+    document().active_element().is_none_or(|at| {
+        at.tag_name() == "BODY" || bar.contains(Some(&at)) || s.root.get_untracked().is_some_and(|r| r.is_same_node(Some(&at)))
+    })
+}
+
+/// Ghi vào bản nháp của thanh. Mô tả thì giữ nguyên: lời nói không đụng tới nó, mà ảnh đang cất dở vẫn có thể vào đó.
+fn fill_in(s: State, new: Draft) {
+    s.draft.update(|d| {
+        let note = std::mem::take(&mut d.note);
+        *d = Draft { note, ..new };
+    });
+}
+
+/// Người dùng còn đang nói, hoặc sắp nói được. Nói xong rồi thì câu nói không còn bị Escape hay nút Back bỏ mất.
+pub fn speaking(s: State) -> bool {
+    s.voice.with(|v| v.as_ref().is_some_and(|v| v.step != VoiceStep::Think))
+}
+
+/// Rời chỗ đang nói: bấm chỗ khác, thu thanh lại, đóng khung chat hay sang màn khác. Micro tắt, nhưng những gì đã nói vẫn
+/// được chép và đọc nốt.
+pub fn leave_voice(s: State) {
+    match s.chat_mic.get_untracked() {
+        "open" => close_voice(s),
+        "listen" => write_down(s),
+        _ => {}
+    }
+    match step(s) {
+        Some(VoiceStep::Open) => close_voice(s),
+        Some(VoiceStep::Listen) => finish_voice(s),
+        Some(VoiceStep::Think) | None => {}
+    }
+}
+
+/// Bỏ hẳn lượt nói: chỉ khi người dùng bấm Bỏ hoặc Escape. Micro tắt theo, bản nháp về như trước khi nói. Câu mà Zét đang
+/// đọc thì không liên quan.
+pub fn close_voice(s: State) {
+    next_turn();
+    s.never("voice");
+    s.never("ear");
+    drop_dictation(s);
+    let Some(v) = s.voice.get_untracked() else { return };
+    batch(|| {
+        s.voice.set(None);
+        fill_in(s, v.base);
+        s.mood.set("idle");
+        if !v.was_open {
+            s.bar.set(false);
+        }
+    });
+    if !v.was_open {
+        s.blur_bar();
+    }
+    s.stay();
+    if v.step != VoiceStep::Open {
+        quiet();
+    }
+}
+
+/// Báo app thôi nghe câu đang dở.
+fn quiet() {
+    spawn_local(async {
+        let _ = api::voice_quiet().await;
+    });
+}
+
+// ---- Chữ dán vào ô tên
+
+/// Chữ vừa dán vào cuối ô tên: đọc như một câu nói, vì các app chép giọng nói đưa chữ vào bằng cách dán. `before` là chữ
+/// đứng trước chỗ dán. Chỉ đọc trên máy, không nhờ AI: người dùng có thể dán thứ riêng tư.
+pub fn read_pasted(s: State, before: String, said: String) {
+    // Một từ trơ trọi, như một đường link hay một mã số, thì không phải câu nói.
+    if said.split_whitespace().nth(1).is_none() {
+        return;
+    }
+    let base = Draft { title: before, ..s.draft.get_untracked() };
+    // Đợi trình duyệt đặt chữ vào ô rồi mới biết bản nháp trước khi đọc trông thế nào.
+    s.later("pasted", 0, move || {
+        let Some(raw) = s.draft.try_get_untracked() else { return };
+        spawn_local(async move {
+            let heard = read(&said).await;
+            let untouched = s.draft.try_with_untracked(|d| *d == raw) == Some(true);
+            if !untouched || !tells(&heard) {
+                return;
+            }
+            fill_in(s, lay(&base, heard));
+            PASTED.set(Some((s.draft.get_untracked(), raw)));
+        });
+    });
+}
+
+/// Ctrl+Z ngay sau khi dán: trả lại nguyên chữ đã dán. `false` là không có gì để trả lại.
+pub fn undo_pasted(s: State) -> bool {
+    let raw = PASTED.with_borrow(|p| p.as_ref().filter(|(read, _)| s.draft.with_untracked(|d| d == read)).map(|(_, raw)| raw.clone()));
+    let Some(raw) = raw else { return false };
+    s.draft.set(raw);
+    true
+}
+
+/// Câu này có nói thêm điều gì ngoài tên việc không.
+fn tells(heard: &Draft) -> bool {
+    Draft { title: String::new(), ..heard.clone() } != Draft::default()
+}
+
+// ---- Khung chat
+
 /// Nút micro của khung chat: bấm để nói, bấm nữa là xong. Chữ nghe được vào ô gõ, người dùng đọc lại rồi mới gửi.
 pub(super) fn dictate(s: State) {
     match s.chat_mic.get_untracked() {
         "listen" => write_down(s),
-        // Đang đợi Zét trả lời thì chưa nói được: hai câu hỏi cùng lúc thì câu sau cắt câu trước.
+        // Đang đợi Zét trả lời thì chưa gửi thêm được, nên cũng chưa nói.
         "" if s.chat_busy.get_untracked() => {}
+        "" if step(s) == Some(VoiceStep::Think) => s.app.say(t!("Đợi mình chép xong câu trước đã nhé.")),
         "" => {
-            let turn = next_turn();
+            close_voice(s);
+            let turn = TURN.get();
             s.chat_mic.set("open");
             spawn_local(async move {
-                let Some(mic) = mic_for(s, turn).await else { return };
-                MIC.set(Some(mic));
+                let Some(ear) = ear_for(s, turn).await else { return };
+                EAR.set(Some(ear));
                 s.chat_mic.set("listen");
                 s.later("voice", LONGEST_MS, move || write_down(s));
             });
@@ -115,7 +395,7 @@ pub(super) fn dictate(s: State) {
 
 /// Đổi đoạn vừa nói thành chữ, nối vào sau những gì đã gõ.
 fn write_down(s: State) {
-    let Some(sound) = MIC.take().map(Mic::finish) else { return };
+    let Some(sound) = EAR.take().map(Ear::whole) else { return };
     let turn = next_turn();
     s.never("voice");
     s.chat_mic.set("think");
@@ -130,6 +410,8 @@ fn write_down(s: State) {
         s.chat_mic.set("");
         s.mood.set("idle");
         match heard.map(|t| t.trim().to_owned()) {
+            // Đóng khung chat khi chưa nói gì thì thôi.
+            Ok(said) if said.is_empty() && !s.zet.get_untracked() => {}
             Ok(said) if said.is_empty() => s.app.say(t!("Mình chưa nghe rõ câu nào.")),
             Ok(said) => s.chat_text.update(|typed| {
                 if !typed.is_empty() && !typed.ends_with(char::is_whitespace) {
@@ -151,181 +433,18 @@ fn drop_dictation(s: State) {
     s.chat_mic.set("");
     if was == "think" {
         s.mood.set("idle");
-        stop_ai();
+        quiet();
     }
 }
 
-fn stop_ai() {
-    spawn_local(async {
-        let _ = api::ai_stop().await;
-    });
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-/// Nói xong: đổi tiếng thành chữ, rồi thành bản nháp.
-fn think(s: State) {
-    let Some(sound) = MIC.take().map(Mic::finish) else { return };
-    let turn = next_turn();
-    s.never("voice");
-    turn_to(s, Some(Voice { step: VoiceStep::Think, ..Voice::default() }));
-    s.never("mood");
-    s.mood.set("dance");
-    feel_net(s);
-    spawn_local(async move {
-        let text = match api::voice_hear(&sound).await {
-            _ if over(turn) => return,
-            Ok(text) => text.trim().to_owned(),
-            Err(e) => {
-                close_voice(s);
-                return s.app.say(e.0);
-            }
-        };
-        if text.is_empty() {
-            close_voice(s);
-            s.app.say_button(t!("Mình chưa nghe rõ câu nào."), t!("Nói lại"), move |()| listen(s));
-            return;
-        }
-        s.voice.update(|v| {
-            if let Some(v) = v {
-                v.text = text.clone();
-            }
-        });
-        let draft = if s.offline.get_untracked() { None } else { draft_of(&text).await };
-        if over(turn) {
-            return;
-        }
-        let draft = draft.unwrap_or_else(|| Draft { title: text.clone(), ..Draft::default() });
-        let seat = (draft.folder.is_some() || draft.section.is_some()).then(|| Seat { folder: draft.folder.clone(), section: draft.section.clone() });
-        turn_to(s, Some(Voice { step: VoiceStep::Review, text, draft, seat, open: Pop::Shut }));
-        s.mood.set("idle");
-    });
-}
-
-async fn draft_of(said: &str) -> Option<Draft> {
-    let plan = api::ai_draft(said).await.ok()?;
-    plan.actions.into_iter().find_map(|a| if let Action::Add(d) = a { Some(d) } else { None })
-}
-
-/// Đóng thẻ. Micro tắt theo, và câu đang tách dở thì bỏ.
-pub fn close_voice(s: State) {
-    next_turn();
-    s.never("voice");
-    drop_dictation(s);
-    let Some(v) = s.voice.get_untracked() else { return };
-    turn_to(s, None);
-    s.mood.set("idle");
-    if v.step == VoiceStep::Think {
-        stop_ai();
-    }
-}
-
-fn sketch(s: State) -> Sketch {
-    let change = move |f: Box<dyn FnOnce(&mut Voice)>| s.voice.update(|v| if let Some(v) = v { f(v) });
-    Sketch {
-        draft: calc(move || s.voice.with(|v| v.as_ref().map(|v| v.draft.clone()).unwrap_or_default())),
-        seat: calc(move || s.voice.with(|v| v.as_ref().and_then(|v| v.seat.clone()))),
-        set: Callback::new(move |d| change(Box::new(move |v| v.draft = d))),
-        sit: Callback::new(move |to| change(Box::new(move |v| v.seat = to))),
-    }
-}
-
-fn open(s: State, to: Pop) {
-    s.voice.update(|v| {
-        if let Some(v) = v {
-            v.open = if v.open == to { Pop::Shut } else { to };
-        }
-    });
-}
-
-fn opened(s: State) -> Memo<Pop> {
-    Memo::new(move |_| s.voice.with(|v| v.as_ref().filter(|v| v.step == VoiceStep::Review).map_or(Pop::Shut, |v| v.open)))
-}
-
-fn add(s: State) {
-    let draft = sketch(s).draft.get_untracked();
-    if !draft.is_ready() {
-        return;
-    }
-    let home = untrack(|| sketch(s).home(s));
-    close_voice(s);
-    s.add(Draft { folder: home.folder, section: home.section, ..draft }, move |_| s.react("jump"));
-}
-
-#[component]
-fn Card() -> impl IntoView {
-    let s = State::here();
-    let (phone, x, open_now) = (s.phone, sketch(s), opened(s));
-    // Sang tab khác lúc đang nghe: thẻ không còn trên màn thì micro cũng phải tắt.
-    on_cleanup(move || {
-        if s.voice.with_untracked(|v| v.as_ref().is_some_and(|v| v.step == VoiceStep::Listen)) {
-            close_voice(s);
-        }
-    });
-    let data = calc(move || {
-        let v = s.voice.get().unwrap_or_default();
-        let empty = v.text.is_empty();
-        let text = match v.step {
-            VoiceStep::Listen if empty => t!("Bạn nói đi…").into(),
-            VoiceStep::Think if empty => t!("Đang đổi giọng nói thành chữ…").into(),
-            _ => v.text,
-        };
-        let row = if phone { 32 } else { 48 };
-        let name_rows = v.draft.title.chars().count().div_ceil(row).max(1);
-        VoiceData { step: v.step, text, quiet: empty, offline: s.offline.get(), name: v.draft.title, name_rows }
-    });
-    let shut = On::from(move |()| open(s, Pop::Shut));
-    view! {
-        <VoiceCard data=data phone=phone picking=calc(move || !phone && open_now.get() != Pop::Shut)
-            chips=move || view! { <PickChips x=x all=true open=move |p| open(s, p) /> }
-            on_cancel=move |_| close_voice(s) on_stop=move |_| think(s) on_again=move |_| listen(s)
-            on_name=move |t: String| x.change(|d| d.title = t) on_add=move |()| add(s)>
-            {move || match open_now.get() {
-                _ if phone => ().into_any(),
-                Pop::Date => view! { <PickDate x=x /> }.into_any(),
-                Pop::Matrix => view! { <PickLevel x=x done=On::default() /> }.into_any(),
-                Pop::Place => view! { <PickPlace x=x tall=330.0 done=shut /> }.into_any(),
-                _ => ().into_any(),
-            }}
-        </VoiceCard>
-    }
-}
-
-/// Máy tính: thẻ mọc lên từ thanh Add task.
-#[component]
-pub fn VoicePop() -> impl IntoView {
-    let s = State::here();
-    let on = Memo::new(move |_| !s.phone && s.voice.with(Option::is_some));
-    view! {
-        <Show when=yes!(on)>
-            <div style="width: min(620px, 100cqw - 44px); pointer-events: auto; filter: drop-shadow(0 8px 14px rgba(35, 40, 74, .13)); animation: bz-rise .22s ease">
-                <Card />
-            </div>
-        </Show>
-    }
-}
-
-/// Điện thoại: thẻ là một tấm ở đáy, bảng chọn là tấm thứ hai đè lên nó.
-#[component]
-pub fn VoiceSheet() -> impl IntoView {
-    let s = State::here();
-    let on = Memo::new(move |_| s.phone && s.voice.with(Option::is_some));
-    let (x, pop) = (sketch(s), opened(s));
-    let shut = On::from(move |()| open(s, Pop::Shut));
-    let picker = move || {
-        let (title, body) = match pop.get() {
-            _ if !s.phone => return None,
-            Pop::Date => (t!("Ngày"), view! { <PickDate x=x phone=true /> }.into_any()),
-            Pop::Matrix => (t!("Mức quan trọng và effort"), view! { <PickLevel x=x phone=true done=shut /> }.into_any()),
-            Pop::Place => (t!("Để vào đâu"), view! { <PickPlace x=x phone=true done=shut /> }.into_any()),
-            _ => return None,
-        };
-        Some(view! { <Sheet title=title z=54.0 on_close=move |_| shut.call(())>{body}</Sheet> })
-    };
-    view! {
-        <Show when=yes!(on)>
-            <Sheet title="" label=t!("Nói để thêm task") on_close=move |_| close_voice(s)>
-                <Card />
-            </Sheet>
-        </Show>
-        {picker}
+    #[test]
+    fn plain_text_is_left_as_it_was_pasted() {
+        assert!(!tells(&Draft { title: "Gọi khách.".into(), ..Draft::default() }));
+        assert!(tells(&Draft { title: "Gọi khách".into(), folder: Some("viec".into()), ..Draft::default() }));
+        assert!(tells(&Draft { title: "Gọi khách".into(), tags: vec!["a".into()], ..Draft::default() }));
     }
 }

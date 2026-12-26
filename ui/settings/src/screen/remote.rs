@@ -90,7 +90,7 @@ impl Ui {
         if self.touch {
             let (what, name, far) = (t!("Nghe qua API"), set.name(), !set.hears);
             let switch = Ctl::switch(what, set.hears, move |_: ev::MouseEvent| self.hear_by(far));
-            let note = t!("Bật thì nút micro nghe được bạn nói. Tiếng nói được gửi tới {name} để đổi thành chữ, cần mạng và thường tính tiền", name);
+            let note = t!("Bật thì nút micro nghe được bạn nói. Tiếng nói được gửi tới {name} để đổi thành chữ, cần mạng và thường tính tiền. Chữ hiện dần nên một câu được gửi vài lần", name);
             return vec![Line::new(what, [switch]).note(note), self.model_line(t!("Model nghe"), &set.ear, Panel::Ear)];
         }
         let item = |label: &str, far: bool| Choice { label: label.into(), on: set.hears == far, press: On::from(move |_| self.hear_by(far)) };
@@ -99,7 +99,7 @@ impl Ui {
         let name = set.name();
         let note = match set.hears {
             false => t!("Tiếng nói không rời khỏi máy. Nghe qua API thì đúng hơn, nhưng cần mạng và thường tính tiền").into(),
-            true => t!("Tiếng nói được gửi tới {name} để đổi thành chữ. Mất mạng thì app dùng gói trên máy, nếu có", name),
+            true => t!("Tiếng nói được gửi tới {name} để đổi thành chữ. Chữ hiện dần nên một câu được gửi, và tính tiền, vài lần. Mất mạng thì app dùng gói trên máy, nếu có", name),
         };
         let mut rows = vec![Line::new(t!("Nghe bằng gì"), [which]).note(note)];
         if set.hears {
@@ -324,7 +324,7 @@ mod tests {
     fn a_model_is_found_by_any_of_its_words() {
         let all = AiModel::ears();
         assert_eq!(found(&all, "").len(), all.len());
-        assert_eq!(found(&all, "turbo whisper").iter().map(|m| m.id.as_str()).collect::<Vec<_>>(), ["openai/whisper-large-v3-turbo"]);
+        assert_eq!(found(&all, "1.7b qwen").iter().map(|m| m.id.as_str()).collect::<Vec<_>>(), ["qwen/qwen3-asr-1.7b"]);
     }
 
     #[test]

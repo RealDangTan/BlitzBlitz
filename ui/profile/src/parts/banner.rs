@@ -16,8 +16,9 @@ const fn art(id: &'static str, name: &'static str, foot: &'static str, svg: &'st
     BannerArt { id, name, foot, svg }
 }
 
-/// Sáu mẫu cuối là quà lên Level: mã, tên và Level nằm ở `blitz_core::rewards`.
-pub const BANNERS: [BannerArt; 14] = [
+/// Tám mẫu đầu ai cũng dùng được. Sau đó là mẫu tặng ở các Level (`blitz_core::rewards`), rồi mẫu bán ở Shop
+/// (`blitz_core::shop::DRESS`), với đúng mã và tên ở hai nơi đó.
+pub const BANNERS: [BannerArt; 28] = [
     art("nang", vi!("Nắng"), "#e0a800", include_str!("art/banner-nang.svg")),
     art("doi", vi!("Đồi xanh"), "#1f8a56", include_str!("art/banner-doi.svg")),
     art("bien", vi!("Biển"), "#1a6fb0", include_str!("art/banner-bien.svg")),
@@ -32,6 +33,20 @@ pub const BANNERS: [BannerArt; 14] = [
     art("day-bien", vi!("Đáy biển"), "#d9a441", include_str!("art/banner-day-bien.svg")),
     art("ngan-ha", vi!("Ngân hà"), "#2a1a6c", include_str!("art/banner-ngan-ha.svg")),
     art("dao-bay", vi!("Đảo bay"), "#f79ab4", include_str!("art/banner-dao-bay.svg")),
+    art("mua-thu", vi!("Mùa thu"), "#c2602a", include_str!("art/banner-mua-thu.svg")),
+    art("sa-mac", vi!("Sa mạc"), "#b86f26", include_str!("art/banner-sa-mac.svg")),
+    art("nui-tuyet", vi!("Núi tuyết"), "#8fb4e6", include_str!("art/banner-nui-tuyet.svg")),
+    art("khinh-khi-cau", vi!("Khinh khí cầu"), "#1f8a56", include_str!("art/banner-khinh-khi-cau.svg")),
+    art("tau-dem", vi!("Chuyến tàu đêm"), "#14183a", include_str!("art/banner-tau-dem.svg")),
+    art("vuon-tre", vi!("Vườn tre"), "#2f8246", include_str!("art/banner-vuon-tre.svg")),
+    art("lau-dai", vi!("Lâu đài"), "#5546a0", include_str!("art/banner-lau-dai.svg")),
+    art("pho-may", vi!("Phố trên mây"), "#8fb8ee", include_str!("art/banner-pho-may.svg")),
+    art("cong-vien", vi!("Công viên trò chơi"), "#2f1a60", include_str!("art/banner-cong-vien.svg")),
+    art("ca-phe", vi!("Quán cà phê"), "#7a4a2a", include_str!("art/banner-ca-phe.svg")),
+    art("ruong-bac-thang", vi!("Ruộng bậc thang"), "#237a45", include_str!("art/banner-ruong-bac-thang.svg")),
+    art("thu-vien", vi!("Thư viện"), "#6b3c20", include_str!("art/banner-thu-vien.svg")),
+    art("cho-noi", vi!("Chợ nổi"), "#257f8a", include_str!("art/banner-cho-noi.svg")),
+    art("trung-thu", vi!("Đêm Trung thu"), "#100c2e", include_str!("art/banner-trung-thu.svg")),
 ];
 
 #[component]
@@ -72,11 +87,12 @@ pub fn Banner(#[prop(into, optional)] look: Signal<Cover>, #[prop(into, default 
 mod tests {
     use super::*;
     use blitz_core::rewards::{self, Gift, LAST};
+    use blitz_core::shop::DRESS;
 
     #[test]
-    fn the_covers_of_the_ladder_are_drawn_here_under_the_same_names() {
-        let given: Vec<_> = (1..=LAST).flat_map(rewards::gifts).filter_map(|g| if let Gift::Cover { code, name } = g { Some((code, name)) } else { None }).collect();
-        let locked: Vec<_> = BANNERS.iter().filter(|a| rewards::cover_level(a.id).is_some()).map(|a| (a.id, a.name)).collect();
+    fn every_cover_that_is_given_or_sold_is_drawn_here_under_the_same_name() {
+        let given: Vec<_> = (1..=LAST).flat_map(rewards::gifts).chain(DRESS.into_iter().map(|d| d.0)).filter_map(|g| if let Gift::Cover { code, name } = g { Some((code, name)) } else { None }).collect();
+        let locked: Vec<_> = BANNERS.iter().skip(8).map(|a| (a.id, a.name)).collect();
         assert_eq!(given, locked);
         assert!(BANNERS.iter().all(|a| !a.svg.is_empty()));
     }

@@ -1,7 +1,7 @@
 //! Lịch sử trò chuyện với Zét, cất trên máy này. Lấy lại một cuộc thì đọc và nói tiếp được, còn đề nghị cũ không bấm được
 //! nữa: dữ liệu đã đổi từ lúc đó, bấm hay hoàn tác đều có thể đè lên việc mới.
 use super::chat::{HELLO, plan_of};
-use super::voice::close_voice;
+use super::voice::leave_voice;
 use crate::parts::{ChatRow, PastLine};
 use crate::prelude::*;
 use blitz_core::fmt::stamp;
@@ -80,9 +80,7 @@ pub(super) fn save(s: State) {
 /// Bấm một nút trên đầu khung chat: mở bảng đó, bấm lần nữa thì về lại cuộc trò chuyện.
 pub(super) fn turn_panel(s: State, to: &'static str) {
     // Bảng che mất ô gõ, nên micro của khung chat cũng phải tắt.
-    if !s.chat_mic.get_untracked().is_empty() {
-        close_voice(s);
-    }
+    leave_voice(s);
     let to = if s.chat_panel.get_untracked() == to { "" } else { to };
     s.chat_panel.set(to);
     s.stay();

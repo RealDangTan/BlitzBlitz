@@ -1,11 +1,13 @@
-//! Shop: đổi Xu lấy widget cho màn hình máy và đồ cho đảo. Giá và luật nằm ở `core/src/shop.rs`.
+//! Shop: đổi Xu lấy widget cho màn hình máy, đồ làm đẹp cho app và đồ cho đảo. Giá và luật nằm ở `core/src/shop.rs`.
 use crate::prelude::*;
+use super::levels::use_text;
 use blitz_core::act::Play;
+use blitz_core::rewards::Gift;
 use blitz_core::shop::{self, Ware};
 use blitz_core::wire::{Go, WidgetGroup, WidgetKind};
 use blitz_core::isle;
 
-const TABS: [(&str, &str); 4] = [("all", vi!("Tất cả")), ("widget", "Widget"), ("isle", vi!("Cho đảo")), ("mine", vi!("Của bạn"))];
+const TABS: [(&str, &str); 5] = [("all", vi!("Tất cả")), ("dress", vi!("Làm đẹp")), ("widget", "Widget"), ("isle", vi!("Cho đảo")), ("mine", vi!("Của bạn"))];
 
 /// Một nhóm món trên trang.
 #[derive(Clone, PartialEq)]
@@ -46,7 +48,7 @@ impl State {
         let said = t!("Đã trả {}, nhận lại {} xu", t!(w.good.name), paid);
         self.trade(Play::GiveBack { decor: id }, said, move || {
             // Trả rồi thì widget đó thôi nằm trên màn hình.
-            let on = w.widget.filter(|kind| self.app.local.with_untracked(|l| l.widget(*kind).on));
+            let on = w.widget().filter(|kind| self.app.local.with_untracked(|l| l.widget(*kind).on));
             if let Some(kind) = on {
                 self.app.set_local(|l| l.change(kind, |w| w.on = false));
             }
@@ -88,7 +90,8 @@ impl State {
             let Some(Go::Shop(code)) = self.app.go.get() else { return };
             self.app.go.set(None);
             self.go(Area::Shop, None);
-            let goods = shop::WIDGETS.iter().map(|w| w.1.code).chain(isle::GOODS.iter().map(|g| g.code));
+            let dress = shop::DRESS.iter().map(|d| d.1.code);
+            let goods = shop::WIDGETS.iter().map(|w| w.1.code).chain(dress).chain(isle::GOODS.iter().map(|g| g.code));
             if let Some(code) = goods.into_iter().find(|c| *c == code) {
                 self.shop_tab.set("all");
                 self.shop_pick.set(code);
@@ -101,19 +104,38 @@ impl State {
 fn groups(tab: &str, all: &[Ware], day_start: u8) -> Vec<Group> {
     let take = |f: &dyn Fn(&Ware) -> bool| all.iter().filter(|w| f(w)).copied().collect::<Vec<_>>();
     let widgets = WidgetGroup::ALL.map(|group| {
-        let wares = take(&|w| w.widget.is_some_and(|kind| kind.group() == group));
+        let wares = take(&|w| w.widget().is_some_and(|kind| kind.group() == group));
         Group { title: group.label(), note: t!("Widget ngoài màn hình máy").into(), stall: false, wares }
     });
-    let isle = |wares| Group { title: t!("Đồ cho đảo"), note: t!("Đặt lên đảo của thú, mua mấy cái cũng được.").into(), stall: false, wares };
+    // Món đang ở Sạp thì trang Tất cả chỉ bày một lần, ở Sạp.
+    let shelf = |fits: fn(&Ware) -> bool, note: &str, whole: bool| {
+        let wares = take(&|w| fits(w) && (whole || !w.sale));
+        Group { title: wares.first().map_or("", Ware::kind), note: note.into(), stall: false, wares }
+    };
+    let dress = |whole| {
+        [
+            shelf(|w| matches!(w.thing, Some(Gift::Wall { .. })), t!("Nằm sau các cột của màn Tasks."), whole),
+            shelf(|w| matches!(w.thing, Some(Gift::Cover { .. })), t!("Treo trên đầu trang Main."), whole),
+            shelf(|w| matches!(w.thing, Some(Gift::Look(_))), t!("Áo mới cho những việc đang đếm ngày."), whole),
+        ]
+    };
+    let isle = |whole| {
+        [
+            shelf(|w| w.thing.is_none(), t!("Đặt lên đảo của thú, mua mấy cái cũng được."), whole),
+            shelf(|w| matches!(w.thing, Some(Gift::Wear(_))), t!("Mua một lần, con nào trên đảo cũng đeo được."), whole),
+            shelf(|w| matches!(w.thing, Some(Gift::Egg(_))), t!("Hai loài này không nhặt được trứng lúc đi thám hiểm."), whole),
+        ]
+    };
     let list = match tab {
         "widget" => widgets.into(),
-        "isle" => vec![isle(take(&|w| w.widget.is_none()))],
+        "dress" => dress(true).into(),
+        "isle" => isle(true).into(),
         "mine" => vec![Group { title: t!("Của bạn"), note: String::new(), stall: false, wares: take(&|w| w.have > 0 || w.is_mine()) }],
         _ => {
             let when = if day_start == 0 { t!("nửa đêm").to_owned() } else { t!("{day_start} giờ sáng", day_start) };
             let note = t!("Đổi lúc {when}. Lỡ món nào rồi cũng gặp lại.", when);
             let sale = Group { title: t!("Sạp hôm nay"), note, stall: true, wares: take(&|w| w.sale) };
-            [sale, isle(take(&|w| w.widget.is_none() && !w.sale))].into_iter().chain(widgets).collect()
+            [sale].into_iter().chain(dress(false)).chain(isle(false)).chain(widgets).collect()
         }
     };
     list.into_iter().filter(|g| !g.wares.is_empty()).collect()
@@ -129,6 +151,12 @@ pub(super) fn ShopPage() -> impl IntoView {
     let list = Memo::new(move |_| all.with(|all| groups(s.shop_tab.get(), all, s.app.clock.get().day_start)));
     let bare = calc(move || list.with(Vec::is_empty));
     let at = move || now.get_untracked();
+    let use_now_it = move |_: ev::MouseEvent| {
+        if let Some(gift) = at().thing {
+            s.use_gift(gift, touch);
+        }
+    };
+    let use_it = calc(move || now.get().thing.map_or("", |gift| use_now(gift, phone)).to_owned());
     let (room, pad, gap, sticky) = if phone { ("56px 0 0", "16px 14px 100px", 22, "100%") } else { ("0", "20px 34px 44px", 28, "max-content") };
     let (grow, tab_pad) = if phone { ("1 1 0", 2.0) } else { ("none", 20.0) };
     let tabs = move || {
@@ -146,7 +174,7 @@ pub(super) fn ShopPage() -> impl IntoView {
             <div data-scroll style="position: absolute; inset: 0; overflow: auto">
                 <ShopStall phone=phone touch=touch now=now coins=coins mood=s.mood on_zet=move |_| s.react("wave")
                     on_buy=move |_| s.buy(at()) on_back=move |_| s.give_back(at()) on_keep=move |_| s.keep_good(at())
-                    on_set=move |_| s.open_widgets() on_isle=move |_| s.open_isle(touch) />
+                    use_text=use_it on_use=use_now_it on_isle=move |_| s.open_isle(touch) />
                 <div style=format!("position: relative; padding: {pad}; box-sizing: border-box; background: linear-gradient(#17277a, #1b2f94 460px)")>
                     <div style=format!("position: sticky; top: 10px; z-index: 5; width: {sticky}; margin-bottom: {gap}px")>
                         <Segmented label=t!("Loại món") raised=true fill=phone>
@@ -222,21 +250,35 @@ impl State {
     }
 }
 
+/// Chữ của nút dùng món vừa có. Điện thoại không có màn hình ngoài để bật widget, nên widget ở đó không có nút này.
+fn use_now(gift: Gift, phone: bool) -> &'static str {
+    if phone && matches!(gift, Gift::Widget(_)) { "" } else { use_text(gift, true, phone) }
+}
+
 /// Màn mừng vừa mua xong.
 #[component]
 fn Got(code: &'static str) -> impl IntoView {
     let s = State::here();
     let (phone, touch) = (s.phone, Frame::here().touch);
-    let (is_widget, name) = s.app.peek(|d| shop::ware(d, &s.app.now(), code)).map(|w| (w.widget.is_some(), t!(w.good.name))).unwrap_or_default();
-    let (text, use_text) = match (is_widget, phone) {
-        (true, false) => (t!("Bật trong Cài đặt là widget hiện ngoài màn hình."), t!("Mở Cài đặt")),
-        (true, true) => (t!("Bật trong Cài đặt trên máy tính là widget hiện ngoài màn hình."), ""),
-        (false, _) => (t!("Lần tới mở đảo, món này đợi sẵn ở bến."), t!("Mở đảo")),
+    let (thing, name) = s.app.peek(|d| shop::ware(d, &s.app.now(), code)).map(|w| (w.thing, t!(w.good.name))).unwrap_or_default();
+    let text = match thing {
+        Some(Gift::Widget(_)) if phone => t!("Bật trong Cài đặt trên máy tính là widget hiện ngoài màn hình."),
+        Some(Gift::Widget(_)) => t!("Bật trong Cài đặt là widget hiện ngoài màn hình."),
+        Some(Gift::Wall { .. }) => t!("Treo lên là cả màn Tasks đổi cảnh."),
+        Some(Gift::Cover { .. }) => t!("Nằm sẵn trong bảng Ảnh bìa ở trang Main."),
+        Some(Gift::Look(_)) => t!("Mở một đếm ngày rồi vào Kiểu thẻ là thấy."),
+        Some(Gift::Wear(_)) => t!("Nằm sẵn trong Tủ đồ, con nào cũng đeo được."),
+        Some(Gift::Egg(_)) => t!("Lần tới mở đảo, quả trứng này đợi sẵn để vào ổ."),
+        Some(Gift::Coins(_)) | None => t!("Lần tới mở đảo, món này đợi sẵn ở bến."),
     };
+    let use_text = thing.map_or(t!("Mở đảo"), |gift| use_now(gift, phone));
     if phone {
         back_closes(move |()| s.shop_got.set(None));
     }
-    let on_use = move |_: ev::MouseEvent| if is_widget { s.open_widgets() } else { s.open_isle(touch) };
+    let on_use = move |_: ev::MouseEvent| match thing {
+        Some(gift) => s.use_gift(gift, touch),
+        None => s.open_isle(touch),
+    };
     view! {
         <div style="position: absolute; inset: 0; z-index: 9; animation: bz-fade .16s ease">
             <ShopGot art=code title=name text=text use_text=use_text phone=phone on_done=move |_| s.shop_got.set(None)
@@ -250,7 +292,7 @@ mod tests {
     use super::*;
 
     fn ware(widget: Option<WidgetKind>, sale: bool, have: usize) -> Ware {
-        Ware { good: isle::GOODS[0], widget, hue: Hue::Sky, price: 30, sale, kept: false, have, given: false, gift: None, gifted: false }
+        Ware { good: isle::GOODS[0], thing: widget.map(Gift::Widget), hue: Hue::Sky, price: 30, sale, kept: false, have, given: false, gift: None, gifted: false, nested: false }
     }
 
     #[test]

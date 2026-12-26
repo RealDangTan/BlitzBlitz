@@ -246,6 +246,7 @@ impl State {
             }
             ("section", Some(Key::Folder(folder))) => {
                 self.seat.set(Some(Seat { folder, section: None }));
+                self.draft.update(|d| (d.folder, d.section) = (None, None));
             }
             ("section", Some(Key::Today)) => self.draft.update(|d| d.plan = Some(Plan::on(today))),
             ("section", Some(key)) => {

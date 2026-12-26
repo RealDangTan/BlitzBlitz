@@ -585,7 +585,6 @@ Hạn {}	Due {}
 Đang để sau	In Someday
 Đã thôi việc này	This task was dropped
 Việc này có hạn {}. Bỏ hạn và để sau?	This task is due {}. Remove the deadline and move it to Someday?
-Tên task	Task name
 Một dòng là đủ	One line is enough
 Bỏ hạn, để sau	Remove deadline, do it someday
 Giữ lại	Keep it
@@ -1285,7 +1284,7 @@ Dùng AI nào	Which AI to use
 App dùng gói tháng bạn đang có, không tính thêm tiền	The app uses the monthly plan you already have, at no extra cost
 Gói nghe tiếng Việt	Voice pack
 Nghe qua API	Listen through the API
-Bật thì nút micro nghe được bạn nói. Tiếng nói được gửi tới {name} để đổi thành chữ, cần mạng và thường tính tiền	Turn this on and the mic button can hear you. Your voice is sent to {name} to become text. It needs a connection and usually costs money
+Bật thì nút micro nghe được bạn nói. Tiếng nói được gửi tới {name} để đổi thành chữ, cần mạng và thường tính tiền. Chữ hiện dần nên một câu được gửi vài lần	Turn this on and the mic button can hear you. Your voice is sent to {name} to become text. It needs a connection and usually costs money. Text appears as you speak, so each sentence is sent a few times
 Giọng nói	Voice
 Đăng nhập {} trước rồi chọn nhé	Sign in to {} first, then choose it
 Qua {} trên máy này	Through {} on this device
@@ -1531,15 +1530,20 @@ và {rest} việc nữa. 	and {rest} more {rest:task|tasks}.
 Màu theo {}	Colored by {}
 Bản đồ task theo Priority và Effort	Task map by priority and effort
 {} việc ở gần nhau. Bấm để tách ra	{} tasks close together. Click to spread them out
-Thêm task bằng giọng nói	Add a task by voice
 Đang nghe	Listening
 Bỏ	Discard
 Nói xong	I'm done
-Zét đang tách thông tin	Zét is sorting out the details
-Xem lại rồi thêm	Check it, then add
+Zét đang đọc lại…	Zét is double-checking…
+Đợi mình chép xong câu trước đã nhé.	Let me finish writing down your last sentence first.
+Câu bạn vừa nói đang đợi ở thanh Add task.	What you just said is waiting in the Add task bar.
+Zét tách câu bạn vừa nói thành {n} task, đang đợi ở thanh Add task.	Zét split what you said into {n} {n:task|tasks}, waiting in the Add task bar.
+Zét tách câu vừa nói thành {n} task	Zét split what you said into {n} {n:task|tasks}
+Zét đọc lại và điền thêm cho “{title}”	Zét double-checked and filled in more for “{title}”
+Và {n} task nữa trong câu vừa nói:	And {n} more {n:task|tasks} from what you said:
+Mở ra để sửa	Open to edit
+Thêm {n} task	Add {n} {n:task|tasks}
+Đã thêm {n} task	Added {n} {n:task|tasks}
 Nói lại	Say it again
-Bạn nói: “	You said: “
-Đang mất mạng nên cả câu thành tên task. Bạn sửa ở đây được.	You're offline, so the whole sentence became the task name. You can edit it here.
 Không có việc	No tasks
 {n} việc, {did} đã xong	{n} {n:task|tasks}, {did} done
 {n} việc{}	{n} {n:task|tasks}{}
@@ -1750,6 +1754,7 @@ Muốn nói thì bạn thêm khóa API và bật nghe qua API trong Cài đặt 
 Gói nghe tiếng Việt đang tải, được {p}%.	The voice pack is downloading, {p}% so far.
 Mở Cài đặt	Open Settings
 Mình chưa nghe rõ câu nào.	I didn't catch anything.
+Đang mở micro…	Turning on the mic…
 Bạn nói đi…	Go ahead, I'm listening…
 Đang đổi giọng nói thành chữ…	Turning your voice into text…
 Nhấn giữ để ghi nha.	Hold to log it.
@@ -3806,7 +3811,7 @@ Gói trên máy	Pack on this computer
 Qua API	Through the API
 Nghe bằng gì	Listen with
 Tiếng nói không rời khỏi máy. Nghe qua API thì đúng hơn, nhưng cần mạng và thường tính tiền	Your voice never leaves this computer. The API hears better, but needs internet and usually costs money
-Tiếng nói được gửi tới {name} để đổi thành chữ. Mất mạng thì app dùng gói trên máy, nếu có	Your voice is sent to {name} to be turned into text. When you're offline, the app uses the pack on this computer if there is one
+Tiếng nói được gửi tới {name} để đổi thành chữ. Chữ hiện dần nên một câu được gửi, và tính tiền, vài lần. Mất mạng thì app dùng gói trên máy, nếu có	Your voice is sent to {name} to be turned into text. Text appears as you speak, so each sentence is sent, and charged, a few times. When you're offline, the app uses the pack on this computer if there is one
 Model nghe	Listening model
 Bạn thêm khóa API trước nhé	Add an API key first
 {name} không nhận khóa này. Bạn chép lại rồi dán lần nữa nhé	{name} didn't accept this key. Copy it again and paste it once more
@@ -4817,3 +4822,187 @@ Level này chỉ có xu, mà xu thì tính từ lúc bạn mở đảo.	This Lev
 Chỉ vẽ bằng bút	Draw with the pen only
 Giờ chỉ bút mới vẽ. Ngón tay để di chuyển và thu phóng.	Only the pen draws now. Use your fingers to move and zoom.
 Ngón tay lại vẽ được như bút.	Your finger can draw again, just like the pen.
+Tuyết rơi	Snowfall
+Vân gỗ	Wood grain
+Hoa rơi	Falling petals
+Bảng mạch	Circuit board
+Cực quang	Northern lights
+Kính màu	Stained glass
+Ánh cầu vồng	Holographic
+Bưu thiếp	Airmail
+Dưa hấu	Watermelon
+Truyện tranh	Comic
+Mây bồng	Fluffy clouds
+Giấy ca rô	Grid paper
+Rừng thông	Pine forest
+Phố lên đèn	City lights
+Biển sớm	Early sea
+Mùa thu	Autumn
+Lá nhiệt đới	Tropical leaves
+Sa mạc	Desert
+Đồng hoa	Flower field
+Núi tuyết	Snowy peaks
+Máy bay giấy	Paper planes
+Dưới làn nước	Underwater
+Núi hoàng hôn	Sunset mountains
+Chuyến tàu đêm	Night train
+Trạm vũ trụ	Space station
+Vườn tre	Bamboo garden
+Mưa bên cửa sổ	Rainy window
+Đèn trời	Sky lanterns
+Lâu đài	Castle
+Gạch bông	Cement tiles
+Phố trên mây	Town in the clouds
+Rừng đom đóm	Firefly forest
+Công viên trò chơi	Amusement park
+Dải ngân hà	Milky Way
+Hình nền {}	{} wallpaper
+Cúc trắng	Daisies
+Cúc trắng rắc đều, nhìn là thấy sáng sủa.	A sprinkle of daisies. Everything looks brighter.
+Trái cây	Fruit
+Cam, dưa, dâu và một quả chuối lạc bầy.	Oranges, melons, strawberries, and one lost banana.
+Mèo ngủ	Sleeping cats
+Mấy chục con mèo, không con nào chịu dậy.	Dozens of cats, and not one will get up.
+Zét khắp nơi	Zét everywhere
+Zét, Zét, và thêm vài Zét nữa.	Zét, Zét, and a few more Zéts.
+Ruộng lúa	Rice fields
+Lúa đang trổ, gió chạy từng luống.	The rice is in bloom, and the wind runs along every row.
+Vịnh đảo	Island bay
+Đảo đá, buồm nâu, nước lặng như gương.	Stone islands, brown sails, water still as a mirror.
+Đêm tuyết	Snowy night
+Tuyết phủ mái nhà, cửa sổ nào cũng sáng đèn.	Snow on the roofs, a light in every window.
+Viền xanh đỏ như phong bì gửi từ xa về.	Blue and red edges, like a letter from far away.
+Mỗi ngày trôi qua là một miếng.	Every day that passes is another bite.
+Chấm in, viền đậm, con số nói rất to.	Printed dots, thick outlines, and a number that talks loudly.
+Đếm ngày trên một bầu trời quang.	Count the days on a clear sky.
+Bàn cạnh cửa sổ, ly còn bốc khói.	A table by the window, and a cup still steaming.
+Ruộng bậc thang	Rice terraces
+Từng bậc nước, bậc nào cũng có một mảnh trời.	Steps of water, each holding a piece of sky.
+Thư viện	Library
+Kệ sách cao tới trần, và một cái thang.	Shelves up to the ceiling, and one ladder.
+Chợ nổi	Floating market
+Ghe đầy trái cây, chợ tan trước khi nắng gắt.	Boats full of fruit, gone before the sun gets hot.
+Đêm Trung thu	Mid-Autumn night
+Trăng tròn và một hàng đèn lồng.	A full moon and a row of lanterns.
+Nón lá	Conical hat
+Che nắng, che mưa, quạt cũng được.	Good for sun, good for rain, and it works as a fan.
+Khăn rằn	Checkered scarf
+Ca rô trắng đen, quàng vào là thấy miền Tây.	Black and white checks. Put it on and you are in the Mekong Delta.
+Kính bông hoa	Flower glasses
+Nhìn đời qua hai bông hoa.	See life through two flowers.
+Mũ nấm	Mushroom hat
+Đứng yên trong rừng thì không ai nhận ra.	Stand still in a forest and nobody will notice.
+Vòng cổ hoa	Flower garland
+Đeo vào là đi nghỉ, dù vẫn ở nhà.	Put it on and you are on holiday, even at home.
+Kính cầu vồng	Rainbow glasses
+Bảy màu, thiếu màu nào thì tự tưởng tượng.	Seven colors. Imagine the missing ones.
+Băng đô tai thỏ	Bunny ears
+Thỏ Lá đeo vào thì có bốn cái tai.	On Leaf Bunny, that makes four ears.
+Phao bơi	Swim ring
+Phòng khi trong nhà có nước.	Just in case there is water in the house.
+Trứng Ếch Mưa	Rain Frog egg
+Vỏ trứng lúc nào cũng hơi ướt.	The shell is always a little wet.
+Trứng Nhím Dâu	Berry Hedgehog egg
+Thơm mùi dâu, và hơi nhọn.	Smells like strawberries, and a bit pointy.
+“{}” có bán trong Shop, giá {} xu	“{}” is in the Shop for {} coins
+Hình nền	Wallpaper
+Thẻ đếm ngày	Countdown card
+Đồ đeo	Outfit
+Có bán trong Shop	Sold in the Shop
+Mũ cao bồi	Cowboy hat
+Kính ngôi sao	Star glasses
+Vòng hạt gỗ	Wooden beads
+Mũ len	Woolly hat
+Kính 3D	3D glasses
+Vòng đèn nháy	Fairy lights
+Mũ cướp biển	Pirate hat
+Kính mắt mèo	Cat-eye glasses
+Khăn choàng sao	Starry shawl
+Sừng rồng	Dragon horns
+Vòng nguyệt quế	Laurel wreath
+Chấm nhỏ	Small dots
+Đồi nắng	Sunny hills
+Mây trôi	Drifting clouds
+Chọn hình nền	Choose a wallpaper
+Quả này đã vào ổ trên đảo của bạn.	This egg has gone into the nest on your isle.
+Quả này của bạn rồi, đang đợi vào ổ ngoài đảo.	This egg is yours, waiting for the nest on the isle.
+Món này của bạn rồi, lấy ra dùng lúc nào cũng được.	This is yours. Use it any time.
+Treo lên màn Tasks	Use it in Tasks
+Làm đẹp	Looks
+Nằm sau các cột của màn Tasks.	Sits behind the columns in Tasks.
+Treo trên đầu trang Main.	Goes at the top of your Main page.
+Áo mới cho những việc đang đếm ngày.	New outfits for your countdowns.
+Mua một lần, con nào trên đảo cũng đeo được.	Buy once, and any pet on the isle can wear it.
+Hai loài này không nhặt được trứng lúc đi thám hiểm.	Trips never bring back eggs of these two.
+Treo lên là cả màn Tasks đổi cảnh.	Put it up and the whole Tasks screen changes.
+Nằm sẵn trong bảng Ảnh bìa ở trang Main.	You will find it under Cover on your Main page.
+Nằm sẵn trong Tủ đồ, con nào cũng đeo được.	It is in the Wardrobe, and any pet can wear it.
+Lần tới mở đảo, quả trứng này đợi sẵn để vào ổ.	Next time you open the isle, this egg will be waiting for the nest.
+Nền trơn	Plain
+Nằm sau các cột của màn Tasks. Lên Level và ghé Shop thì có thêm	Sits behind the columns in Tasks. Get more by leveling up or in the Shop
+Gấu Mật	Honey Bear
+Má dính mật, hỏi thì bảo má tự ngọt.	Honey on its cheeks. Ask, and it says they're just naturally sweet.
+Bụng tròn như hũ mật, lắc nhẹ nghe óc ách.	Belly round as a honey jar. Give it a shake and it sloshes.
+Chạy trước đàn ong đúng một bước.	Always exactly one step ahead of the bees.
+Ôm ai cũng dính, nên ôm hơi lâu.	Sticks to everyone it hugs, so the hugs run long.
+Vết dính	Sticky tracks
+Sáng nào trên đảo cũng có dấu chân dính mật, đi từ nhà này sang nhà khác. Gấu Mật bảo nó ngủ cả đêm, không biết gì hết. Nói xong nó đứng dậy, và cái ghế đứng dậy theo.	Every morning there were sticky honey tracks on the island, going from house to house. Honey Bear said it had slept all night and knew nothing about it. Then it stood up, and the chair stood up with it.
+Trước cửa mỗi nhà	At every door
+Cả đảo lần theo dấu chân. Trước cửa mỗi nhà có một hũ mật bé bằng quả sồi, nắp buộc dây cẩn thận. Hũ nào cũng vơi một chút. Gấu Mật nói nó phải nếm trước, lỡ ngọt quá thì sao.	The whole island followed the tracks. At every door stood a jar of honey the size of an acorn, its lid neatly tied with string. Every jar was a little less than full. Honey Bear said it had to taste them first. What if they were too sweet?
+Hũ to cạn	The big jar runs out
+Mùa đông, hũ to của Gấu Mật hết sạch. Nó không kể với ai. Sáng ra, trước cửa nhà nó xếp đầy hũ bé, hũ nào cũng vơi một chút, vì ai cũng đã nếm trước. Nó cười, rồi dính luôn vào cánh cửa.	In winter, Honey Bear's big jar ran out. It told no one. In the morning its doorstep was full of tiny jars, each a little less than full, because everyone had tasted theirs first. It laughed, and got stuck to the door.
+Cụt Tuyết	Snow Penguin
+Mặc lễ phục cả ngày, trên đầu vẫn còn tuyết.	In formal wear all day, with snow still on its head.
+Trượt bằng bụng, hãm cũng bằng bụng.	Slides on its belly. Brakes with it too.
+Lạch bạch nhanh tới mức trông như đang bay.	Waddles so fast that it almost looks like flying.
+Lông dày thêm một lớp, cho bạn áp tay vào.	One extra layer of fluff, for warming your hands.
+Nhúm tuyết không tan	The snow that won't melt
+Cụt Tuyết tới đảo với một nhúm tuyết trên đầu. Giữa hè nắng chang chang, nhúm tuyết vẫn còn nguyên. Nó đi rất thẳng, không cúi chào ai bao giờ. Ai cũng tưởng nó nghiêm. Hóa ra nó sợ rơi.	Snow Penguin came to the island with a bit of snow on its head. In the blazing middle of summer, the snow was still there. It walked very straight and never bowed to anyone. Everyone thought it was serious. It was just afraid of dropping it.
+Che nắng	Shade
+Có con hỏi sao không phủi đi cho nhẹ. Cụt Tuyết kể đó là tuyết ở nhà cũ, mẹ đặt lên đầu nó hôm nó lên đường. Từ đó cứ tới trưa là có con cầm chiếc lá to đi bên cạnh, bảo là tiện đường.	Someone asked why it didn't just brush the snow off. Snow Penguin said it was from its old home. Its mother had put it there the day it left. Since then, every noon someone walks beside it holding a big leaf, and says they were going that way anyway.
+Đêm có tuyết	The night it snowed
+Một đêm đảo có tuyết thật. Cụt Tuyết đặt nhúm tuyết trên đầu xuống giữa sân, cho nó chơi cùng tuyết mới. Sáng ra không tài nào phân biệt được nữa. Nó chọn đại một nhúm, đội lên, rồi cúi xuống chào bạn, lần đầu tiên.	One night it really snowed on the island. Snow Penguin took the snow off its head and set it down in the yard to play with the new snow. In the morning there was no telling which was which. It picked a bit at random, put it on, and bowed to you for the very first time.
+Hươu Sao	Star Deer
+Mỗi đốm trên lưng là một ngôi sao, nó bảo thế.	Every spot on its back is a star. So it says.
+Không béo lên, chỉ là các đốm xa nhau ra.	It hasn't grown rounder. The spots just moved apart.
+Vụt qua một cái, như sao băng có bốn chân.	Gone in a flash, like a shooting star with four legs.
+Đứng yên thì chim tưởng sừng là cành cây.	When it stands still, birds take its antlers for branches.
+Đếm thiếu một	One short
+Tối nào Hươu Sao cũng đếm đốm trên lưng trước khi ngủ. Nó vừa đếm vừa xoay vòng, nên lần nào cũng ra một số khác. Hôm nay đếm thiếu một. Nó ngước lên trời, thấy hình như thừa một ngôi.	Every night before bed, Star Deer counts the spots on its back. It has to turn in circles to count, so it gets a different number each time. Tonight it was one short. It looked up at the sky, and there seemed to be one too many.
+Gọi sao về	Calling the star home
+Nó leo lên đồi, giơ chân vẫy ngôi sao xuống. Ngôi sao nháy một cái rồi ở yên. Hươu Sao ngồi đợi, tiện thể kể cho sao nghe hôm nay đảo có gì. Kể tới chuyện cái thìa thì trời sáng.	It climbed the hill and waved a hoof for the star to come down. The star twinkled once and stayed where it was. Star Deer sat down to wait, and told it what had happened on the island that day. It had just got to the part about the spoon when the sun came up.
+Ngôi sao quen	A star it knows
+Đếm kỹ lại thì đủ cả, có một đốm nấp sau tai. Nhưng ngôi sao kia đã quen nghe chuyện, nên tối nào nó vẫn lên đồi. Dạo này nó hay kể về bạn. Hôm nào thấy một ngôi sao nháy mãi, là sao đang cười đấy.	It counted again, carefully, and they were all there. One had been hiding behind its ear. But that star was used to the stories by now, so it still climbs the hill every night. Lately it talks about you. If you see a star that won't stop twinkling, it's laughing.
+Rồng Than	Ember Dragon
+Định phun lửa, chỉ ra một cụm khói tròn.	Means to breathe fire. Out comes one round puff of smoke.
+Bụng ấm như cái lò, lúc nào cũng có con tới dựa nhờ.	Belly as warm as a stove. There's always someone leaning on it.
+Hai cánh bé đập rất hăng, chân thì vẫn chạm đất.	Its little wings flap like mad. Its feet are still on the ground.
+Than hồng âm ỉ, nướng một củ khoai thì vừa.	Embers on low, just right for one sweet potato.
+Tập phun lửa	Fire practice
+Sáng nào Rồng Than cũng tập phun lửa. Nó hít một hơi thật sâu, phồng má, nhắm tịt mắt. Ra được một cụm khói tròn như cái bánh. Nó vẫy chào cụm khói bay đi, rồi hít hơi tiếp theo.	Every morning Ember Dragon practices breathing fire. It takes a deep breath, puffs its cheeks, and squeezes its eyes shut. Out comes a puff of smoke, round as a bun. It waves goodbye as the puff floats off, then takes the next breath.
+Buổi diễn	The show
+Nó mời cả đảo tới xem phun lửa, ghế xếp ba hàng. Nó hít thật sâu, rồi nấc. Năm cụm khói bay lên, nối nhau thành hình con cá. Cả đảo vỗ tay, đòi xem lại con cá. Từ hôm đó nó tập nấc.	It invited the whole island to watch it breathe fire, with chairs in three rows. It took a very deep breath, and hiccuped. Five puffs went up and joined into the shape of a fish. Everyone clapped and asked to see the fish again. Since that day it has been practicing hiccups.
+Đốm lửa bé	A small spark
+Đêm lạnh nhất năm, bếp nhà nào cũng tắt. Rồng Than thở nhẹ vào đống củi, quên cả phồng má. Một đốm lửa bé xíu hiện ra. Cả đảo ngồi quanh tới sáng. Hỏi thì nó bảo không phải nó đâu, chắc đống củi đang vui.	On the coldest night of the year, every stove on the island went out. Ember Dragon breathed softly on the firewood and forgot to puff its cheeks. A tiny spark appeared. The whole island sat around it until morning. Ask, and it says that wasn't me, the wood must have been happy.
+Ếch Mưa	Rain Frog
+Trời chưa mưa mà nó đã ngồi đợi sẵn.	It isn't raining yet, but it's already sitting there waiting.
+Nhảy vào vũng nước là hết vũng nước.	It jumped in the puddle, and now there is no puddle.
+Nhảy giữa hai giọt mưa mà không ướt.	Hops between raindrops and stays dry.
+Kêu nho nhỏ, nghe như mưa ngoài hiên.	Croaks softly, like rain on the porch.
+Đoán mưa	The forecast
+Ếch Mưa ngồi giữa sân, bảo hôm nay sẽ mưa. Trời xanh ngắt. Hôm sau nó cũng bảo vậy, hôm sau nữa cũng vậy. Tới ngày thứ chín thì mưa thật. Nó quay sang gật đầu với từng con: đấy, đã bảo mà.	Rain Frog sat in the middle of the yard and said it would rain today. The sky was perfectly blue. It said the same the next day, and the day after. On the ninth day it really rained. It turned and nodded to everyone, one by one: see, I told you.
+Cái ô	The umbrella
+Mưa xuống, con nào cũng chạy vào hiên. Ếch Mưa ở lại ngoài sân, hát một bài chỉ có hai nốt. Có con mang ô ra cho nó. Nó cảm ơn, lật ngược cái ô lại, đợi nước đầy rồi ngồi vào trong.	When the rain came, everyone ran for the porch. Rain Frog stayed in the yard and sang a song with only two notes. Someone brought it an umbrella. It said thank you, turned the umbrella upside down, waited for it to fill, and sat inside.
+Mưa cười khúc khích	Rain that giggles
+Có một tháng trời không rơi giọt nào. Ếch Mưa ngồi im, quên cả hát. Thế là cả đảo trèo lên mái nhà, mỗi con một cái gáo, cùng tưới xuống. Mưa thật thì không cười khúc khích. Nhưng nó vẫn hát, hát tới tối.	There was a month without a single drop. Rain Frog sat quietly and forgot to sing. So the whole island climbed onto the roof, each with a ladle, and poured. Real rain doesn't giggle. It sang anyway, until dark.
+Nhím Dâu	Berry Hedgehog
+Trông như quả dâu, ngày nào cũng có con ngửi nhầm.	Looks so much like a strawberry that someone sniffs it by mistake every day.
+Quả dâu to nhất vườn, và biết đi.	The biggest strawberry in the garden, and it can walk.
+Cuộn tròn lại rồi lăn, khỏi cần chạy.	Curls up and rolls. No need to run.
+Gai mềm ra rồi, giờ thì ôm được.	Its spikes have gone soft. Hugs are fine now.
+Hái nhầm	Picked by mistake
+Nhím Dâu hay ngủ trong vườn dâu, và đã bị hái nhầm ba lần. Lần nào nó cũng nằm im trong rổ, đợi về tới bếp mới ngáp một cái. Cả bếp giật mình. Nó chào mọi người, rồi xin một cốc sữa.	Berry Hedgehog likes to nap in the strawberry patch, and it has been picked by mistake three times. Each time it lies still in the basket and waits until the kitchen to yawn. Everyone jumps. It says hello, then asks for a glass of milk.
+Dâu trên gai	Berries on spikes
+Nó muốn tặng mỗi con một quả dâu, nên cắm hết lên gai mang đi. Tới nơi thì chẳng ai thấy quả nào, vì dâu với nó cùng một màu. Nó quay lưng lại cho cả đảo tìm. Tìm tới chiều, vui như đi hội.	It wanted to give everyone a strawberry, so it stuck them all on its spikes and set off. When it arrived, no one could see any, because it's the same color as the berries. It turned around and let the whole island search. They searched until evening, and it was as good as a fair.
+Áo bông	Padded coats
+Nhím Dâu thích được ôm mà ngại gai. Nó đứng xa xa, dang tay ra, coi như ôm rồi. Hôm sau cả đảo tới, con nào cũng mặc áo bông thật dày. Ôm xong, áo thủng lỗ chỗ và thơm mùi dâu. Không ai chịu mang đi vá.	Berry Hedgehog loves hugs but worries about its spikes. So it stands a little way off, opens its arms, and counts that as a hug. The next day the whole island came in thick padded coats. Afterward the coats were full of holes and smelled of strawberries. No one wants theirs mended.

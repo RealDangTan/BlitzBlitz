@@ -18,7 +18,7 @@ pub struct CountFace {
     pub line: String,
     pub icon: String,
     #[serde(deserialize_with = "kit::view::word")]
-    pub look: Word, // ["plain","full","frame","dots","soft","stripes","check","fade","stitch","lined","calendar","ticket","candy","waves","chalk","night","neon","gold"]
+    pub look: Word, // ["plain","full","frame","dots","soft","stripes","check","fade","stitch","lined","calendar","ticket","candy","waves","chalk","night","neon","gold","snow","wood","sakura","circuit","aurora","glass","holo","airmail","melon","comic","cloud"]
 }
 
 /// Icon của một đếm ngày ở những nơi phải có icon: đầu bảng chi tiết, dòng chữ, ô lịch. Chưa chọn thì là đồng hồ cát.
@@ -74,6 +74,15 @@ const TORN: &str = "background: radial-gradient(circle at 27% 9px, var(--paper) 
 const STUB: &str = "background: var(--face); border-color: var(--edge); mask: radial-gradient(circle 10px at 0 50%, transparent 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, transparent 96%, #000) right / 51% 100% no-repeat";
 const STUB_WIDE: &str = "background: var(--face); border-color: var(--edge); mask: radial-gradient(circle 7px at 0 50%, transparent 95%, #000) left / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 50%, transparent 95%, #000) right / 51% 100% no-repeat";
 const STARS: &str = "background: radial-gradient(circle at 11% 24%, #ffffff 0 1.3px, transparent 1.9px), radial-gradient(circle at 24% 72%, #ffffff 0 1px, transparent 1.6px), radial-gradient(circle at 38% 12%, #ffe9a6 0 1.4px, transparent 2px), radial-gradient(circle at 62% 86%, #ffffff 0 1.2px, transparent 1.8px), radial-gradient(circle at 78% 34%, #ffffff 0 1px, transparent 1.6px), radial-gradient(circle at 90% 74%, #ffe9a6 0 1.4px, transparent 2px), radial-gradient(circle at 93% 15%, #ffe9a6 0 7px, transparent 7.6px), linear-gradient(#171c46, #3b4088); border-color: #0f1233";
+const SNOW: &str = "background: radial-gradient(circle at 9% 18%, #ffffff 0 2.6px, transparent 3.2px), radial-gradient(circle at 20% 52%, #ffffff 0 1.8px, transparent 2.4px), radial-gradient(circle at 35% 9%, #ffffff 0 2px, transparent 2.6px), radial-gradient(circle at 66% 12%, #ffffff 0 2.6px, transparent 3.2px), radial-gradient(circle at 81% 44%, #ffffff 0 1.8px, transparent 2.4px), radial-gradient(circle at 92% 16%, #ffffff 0 2.2px, transparent 2.8px), radial-gradient(60% 22px at 18% 100%, #ffffff 97%, transparent), radial-gradient(70% 17px at 76% 100%, #e4f0ff 97%, transparent), linear-gradient(#26417c, #456aad); border-color: #1a2f5e";
+const SNOW_WIDE: &str = "background: radial-gradient(circle at 3% 16%, #ffffff 0 1.8px, transparent 2.4px), radial-gradient(circle at 38% 18%, #ffffff 0 2px, transparent 2.6px), radial-gradient(circle at 47% 58%, #ffffff 0 1.6px, transparent 2.2px), radial-gradient(circle at 57% 24%, #ffffff 0 1.8px, transparent 2.4px), linear-gradient(transparent calc(100% - 4px), #ffffff calc(100% - 4px)), linear-gradient(#26417c, #456aad); border-color: #1a2f5e";
+const PETALS: &str = "background: radial-gradient(7px 4px at 8% 20%, #ff86b4 94%, transparent), radial-gradient(4px 7px at 15% 66%, #ff9dc3 94%, transparent), radial-gradient(6px 4px at 30% 8%, #ff9dc3 94%, transparent), radial-gradient(4px 6px at 71% 9%, #ff86b4 94%, transparent), radial-gradient(7px 4px at 90% 30%, #ff9dc3 94%, transparent), radial-gradient(5px 7px at 86% 80%, #ff86b4 94%, transparent), radial-gradient(7px 4px at 26% 95%, #ff86b4 94%, transparent), linear-gradient(#fff3f8, #ffd3e4); border-color: #e0609a";
+const PETALS_WIDE: &str = "background: radial-gradient(7px 4px at 38% 24%, #ff86b4 94%, transparent), radial-gradient(4px 6px at 45% 72%, #ff9dc3 94%, transparent), radial-gradient(6px 4px at 52% 30%, #ff9dc3 94%, transparent), radial-gradient(7px 4px at 58% 90%, #ff86b4 94%, transparent), linear-gradient(#fff3f8, #ffd3e4); border-color: #e0609a";
+const TRACES: &str = "background: radial-gradient(circle at 24px 24px, rgba(123, 224, 176, .5) 0 3px, transparent 3.6px) 0 0 / 48px 48px, linear-gradient(90deg, transparent 23px, rgba(123, 224, 176, .17) 23px 25px, transparent 25px) 0 0 / 48px 48px, linear-gradient(transparent 23px, rgba(123, 224, 176, .17) 23px 25px, transparent 25px) 0 0 / 96px 48px, #0c3a2d; border-color: #06231b";
+const AURORA: &str = "background: radial-gradient(circle at 12% 16%, #ffffff 0 1px, transparent 1.6px), radial-gradient(circle at 88% 22%, #ffffff 0 1.2px, transparent 1.8px), radial-gradient(circle at 52% 7%, #ffffff 0 1px, transparent 1.6px), radial-gradient(60% 34% at 22% 40%, rgba(72, 214, 160, .55), transparent), radial-gradient(55% 40% at 76% 30%, rgba(167, 112, 255, .5), transparent), radial-gradient(70% 26% at 55% 62%, rgba(56, 176, 214, .42), transparent), linear-gradient(#0c1536, #17264f); border-color: #070d24";
+const PANES: &str = "background: linear-gradient(118deg, transparent 31%, #2a2140 31% 33%, transparent 33% 66%, #2a2140 66% 68%, transparent 68%), linear-gradient(62deg, #ff8a65 0 27%, #2a2140 27% 29%, #ffd21f 29% 48%, #2a2140 48% 50%, #5fdd9d 50% 71%, #2a2140 71% 73%, #4cc3ff 73%); border-color: #2a2140";
+const SKY: &str = "background: radial-gradient(circle at 5% 45%, #ffffff 0 7px, transparent 7.6px), radial-gradient(circle at 9% 41%, #ffffff 0 10px, transparent 10.6px), radial-gradient(circle at 13.5% 46%, #ffffff 0 6px, transparent 6.6px), radial-gradient(circle at 91% 33%, #ffffff 0 8px, transparent 8.6px), radial-gradient(circle at 95.5% 36%, #ffffff 0 6px, transparent 6.6px), radial-gradient(circle at 17px 20px, #ffffff 0 16px, transparent 16.6px) 0 100% / 34px 20px repeat-x, linear-gradient(#8fd6ff, #d6f1ff); border-color: #1e9bdb";
+const SKY_WIDE: &str = "background: radial-gradient(circle at 10px 13px, #ffffff 0 9px, transparent 9.6px) 0 100% / 20px 9px repeat-x, linear-gradient(#8fd6ff, #d6f1ff); border-color: #1e9bdb";
 
 /// Mỗi kiểu là một bộ nền và màu chữ. Chữ và chỗ đứng của chúng thì kiểu nào cũng như nhau.
 fn skin(look: Word, wide: bool) -> Skin {
@@ -177,6 +186,87 @@ fn skin(look: Word, wide: bool) -> Skin {
             ink: "#4a3100",
             quiet: "#4a3100",
             number: "color: #4a3100; text-shadow: 0 1px 0 rgba(255, 255, 255, .7)",
+            ..full
+        },
+        "snow" => Skin { face: if wide { SNOW_WIDE } else { SNOW }, pad: if wide { "7px 12px 7px 10px" } else { "13px 12px 26px" }, number: "color: color-mix(in srgb, var(--face) 26%, #ffffff)", ..dark },
+        "wood" => Skin {
+            face: "background: repeating-linear-gradient(transparent 0 31px, rgba(92, 50, 16, .5) 31px 33px), repeating-linear-gradient(178deg, rgba(120, 70, 26, .2) 0 2px, transparent 2px 8px), linear-gradient(100deg, #e6b377, #d39a5b); border-color: #8a5526",
+            ink: "#3a1d08",
+            quiet: "#3a1d08",
+            number: "color: #3a1d08; text-shadow: 0 1px 0 rgba(255, 255, 255, .5)",
+            ..full
+        },
+        "sakura" => Skin { face: if wide { PETALS_WIDE } else { PETALS }, ink: "#5c0a34", quiet: "#5c0a34", number: "color: color-mix(in srgb, var(--hink) 60%, #5c0a34)", badge: "var(--face)", glyph: "#ffffff", ..full },
+        "circuit" => Skin {
+            face: TRACES,
+            number: "color: color-mix(in srgb, var(--face) 40%, #ffffff); text-shadow: 0 0 6px #0c3a2d, 0 0 3px #0c3a2d",
+            ..dark
+        },
+        "aurora" => Skin { face: AURORA, number: "color: color-mix(in srgb, var(--face) 24%, #ffffff); text-shadow: 0 0 12px rgba(12, 21, 54, .8)", ..dark },
+        // Màu kính rực quá thì khó đọc, nên chữ đứng trên một ô kính trắng ở giữa.
+        "glass" => Skin {
+            face: PANES,
+            pad: if wide { "5px" } else { "10px" },
+            sheet: if wide {
+                "padding: 0 8px 0 6px; border: 2px solid #2a2140; border-radius: 8px; background: rgba(255, 255, 255, .93)"
+            } else {
+                "padding: 7px 6px 6px; border: 3px solid #2a2140; border-radius: 10px; background: rgba(255, 255, 255, .9)"
+            },
+            badge: "var(--face)",
+            glyph: "#ffffff",
+            ..full
+        },
+        "holo" => Skin {
+            face: "background: linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, .75) 40% 44%, transparent 54%), linear-gradient(135deg, #ffc4e6, #d6c8ff 26%, #b9e6ff 48%, #c3f7dd 68%, #fff3b8 86%, #ffd0c2); border-color: #a48be0",
+            ink: "#2d2057",
+            quiet: "#2d2057",
+            number: "color: #2d2057; text-shadow: 0 1px 0 #ffffff",
+            badge: "var(--face)",
+            glyph: "#ffffff",
+            ..full
+        },
+        "airmail" => Skin {
+            face: "background: repeating-linear-gradient(135deg, #e5484d 0 12px, #fffdf6 12px 22px, #2f6fd0 22px 34px, #fffdf6 34px 44px); border-color: #b9bfd6",
+            pad: if wide { "5px" } else { "8px" },
+            sheet: if wide {
+                "padding: 2px 8px 2px 6px; border-radius: 7px; background: #fffdf6"
+            } else {
+                "padding: 9px 5px 7px; border-radius: 8px; background: #fffdf6"
+            },
+            badge: "var(--face)",
+            glyph: "#ffffff",
+            ..full
+        },
+        "melon" => Skin {
+            face: if wide {
+                "background: linear-gradient(90deg, #2f8f4e 0 7px, #d9f5c8 7px 11px, transparent 11px), radial-gradient(2px 4px at 46% 28%, #3a0d12 92%, transparent), radial-gradient(2px 4px at 58% 74%, #3a0d12 92%, transparent), #ff7f7f; border-color: #1f6b38"
+            } else {
+                "background: radial-gradient(3px 5px at 9% 24%, #3a0d12 94%, transparent), radial-gradient(3px 5px at 14% 60%, #3a0d12 94%, transparent), radial-gradient(3px 5px at 91% 22%, #3a0d12 94%, transparent), radial-gradient(3px 5px at 86% 62%, #3a0d12 94%, transparent), linear-gradient(transparent calc(100% - 17px), #d9f5c8 calc(100% - 17px) calc(100% - 11px), #2f8f4e calc(100% - 11px)), linear-gradient(#ff8f8f, #ff7272); border-color: #1f6b38"
+            },
+            pad: if wide { "7px 12px 7px 20px" } else { "13px 12px 25px" },
+            ink: "#45060f",
+            quiet: "#45060f",
+            number: "color: #45060f",
+            ..full
+        },
+        "comic" => Skin {
+            face: if wide {
+                "background: radial-gradient(circle, var(--edge) 0 2.4px, transparent 3px) 0 0 / 10px 10px, var(--face); border-color: #17131f"
+            } else {
+                "background: linear-gradient(155deg, transparent 30%, var(--face) 62%), radial-gradient(circle, var(--edge) 0 3px, transparent 3.6px) 0 0 / 11px 11px, var(--face); border-color: #17131f; box-shadow: inset 0 0 0 2px #17131f"
+            },
+            sheet: if wide { "padding: 0 7px 0 5px; border-radius: 8px; background: color-mix(in srgb, var(--face) 86%, transparent)" } else { "" },
+            number: "color: #ffffff; text-shadow: 2px 0 #17131f, -2px 0 #17131f, 0 2px #17131f, 0 -2px #17131f, 1.5px 1.5px #17131f, -1.5px 1.5px #17131f, 1.5px -1.5px #17131f, -1.5px -1.5px #17131f, 3px 4px #17131f",
+            ..full
+        },
+        "cloud" => Skin {
+            face: if wide { SKY_WIDE } else { SKY },
+            pad: if wide { "7px 12px 7px 10px" } else { "13px 12px 27px" },
+            ink: "#06364f",
+            quiet: "#06364f",
+            number: "color: color-mix(in srgb, var(--hink) 50%, #06364f)",
+            badge: "var(--face)",
+            glyph: "#ffffff",
             ..full
         },
         // "plain", và kiểu mà bản app này chưa biết.

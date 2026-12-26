@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::isle::{self, Course, House, Scene, Taste};
+use crate::rewards::Gift;
 use crate::shop;
 
 /// Một việc làm trên đảo. Đặt tên cho thú và dời món đồ không có luật gì, nên dùng [`Action::Save`].
@@ -42,7 +43,7 @@ impl Run<'_> {
             Play::Nest { pet } => {
                 let scene = self.isle()?;
                 let egg = scene.eggs.iter().find(|p| p.id == pet).filter(|_| scene.nest.is_none()).ok_or(Refused::IsleMoved)?;
-                // Trứng tặng khi lên Level thì tới lúc này mới thành bản ghi.
+                // Trứng tặng khi lên Level hay mua ở Shop thì tới lúc này mới thành bản ghi.
                 let egg = Pet { created: egg.created.or(Some(now)), hatches: Some(isle::due(now, NEST_MINUTES)), cost: NEST_ENERGY, ..egg.clone() };
                 spend_energy(&scene, NEST_ENERGY)?;
                 self.put(egg);
@@ -103,18 +104,19 @@ impl Run<'_> {
             }
             Play::Buy { item } => {
                 let ware = shop::ware(self.data(), &self.ctx.clock, &item).ok_or(Refused::Missing)?;
-                // Bấm hai lần liền thì widget vẫn chỉ mua một lần.
+                // Bấm hai lần liền thì món chỉ có một cái vẫn chỉ mua một lần.
                 if ware.is_mine() {
                     return Ok(());
                 }
                 spend_coins(&self.isle()?, ware.price)?;
-                let id = if ware.widget.is_some() { shop::widget_id(&item) } else { self.made() };
+                let id = if ware.thing.is_some() { shop::single_id(&item) } else { self.made() };
                 self.put(Decor { id, created: Some(now), item, paid: ware.price, ..Decor::default() });
                 Ok(())
             }
             Play::GiveBack { decor } => {
                 let d = self.data().decors.get(&decor).cloned().ok_or(Refused::Missing)?;
                 if d.returned.is_none() {
+                    self.take_off(&d.item)?;
                     self.put(Decor { returned: Some(now), at: None, ..d });
                 }
                 Ok(())
@@ -136,6 +138,42 @@ impl Run<'_> {
                 Ok(())
             }
         }
+    }
+
+    /// Món sắp trả thì cất khỏi mọi chỗ đang dùng nó. Trứng đã vào ổ thì không trả được nữa.
+    fn take_off(&mut self, item: &str) -> Result<(), Refused> {
+        match shop::thing_of(item) {
+            Some(Gift::Egg(_)) if isle::bought_egg(self.data(), item).is_some() => return Err(Refused::IsleMoved),
+            Some(Gift::Wall { code, .. }) => {
+                let p = self.data().prefs();
+                if p.wall == code {
+                    self.put_prefs(Prefs { wall: String::new(), ..p });
+                }
+            }
+            Some(Gift::Cover { code, .. }) => {
+                let f = self.data().front();
+                if f.cover.art == code {
+                    let cover = Cover { art: Cover::default().art, ..f.cover.clone() };
+                    self.put(Front { cover, ..f });
+                }
+            }
+            Some(Gift::Look(look)) => {
+                let used: Vec<Task> = self.data().tasks.values().filter(|t| t.count.as_ref().is_some_and(|c| c.look == look)).cloned().collect();
+                for t in used {
+                    let count = t.count.clone().map(|c| Count { look: CountLook::default(), ..c });
+                    self.put(Task { count, ..t });
+                }
+            }
+            Some(Gift::Wear(code)) => {
+                let worn: Vec<Pet> = self.data().pets.values().filter(|p| p.wear.iter().any(|w| w == code)).cloned().collect();
+                for mut p in worn {
+                    p.wear.retain(|w| w != code);
+                    self.put(p);
+                }
+            }
+            _ => {}
+        }
+        Ok(())
     }
 
     /// Nó chịu ăn thì mới ghi. Món nó chê thì chỉ ghi lần đầu, để từ đó sổ biết.

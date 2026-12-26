@@ -12,6 +12,7 @@ mod phone;
 mod popups;
 mod remote;
 mod ui;
+mod walls;
 mod widgets;
 
 use crate::prelude::*;

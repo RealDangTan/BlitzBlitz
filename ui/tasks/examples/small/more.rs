@@ -1,4 +1,4 @@
-//! Priority matrix, thẻ giọng nói và khung chat với dữ liệu mẫu của bản vẽ.
+//! Priority matrix và khung chat với dữ liệu mẫu của bản vẽ.
 use kit::demo::Props;
 use tasks::prelude::*;
 
@@ -9,10 +9,6 @@ pub fn show(name: &str, p: &Props) -> Option<AnyView> {
             <PriorityMap tasks=dots() groups=groups() by=p.text("by") scope=p.text("scope") over=p.text("over") dragging=p.flag("dragging") slim=p.flag("slim") empty_text=p.text("emptyText") phone=phone />
         }
         .into_any(),
-        "VoiceCard" => {
-            let data = VoiceData { text: "Ngày mai ba giờ chiều gọi cho khách Company A".into(), ..Default::default() };
-            view! { <VoiceCard data=data phone=phone /> }.into_any()
-        }
         "ZetChat" => {
             let ask = ChatLine { id: "a".into(), me: true, text: "Dời gửi báo giá sang mai nhé".into(), ..Default::default() };
             let row = ChatRow { title: "Gửi báo giá Company A".into(), was: "Hôm nay, 14:00".into(), now: "Ngày mai, 14:00".into(), bits: vec![] };

@@ -129,6 +129,8 @@ pub enum Panel {
     Ear,
     /// Thêm một hệ thống ngoài cho Zét dùng.
     Link,
+    /// Hình nền của màn Tasks.
+    Walls,
 }
 
 impl Panel {
@@ -141,6 +143,7 @@ impl Panel {
             Panel::Model => t!("Chọn model trả lời"),
             Panel::Ear => t!("Chọn model nghe"),
             Panel::Link => t!("Nối Zét với một hệ thống"),
+            Panel::Walls => t!("Chọn hình nền"),
         }
     }
 }

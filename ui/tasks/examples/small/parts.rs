@@ -48,7 +48,7 @@ fn add_task_bar(p: &Props) -> AnyView {
     let written = if p.has("noteValue") { p.text("noteValue") } else { NOTE.into() };
     view! {
         <AddTaskBar hint=p.text("hint") note=p.text("note") open=p.flag("open") room={p.json::<f64>("room")} note_size=note note_line=p.num("noteLine") as i32 tall=p.text("tall") big=p.flag("big")
-            mic_on=p.flag("micOn") date_on=p.flag("dateOn") matrix_on=p.flag("matrixOn") clip_on=p.flag("clipOn") value=p.text("value") note_value=written phone=p.flag("phone")
+            hearing=p.word("hearing") date_on=p.flag("dateOn") matrix_on=p.flag("matrixOn") clip_on=p.flag("clipOn") value=p.text("value") note_value=written phone=p.flag("phone")
             on_text=p.on("onText") on_key=p.on("onKey") on_send=p.on("onSend") />
     }
     .into_any()

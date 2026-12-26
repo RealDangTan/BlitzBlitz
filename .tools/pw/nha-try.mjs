@@ -82,7 +82,7 @@ const english = (clip, hep) => async (t) => { const { p, btn } = t; const shot =
 list.push(visit('anh', OLD, english(undefined), { query: '&lang=en', lang: 'en-US' }));
 list.push(visit('ahep', OLD, english({ x: 0, y: 0, width: 345, height: 640 }, true), { query: '&bar&lang=en', lang: 'en-US', local: { ...LOCAL, widgets: [{ kind: 'isle', on: true, bar: true, desk: false }, ...['today', 'habit', 'pomo', 'zet', 'note'].map((kind) => ({ kind, on: false, bar: false, desk: false }))], bar: { keep: true } } }));
 // Từng loài ở cỡ lớn: bốn dạng đều đeo đồ, rồi bé và nhỡ.
-const SPECIES = ['rua-reu', 'tho-la', 'cu-den', 'cao-tro', 'tac-ke-hoa', 'rai-ca-song', 'meo-may', 'de-suong'];
+const SPECIES = ['rua-reu', 'tho-la', 'cu-den', 'cao-tro', 'tac-ke-hoa', 'rai-ca-song', 'meo-may', 'de-suong', 'gau-mat', 'cut-tuyet', 'huou-sao', 'rong-than', 'ech-mua', 'nhim-dau'];
 const LOOKS = [['goc', '', 8, ['mu-dau-bep', 'khan-do']], ['u', 'u', 8, ['vong-hoa', 'no-cham-bi']], ['lanh', 'lanh', 8, ['kinh-ram', 'khan-len']], ['em', 'em', 8, ['mu-ngu', 'chuong-co']], ['nho', '', 4, ['mu-sinh-nhat', 'kinh-tron']], ['be', '', 0, []]];
 if (only.includes('loai')) for (const [look, form, ate, wear] of LOOKS) for (const sp of SPECIES)
   list.push(visit(`loai-${look}-${sp}`, [isle(20 * DAY), pet('a', sp, 'Mận', 20 * DAY, { form, wear }), ...meals('a', ate, 9 * DAY), care('h', 'home', 19 * DAY), care('e', 'eat', HOUR, { item: 'pho' }), care('t', 'play', HOUR, { item: 'nem-bong', n: 3 }), care('w', 'wash', HOUR / 2, { n: 100 })], async ({ p, btn, shot }) => { await btn(/^Chơi/).click(); await p.mouse.move(340, 100); await p.waitForTimeout(350); await shot('0', { x: 190, y: 190, width: 300, height: 290 }); }));

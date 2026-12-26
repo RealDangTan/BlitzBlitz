@@ -233,9 +233,17 @@ fn apply(s: State, set: &Props, all: &[Record]) {
     }
     if set.has("voice") {
         let v = &set.0["voice"];
-        let (d, seat) = draft(&v["draft"], all, &clock);
-        let step = if v["step"] == "review" { VoiceStep::Review } else { VoiceStep::Listen };
-        s.voice.set(Some(Voice { step, text: v["text"].as_str().unwrap_or_default().into(), draft: d, seat, open: Pop::Shut }));
+        let step = match v["step"].as_str() {
+            Some("open") => VoiceStep::Open,
+            Some("think") => VoiceStep::Think,
+            _ => VoiceStep::Listen,
+        };
+        s.voice.set(Some(Voice { step, text: v["text"].as_str().unwrap_or_default().into(), ..Voice::default() }));
+    }
+    let more = set.0["more"].as_array().into_iter().flatten().map(|d| draft(d, all, &clock));
+    s.more.set(more.map(|(d, seat)| Draft { folder: seat.as_ref().and_then(|x| x.folder.clone()), section: seat.and_then(|x| x.section), ..d }).collect());
+    if set.flag("reading") {
+        s.spoken.set(Some(Spoken { busy: true, ..Spoken::default() }));
     }
     let said = set.0["chat"].as_array().into_iter().flatten().enumerate().map(|(i, m)| Msg {
         id: i as u32 + 1,

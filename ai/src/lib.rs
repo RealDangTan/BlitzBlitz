@@ -14,15 +14,17 @@ mod names;
 mod net;
 mod quick;
 mod run;
+mod spoken;
 mod tool;
 pub mod voice;
 mod words;
 
 pub use api::Api;
 pub use chat::{Around, chat};
-pub use draft::draft;
+pub use draft::drafts;
 pub use myself::myself;
 pub use quick::quick;
+pub use spoken::spoken;
 pub use tool::{Brain, Tool, login, status};
 
 use std::sync::Arc;

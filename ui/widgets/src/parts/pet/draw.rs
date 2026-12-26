@@ -23,6 +23,12 @@ const ORANGE: Coat = ["#ff9c52", "#d86c1e", "#ffc99e", "#dc7429"];
 const GREEN: Coat = ["#5fbd8f", "#338b62", "#a6e3c5", "#368f66"];
 const SNOW: Coat = ["#f8faff", "#bcc8e2", "#ffffff", "#c6d3eb"];
 const GREY: Coat = ["#b7bccf", "#868dab", "#dfe2ee", "#8f96b4"];
+const HONEY: Coat = ["#f4b63f", "#bd7a14", "#ffe3a1", "#d6901f"];
+const NIGHT: Coat = ["#5b70b4", "#38477f", "#dbe4fb", "#9db0e6"];
+const RUSSET: Coat = ["#cf8050", "#985028", "#f3bd94", "#8a5a3a"];
+const COAL: Coat = ["#6f5e69", "#463843", "#f0c6a6", "#ff8a3d"];
+const LIME: Coat = ["#a6db4c", "#6a9f2a", "#e0f7ab", "#7fbb36"];
+const BERRY: Coat = ["#f0506e", "#ae2747", "#ffa3b5", "#ffe27a"];
 
 /// Phần riêng của một loài, ngoài hình trong `art/pet.txt`.
 struct Kind {
@@ -40,7 +46,7 @@ const fn kind(code: &'static str, coat: Coat) -> Kind {
     Kind { code, coat, eyes: [46.0, 74.0, 73.0], top: 44.0, foot: coat[1] }
 }
 
-const KINDS: [Kind; 8] = [
+const KINDS: [Kind; 14] = [
     Kind { top: 15.0, ..kind("rua-reu", BROWN) },
     kind("tho-la", CREAM),
     Kind { eyes: [44.0, 76.0, 72.0], ..kind("cu-den", PURPLE) },
@@ -50,6 +56,13 @@ const KINDS: [Kind; 8] = [
     kind("rai-ca-song", BROWN),
     Kind { foot: "", ..kind("meo-may", SNOW) },
     kind("de-suong", GREY),
+    Kind { eyes: [45.0, 75.0, 72.0], ..kind("gau-mat", HONEY) },
+    Kind { eyes: [45.0, 75.0, 73.0], top: 40.0, foot: "#ff9c2e", ..kind("cut-tuyet", NIGHT) },
+    Kind { foot: "#6b3a22", ..kind("huou-sao", RUSSET) },
+    Kind { eyes: [46.0, 74.0, 72.0], ..kind("rong-than", COAL) },
+    // Mắt lồi lên khỏi đầu, nên mũ nằm trên hai con mắt.
+    Kind { eyes: [41.0, 79.0, 50.0], top: 26.0, foot: "#ff9c52", ..kind("ech-mua", LIME) },
+    Kind { eyes: [45.0, 75.0, 76.0], top: 40.0, ..kind("nhim-dau", BERRY) },
 ];
 
 fn kind_of(sp: &str) -> &'static Kind {

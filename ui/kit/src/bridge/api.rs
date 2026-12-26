@@ -103,7 +103,12 @@ pub async fn ai_chat(turns: &[Turn], board: Option<&str>, calls: &[LinkCall]) ->
     call("ai_chat", json!({ "turns": turns, "board": board, "calls": calls })).await
 }
 
-/// Biến một đoạn nói thành các Task nháp để người dùng xem lại.
+/// Đọc một câu vừa nói ngay trên máy: ngày giờ, mức quan trọng, thư mục, tag. Không cần AI.
+pub async fn spoken(said: &str) -> Got<Draft> {
+    call("spoken", json!({ "said": said })).await
+}
+
+/// Nhờ AI đọc lại câu nói đó, mỗi task trong câu là một lệnh thêm. Không có lệnh nào là AI không trả lời được.
 pub async fn ai_draft(said: &str) -> Got<Plan> {
     call("ai_draft", json!({ "said": said })).await
 }
@@ -197,6 +202,11 @@ pub async fn voice_remove() -> Got<()> {
 /// Nghe một đoạn WAV 16 kHz một kênh và trả về chữ, bằng gói trên máy hoặc qua API tùy cài đặt.
 pub async fn voice_hear(wav: &[u8]) -> Got<String> {
     send_bytes("voice_hear", "noi.wav", wav).await
+}
+
+/// Thôi nghe câu đang dở.
+pub async fn voice_quiet() -> Got<()> {
+    call("voice_quiet", json!({})).await
 }
 
 // ---- Ghép máy

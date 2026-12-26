@@ -1,6 +1,9 @@
 //! Ảnh bìa của Main: chọn mẫu có sẵn, đưa ảnh của mình lên, và kéo để chọn phần muốn thấy.
 use crate::prelude::*;
-use blitz_core::{Cover, Front, progress};
+use blitz_core::rewards::Gift;
+use blitz_core::shop::{self, Lock};
+use blitz_core::wire::Go;
+use blitz_core::{Cover, Front};
 
 impl State {
     /// Ảnh bìa đang hiện, tính cả lúc đang kéo dở.
@@ -66,7 +69,14 @@ impl State {
 fn Pick() -> impl IntoView {
     let s = State::here();
     let look = s.cover();
-    let level = s.app.memo(|d, _| progress::level(d).level);
+    let locks = s.app.memo(|d, _| {
+        let lock = shop::locks(d);
+        BANNERS.iter().filter_map(|a| Some((a.id, lock(Gift::Cover { code: a.id, name: a.name })?))).collect::<Vec<_>>()
+    });
+    let shut = move |(name, lock): (&'static str, Lock)| match lock {
+        Lock::Shop(good) => s.app.go.set(Some(Go::Shop(good.code.into()))),
+        Lock::Level(_) => s.app.say(lock.tell(name)),
+    };
     let most = if s.phone { 5 } else { 3 };
     let pics = Memo::new(move |_| {
         let mut all = s.pictures(most);
@@ -80,8 +90,8 @@ fn Pick() -> impl IntoView {
         all
     });
     view! {
-        <BannerPick look=look pics=pics phone=s.phone level=level on_pick=move |k| s.keep_cover(k) on_file=move |f| s.upload_cover(f)
-            on_shut=move |(name, level): (&'static str, i64)| s.app.say(t!("“{}” là quà của Level {level}", name, level)) />
+        <BannerPick look=look pics=pics phone=s.phone locks=locks on_pick=move |k| s.keep_cover(k) on_file=move |f| s.upload_cover(f)
+            on_shut=shut />
     }
 }
 

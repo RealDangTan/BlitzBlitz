@@ -7,8 +7,9 @@ use crate::prelude::*;
 use crate::time_quick::TimeQuick;
 use crate::time_wheel::TimeWheel;
 use blitz_core::lunar::Lunar;
-use blitz_core::rewards;
+use blitz_core::rewards::Gift;
 use blitz_core::rules::COUNT_AT;
+use blitz_core::shop;
 use blitz_core::time::clamp_day;
 use blitz_core::count::{Again, Count, CountLook, CountUnits, Preset, presets};
 use blitz_core::Plan;
@@ -197,16 +198,19 @@ pub fn CountPicker(
     let rings = calc(move || ahead.get().is_some());
     let at = calc(move || time.get().unwrap_or(COUNT_AT));
     let icon = calc(move || count.with(|c| c.icon.clone()));
-    // Kiểu là quà lên Level mà chưa tới: Level sẽ mở nó. Vẽ riêng ngoài app thì không có dữ liệu, nên không khóa gì.
+    // Kiểu chưa dùng được, và cách để có nó. Vẽ riêng ngoài app thì không có dữ liệu, nên không khóa gì.
     let app = use_context::<App>();
     let shut = Memo::new(move |_| {
         let Some(app) = app else { return vec![] };
-        app.with(|d| CountLook::ALL.into_iter().filter(|l| !rewards::has_look(d, *l)).filter_map(|l| Some((l, rewards::look_level(l)?))).collect::<Vec<_>>())
+        app.with(|d| {
+            let lock = shop::locks(d);
+            CountLook::ALL.into_iter().filter_map(|l| Some((l, lock(Gift::Look(l))?))).collect::<Vec<_>>()
+        })
     });
     let pick_look = move |look: CountLook| {
-        if let Some((_, level)) = shut.with_untracked(|s| s.iter().find(|x| x.0 == look).copied()) {
+        if let Some((_, lock)) = shut.with_untracked(|s| s.iter().find(|x| x.0 == look).copied()) {
             if let Some(app) = app {
-                app.say(t!("“{}” là quà của Level {level}", look.label(), level));
+                app.say(lock.tell(look.label()));
             }
             return;
         }
@@ -306,8 +310,8 @@ pub fn CountPicker(
                                 let on = calc(move || count.with(|c| c.look == l));
                                 let ring = calc(move || if on.get() { "var(--blue)" } else { "transparent" });
                                 // Kiểu đang dùng thì không khóa, kể cả khi Level tụt vì bỏ tick một việc.
-                                let level = calc(move || shut.with(|s| s.iter().find(|x| x.0 == l).map(|x| x.1)).filter(|_| !on.get()).map(|n| format!("Level {n}")).unwrap_or_default());
-                                let dim = calc(move || if level.with(String::is_empty) { "" } else { "opacity: .55" });
+                                let lock = calc(move || shut.with(|s| s.iter().find(|x| x.0 == l).map(|x| x.1)).filter(|_| !on.get()).map(|l| l.tag()).unwrap_or_default());
+                                let dim = calc(move || if lock.with(String::is_empty) { "" } else { "opacity: .55" });
                                 let sample = calc(move || CountFace { look: l.as_str(), ..face.get() });
                                 view! {
                                     <button type="button" role="radio" aria-checked=at!(on) on:click=move |_| pick_look(l) style="min-width: 0; padding: 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: stretch; gap: 7px; color: var(--ink); font: 800 15px/1.2 Nunito, sans-serif; cursor: pointer">
@@ -316,10 +320,10 @@ pub fn CountPicker(
                                             <span style=css!("display: block; zoom: .62; {}", dim)>
                                                 <CountPaper face=sample hue=hue />
                                             </span>
-                                            <Show when=yes!(level)>
+                                            <Show when=yes!(lock)>
                                                 <span style="position: absolute; right: 0; top: -5px; padding: 3px 8px 3px 6px; border-radius: 999px; background: var(--ink); display: inline-flex; align-items: center; gap: 4px; color: var(--paper); font: 800 12px/1.2 Nunito, sans-serif">
                                                     <Icon icon="lock" size=12.0 fill="none" stroke="var(--paper)" w=3.0 />
-                                                    <span>{txt!(level)}</span>
+                                                    <span>{txt!(lock)}</span>
                                                 </span>
                                             </Show>
                                         </span>

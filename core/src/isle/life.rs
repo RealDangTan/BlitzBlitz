@@ -386,6 +386,8 @@ pub enum Need {
     Grown(usize),
     /// Quà lên Level của món mang mã này, xem [`crate::rewards`].
     Gift(&'static str),
+    /// Mua món mang mã này ở [`crate::shop`].
+    Shop(&'static str),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -407,7 +409,12 @@ const fn gift(code: &'static str, slot: Slot, name: &'static str) -> Wear {
     wear(code, slot, name, Need::Gift(code), vi!("Quà lên Level"))
 }
 
-pub const WEARS: [Wear; 26] = [
+/// Món bán bằng Xu. Giá thì chỉ ghi trong [`crate::shop::DRESS`].
+const fn sold(code: &'static str, slot: Slot, name: &'static str) -> Wear {
+    wear(code, slot, name, Need::Shop(code), vi!("Có bán trong Shop"))
+}
+
+pub const WEARS: [Wear; 45] = [
     wear("khan-do", Slot::Neck, vi!("Khăn đỏ"), Need::Days(1), vi!("Ở bên nhau ngày đầu tiên")),
     wear("mu-dau-bep", Slot::Head, vi!("Mũ đầu bếp"), Need::Foods(12), vi!("Cho nếm 12 món khác nhau")),
     wear("mu-la", Slot::Head, vi!("Mũ lá"), Need::Trips(3), vi!("Mở 3 túi thám hiểm")),
@@ -434,6 +441,25 @@ pub const WEARS: [Wear; 26] = [
     gift("tai-nghe", Slot::Head, vi!("Tai nghe mèo")),
     gift("ao-choang", Slot::Neck, vi!("Áo choàng")),
     gift("sung-ky-lan", Slot::Head, vi!("Sừng kỳ lân")),
+    gift("mu-cao-boi", Slot::Head, vi!("Mũ cao bồi")),
+    gift("kinh-sao", Slot::Eyes, vi!("Kính ngôi sao")),
+    gift("vong-hat", Slot::Neck, vi!("Vòng hạt gỗ")),
+    gift("mu-len", Slot::Head, vi!("Mũ len")),
+    gift("kinh-3d", Slot::Eyes, vi!("Kính 3D")),
+    gift("vong-den", Slot::Neck, vi!("Vòng đèn nháy")),
+    gift("mu-cuop-bien", Slot::Head, vi!("Mũ cướp biển")),
+    gift("kinh-mat-meo", Slot::Eyes, vi!("Kính mắt mèo")),
+    gift("khan-sao", Slot::Neck, vi!("Khăn choàng sao")),
+    gift("sung-rong", Slot::Head, vi!("Sừng rồng")),
+    gift("nguyet-que", Slot::Head, vi!("Vòng nguyệt quế")),
+    sold("non-la", Slot::Head, vi!("Nón lá")),
+    sold("khan-ran", Slot::Neck, vi!("Khăn rằn")),
+    sold("kinh-hoa", Slot::Eyes, vi!("Kính bông hoa")),
+    sold("mu-nam", Slot::Head, vi!("Mũ nấm")),
+    sold("vong-co-hoa", Slot::Neck, vi!("Vòng cổ hoa")),
+    sold("kinh-cau-vong", Slot::Eyes, vi!("Kính cầu vồng")),
+    sold("tai-tho", Slot::Head, vi!("Băng đô tai thỏ")),
+    sold("phao-boi", Slot::Neck, vi!("Phao bơi")),
 ];
 
 pub fn wear_of(code: &str) -> Option<&'static Wear> {
@@ -452,7 +478,7 @@ const fn story(sp: &'static str, name: &'static str, text: &'static str) -> Stor
     Story { sp, name, text }
 }
 
-pub const STORIES: [Story; 24] = [
+pub const STORIES: [Story; 42] = [
     story("rua-reu", vi!("Bông hoa trên mai"), vi!("Một sáng, rêu trên mai Rùa Rêu nở một bông hoa. Cả đảo đều thấy, trừ nó. Con nào đi ngang cũng khen hôm nay trông nó tươi thế. Nó về nhà soi nước mãi, không hiểu mình vừa đổi kiểu cười hay sao.")),
     story("rua-reu", vi!("Đi tới gốc cây"), vi!("Bên kia đảo có một gốc cây rất đẹp. Rùa Rêu dậy sớm, đi cả ngày để tới đó. Tới nơi thì trời tối, chẳng thấy gì. Nó ngồi xuống, bảo rằng đi đường vui lắm, mai nó kể.")),
     story("rua-reu", vi!("Hai con rùa"), vi!("Ở gốc cây có một con rùa khác. Hóa ra con đó cũng đi từ bên kia đảo sang, vì nghe nói bên này đẹp. Hai con ngồi cạnh nhau cả đêm. Sáng ra, mỗi con đi về nhà của con kia, để xem cho biết.")),
@@ -477,6 +503,24 @@ pub const STORIES: [Story; 24] = [
     story("de-suong", vi!("Chỗ cao nhất"), vi!("Dê Sương luôn đứng ở chỗ cao nhất. Đảo có tảng đá, nó đứng trên tảng đá. Đặt cái ghế lên tảng đá, nó đứng trên cái ghế. Không ai thấy nó trèo lên lúc nào.")),
     story("de-suong", vi!("Không chịu nói"), vi!("Hỏi vì sao thì nó nói để ngắm cảnh. Nhưng nó quay lưng ra biển. Hỏi nữa thì nó nói trên này mát. Râu nó đọng sương thành giọt, rơi tí tách như đếm.")),
     story("de-suong", vi!("Người canh"), vi!("Một đêm sương dày, có con lạc đường và nghe tiếng tí tách từ trên cao. Cứ đi theo tiếng đó thì về tới nhà. Hóa ra đêm nào Dê Sương cũng đếm: đủ rồi thì nó mới ngủ, vẫn đứng.")),
+    story("gau-mat", vi!("Vết dính"), vi!("Sáng nào trên đảo cũng có dấu chân dính mật, đi từ nhà này sang nhà khác. Gấu Mật bảo nó ngủ cả đêm, không biết gì hết. Nói xong nó đứng dậy, và cái ghế đứng dậy theo.")),
+    story("gau-mat", vi!("Trước cửa mỗi nhà"), vi!("Cả đảo lần theo dấu chân. Trước cửa mỗi nhà có một hũ mật bé bằng quả sồi, nắp buộc dây cẩn thận. Hũ nào cũng vơi một chút. Gấu Mật nói nó phải nếm trước, lỡ ngọt quá thì sao.")),
+    story("gau-mat", vi!("Hũ to cạn"), vi!("Mùa đông, hũ to của Gấu Mật hết sạch. Nó không kể với ai. Sáng ra, trước cửa nhà nó xếp đầy hũ bé, hũ nào cũng vơi một chút, vì ai cũng đã nếm trước. Nó cười, rồi dính luôn vào cánh cửa.")),
+    story("cut-tuyet", vi!("Nhúm tuyết không tan"), vi!("Cụt Tuyết tới đảo với một nhúm tuyết trên đầu. Giữa hè nắng chang chang, nhúm tuyết vẫn còn nguyên. Nó đi rất thẳng, không cúi chào ai bao giờ. Ai cũng tưởng nó nghiêm. Hóa ra nó sợ rơi.")),
+    story("cut-tuyet", vi!("Che nắng"), vi!("Có con hỏi sao không phủi đi cho nhẹ. Cụt Tuyết kể đó là tuyết ở nhà cũ, mẹ đặt lên đầu nó hôm nó lên đường. Từ đó cứ tới trưa là có con cầm chiếc lá to đi bên cạnh, bảo là tiện đường.")),
+    story("cut-tuyet", vi!("Đêm có tuyết"), vi!("Một đêm đảo có tuyết thật. Cụt Tuyết đặt nhúm tuyết trên đầu xuống giữa sân, cho nó chơi cùng tuyết mới. Sáng ra không tài nào phân biệt được nữa. Nó chọn đại một nhúm, đội lên, rồi cúi xuống chào bạn, lần đầu tiên.")),
+    story("huou-sao", vi!("Đếm thiếu một"), vi!("Tối nào Hươu Sao cũng đếm đốm trên lưng trước khi ngủ. Nó vừa đếm vừa xoay vòng, nên lần nào cũng ra một số khác. Hôm nay đếm thiếu một. Nó ngước lên trời, thấy hình như thừa một ngôi.")),
+    story("huou-sao", vi!("Gọi sao về"), vi!("Nó leo lên đồi, giơ chân vẫy ngôi sao xuống. Ngôi sao nháy một cái rồi ở yên. Hươu Sao ngồi đợi, tiện thể kể cho sao nghe hôm nay đảo có gì. Kể tới chuyện cái thìa thì trời sáng.")),
+    story("huou-sao", vi!("Ngôi sao quen"), vi!("Đếm kỹ lại thì đủ cả, có một đốm nấp sau tai. Nhưng ngôi sao kia đã quen nghe chuyện, nên tối nào nó vẫn lên đồi. Dạo này nó hay kể về bạn. Hôm nào thấy một ngôi sao nháy mãi, là sao đang cười đấy.")),
+    story("rong-than", vi!("Tập phun lửa"), vi!("Sáng nào Rồng Than cũng tập phun lửa. Nó hít một hơi thật sâu, phồng má, nhắm tịt mắt. Ra được một cụm khói tròn như cái bánh. Nó vẫy chào cụm khói bay đi, rồi hít hơi tiếp theo.")),
+    story("rong-than", vi!("Buổi diễn"), vi!("Nó mời cả đảo tới xem phun lửa, ghế xếp ba hàng. Nó hít thật sâu, rồi nấc. Năm cụm khói bay lên, nối nhau thành hình con cá. Cả đảo vỗ tay, đòi xem lại con cá. Từ hôm đó nó tập nấc.")),
+    story("rong-than", vi!("Đốm lửa bé"), vi!("Đêm lạnh nhất năm, bếp nhà nào cũng tắt. Rồng Than thở nhẹ vào đống củi, quên cả phồng má. Một đốm lửa bé xíu hiện ra. Cả đảo ngồi quanh tới sáng. Hỏi thì nó bảo không phải nó đâu, chắc đống củi đang vui.")),
+    story("ech-mua", vi!("Đoán mưa"), vi!("Ếch Mưa ngồi giữa sân, bảo hôm nay sẽ mưa. Trời xanh ngắt. Hôm sau nó cũng bảo vậy, hôm sau nữa cũng vậy. Tới ngày thứ chín thì mưa thật. Nó quay sang gật đầu với từng con: đấy, đã bảo mà.")),
+    story("ech-mua", vi!("Cái ô"), vi!("Mưa xuống, con nào cũng chạy vào hiên. Ếch Mưa ở lại ngoài sân, hát một bài chỉ có hai nốt. Có con mang ô ra cho nó. Nó cảm ơn, lật ngược cái ô lại, đợi nước đầy rồi ngồi vào trong.")),
+    story("ech-mua", vi!("Mưa cười khúc khích"), vi!("Có một tháng trời không rơi giọt nào. Ếch Mưa ngồi im, quên cả hát. Thế là cả đảo trèo lên mái nhà, mỗi con một cái gáo, cùng tưới xuống. Mưa thật thì không cười khúc khích. Nhưng nó vẫn hát, hát tới tối.")),
+    story("nhim-dau", vi!("Hái nhầm"), vi!("Nhím Dâu hay ngủ trong vườn dâu, và đã bị hái nhầm ba lần. Lần nào nó cũng nằm im trong rổ, đợi về tới bếp mới ngáp một cái. Cả bếp giật mình. Nó chào mọi người, rồi xin một cốc sữa.")),
+    story("nhim-dau", vi!("Dâu trên gai"), vi!("Nó muốn tặng mỗi con một quả dâu, nên cắm hết lên gai mang đi. Tới nơi thì chẳng ai thấy quả nào, vì dâu với nó cùng một màu. Nó quay lưng lại cho cả đảo tìm. Tìm tới chiều, vui như đi hội.")),
+    story("nhim-dau", vi!("Áo bông"), vi!("Nhím Dâu thích được ôm mà ngại gai. Nó đứng xa xa, dang tay ra, coi như ôm rồi. Hôm sau cả đảo tới, con nào cũng mặc áo bông thật dày. Ôm xong, áo thủng lỗ chỗ và thơm mùi dâu. Không ai chịu mang đi vá.")),
 ];
 
 #[cfg(test)]

@@ -3,7 +3,8 @@ use crate::prelude::*;
 use blitz_core::wire::Oops;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::ops::Range;
 use std::rc::Rc;
 use wasm_bindgen::JsValue;
 use wasm_bindgen_futures::JsFuture;
@@ -12,13 +13,55 @@ use web_sys::{AudioContext, AudioProcessingEvent, MediaStream, MediaStreamConstr
 const RATE: u32 = 16_000;
 /// Số mẫu mỗi lần micro đưa sang, khoảng 0,1 giây.
 const CHUNK: u32 = 4096;
+/// Nhỏ hơn mức này là im lặng, cùng một ngưỡng với phần kiểm tra trong crate `ai`.
+const SILENCE: f32 = 0.002;
+
+/// Micro đã nghe được tới đâu. Mọi mốc là số mẫu tính từ lúc mở.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Marks {
+    pub len: usize,
+    /// Hết mẩu cuối cùng to hẳn hơn tiếng ồn trong phòng: người dùng đang nói tới đây.
+    pub loud: usize,
+    /// Hết mẩu cuối cùng không im hẳn. Dùng khi cần chắc là không bỏ sót lời nói nhỏ.
+    pub stir: usize,
+}
+
+/// Tiếng đã thu.
+struct Sound {
+    all: Vec<f32>,
+    marks: Marks,
+    /// Độ ồn của căn phòng lúc không ai nói.
+    floor: f32,
+}
+
+impl Sound {
+    fn new() -> Sound {
+        Sound { all: vec![], marks: Marks::default(), floor: 0.005 }
+    }
+
+    fn take(&mut self, part: &[f32]) {
+        self.all.extend(part);
+        let level = (part.iter().map(|x| x * x).sum::<f32>() / part.len().max(1) as f32).sqrt();
+        self.marks.len = self.all.len();
+        if level >= SILENCE {
+            self.marks.stir = self.marks.len;
+        }
+        if level > (self.floor * 3.0).max(SILENCE * 2.0) {
+            self.marks.loud = self.marks.len;
+        }
+        // Lặng đi thì tin ngay; ồn lên thì tăng từ từ, để một câu nói dài không bị coi là tiếng ồn.
+        self.floor = if level < self.floor { level } else { self.floor + (level - self.floor) * 0.003 };
+    }
+}
 
 /// Micro đang mở. Bỏ giá trị này đi là tắt micro.
 pub struct Mic {
     stream: MediaStream,
     ctx: AudioContext,
     node: ScriptProcessorNode,
-    sound: Rc<RefCell<Vec<f32>>>,
+    rate: f64,
+    on: Cell<bool>,
+    sound: Rc<RefCell<Sound>>,
     _hear: Closure<dyn FnMut(AudioProcessingEvent)>,
 }
 
@@ -39,11 +82,11 @@ impl Mic {
         let node = ctx
             .create_script_processor_with_buffer_size_and_number_of_input_channels_and_number_of_output_channels(CHUNK, 1, 1)
             .map_err(why)?;
-        let sound = Rc::new(RefCell::new(Vec::new()));
+        let sound = Rc::new(RefCell::new(Sound::new()));
         let keep = sound.clone();
         let hear = Closure::<dyn FnMut(AudioProcessingEvent)>::new(move |e: AudioProcessingEvent| {
             if let Ok(part) = e.input_buffer().and_then(|b| b.get_channel_data(0)) {
-                keep.borrow_mut().extend(part);
+                keep.borrow_mut().take(&part);
             }
         });
         node.set_onaudioprocess(Some(hear.as_ref().unchecked_ref()));
@@ -52,21 +95,38 @@ impl Mic {
         node.connect_with_audio_node(&ctx.destination()).map_err(why)?;
         let _ = ctx.resume();
         // `stream.clone()` là hàm của trình duyệt: nó mở thêm một luồng micro nữa, và luồng gốc sẽ không ai tắt.
-        Ok(Mic { stream: Clone::clone(stream), ctx, node, sound, _hear: hear })
+        let rate = ctx.sample_rate() as f64;
+        Ok(Mic { stream: Clone::clone(stream), ctx, node, rate, on: Cell::new(true), sound, _hear: hear })
     }
 
-    /// Tắt micro và lấy những gì đã thu.
-    pub fn finish(self) -> Vec<u8> {
-        wav(&resample(&self.sound.borrow(), self.ctx.sample_rate() as f64))
+    /// Số mẫu trong chừng này giây.
+    pub fn span(&self, seconds: f64) -> usize {
+        (self.rate * seconds) as usize
+    }
+
+    pub fn marks(&self) -> Marks {
+        self.sound.borrow().marks
+    }
+
+    /// Một đoạn đã thu, thành file WAV. Micro vẫn nghe tiếp.
+    pub fn cut(&self, piece: Range<usize>) -> Vec<u8> {
+        wav(&resample(&self.sound.borrow().all[piece], self.rate))
+    }
+
+    /// Tắt micro, những gì đã thu vẫn còn.
+    pub fn stop(&self) {
+        if self.on.replace(false) {
+            self.node.set_onaudioprocess(None);
+            let _ = self.node.disconnect();
+            hush(&self.stream);
+            let _ = self.ctx.close();
+        }
     }
 }
 
 impl std::ops::Drop for Mic {
     fn drop(&mut self) {
-        self.node.set_onaudioprocess(None);
-        let _ = self.node.disconnect();
-        hush(&self.stream);
-        let _ = self.ctx.close();
+        self.stop();
     }
 }
 
@@ -158,6 +218,22 @@ mod tests {
         };
         assert!(loud(300.0) > 0.7);
         assert!(loud(16_000.0) < 0.01);
+    }
+
+    #[test]
+    fn a_pause_is_told_apart_from_speech_even_in_a_noisy_room() {
+        let mut s = Sound::new();
+        let piece = |level: f32| vec![level; 100];
+        (0..5).for_each(|_| s.take(&piece(0.0005)));
+        assert_eq!(s.marks, Marks { len: 500, loud: 0, stir: 0 });
+        (0..100).for_each(|_| s.take(&piece(0.1)));
+        assert_eq!((s.marks.loud, s.marks.stir), (10_500, 10_500));
+        // Tiếng quạt vẫn còn đó khi người nói ngừng.
+        let mut s = Sound::new();
+        (0..200).for_each(|_| s.take(&piece(0.01)));
+        (0..10).for_each(|_| s.take(&piece(0.1)));
+        (0..5).for_each(|_| s.take(&piece(0.01)));
+        assert_eq!(s.marks, Marks { len: 21_500, loud: 21_000, stir: 21_500 });
     }
 
     #[test]

@@ -138,6 +138,37 @@ pub fn glasses(code: &str, [a, b, y]: [f64; 3]) -> String {
             let glint = |x: f64| fill(&format!("M{} {}h4v4h-4ZM{} {y}h4v4h-4Z", x - 8.0, y - 4.0, x - 4.0), "#ffffff");
             fill(&bar, INK) + &lens(a) + &lens(b) + &glint(a) + &glint(b)
         }
+        "kinh-sao" => {
+            let shape = |x: f64| format!("M{x} {}l4.4 7.9l8.9 1.8l-6.2 6.6l1.1 9l-8.2 -3.8l-8.2 3.8l1.1 -9l-6.2 -6.6l8.9 -1.8Z", y - 14.0);
+            let lens = |x: f64| fill(&shape(x), "#ffe27a99") + &line(&shape(x), "#e0a800", 3.0) + &shine(x, "#ffffff");
+            line(&bridge(11.0, -2.0), "#e0a800", 3.0) + &lens(a) + &lens(b)
+        }
+        "kinh-3d" => {
+            let pane = |x: f64| format!("M{} {}h21v16h-21Z", x - 10.5, y - 8.0);
+            let arms = format!("M{} {}h-5M{} {}h5M{} {}H{}", a - 11.0, y - 5.0, b + 11.0, y - 5.0, a + 11.0, y - 4.0, b - 11.0);
+            let frame = pane(a) + &pane(b) + &arms;
+            line(&frame, "#8b97bd", 6.4) + &fill(&pane(a), "#ff4f5fa6") + &fill(&pane(b), "#29b6f6a6") + &line(&frame, "#ffffff", 3.4)
+        }
+        "kinh-mat-meo" => {
+            let lens = |x: f64, way: f64| {
+                let at = |dx: f64, dy: f64| format!("{} {}", x + dx * way, y + dy);
+                let rim = format!("M{}Q{} {}Q{} {}Q{} {}Z", at(-11.0, -5.0), at(3.0, -9.0), at(17.0, -13.0), at(15.0, 9.0), at(1.0, 9.0), at(-12.0, 8.0), at(-11.0, -5.0));
+                let gem = oval(x + 12.6 * way, y - 8.4, 1.6, 1.6);
+                fill(&rim, "#ffd5e580") + &line(&rim, "#c22f68", 3.6) + &fill(&gem, "#ffe98f")
+            };
+            line(&bridge(11.0, -3.0), "#c22f68", 3.6) + &lens(a, -1.0) + &lens(b, 1.0)
+        }
+        "kinh-hoa" => {
+            let petals = |x: f64, down: f64, r: f64| [(0.0, -11.4), (9.9, -5.7), (9.9, 5.7), (0.0, 11.4), (-9.9, 5.7), (-9.9, -5.7)].map(|(dx, dy)| oval(x + dx, y + dy + down, r, r)).concat();
+            let lens = |x: f64| fill(&petals(x, 1.4, 5.0), "#c24c86") + &fill(&petals(x, 0.0, 4.6), "#ff9fc8") + &fill(&ring(x, 7.6), "#fff8dc4d") + &line(&ring(x, 7.6), "#ffd21f", 2.8);
+            line(&bridge(12.0, -2.0), "#c24c86", 3.0) + &lens(a) + &lens(b)
+        }
+        "kinh-cau-vong" => {
+            let puffs = |x: f64, down: f64| oval(x - 5.0, y + 12.0 + down, 5.0, 3.8) + &oval(x + 5.0, y + 12.0 + down, 5.0, 3.8) + &oval(x, y + 10.5 + down, 4.6, 4.2);
+            let rings = |x: f64| line(&ring(x, 13.0), "#ff5f6d", 2.6) + &line(&ring(x, 10.8), "#ffd21f", 2.6) + &line(&ring(x, 8.6), "#4cc3ff", 2.6);
+            let lens = |x: f64| rings(x) + &fill(&puffs(x, 1.8), "#a9bce0") + &fill(&puffs(x, 0.0), "#ffffff") + &shine(x, "#ffffff");
+            line(&bridge(13.0, -2.0), "#ff5f6d", 2.6) + &lens(a) + &lens(b)
+        }
         _ => String::new(),
     }
 }

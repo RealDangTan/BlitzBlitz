@@ -49,6 +49,16 @@ fn gift_egg_id(level: i64) -> Id {
     id::derived(&["egg", "level", &level.to_string()])
 }
 
+/// Quả trứng mua ở Shop.
+fn shop_egg_id(item: &str) -> Id {
+    id::derived(&["egg", "shop", item])
+}
+
+/// Con thú nở ra, hay sắp nở, từ quả trứng mua ở Shop. `None` là quả đó chưa vào ổ.
+pub(crate) fn bought_egg<'a>(data: &'a Data, item: &str) -> Option<&'a Pet> {
+    data.pets.get(&shop_egg_id(item))
+}
+
 /// Lúc một việc trên đảo xong, `minutes` phút kể từ đầu phút này. Đồng hồ của giao diện chỉ nhảy khi sang phút mới, nên
 /// tính từ giữa phút thì quả trứng nở ngay vẫn phải đợi, và chuyến 30 phút lại hiện là 31.
 pub(crate) fn due(now: Millis, minutes: i64) -> Millis {
@@ -112,7 +122,7 @@ pub struct Scene {
     pub coins: i64,
     /// Thú đã nở, con nở trước đứng trước.
     pub pets: Vec<Member>,
-    /// Trứng chưa vào ổ, kể cả trứng tặng ở những Level đã tới.
+    /// Trứng chưa vào ổ, kể cả trứng tặng ở những Level đã tới và trứng mua ở Shop.
     pub eggs: Vec<Pet>,
     /// Trứng đang nằm trong ổ.
     pub nest: Option<Pet>,
@@ -196,7 +206,7 @@ pub fn scene(data: &Data, clock: &Clock) -> Option<Scene> {
         energy: energy.max(0),
         coins: coins.max(0),
         pets,
-        eggs: data.pets.values().filter(|p| p.hatches.is_none()).cloned().chain(gift_eggs(data)).collect(),
+        eggs: data.pets.values().filter(|p| p.hatches.is_none()).cloned().chain(fresh_eggs(data)).collect(),
         nest: data.pets.values().filter(|p| p.hatches.is_some_and(|at| at > now)).min_by_key(|p| p.hatches).cloned(),
         back: trip.as_ref().is_some_and(|t| t.back <= now),
         trip,
@@ -207,12 +217,13 @@ pub fn scene(data: &Data, clock: &Clock) -> Option<Scene> {
     })
 }
 
-/// Trứng tặng ở những Level đã tới mà chưa vào ổ. Nó chỉ thành bản ghi lúc vào ổ, với id tính ra được, nên hai máy cùng ấp
-/// thì vẫn là một quả.
-fn gift_eggs(data: &Data) -> Vec<Pet> {
-    let eggs = rewards::eggs(progress::level(data).level).into_iter();
-    let fresh = eggs.map(|(level, sp)| Pet { id: gift_egg_id(level), sp: sp.into(), ..Pet::default() });
-    fresh.filter(|p| !data.pets.contains_key(&p.id)).collect()
+/// Trứng tặng ở những Level đã tới và trứng mua ở Shop, mà chưa vào ổ. Nó chỉ thành bản ghi lúc vào ổ, với id tính ra được,
+/// nên hai máy cùng ấp thì vẫn là một quả.
+fn fresh_eggs(data: &Data) -> Vec<Pet> {
+    let given = rewards::eggs(progress::level(data).level).into_iter().map(|(level, sp)| (gift_egg_id(level), sp));
+    let bought = shop::eggs(data).map(|(item, sp)| (shop_egg_id(item), sp));
+    let eggs = given.chain(bought).map(|(id, sp)| Pet { id, sp: sp.into(), ..Pet::default() });
+    eggs.filter(|p| !data.pets.contains_key(&p.id)).collect()
 }
 
 /// XP có trước, và từ lúc mở đảo.
@@ -284,13 +295,14 @@ fn stray_egg(data: &Data, trip: &str, chance: usize) -> Option<String> {
     let dry: i64 = past.iter().rev().take_while(|t| t.egg.is_none()).map(|t| t.cost).sum();
     // Trứng trong túi chưa mở cũng đã có chỗ.
     let carried: Vec<&str> = past.iter().filter(|t| t.opened.is_none()).filter_map(|t| t.egg.as_deref()).collect();
-    let gifts = gift_eggs(data);
-    let full = data.pets.len() + gifts.len() + carried.len() >= PETS_MOST;
+    let waiting = fresh_eggs(data);
+    let full = data.pets.len() + waiting.len() + carried.len() >= PETS_MOST;
     if full || (dry < EGG_PITY && id::roll(&["stray", trip], 100) >= chance) {
         return None;
     }
-    let met = |code: &str| data.pets.values().chain(&gifts).any(|p| p.sp == code) || carried.contains(&code);
-    let fresh: Vec<&str> = SPECIES.iter().map(|s| s.code).filter(|code| !met(code)).collect();
-    let from = if fresh.is_empty() { SPECIES.iter().map(|s| s.code).collect() } else { fresh };
+    let met = |code: &str| data.pets.values().chain(&waiting).any(|p| p.sp == code) || carried.contains(&code);
+    let wild = || SPECIES.iter().filter(|s| s.wild).map(|s| s.code);
+    let fresh: Vec<&str> = wild().filter(|code| !met(code)).collect();
+    let from = if fresh.is_empty() { wild().collect() } else { fresh };
     Some(from[id::roll(&["which egg", trip], from.len())].to_owned())
 }

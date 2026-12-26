@@ -86,6 +86,10 @@ pub fn TasksScreen() -> impl IntoView {
     });
     let look = move |look: Look| calc(move || s.shown() == Some(look));
     let (is_board, is_list) = (look(Look::Board), look(Look::List));
+    // Hình nền: các cột Kanban đã có thẻ che chữ, còn những kiểu xem khác để chữ nằm thẳng trên nền nên phủ mờ bớt.
+    let wall = s.app.memo(|d, _| wall_of(&d.prefs().wall).map(|w| w.id.to_owned()).unwrap_or_default());
+    let soft = calc(move || !is_board.get());
+    let page = calc(move || if wall.with(String::is_empty) { "" } else { "; --page: transparent" });
     let has_bar = calc(move || toast::has_bar(s));
     let alone = calc(move || toast::alone(s));
     let on_top = calc(move || toast::on_top(s));
@@ -95,7 +99,8 @@ pub fn TasksScreen() -> impl IntoView {
             <dock::TaskDock />
             <main node_ref=main on:contextmenu=move |e| s.context(e) on:dragover=move |e| s.file_over(&e) on:dragleave=move |e| s.file_out(&e) on:drop=move |e| s.file_drop(&e) style="flex: 1; min-width: 0; display: flex; flex-direction: column">
                 <top::TaskTop />
-                <div node_ref=s.board data-drop="board" style="flex: 1; min-height: 0; position: relative; overflow: hidden; container-type: size; background: var(--page)">
+                <div node_ref=s.board data-drop="board" style=css!("flex: 1; min-height: 0; position: relative; isolation: isolate; overflow: hidden; container-type: size; background: var(--page){}", page)>
+                    <Wall id=wall soft=soft />
                     <Show when=yes!(is_board)>
                         <board::BoardView />
                     </Show>
@@ -119,7 +124,6 @@ pub fn TasksScreen() -> impl IntoView {
             </main>
             <panel::DetailPanel />
             <ChatSheet />
-            <VoiceSheet />
             <bar::PopSheet />
             <Show when=yes!(on_top)>
                 <toast::SaidToast at=toast::ToastSpot::Top />
@@ -226,7 +230,7 @@ fn escape(s: State, in_search: bool) {
             s.pop.set(Pop::Shut);
             s.resume();
         })
-        || some(s.voice.with_untracked(Option::is_some), &|| close_voice(s))
+        || some(untrack(|| speaking(s)), &|| close_voice(s))
         || some(s.inline.with_untracked(Option::is_some), &|| s.inline.set(None))
         || some(s.form.with_untracked(|f| f.as_ref().is_some_and(|f| f.icons)), &|| s.form.update(|f| f.iter_mut().for_each(|f| f.icons = false)))
         || some(s.form.with_untracked(Option::is_some), &|| s.form.set(None))
@@ -253,7 +257,7 @@ fn can_escape(s: State) -> bool {
         || s.menu.with(Option::is_some)
         || s.ask.with(Option::is_some)
         || s.pop.get() != Pop::Shut
-        || s.voice.with(Option::is_some)
+        || speaking(s)
         || s.inline.with(Option::is_some)
         || s.form.with(Option::is_some)
         || s.bar.get()
@@ -282,7 +286,7 @@ fn BackKey() -> impl IntoView {
         <Show when=move || s.bar.get()>{back_closes(move |()| bar())}</Show>
         <Show when=move || s.inline.with(Option::is_some)>{back_closes(move |()| board::save_inline(s, false))}</Show>
         <Show when=naming>{back_closes(move |()| s.end_naming())}</Show>
-        <Show when=move || s.voice.with(Option::is_some)>{back_closes(move |()| close_voice(s))}</Show>
+        <Show when=move || speaking(s)>{back_closes(move |()| close_voice(s))}</Show>
         <Show when=move || s.find.get()>{back_closes(move |()| find())}</Show>
         <Show when=move || s.menu.with(|m| m.as_ref().is_some_and(|m| m.tray.is_none()))>{back_closes(move |()| s.menu.set(None))}</Show>
         <Show when=move || s.moving.with(Option::is_some)>{back_closes(move |()| s.leave_sections())}</Show>

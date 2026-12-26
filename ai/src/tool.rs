@@ -35,6 +35,8 @@ pub struct Tool {
     kind: AiTool,
     /// Thư mục riêng của app, để đặt file mẫu JSON và một thư mục rỗng cho công cụ đứng làm việc.
     dir: PathBuf,
+    /// Xem [`Tool::light`].
+    light: bool,
     /// Những lần hỏi từ lúc tạo ra, cho bảng Tracing.
     seen: Mutex<Vec<Trace>>,
 }
@@ -47,7 +49,12 @@ pub(crate) const NO_LIMIT: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 
 impl Tool {
     pub fn new(kind: AiTool, dir: impl Into<PathBuf>) -> Self {
-        Self { kind, dir: dir.into(), seen: Mutex::default() }
+        Self { kind, dir: dir.into(), light: false, seen: Mutex::default() }
+    }
+
+    /// Cho việc nhỏ mà cần nhanh, như điền các ô của một câu nói: dùng model nhẹ, hoặc cho nghĩ ít.
+    pub fn light(self) -> Self {
+        Self { light: true, ..self }
     }
 
     pub fn traces(&self) -> Vec<Trace> {
@@ -68,6 +75,9 @@ impl Tool {
                 for f in off {
                     cmd.args(["--disable", f]);
                 }
+                if self.light {
+                    cmd.args(["-c", "model_reasoning_effort=low"]);
+                }
                 cmd.arg("--output-schema").arg(self.shape_file(shape)?).arg("-");
             }
             AiTool::Claude => {
@@ -75,6 +85,9 @@ impl Tool {
                 cmd.args(["-p", "--output-format", "json", "--setting-sources", "", "--tools", ""]);
                 cmd.args(["--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"]);
                 cmd.args(["--permission-mode", "dontAsk", "--json-schema", &shape.to_string()]);
+                if self.light {
+                    cmd.args(["--model", "haiku"]);
+                }
             }
         }
         let ran = run(cmd, prompt.as_bytes().to_vec(), limit, stop).map_err(|b| broke(self.kind, b))?;

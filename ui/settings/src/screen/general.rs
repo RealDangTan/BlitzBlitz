@@ -40,10 +40,15 @@ impl Ui {
         let lang = seg(t!("Ngôn ngữ"), &[(Lang::Vi, "Tiếng Việt"), (Lang::En, "English")], p.lang, move |lang| {
             self.prefs(|p| p.lang = lang);
         });
-        cards.push(Card::new(
-            t!("Giao diện và ngôn ngữ"),
-            [Line::new(t!("Giao diện"), [theme]), Line::new(t!("Ngôn ngữ"), [lang])],
-        ));
+        let wall = ::parts::wall_of(&p.wall).map_or(t!("Nền trơn"), |w| t!(w.name));
+        let pick = Ctl::button(t!("Chọn"), "soft", "image", move |_: ev::MouseEvent| self.st.panel.set(Some(Panel::Walls)));
+        let looks = [
+            Line::new(t!("Giao diện"), [theme]),
+            Line::new(t!("Hình nền"), [Ctl::text(wall), pick]).note(t!("Nằm sau các cột của màn Tasks. Lên Level và ghé Shop thì có thêm")),
+            Line::new(t!("Ngôn ngữ"), [lang]),
+        ];
+        let open = self.st.panel.get().filter(|p| !self.phone && *p == Panel::Walls);
+        cards.push(Card { panel: open, ..Card::new(t!("Giao diện và ngôn ngữ"), looks) });
         let start = self.pick_hour(t!("Ngày mới bắt đầu lúc"), 0..=6, p.day_start, |p, h| p.day_start = h);
         let week = seg(t!("Tuần bắt đầu từ"), &[(false, t!("Thứ Hai")), (true, t!("Chủ nhật"))], p.sunday_first, move |sunday| {
             self.prefs(|p| p.sunday_first = sunday);

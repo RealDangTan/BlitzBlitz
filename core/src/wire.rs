@@ -251,8 +251,8 @@ pub struct ApiSet {
 impl ApiSet {
     pub const OPENROUTER: &str = "https://openrouter.ai/api/v1";
 
-    /// Model sẵn có khi vừa chọn máy chủ này. OpenRouter thì trả lời bằng model miễn phí, và nghe bằng model rẻ mà
-    /// đúng tiếng Việt nhất đo được (ADR 0007). Máy chủ khác thì người dùng tự chọn.
+    /// Model sẵn có khi vừa chọn máy chủ này. OpenRouter thì trả lời bằng model miễn phí, và nghe bằng model đúng nhất với
+    /// câu nói lẫn Việt và Anh (ADR 0007). Máy chủ khác thì người dùng tự chọn.
     pub fn at(base: &str) -> ApiSet {
         let base = tidy_base(base);
         if !is_openrouter(&base) {
@@ -319,14 +319,14 @@ pub struct AiModel {
 }
 
 impl AiModel {
-    /// Những model nghe trên OpenRouter đáng chọn cho tiếng Việt, nên dùng trước đứng trước. OpenRouter ghi giá của loại
+    /// Những model nghe trên OpenRouter đáng chọn cho người nói lẫn Việt và Anh, nên dùng trước đứng trước. OpenRouter ghi giá của loại
     /// này không cùng một đơn vị, nên giá mỗi giờ ở đây được đổi tay (ADR 0007).
     pub fn ears() -> Vec<AiModel> {
         let ear = |id: &str, name: &str, hour: f64| AiModel { id: id.into(), name: name.into(), price: Price::Hour(hour) };
         vec![
-            ear("qwen/qwen3-asr-1.7b", "Qwen3-ASR 1.7B", 0.027),
-            ear("openai/whisper-large-v3-turbo", "Whisper large v3 turbo", 0.012),
             ear("microsoft/mai-transcribe-2.5", "MAI-Transcribe 2.5", 0.1),
+            ear("cohere/transcribe-2", "Cohere Transcribe 2", 0.09),
+            ear("qwen/qwen3-asr-1.7b", "Qwen3-ASR 1.7B", 0.027),
         ]
     }
 }

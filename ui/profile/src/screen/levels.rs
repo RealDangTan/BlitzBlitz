@@ -5,7 +5,7 @@ use crate::prelude::*;
 use ::parts::Coin;
 use blitz_core::rewards::{self, Gift, Rung};
 use blitz_core::wire::WidgetKind;
-use blitz_core::{fmt, isle, progress, shop};
+use blitz_core::{Prefs, fmt, isle, progress, shop};
 
 /// Đi được nhiều Level rồi thì những bậc cũ gấp lại, để bậc đang đứng luôn nằm gần đầu trang. Ít hơn chừng này thì cứ để hết.
 const FOLD_FROM: usize = 3;
@@ -36,11 +36,19 @@ pub(super) fn ahead(s: State) -> Memo<Ahead> {
 
 impl State {
     /// Bấm vào một món quà: đã mở thì tới nơi dùng nó, chưa mở thì nói Level nào mở.
-    fn use_gift(self, gift: Gift, level: i64, done: bool, touch: bool) {
+    fn open_gift(self, gift: Gift, level: i64, done: bool, touch: bool) {
         match gift {
             // Widget chưa được tặng vẫn mua được, và điện thoại không có trang bật widget của máy tính.
             Gift::Widget(kind) if !done || self.phone => self.see_ware(kind),
-            _ if !done => self.app.say(t!("“{}” là quà của Level {level}", gift.name(), level)),
+            _ if !done => self.app.say(shop::Lock::Level(level).tell(&gift.name())),
+            _ => self.use_gift(gift, touch),
+        }
+    }
+
+    /// Đưa một món đã có tới nơi dùng nó. Riêng hình nền thì treo lên luôn.
+    pub(super) fn use_gift(self, gift: Gift, touch: bool) {
+        self.shop_got.set(None);
+        match gift {
             Gift::Widget(_) => self.open_widgets(),
             Gift::Coins(_) => self.go_into(Area::Shop, None),
             Gift::Wear(_) | Gift::Egg(_) => self.open_isle(touch),
@@ -52,6 +60,11 @@ impl State {
                 self.go(Area::Main, None);
                 self.cover_open.set(true);
             }),
+            Gift::Wall { code, .. } => {
+                let prefs = self.app.peek(|d| d.prefs());
+                self.app.send(Action::Save(vec![Prefs { wall: code.into(), ..prefs }.into()]));
+                self.to_tab.call("tasks");
+            }
         }
     }
 
@@ -66,7 +79,7 @@ impl State {
 }
 
 /// Dòng nhỏ dưới tên quà: bấm vào thì được gì.
-fn use_text(gift: Gift, done: bool, phone: bool) -> &'static str {
+pub(super) fn use_text(gift: Gift, done: bool, phone: bool) -> &'static str {
     match gift {
         Gift::Widget(_) if !done || phone => t!("Xem trong Shop"),
         _ if !done => "",
@@ -75,6 +88,7 @@ fn use_text(gift: Gift, done: bool, phone: bool) -> &'static str {
         Gift::Wear(_) | Gift::Egg(_) => t!("Mở đảo"),
         Gift::Look(_) => t!("Dùng cho đếm ngày"),
         Gift::Cover { .. } => t!("Đổi ảnh bìa"),
+        Gift::Wall { .. } => t!("Treo lên màn Tasks"),
     }
 }
 
@@ -321,7 +335,7 @@ fn GiftTile(gift: Gift, level: i64, done: bool) -> impl IntoView {
     let room = match gift {
         Gift::Coins(_) => "flex: 0 1 100px",
         _ if phone => "flex: 1 1 118px; max-width: 200px",
-        Gift::Cover { .. } => "flex: 1 1 230px; max-width: 340px",
+        Gift::Cover { .. } | Gift::Wall { .. } => "flex: 1 1 230px; max-width: 340px",
         Gift::Look(_) => "flex: 1 1 150px; max-width: 200px",
         _ => "flex: 1 1 134px; max-width: 190px",
     };
@@ -329,7 +343,7 @@ fn GiftTile(gift: Gift, level: i64, done: bool) -> impl IntoView {
     let hint = use_text(gift, done, phone);
     let hint = (!hint.is_empty()).then(|| view! { <span style="font: 800 13px/1.25 Nunito, sans-serif; color: var(--blue)">{hint}</span> });
     view! {
-        <button type="button" on:click=move |_| s.use_gift(gift, level, done, touch) style=format!("{room}; min-width: 0; box-sizing: border-box; padding: 9px 9px 10px; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 17px; background: var(--paper); display: flex; flex-direction: column; align-items: stretch; gap: 5px; color: var(--ink); text-align: center; cursor: pointer")>
+        <button type="button" on:click=move |_| s.open_gift(gift, level, done, touch) style=format!("{room}; min-width: 0; box-sizing: border-box; padding: 9px 9px 10px; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 17px; background: var(--paper); display: flex; flex-direction: column; align-items: stretch; gap: 5px; color: var(--ink); text-align: center; cursor: pointer")>
             <GiftArt gift=gift high=high />
             <span style="font: 800 15px/1.25 Nunito, sans-serif; text-wrap: balance; overflow-wrap: anywhere">{gift.name()}</span>
             {hint}

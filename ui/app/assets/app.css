@@ -62,6 +62,9 @@ html[data-touch] [data-off] button::after{content:"";position:absolute;inset:-8p
 /* Bàn phím đang mở trên tablet thấp: phần mô tả nhường chỗ, để dòng tên việc không bị đẩy khuất */
 @media (max-height:460px){[data-tablet] [data-bar]:has([data-note]){grid-template-rows:auto minmax(0,1fr) auto auto!important}}
 
+/* Tranh của hình nền viết màu bằng light-dark(). Trình duyệt chưa hiểu thì để nền trơn, còn hơn là một mảng đen */
+@supports not (color:light-dark(#000,#fff)){[data-wall]{display:none}}
+
 /* Lời nhắn khi giao diện hỏng hai lần liền, do boot.js dựng. */
 .fell { height: 100vh; box-sizing: border-box; padding: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; color: var(--ink); font: 700 16px/1.45 Nunito, 'Segoe UI', sans-serif; }
 .fell p { margin: 0; }

@@ -1,19 +1,20 @@
 //! Từ BannerPick.dc.html của bản vẽ. Chọn ảnh bìa.
 use crate::prelude::*;
-use blitz_core::{Cover, rewards};
+use blitz_core::Cover;
+use blitz_core::shop::Lock;
 
 #[component]
 pub fn BannerPick(
     #[prop(into)] look: Signal<Cover>,
     #[prop(into, optional)] pics: Signal<Vec<OwnPic>>,
     #[prop(optional)] phone: bool,
-    /// Level của người dùng, để khóa những mẫu là quà của Level chưa tới. Bỏ trống thì không khóa mẫu nào.
-    #[prop(into, default = i64::MAX.into())]
-    level: Signal<i64>,
-    #[prop(into, optional)] on_pick: On<Cover>,
-    /// Vừa bấm một mẫu còn khóa: tên của nó và Level sẽ mở nó.
+    /// Những mẫu chưa dùng được, và cách để có nó.
     #[prop(into, optional)]
-    on_shut: On<(&'static str, i64)>,
+    locks: Signal<Vec<(&'static str, Lock)>>,
+    #[prop(into, optional)] on_pick: On<Cover>,
+    /// Vừa bấm một mẫu còn khóa: tên của nó và cách để có nó.
+    #[prop(into, optional)]
+    on_shut: On<(&'static str, Lock)>,
     /// Người dùng vừa chọn một file ảnh từ máy.
     #[prop(into, optional)]
     on_file: On<web_sys::File>,
@@ -25,12 +26,12 @@ pub fn BannerPick(
     let arts = BANNERS.into_iter().map(|a| {
         let on = Memo::new(move |_| look.with(|k| k.photo.is_empty() && k.art == a.id));
         // Mẫu đang dùng thì không khóa, kể cả khi Level tụt vì bỏ tick một việc.
-        let shut = calc(move || rewards::cover_level(a.id).filter(|n| *n > level.get() && !on.get()));
+        let shut = Memo::new(move |_| locks.with(|l| l.iter().find(|l| l.0 == a.id).map(|l| l.1)).filter(|_| !on.get()));
         let press = move |_: ev::MouseEvent| match shut.get_untracked() {
-            Some(n) => on_shut.call((t!(a.name), n)),
+            Some(lock) => on_shut.call((t!(a.name), lock)),
             None => on_pick.call(Cover { art: a.id.into(), photo: String::new(), ..look.get_untracked() }),
         };
-        let lock = calc(move || shut.get().map(|n| format!("Level {n}")).unwrap_or_default());
+        let lock = calc(move || shut.get().map(|l| l.tag()).unwrap_or_default());
         let dim = calc(move || if shut.get().is_some() { "opacity: .5" } else { "" });
         let mine = Cover { art: a.id.into(), ..Cover::default() };
         view! {

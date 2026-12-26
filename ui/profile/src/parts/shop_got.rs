@@ -1,6 +1,5 @@
 //! Từ ShopGot.dc.html của bản vẽ. Hiện ra ngay sau khi mua: món vừa mua to giữa màn, giấy màu rơi quanh nó.
 use crate::prelude::*;
-use ::parts::ShopArt;
 
 /// Giấy màu. Mảnh ở giữa thì né sát mép trên hoặc mép dưới để không che món đồ và chữ.
 fn bits(n: usize) -> impl IntoView {
@@ -57,7 +56,7 @@ pub fn ShopGot(
                     <span aria-hidden="true" style="position: absolute; inset: 0; border: 12px solid #ffffff; border-radius: 50%; opacity: 0; animation: got-ring .8s ease-out .18s" />
                     <span aria-hidden="true" style="position: absolute; inset: -22%; border-radius: 50%; background: radial-gradient(closest-side, #ffffff 0, rgba(255, 255, 255, .8) 48%, transparent 100%)" />
                     <div style="position: relative; animation: got-in .7s cubic-bezier(.2, .8, .3, 1)">
-                        <ShopArt art=art size=size />
+                        <WareArt art=art size=size />
                     </div>
                 </div>
                 <div style=format!("position: relative; margin-top: {gap}px; animation: got-up .4s ease .3s backwards")>

@@ -1,6 +1,7 @@
 //! Từ ShopStall.dc.html của bản vẽ. Sân khấu của tiệm: món đang chọn đứng trên bục sáng, cạnh nó là việc làm được với món đó.
 use crate::prelude::*;
-use ::parts::{Coin, CoinTag, ShopArt};
+use ::parts::{Coin, CoinTag};
+use blitz_core::rewards::Gift;
 use blitz_core::rules::{GIFT_COINS, SALE_OFF};
 use blitz_core::shop::Ware;
 
@@ -140,7 +141,7 @@ pub fn ShopStall(
     #[prop(into)]
     coins: Signal<Option<i64>>,
     #[prop(into, default = "idle".into())] mood: Signal<&'static str>,
-    /// Điện thoại: không có màn hình ngoài để bật widget, nên chỉ mua và trả.
+    /// Điện thoại: không có màn hình ngoài để bật widget, nên widget thì chỉ mua và trả.
     #[prop(optional)]
     phone: bool,
     /// Điện thoại và tablet: đảo mở ngay trong app, và đây là lối vào, nên đã mở đảo rồi thì nút vẫn còn.
@@ -148,9 +149,10 @@ pub fn ShopStall(
     touch: bool,
     #[prop(into, optional)] on_zet: On,
     #[prop(into, optional)] on_buy: On,
-    /// Mở trang Widget trong Cài đặt.
+    /// Chữ của nút đưa món đã có tới nơi dùng nó. Trống là không có nút này.
     #[prop(into, optional)]
-    on_set: On,
+    use_text: Signal<String>,
+    #[prop(into, optional)] on_use: On,
     #[prop(into, optional)] on_keep: On,
     #[prop(into, optional)] on_back: On,
     /// Mở đảo, lần đầu hay những lần sau.
@@ -162,14 +164,16 @@ pub fn ShopStall(
     let code = Memo::new(move |_| now.with(|w| w.good.code));
     let title = calc(move || t!(now.with(|w| w.good.name)));
     let hue = calc(move || now.with(|w| w.hue.as_str()));
-    let is_widget = calc(move || now.with(|w| w.widget.is_some()));
-    let kind = calc(move || if is_widget.get() { "Widget" } else { t!("Đồ cho đảo") });
+    let kind = calc(move || now.with(Ware::kind));
     let mine = calc(move || now.with(Ware::is_mine));
     let opened = calc(move || coins.with(Option::is_some));
     let short = calc(move || now.with(|w| w.price) - coins.get().unwrap_or_default());
     let words = calc(move || {
         let (line, have, gift, gifted) = now.with(|w| (t!(w.good.line), w.have, w.gift, w.gifted));
         match (mine.get(), have) {
+            (true, _) if now.with(|w| w.nested) => t!("Quả này đã vào ổ trên đảo của bạn.").to_owned(),
+            (true, _) if now.with(|w| matches!(w.thing, Some(Gift::Egg(_)))) => t!("Quả này của bạn rồi, đang đợi vào ổ ngoài đảo.").to_owned(),
+            (true, _) if now.with(|w| w.widget().is_none()) => t!("Món này của bạn rồi, lấy ra dùng lúc nào cũng được.").to_owned(),
             (true, _) if gifted && phone => t!("Quà Level {} của bạn, bật trên máy tính là dùng.", gift.unwrap_or_default()),
             (true, _) if gifted => t!("Quà Level {} của bạn, bật lên là dùng.", gift.unwrap_or_default()),
             (true, _) if phone => t!("Món này của bạn rồi, bật trên máy tính là dùng.").to_owned(),
@@ -192,13 +196,18 @@ pub fn ShopStall(
     });
     let can_open = calc(move || !opened.get() && !mine.get());
     let can_go = calc(move || touch && opened.get());
-    let can_set = calc(move || mine.get() && !phone);
+    let can_use = calc(move || mine.get() && !use_text.with(String::is_empty));
+    let use_icon = calc(move || match now.with(|w| w.thing) {
+        Some(Gift::Widget(_)) => "settings",
+        Some(Gift::Wear(_) | Gift::Egg(_)) => "tree-palm",
+        _ => "sparkles",
+    }.to_owned());
     let can_keep = calc(move || now.with(|w| w.sale) && opened.get());
     let kept = calc(move || now.with(|w| w.kept));
     let keep = calc(move || if kept.get() { t!("Đang giữ") } else { t!("Giữ lại") });
     let keep_bg = calc(move || if kept.get() { "#2560f0" } else { "rgba(16, 26, 85, .4)" });
-    // Món đã được Level tặng thì tiền mua trước đó tự về ví, nên không còn gì để trả.
-    let can_back = calc(move || now.with(|w| w.have > 0 && !w.gifted));
+    // Món đã được Level tặng thì tiền mua trước đó tự về ví, nên không còn gì để trả. Trứng đã vào ổ thì cũng vậy.
+    let can_back = calc(move || now.with(|w| w.have > 0 && !w.gifted && !w.nested));
     let purse = calc(move || coins.get().unwrap_or_default().to_string());
     let purse_say = calc(move || t!("Bạn có {} xu", purse.get()));
     let (stand, item, act, just) = (f.stand, f.item, f.act, f.just);
@@ -223,7 +232,7 @@ pub fn ShopStall(
                 {move || view! {
                     <div style=format!("position: absolute; left: {px}; top: {py}; margin: {}px 0 0 -{}px; animation: shop-in .42s cubic-bezier(.2, .9, .3, 1)", f.item_top, item / 2)>
                         <div style="filter: drop-shadow(0 0 26px rgba(255, 241, 189, .75)); animation: shop-float 3.4s ease-in-out infinite">
-                            <ShopArt art=code.get() size=f64::from(item) />
+                            <WareArt art=code.get().to_owned() size=f64::from(item) />
                         </div>
                     </div>
                 }}
@@ -264,8 +273,8 @@ pub fn ShopStall(
                         <Show when=yes!(can_open)>
                             <Button label=t!("Mở đảo, có ngay {} xu", GIFT_COINS) icon="tree-palm" kind="color" hue="mint" on_press=on_isle />
                         </Show>
-                        <Show when=yes!(can_set)>
-                            <Button label=t!("Bật trong Cài đặt") icon="settings" kind="color" hue="mint" on_press=on_set />
+                        <Show when=yes!(can_use)>
+                            <Button label=use_text icon=use_icon kind="color" hue="mint" on_press=on_use />
                         </Show>
                         <Show when=yes!(can_keep)>
                             <button type="button" aria-pressed=at!(kept) on:click=fire!(on_keep) style=css!("height: 48px; padding: 0 14px; border: 2px solid #8db4ff; border-radius: 16px; background: {}; display: flex; align-items: center; gap: 8px; color: #ffffff; font: 800 16px/1 Nunito, sans-serif; cursor: pointer", keep_bg)>

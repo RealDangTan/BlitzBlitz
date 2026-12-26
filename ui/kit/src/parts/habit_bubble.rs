@@ -45,8 +45,8 @@ pub fn HabitBubble(
         let k = long + r % 5.0;
         let glyph = (r * if title.is_empty() && r < 30.0 { 1.08 } else if wrap && r < 66.0 { 0.42 } else { 0.5 }).round();
         let halo = "0 0 0 4px var(--paper), 0 0 0 8px var(--blue)";
-        // Chưa ngày nào đủ thì chỉ nói hôm nay được mấy lần.
-        let first = ring && n == 0.0 && today > 0.0;
+        // Chưa ngày nào đủ thì chỉ nói hôm nay được mấy lần. Không có tên là bong bóng chỉ có hình, chữ nằm ở bên ngoài.
+        let first = ring && n == 0.0 && today > 0.0 && !title.is_empty();
         // Bong bóng nhỏ thì nói gọn, để cỡ chỉ theo số ngày chứ không phải nở ra cho vừa chữ.
         let small = r < 56.0;
         let sub = if !tag.is_empty() {
