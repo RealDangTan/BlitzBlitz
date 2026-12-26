@@ -141,11 +141,13 @@ if (process.env.MAY_BAN) await part('ghép với máy khác, app đã đóng', a
 });
 
 /** Bấm nút đầu tiên đang thấy có đúng chữ này. */
-const click = (re) => run(`(() => { const b = [...document.querySelectorAll('button, a')].find((e) => e.getClientRects().length && ${re}.test((e.getAttribute('aria-label') || e.innerText || '').trim())); b?.click(); return !!b; })()`);
-const tabAt = (i) => run(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')[${i}]?.click()`);
+const tapAt = async (js) => { const at = await run(`(() => { const e = ${js}; if (!e) return null; const r = e.getBoundingClientRect(); return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio]; })()`); if (at) sh(`input tap ${at[0] | 0} ${at[1] | 0}`); return !!at; };
+/** Chạm thật: Android bỏ qua lịch sử của những trang mở ra mà không có cú chạm nào, nên bấm bằng lệnh thì nút Back sai. */
+const click = (re) => tapAt(`[...document.querySelectorAll('button, a')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && r.y >= 0 && ${re}.test((e.getAttribute('aria-label') || e.innerText || '').trim()); })`);
+const tabAt = (i) => tapAt(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')[${i}]`);
 const until = async (js, ms = 8000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(300)) if (await run(js).catch(() => false)) return true; return false; };
 /** Nút ba gạch ở góc trái trên, mở ngăn kéo. */
-const drawer = () => run(`(() => { const b = [...document.querySelectorAll('button')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x < 30 && r.y < 110; }); b?.click(); return !!b; })()`);
+const drawer = () => tapAt(`[...document.querySelectorAll('button')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && r.x < 30 && r.y < 110; })`);
 /** Qua màn chào của lần mở đầu. */
 const greet = async () => {
   for (let i = 0; i < 6 && (await run(`/Mình là Zét|Bạn tên là gì/.test(document.body.innerText) || !document.querySelector('nav[aria-label="Màn chính"]')`)); i++) {
@@ -167,7 +169,7 @@ await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
   await join(); await wait(1500); await greet();
   await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await drawer(); await wait(900); await click('/^Board mới$/'); } await wait(1800);
   await run(`document.activeElement?.blur()`); await wait(900);
-  ok('cầm được Bút', await run(`(() => { const b = [...document.querySelectorAll('[role="toolbar"][aria-label="Công cụ vẽ"] button')].find((e) => /Bút/.test(e.innerText)); b?.click(); return !!b; })()`)); await wait(900); shot('7-board');
+  ok('cầm được Bút', await tapAt(`[...document.querySelectorAll('[role="toolbar"][aria-label="Công cụ vẽ"] button')].find((e) => /Bút/.test(e.innerText))`)); await wait(900); shot('7-board');
   const strokes = () => run(`document.querySelectorAll('div[data-item] svg[aria-hidden] path + path').length`), eye = () => run(`document.querySelector('[data-busy]').firstElementChild.style.cssText`);
   const only = () => run(`document.querySelector('button[aria-label="Chỉ vẽ bằng bút"]')?.getAttribute('aria-pressed') === 'true'`);
   const [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number), x = w * 0.25 | 0, X = w * 0.75 | 0, y = h * 0.4 | 0;
@@ -175,6 +177,18 @@ await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
   ok('bút vẽ được', (await strokes()) === n + 1, `${n} → ${await strokes()}`); ok('gặp bút thì tự bật Chỉ vẽ bằng bút', await only());
   const e = await eye(); sh(`input touchscreen swipe ${x} ${y + 200} ${X} ${y + 260} 500`); await wait(1200); shot('7-ngon');
   ok('ngón tay không vẽ mà dời mặt vẽ', (await strokes()) === n + 1 && (await eye()) !== e, `${await strokes()} nét`);
+});
+
+await part('Thoát bằng Back rồi mở lại', async () => {
+  await join(); await wait(1500); await greet();
+  for (const lan of [1, 2, 3]) {
+    adb('logcat', '-c'); const cu = sh(`pidof ${APP}`).trim();
+    for (let i = 0; i < 6 && front().includes(APP); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1200); }
+    const con = sh(`pidof ${APP}`).trim(); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); await wait(6000); shot(`8-mo-lai-${lan}`);
+    let song = false; try { await join(); song = await until(`!!document.querySelector('nav[aria-label="Màn chính"]')`); } catch {}
+    ok(`lần ${lan}: thoát bằng Back rồi bấm icon thì app mở lại`, song && front().includes('MainActivity'), `tiến trình ${cu} → ${con || 'đã tắt'} → ${sh(`pidof ${APP}`).trim() || 'không có'} | ${front()}`);
+    if (!song) { console.log(adb('logcat', '-d').split('\n').filter((l) => /blitz|DEBUG|AndroidRuntime|ActivityManager|ActivityTaskManager|RustStd|libc |Tauri/i.test(l)).slice(-90).join('\n')); sh(`am force-stop ${APP}`); }
+  }
 });
 
 console.log('\nlog của app:\n' + adb('logcat', '-d', '-s', 'BlitzRemind:*', 'BlitzWidget:*', 'BlitzKeep:*', 'AndroidRuntime:E').split('\n').slice(-60).join('\n'));
