@@ -19,12 +19,14 @@ const note = (title) => sh('dumpsys notification --noredact').split(/(?=Notifica
 const nodes = () => { sh('uiautomator dump /sdcard/man.xml'); return [...sh('cat /sdcard/man.xml').matchAll(/<node [^>]*>/g)].map(([s]) => { const g = (k) => (s.match(new RegExp(` ${k}="([^"]*)"`)) ?? [])[1] ?? ''; const b = g('bounds').match(/\d+/g)?.map(Number) ?? [0, 0, 0, 0]; return { say: g('text') || g('content-desc'), b }; }); };
 const press = async (say) => { for (let i = 0; i < 4; i++) { const n = nodes().find((x) => x.say === say); if (n) { sh(`input tap ${(n.b[0] + n.b[2]) >> 1} ${(n.b[1] + n.b[3]) >> 1}`); return true; } await wait(800); } return false; };
 
+/** Kể lại những gì Android làm với app gần đây. */
+const ky = (n = 90) => console.log(adb('logcat', '-b', 'all', '-d').split('\n').filter((l) => /blitz|RustStd/i.test(l) && /am_|wm_|ActivityManager|ActivityTaskManager|Zygote|AndroidRuntime|RustStd|libc|Keep|WindowManager/.test(l)).slice(-n).map((l) => 'KY ' + l.slice(0, 260)).join('\n'));
 let ws, seq = 0; const wait4 = new Map();
 const pages = () => fetch('http://127.0.0.1:9333/json').then((r) => r.json()).then((l) => l.filter((p) => p.type === 'page')).catch(() => []);
 /** Nối vào trang của app. `mo` là false thì chỉ nối, không tự mở app, để không che mất lần app đã văng. */
 async function join(mo = true) {
   ws?.close(); ws = null;
-  if (mo) sh(`am start -n ${APP}/${MAN}`);
+  const mot = mo ? sh(`am start -W -n ${APP}/${MAN}`).trim().replace(/\s+/g, ' ') : '';
   for (let i = 0; i < 60; i++) {
     await wait(1000);
     const pid = sh(`pidof ${APP}`).trim(); if (!pid) continue;
@@ -37,7 +39,7 @@ async function join(mo = true) {
       if (await run(`!!window.__TAURI__?.core && (${i > 20} || document.visibilityState === 'visible')`).catch(() => false)) return;
     }
   }
-  throw new Error('không nối được vào app');
+  console.log(`KY am start: ${mot} | trước mặt ${front()} | trang ${(await pages()).map((p) => p.url + ' ' + p.description).join(' ; ')}`); ky(); throw new Error('không nối được vào app');
 }
 const run = (js) => new Promise((y, n) => { const id = ++seq; wait4.set(id, (d) => d.result?.exceptionDetails ? n(new Error(JSON.stringify(d.result.exceptionDetails).slice(0, 400))) : y(d.result?.result?.value)); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: js, awaitPromise: true, returnByValue: true } })); setTimeout(() => n(new Error('app không trả lời')), 20000); });
 const call = (cmd, args) => run(`window.__TAURI__.core.invoke(${JSON.stringify(cmd)}, ${JSON.stringify(args ?? {})}).catch(e => { throw new Error(JSON.stringify(e)) })`);
@@ -142,7 +144,7 @@ if (process.env.MAY_BAN) await part('ghép với máy khác, app đã đóng', a
     at = later(); give('Sau khi vuot bo', at); const l2 = await came(+at, 'Sau khi vuot bo'); ok('vuốt bỏ app: việc mới từ PC vẫn nhắc', l2 !== null, `trễ ${l2}s`);
     tell('heard', 'Sau khi vuot bo'); t = await until(() => !note('Sau khi vuot bo')); ok('vuốt bỏ app: trả lời ở PC vẫn gỡ thông báo', t !== null, `sau ${t}s`);
     // Mất mạng thì vẫn nhắc: app hỏi server tối đa 4 giây rồi thôi.
-    await join(); await server.stop(); const a2 = await add('Viec mat mang'); home(); const l3 = await came(a2, 'Viec mat mang'); ok('mất mạng vẫn nhắc', l3 !== null && +l3 < 8, `trễ ${l3}s`);
+    await join(); await server.stop(); const a2 = await add('Viec mat mang'); home(); const l3 = await came(a2, 'Viec mat mang'); ok('mất mạng vẫn nhắc', l3 !== null && +l3 < 8, `trễ ${l3}s`); await wait(4000); await press('Xong'); await wait(2000);
   } finally { pc.kill(); await server.stop().catch(() => {}); }
 });
 
@@ -250,7 +252,7 @@ await part('Nhắc sau khi thoát bằng Back', async () => {
 });
 
 await part('Vuốt khỏi danh sách gần đây rồi mở lại', async () => {
-  await join(); await wait(1500);
+  await join(); await wait(1500); await greet();
   const [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number);
   for (const gap of [0, 0, 0, 1, 1, 2, 2, 5]) {
     adb('logcat', '-c'); await icon(); const cu = pid(), task = (sh('dumpsys activity activities').match(/topResumedActivity=.*? t(\d+)/) ?? [])[1];
@@ -258,7 +260,7 @@ await part('Vuốt khỏi danh sách gần đây rồi mở lại', async () => 
     sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); const seen = []; for (let i = 0; i < 16; i++) { seen.push(/\.(App|Main)Activity|\.icon\./.test(front()) ? 'A' : '-'); await wait(500); }
     ok(`vuốt bỏ, nghỉ ${gap}s: app mở và ở yên`, seen.slice(-6).every((x) => x === 'A'), `${seen.join('')} | task ${task} | ${cu} → ${con || 'đã tắt'} → ${pid() || 'không có'}`);
     if (seen.slice(-6).every((x) => x === 'A')) { const hong = await alive(); ok(`nghỉ ${gap}s: có nội dung, bấm được`, !hong, hong); shot(`13-vuot-${gap}`); }
-    else console.log(adb('logcat', '-b', 'all', '-d').split('\n').filter((l) => /blitz/i.test(l) && /am_|wm_|ActivityManager|ActivityTaskManager|Zygote|AndroidRuntime|RustStd|libc|Keep|WindowManager/.test(l)).slice(-70).map((l) => 'KY ' + l.slice(0, 230)).join('\n'));
+    else ky(70);
     const chet = adb('logcat', '-d').split('\n').filter((l) => /Fatal signal|has died|destroyed mutex/.test(l) && /blitz|libc|FORTIFY/.test(l)); if (chet.length) console.log(chet.slice(-6).map((l) => 'LOG ' + l.slice(0, 200)).join('\n'));
   }
 });
@@ -275,7 +277,7 @@ await part('Vuốt bỏ rồi: widget, lời nhắc, link, cỡ chữ', async ()
 });
 
 await part('Vuốt và mở lại mười lần: bộ nhớ', async () => {
-  await icon(); await join(false); await wait(5000); const dau = ram(), so = [];
+  await icon(); await join(false); await greet(); await wait(5000); const dau = ram(), so = [];
   for (let i = 0; i < 10; i++) { await swipe(); await wait(400); await icon(); so.push(ram()); }
   await wait(15000); const hong = await alive(), cuoi = ram(), trang = (await pages()).length; shot('15-muoi-lan');
   ok('vẫn mở và dùng được', !hong, hong); ok('chỉ còn một khung sống', trang === 1, `${trang} khung`); ok('bộ nhớ không phình', cuoi < dau * 1.6, `${dau} → ${cuoi} MB | ${so.join(' ')}`);
