@@ -417,6 +417,7 @@ Sửa:  ui/app/assets/{index.html,app.css,bz.css}, ui/app/src/main.rs
 - WebView cũ trên Android không có View Transitions (cần Chromium 111): đổi màn sẽ không có hiệu ứng, nhưng vẫn đổi.
 - Cửa sổ bị che kín: đổi chỗ có thể trễ tối đa 0,3 giây.
 - Mở hay đóng bảng ảnh của Board thì danh sách bên trái vẫn ẩn hiện ngay, chưa có hiệu ứng.
+- Bấm trong lúc cảnh đang chạy: lần thử đầu mất cú bấm, đã sửa trong `motion.js` nhưng chưa thử lại. Thử bấm nhanh Rail và TabBar cách 15, 60, 130 ms; bấm một nút bật tắt để chắc nó chỉ chạy một lần; bấm vào ô chữ rồi gõ; nhấn giữ và kéo một việc; cuộn bằng ngón tay.
 
 `same.mjs` chưa chạy cho `PriorityMap`, `YearHeat`, `SectionPill`, `PhotoViewer`, `Dock` và các màn Profile, Board.
 

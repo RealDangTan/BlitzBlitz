@@ -38,18 +38,39 @@ impl State {
         self.later("ask", QUIET_MS, move || self.ask_now());
     }
 
-    /// Hỏi câu đáng hỏi nhất lúc này. Đang gõ, đang mở bảng nào đó hay đang nói chuyện thì để lúc khác.
-    pub fn ask_now(self) {
-        let busy = untrack(|| {
+    /// Đang gõ, đang mở bảng nào đó hay đang nói chuyện: Zét khoan tự lên tiếng.
+    fn busy(self) -> bool {
+        untrack(|| {
             self.talk.with(Option::is_some) || self.app.due.with(|l| !l.is_empty()) || self.bar.get() || self.sel.with(Option::is_some) || self.ask.with(Option::is_some) || self.voice.with(Option::is_some) || self.zet.get()
-        });
-        if busy {
+        })
+    }
+
+    /// Hỏi câu đáng hỏi nhất lúc này. Đang bận thì để lúc khác.
+    pub fn ask_now(self) {
+        if self.busy() {
             return;
         }
         let clock = self.app.now();
         if let Some(q) = self.app.peek(|d| ask::next(d, &clock)) {
             self.start_talk(q.into(), false);
         }
+    }
+
+    /// Mời chọn trọng tâm, mỗi ngày một lần. Đang bận thì một phút sau xem lại, và chưa tính là đã mời.
+    fn invite(self) {
+        let clock = self.app.now();
+        let day = clock.today();
+        let ready = self.app.peek(|d| d.me().samples_settled && today::picks_on(d, day).is_empty() && !today::pick_ideas(d, &clock).is_empty());
+        let Some(store) = window().local_storage().ok().flatten().filter(|_| ready) else { return };
+        let day = day.to_string();
+        if store.get_item(INVITED).ok().flatten().as_ref() == Some(&day) {
+            return;
+        }
+        if self.busy() {
+            return self.later("invite", QUIET_MS, move || self.invite());
+        }
+        let _ = store.set_item(INVITED, &day);
+        self.start_talk(Talk::Invite, false);
     }
 
     /// `mine` là chính người dùng bấm để ghi, nên con trỏ vào luôn ô chữ và bỏ ngang cũng không tính là bỏ qua.
@@ -84,19 +105,7 @@ pub fn wake(s: State) {
         }
     });
     // Lần đầu mở app trong ngày: mời chọn trọng tâm, sau khi mọi thứ đã yên vị.
-    let invite = move || {
-        let clock = s.app.now();
-        let day = clock.today();
-        let ready = s.app.peek(|d| d.me().samples_settled && today::picks_on(d, day).is_empty() && !today::pick_ideas(d, &clock).is_empty());
-        let store = window().local_storage().ok().flatten();
-        let Some(store) = store.filter(|_| ready && s.talk.with_untracked(Option::is_none)) else { return };
-        let day = day.to_string();
-        if store.get_item(INVITED).ok().flatten().as_ref() != Some(&day) {
-            let _ = store.set_item(INVITED, &day);
-            s.start_talk(Talk::Invite, false);
-        }
-    };
-    s.later("invite", 4_000, invite);
+    s.later("invite", 4_000, move || s.invite());
 }
 
 /// Có việc mẫu mà người dùng chưa nói giữ hay xóa.

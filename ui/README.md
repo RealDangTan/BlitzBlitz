@@ -145,7 +145,7 @@ Thứ gì mở ra có hiệu ứng thì đóng lại cũng có. Phần chạy n�
   | `bz-nav` | `bz-nav-out` | danh sách bên trái của điện thoại |
 
   Hiệu ứng mở mới thì thêm đường ra vào `bz.css` và vào bảng `OUT` trong `motion.js`. Tên hiệu ứng phải nằm trong `style`; đặt qua `class` thì `motion.js` không thấy.
-- **Đổi chỗ** (đổi màn, đổi thư mục, vào trang con, quay ra): bọc việc đổi trong `scene(Way::In, move || …)`. Việc đó chạy ở khung hình sau, nên thứ gì cần kết quả của nó thì đặt luôn vào trong. `scene` lồng nhau chỉ thành một cảnh. Hình dáng từng hướng nằm ở `data-way` trong `app.css`.
+- **Đổi chỗ** (đổi màn, đổi thư mục, vào trang con, quay ra): bọc việc đổi trong `scene(Way::In, move || …)`. Việc đó chạy ở khung hình sau, nên thứ gì cần kết quả của nó thì đặt luôn vào trong. `scene` lồng nhau chỉ thành một cảnh. Hình dáng từng hướng nằm ở `data-way` trong `app.css`. Bấm trong lúc cảnh đang chạy thì `motion.js` dừng cảnh, giữ cú bấm rồi chuyển tới đúng thẻ khi trang mới đứng yên; cú chuyển lại có `isTrusted` là `false`.
 - **Dòng trong danh sách** có `data-task` hoặc `data-note`: tự mở ra và khép lại khi thêm hay bớt tối đa ba dòng. Đang kéo thì không.
 - Đừng dùng `AnimatedShow`: nó giữ khối thật sống thêm một lúc, nên bấm và phím tắt vẫn trúng thứ đã đóng.
 - Bật giảm chuyển động thì cả ba đều tắt. Hiệu ứng gọi bằng `animate(...)` phải tự hỏi `calm_motion()`.

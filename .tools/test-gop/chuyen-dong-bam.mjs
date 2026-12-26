@@ -2,12 +2,12 @@
 import { serve, open, ROOT } from '../pw/lib.mjs'; import { mkdirSync } from 'node:fs';
 const site = await serve(`${ROOT}/ui/dist-demo`), b = await open(), OUT = `${ROOT}/.tools/tmp`; mkdirSync(OUT, { recursive: true }); let bad = 0;
 const run = async (name, q, opt, work) => {
-  const c = await b.newContext({ locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh', ...opt }), p = await c.newPage(), out = [], errs = []; p.setDefaultTimeout(5000); const w = (n) => p.waitForTimeout(n);
+  const { fresh, ...look } = opt, c = await b.newContext({ locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh', ...look }), p = await c.newPage(), out = [], errs = []; p.setDefaultTimeout(5000); const w = (n) => p.waitForTimeout(n);
   const ok = (n, y, m = '') => { if (!y) bad++; out.push(`${y ? 'đạt ' : 'HỎNG'} | ${name}: ${n}${y ? '' : ` ${JSON.stringify(m)}`}`); };
   p.on('console', (m) => m.type() === 'error' && !m.location().url.startsWith('look:') && errs.push(m.text().slice(0, 300))); p.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
-  await p.addInitScript(() => localStorage.setItem('blitz.invited', new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }))); await p.goto(`http://127.0.0.1:${site.port}/?${q}`); await w(1800);
+  if (!opt.fresh) await p.addInitScript(() => localStorage.setItem('blitz.invited', new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }))); await p.goto(`http://127.0.0.1:${site.port}/?${q}`); await w(1800);
   const mid = async (l) => { const r = await l.boundingBox(); if (!r) throw new Error('không thấy ' + l); return [r.x + r.width / 2, r.y + r.height / 2]; };
-  const nav = p.locator('nav[data-nav]').first().locator('a, button'), spots = []; for (let i = 0; i < await nav.count(); i++) spots.push(await mid(nav.nth(i)));
+  const nav = p.locator('nav[data-nav]').first().locator('a, button'), spots = []; await nav.nth(4).waitFor(); for (let i = 0; i < await nav.count(); i++) spots.push(await mid(nav.nth(i)));
   try { await work({ p, w, ok, mid, spots, hit: (at) => p.mouse.click(...at), c }); } catch (e) { ok('chạy hết', false, String(e).slice(0, 300)); await p.screenshot({ path: `${OUT}/bam-${name}-loi.png` }).catch(() => {}); }
   ok('console sạch', !errs.length, errs.slice(0, 4)); await c.close(); return out;
 };
@@ -30,5 +30,12 @@ const all = await Promise.all([
     for (const gap of [15, 60, 130]) for (const last of [0, 2]) { for (const i of [1, 3, 0, 2, last]) { await tap(spots[i]); await w(gap); } await w(1300); ok(`chạm nhanh cách ${gap}ms, dừng đúng màn ${last}`, (await body()) === see[last], (await body()).slice(0, 60)); }
     const cdp = await c.newCDPSession(p), touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 195, y }] : [] }), top = () => p.evaluate(() => Math.max(...[...document.querySelectorAll('*')].map((e) => e.scrollTop)));
     await tap(spots[1]); await w(900); await tap(spots[0]); await w(30); const was = await top(); await touch('touchStart', 600); for (let y = 580; y >= 260; y -= 20) { await touch('touchMove', y); await w(12); } await touch('touchEnd'); await w(700); ok('vuốt cuộn ngay sau khi đổi màn', (await top()) > was + 100, [was, await top()]); }),
+  // Lời mời chọn việc hôm nay: không đóng khung chat đang mở, chat đóng rồi thì mới mời, mỗi ngày một lần.
+  run('moi-luc-chat', 'sample', { ...PC, fresh: true }, async ({ p, w, ok }) => {
+    const chat = p.getByRole('dialog', { name: 'Hỏi Zét' }), ask = p.getByText('Chọn việc hôm nay?'), day = () => p.evaluate(() => localStorage.getItem('blitz.invited'));
+    await p.getByLabel('Mở Zét').first().click(); await w(400); ok('mở chat trước khi có lời mời', (await chat.count()) > 0 && !(await ask.count())); await w(6000); ok('chat không tự đóng', (await chat.count()) > 0); ok('chưa tính là đã mời', !(await day()), await day());
+    await chat.getByRole('button', { name: 'Đóng chat' }).first().click(); await ask.first().waitFor({ timeout: 70000 }).catch(() => {}); ok('đóng chat rồi thì mời trong một phút', (await ask.count()) > 0); ok('lúc đó mới ghi ngày', !!(await day())); }),
+  run('moi-binh-thuong', 'sample', { ...PC, fresh: true }, async ({ p, w, ok }) => {
+    const ask = p.getByText('Chọn việc hôm nay?'); await ask.first().waitFor({ timeout: 8000 }).catch(() => {}); ok('mở app để yên thì mời', (await ask.count()) > 0); await p.reload(); await w(7000); ok('mở lại trong ngày thì không mời nữa', !(await ask.count())); }),
 ]);
 console.log(all.flat().join('\n')); console.log(bad ? `${bad} chỗ hỏng` : 'ĐẠT HẾT'); await b.close(); site.close(); process.exit(bad ? 1 : 0);
