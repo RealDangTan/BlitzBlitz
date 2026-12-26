@@ -11,6 +11,9 @@ on:
       apk:
         description: Dùng lại APK của lượt thử này, khỏi build lại
         default: ''
+      phan:
+        description: Chỉ chạy các phần có tên khớp mẫu này
+        default: ''
 
 permissions:
   contents: read
@@ -70,6 +73,7 @@ jobs:
     timeout-minutes: 45
     env:
       TZ: Asia/Ho_Chi_Minh
+      PHAN: ${{ inputs.phan }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

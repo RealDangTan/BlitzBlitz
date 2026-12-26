@@ -49,7 +49,8 @@ async function add(title, more = {}) {
 async function came(at, title) { while (Date.now() < at - 1500) await wait(500); while (Date.now() < at + 25000) { if (note(title)) return ((Date.now() - at) / 1000).toFixed(1); await wait(700); } return null; }
 const home = () => sh('input keyevent KEYCODE_HOME');
 const buttons = (title) => { const s = note(title) ?? ''; return ['Xong', '10 phút', '1 tiếng'].filter((b) => s.includes(`"${b}"`)); };
-const part = async (name, f) => { console.log(`\n== ${name}`); try { await f(); } catch (e) { ok(name, false, String(e).slice(0, 400)); shot(`loi-${bad}`); } };
+/** PHAN là mẫu tên những phần cần chạy, bỏ trống thì chạy hết. */
+const part = async (name, f) => { if (process.env.PHAN && !new RegExp(process.env.PHAN).test(name)) return; console.log(`\n== ${name}`); try { await f(); } catch (e) { ok(name, false, String(e).slice(0, 400)); shot(`loi-${bad}`); } };
 
 console.log('máy:', sh('getprop ro.build.version.release').trim(), '| giờ máy ảo', sh('date').trim(), '| giờ ở đây', new Date().toString().slice(0, 33));
 sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
@@ -143,10 +144,12 @@ if (process.env.MAY_BAN) await part('ghép với máy khác, app đã đóng', a
 const click = (re) => run(`(() => { const b = [...document.querySelectorAll('button, a')].find((e) => e.getClientRects().length && ${re}.test((e.getAttribute('aria-label') || e.innerText || '').trim())); b?.click(); return !!b; })()`);
 const tabAt = (i) => run(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')[${i}]?.click()`);
 const until = async (js, ms = 8000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(300)) if (await run(js).catch(() => false)) return true; return false; };
+/** Nút ba gạch ở góc trái trên, mở ngăn kéo. */
+const drawer = () => run(`(() => { const b = [...document.querySelectorAll('button')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x < 30 && r.y < 110; }); b?.click(); return !!b; })()`);
 /** Qua màn chào của lần mở đầu. */
 const greet = async () => {
   for (let i = 0; i < 6 && (await run(`/Mình là Zét|Bạn tên là gì/.test(document.body.innerText) || !document.querySelector('nav[aria-label="Màn chính"]')`)); i++) {
-    await run(`(() => { const i = document.querySelector('input'); if (i) { i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'An'); i.dispatchEvent(new Event('input', { bubbles: true })); } })()`);
+    await run(`(() => { const i = [...document.querySelectorAll('input:not([type=file])')].find((e) => e.getClientRects().length); if (i) { i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'An'); i.dispatchEvent(new Event('input', { bubbles: true })); } })()`);
     await wait(300); await click('/^(Tiếp|Bỏ qua|Để sau|Bắt đầu|Vào|Xong)/'); await wait(900);
   }
 };
@@ -154,14 +157,15 @@ await part('Đảo nhỏ mở trong app', async () => {
   await join(); await wait(1500); await greet(); shot('6-qua-chao');
   await call('act', { action: { isle: { start: { sp: 'rua-reu' } } } }); await wait(1500);
   await tabAt(3); await wait(1500); shot('6-profile');
-  if (!(await click('/^Shop$/'))) { await click('/(Mở|Danh sách|Menu|Ngăn)/'); await wait(900); await click('/^Shop$/'); } await wait(1500); shot('6-shop');
+  if (!(await click('/^Shop$/'))) { await drawer(); await wait(900); await click('/^Shop$/'); } await wait(1500); shot('6-shop');
   ok('Shop có nút Mở đảo', await click('/^Mở đảo$/')); await wait(2500); shot('6-dao');
   const isle = `[...document.querySelectorAll('[role="dialog"], [aria-label="Đảo nhỏ"]')].some((e) => e.getClientRects().length)`;
   ok('đảo mở ra trong app', await run(isle)); sh('input keyevent KEYCODE_BACK'); await wait(1500);
   ok('nút Back của máy đóng đảo, app còn mở', !(await run(isle)) && front().includes('MainActivity'), front());
 });
 await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
-  await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await click('/(Mở|Danh sách|Menu|Ngăn)/'); await wait(900); await click('/^Board mới$/'); } await wait(1800);
+  await join(); await wait(1500); await greet();
+  await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await drawer(); await wait(900); await click('/^Board mới$/'); } await wait(1800);
   await run(`document.activeElement?.blur()`); await wait(900);
   ok('cầm được Bút', await run(`(() => { const b = [...document.querySelectorAll('[role="toolbar"][aria-label="Công cụ vẽ"] button')].find((e) => /Bút/.test(e.innerText)); b?.click(); return !!b; })()`)); await wait(900); shot('7-board');
   const strokes = () => run(`document.querySelectorAll('div[data-item] svg[aria-hidden] path + path').length`), eye = () => run(`document.querySelector('[data-busy]').firstElementChild.style.cssText`);
