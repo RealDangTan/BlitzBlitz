@@ -308,14 +308,14 @@ All four parts, on Android phones and tablets. A tablet held upright uses the ph
 
 ## AI, only if you want it
 
-Everything above works without AI. On PC you can connect one, and Zét, the yellow bolt in the corner, starts to talk back. It turns a spoken sentence into tasks, reschedules a group of them, or sketches a flow on a Board.
+Everything above works without AI. Connect one on your PC or your Android phone, and Zét, the yellow bolt in the corner, starts to talk back. It turns a spoken sentence into tasks, reschedules a group of them, or sketches a flow on a Board.
 
 <table>
 <tr>
 <td width="50%" valign="top">
 <img src="docs/anh/voice.webp" alt="A spoken sentence turned into a task with folder, date, time, priority and effort filled in">
 <h4>Say it</h4>
-"Tomorrow at three, call the client, urgent, probably an hour." You check the result, then add it. By default, speech becomes text right on your PC.
+"Tomorrow at three, call the client, urgent, probably an hour." You check the result, then add it. On PC, speech becomes text right on the machine by default. On Android it goes through the API you choose, which usually costs money, so it's off until you turn it on.
 </td>
 <td width="50%" valign="top">
 <img src="docs/anh/zet-chat.webp" alt="Zét chat proposes moving two tasks to tomorrow and waits for a click on Do it">
@@ -325,7 +325,7 @@ Ask for a change and it shows you the plan first. Nothing moves until you press 
 </tr>
 </table>
 
-- **Pick what it runs on.** Codex or Claude Code if you have one on your PC, or an API you choose, such as OpenRouter or a local Ollama. The app never switches to a paid API by itself.
+- **Pick what it runs on.** On PC, use Codex or Claude Code if you have one, or an API you choose, such as OpenRouter or a local Ollama. On Android, use an API with your own key, stored encrypted on the phone. The app never switches to a paid API by itself.
 - **Connect other tools over MCP.** Let an AI tool on your PC see, add and edit your tasks, or let Zét use other systems. Both are off until you turn them on, and an outside tool can never permanently delete anything in the app.
 - **Know what it sees.** When you message Zét, your question goes to the AI you picked, together with your open tasks and the board on screen, so it can answer. Nothing is sent before that.
 
