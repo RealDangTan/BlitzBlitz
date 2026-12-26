@@ -53,6 +53,7 @@ const buttons = (title) => { const s = note(title) ?? ''; return ['Xong', '10 ph
 const part = async (name, f) => { if (process.env.PHAN && !new RegExp(process.env.PHAN).test(name)) return; console.log(`\n== ${name}`); try { await f(); } catch (e) { ok(name, false, String(e).slice(0, 400)); shot(`loi-${bad}`); } };
 
 console.log('máy:', sh('getprop ro.build.version.release').trim(), '| giờ máy ảo', sh('date').trim(), '| giờ ở đây', new Date().toString().slice(0, 33));
+sh('settings put global hide_error_dialogs 1'); // máy ảo chậm, hộp "isn't responding" của app khác che mất màn
 sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
 for (const op of ['SYSTEM_ALERT_WINDOW', 'GET_USAGE_STATS', 'USE_FULL_SCREEN_INTENT']) sh(`appops set ${APP} ${op} allow`);
 await join(); await wait(3000); shot('0-app');
@@ -179,15 +180,17 @@ await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
   ok('ngón tay không vẽ mà dời mặt vẽ', (await strokes()) === n + 1 && (await eye()) !== e, `${await strokes()} nét`);
 });
 
+/** Bấm icon đúng một lần rồi chỉ nhìn: mấy giây sau thì app đứng trên cùng và ở yên đó. */
 await part('Thoát bằng Back rồi mở lại', async () => {
-  await join(); await wait(1500); await greet();
-  for (const lan of [1, 2, 3]) {
+  await join(); await wait(2000);
+  for (const gap of [0, 0, 3, 3, 12, 12]) {
     adb('logcat', '-c'); const cu = sh(`pidof ${APP}`).trim();
-    for (let i = 0; i < 6 && front().includes(APP); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1200); }
-    const con = sh(`pidof ${APP}`).trim(); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); await wait(6000); shot(`8-mo-lai-${lan}`);
-    let song = false; try { await join(); song = await until(`!!document.querySelector('nav[aria-label="Màn chính"]')`); } catch {}
-    ok(`lần ${lan}: thoát bằng Back rồi bấm icon thì app mở lại`, song && front().includes('MainActivity'), `tiến trình ${cu} → ${con || 'đã tắt'} → ${sh(`pidof ${APP}`).trim() || 'không có'} | ${front()}`);
-    if (!song) { console.log(adb('logcat', '-d').split('\n').filter((l) => /blitz|DEBUG|AndroidRuntime|ActivityManager|ActivityTaskManager|RustStd|libc |Tauri/i.test(l)).slice(-90).join('\n')); sh(`am force-stop ${APP}`); }
+    for (let i = 0; i < 8 && front().includes(APP); i++) { sh('input keyevent KEYCODE_BACK'); await wait(250); }
+    await wait(gap * 1000); const con = sh(`pidof ${APP}`).trim(); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`);
+    const seen = []; for (let i = 0; i < 16; i++) { seen.push(front().includes('MainActivity') ? 'A' : '-'); await wait(500); }
+    const good = seen.slice(-6).every((x) => x === 'A');
+    ok(`nghỉ ${gap}s rồi bấm icon một lần: app mở và ở yên`, good, `${seen.join('')} | tiến trình ${cu} → ${con || 'đã tắt'} → ${sh(`pidof ${APP}`).trim() || 'không có'}`);
+    if (!good) { console.log(adb('logcat', '-d').split('\n').filter((l) => /blitzblitz|AndroidRuntime|RustStd|Fatal signal/i.test(l) && /ActivityManager|ActivityTaskManager|AndroidRuntime|WindowManager|libc|RustStd|Process/.test(l)).slice(-25).map((l) => 'LOG ' + l.slice(0, 230)).join('\n')); sh(`am start -n ${APP}/.MainActivity`); await wait(6000); }
   }
 });
 
