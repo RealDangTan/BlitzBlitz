@@ -1,179 +1,382 @@
 <div align="center">
 
-<img src="docs/anh/bia.png" alt="BlitzBlitz: xong việc thật, lên level thật" width="100%">
+<img src="docs/anh/cover.png" alt="BlitzBlitz, a lightweight self-tracker for Windows and Android" width="100%">
 
 <br><br>
 
-[![Bản mới nhất](https://img.shields.io/github/v/release/RealDangTan/BlitzBlitz?style=for-the-badge&label=b%E1%BA%A3n%20m%E1%BB%9Bi%20nh%E1%BA%A5t&labelColor=23284a&color=ffd21f)](https://github.com/RealDangTan/BlitzBlitz/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/RealDangTan/BlitzBlitz/build.yml?branch=main&style=for-the-badge&label=build&labelColor=23284a&color=5fdd9d)](https://github.com/RealDangTan/BlitzBlitz/actions/workflows/build.yml)
-[![Rust](https://img.shields.io/badge/vi%E1%BA%BFt%20b%E1%BA%B1ng-Rust-ff8a65?style=for-the-badge&labelColor=23284a)](#bên-trong)
-[![Miễn phí](https://img.shields.io/badge/gi%C3%A1-0%C4%91-c794ff?style=for-the-badge&labelColor=23284a)](#dữ-liệu-là-của-bạn)
+[![Latest release](https://img.shields.io/github/v/release/RealDangTan/BlitzBlitz?style=for-the-badge&label=latest&labelColor=23284a&color=ffd21f)](https://github.com/RealDangTan/BlitzBlitz/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/RealDangTan/BlitzBlitz/build.yml?branch=main&style=for-the-badge&label=build&labelColor=23284a)](https://github.com/RealDangTan/BlitzBlitz/actions/workflows/build.yml)
+[![Your data: local](https://img.shields.io/badge/your%20data-local-4cc3ff?style=for-the-badge&labelColor=23284a)](#everything-stays-on-your-device)
+[![Made with Rust](https://img.shields.io/badge/made%20with-Rust-ff8a65?style=for-the-badge&labelColor=23284a)](#under-the-hood)
+[![Price: free](https://img.shields.io/badge/price-free-c794ff?style=for-the-badge&labelColor=23284a)](#download)
 
-**[Tải về](#tải-về)** · **[Bốn màn](#bốn-màn)** · **[Lên level](#xong-việc-thật-lên-level-thật)** · **[Nuôi thú](#một-con-thú-lớn-lên-nhờ-việc-bạn-làm)** · **[Widget](#widget-trên-desktop)** · **[Dữ liệu](#dữ-liệu-là-của-bạn)** · **[Bên trong](#bên-trong)**
+**[Download](#download)** · **[Why](#why-it-exists)** · **[Tasks](#tasks)** · **[Habit](#habit)** · **[Board](#board)** · **[Profile](#profile)** · **[Privacy](#everything-stays-on-your-device)** · **[Desktop widgets](#on-your-desktop)** · **[Phone](#on-your-phone)** · **[Under the hood](#under-the-hood)**
 
 </div>
 
-BlitzBlitz là app quản lý công việc cá nhân cho Windows và Android. Nó giữ việc cần làm, thói quen, bảng vẽ ý tưởng và hồ sơ những gì bạn đã làm được. Mỗi việc xong ngoài đời thành XP, level, và bữa ăn cho một con thú sống trên desktop.
+BlitzBlitz is a lightweight self-tracker for Windows and Android. It keeps what you have to do, what you do every day, what you're thinking about, and what you've already finished, all in one small app. The installer is 11 MB. There is no account, and everything is stored on your own device.
 
-App lưu mọi thứ vào máy bạn trước, chạy được khi mất mạng, không cần tài khoản và không có quảng cáo.
+**Get it for [Windows](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz-cai-dat.exe) or [Android](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.apk).** It's free.
+
+| | Part | What it holds |
+|:-:|---|---|
+| 🟦 | **[Tasks](#tasks)** | What needs doing, and when |
+| 🟧 | **[Habit](#habit)** | What you keep showing up for |
+| 🟩 | **[Board](#board)** | Ideas, before they turn into work |
+| 🟪 | **[Profile](#profile)** | What you've finished, ready for your CV |
+
+## Why it exists
+
+If you've used TickTick or Atoms, Tasks and Habit will feel familiar. BlitzBlitz takes what those apps do well and puts it under one roof. Board and Profile are there for two problems those apps leave alone.
+
+**Ideas disappear.** With AI writing half the code, anyone can start a new project every weekend, and plenty of people do. The ideas show up in the shower, on the bus, at 1 a.m., and most end up in a chat with yourself that you never reopen. Board is a field notebook for them. Scribble it down fast, then turn the note into a real task while you still feel like doing it.
+
+**Finished work disappears too.** People ship more than ever and track almost none of it. Then somebody asks for a CV, or you wonder where the year went, and nothing comes to mind. Profile collects it as you go. When you finish something big, it asks you for one sentence and keeps the answer.
 
 <div align="center">
-<img src="docs/anh/habit.webp" alt="Nhấn giữ bong bóng thói quen cho tới khi vòng viền đầy, rồi đường nối chạy sang thói quen kế tiếp" width="100%">
+<img src="docs/anh/note-to-task.webp" alt="A sticky note on a Board becomes a task with one click, then shows up in the Tasks inbox" width="100%">
 <br>
-<sub>Nhấn giữ bong bóng là ghi xong hôm nay. Thói quen nối nhau thì đường nối sáng lên và chỉ sang cái kế tiếp.</sub>
+<sub>An idea on a Board becomes a task in your Inbox. One click, nothing to retype.</sub>
 <br><br>
 </div>
 
-> **English:** BlitzBlitz is a local-first to-do, habit, whiteboard and personal-profile app for Windows and Android, written in Rust. Finish real tasks, level up, and raise a pet on your desktop. The app speaks both Vietnamese and English.
+## Everything stays on your device
 
-## Tải về
+This is the rule the rest of the app is built around. Your data lives in one SQLite file and one photo folder on your own machine. There is no BlitzBlitz account and no BlitzBlitz cloud, and nobody is collecting usage data.
 
-| Máy của bạn | File | Ghi chú |
+If you want your PC and phone to match, you set up the sync server yourself, on your own free Cloudflare plan. Everything is encrypted before it leaves the device, so even your own server only holds locked packets.
+
+| Your data | Normally | If you turn on your own sync |
 |---|---|---|
-| **Windows** | [**BlitzBlitz-cai-dat.exe**](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz-cai-dat.exe) | Bộ cài, khoảng 11 MB |
-| **Windows**, không cài | [BlitzBlitz.exe](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.exe) | Mở là chạy |
-| **Android 7 trở lên**, 64-bit | [BlitzBlitz.apk](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.apk) | Điện thoại và tablet |
+| Tasks, habits, notes, results | On this device | Encrypted, then sent to your server |
+| Boards | On this device | Only the boards you pick |
+| Projects and the blocks on your Profile page | On this device | Still never sent |
+| Your original files | Read where they are, never moved or edited | Still never sent |
 
-File chưa mua chữ ký số nên Windows có thể hiện "Windows protected your PC": bấm **More info**, rồi **Run anyway**. Android sẽ hỏi có cho cài từ nguồn này không. Có gì mới trong từng bản thì xem ở [Releases](https://github.com/RealDangTan/BlitzBlitz/releases).
+The app goes online for three things, and you start each of them: your own sync server, the AI and tools you choose to connect, and a one-time download of the voice pack. Skip all three and it works the same with the network off.
 
-## Bốn màn
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/anh/devices.webp" alt="Devices and backup settings: this PC, a phone, a tablet, and daily backup">
+<h4>Your devices, your backup</h4>
+Your PC backs itself up every day. To add a phone, scan a QR code. That code is the key, and no email or password is involved.
+</td>
+<td width="50%" valign="top">
+<img src="docs/anh/add-project.webp" alt="Adding a project folder: the app says your files stay where they are">
+<h4>Files stay put</h4>
+Point Profile at a project folder and it reads the files right there. Nothing is copied, moved or changed.
+</td>
+</tr>
+</table>
 
-### Tasks: việc cần làm
+Setting up sync takes one sitting and no credit card. The steps are in [server/README.md](server/README.md). If you only use one device, you never need it.
+
+## Tasks
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/anh/tasks-toi.webp">
-  <img src="docs/anh/tasks.webp" alt="Màn Tasks xem kiểu Kanban, có task, sticky note và thẻ đếm ngày" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/anh/tasks-dark.webp">
+  <img src="docs/anh/tasks.webp" alt="Tasks in Kanban view, with tasks, a sticky note and countdown cards side by side" width="100%">
 </picture>
 
-- **Gõ rồi Enter là xong.** Ngày, giờ nhắc, lặp lại, hạn chót, tag, Sub-task và ảnh thì thêm khi cần. Mô tả viết bằng Markdown.
-- **Bốn kiểu xem:** danh sách, Kanban, ma trận ưu tiên, và lịch theo ngày, tháng, năm.
-- **Sticky note và thẻ đếm ngày** nằm chung với task, kể cả ngày âm lịch như Tết.
-- **Tới giờ là nhắc.** Trên PC, một thẻ nhỏ nảy lên ngoài desktop. Trên Android, thông báo có sẵn nút Xong, 10 phút và 1 tiếng, bấm được cả khi app đã tắt.
+Type a line, press Enter, done. Add a date, a reminder, a repeat, a deadline, tags, sub-tasks or photos only when the task needs them.
+
+- **Four ways to look at the same list:** List, Kanban, Priority Matrix and Calendar.
+- **Sticky notes and countdowns** sit next to your tasks. There are 18 countdown card styles, and they understand the lunar calendar too.
+- **Reminders that reach you.** On PC, a small card pops up on the desktop. On Android, the notification has Done, 10 minutes and 1 hour buttons that work even when the app is closed.
 
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/anh/ma-tran.webp" alt="Ma trận ưu tiên với mỗi việc là một chấm màu">
-<h3>Ma trận ưu tiên</h3>
-Mỗi việc là một chấm: càng cao càng quan trọng, càng sang phải càng tốn sức. Kéo chấm là đổi cả hai.
+<img src="docs/anh/task-detail.webp" alt="A task open in the side panel with notes, a wireframe, sub-tasks, a linked board and a PDF">
+<h4>Everything about a task in one place</h4>
+Notes in Markdown, photos, files, sub-tasks, and a link back to the board where the idea came from.
 </td>
 <td width="50%" valign="top">
-<img src="docs/anh/board.webp" alt="Màn Board với ghi chú, sơ đồ, hình vẽ tay và một task thật">
-<h3>Board: bảng vẽ ý tưởng</h3>
-Bút, ghi chú, hình, mũi tên, ảnh, và 31 mẫu dựng sẵn như persona hay user flow. Ghi chú nào chốt rồi thì biến thành task thật.
+<img src="docs/anh/matrix.webp" alt="Priority Matrix with every task as a colored dot">
+<h4>Priority Matrix</h4>
+Each task is a dot. Higher means more important, further right means more effort. Drag a dot to change both.
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/anh/profile.webp" alt="Trang Main trong Profile với giới thiệu, kinh nghiệm, kỹ năng và level">
-<h3>Profile: những gì bạn đã làm được</h3>
-Làm hết dự án này tới dự án khác rồi quên, tới lúc viết CV thì không nhớ gì. Xong việc lớn, app hỏi kết quả bằng đúng một câu và giữ lại giúp bạn.
+<img src="docs/anh/day.webp" alt="Day calendar with tasks placed by the hour and a list of tasks without a date">
+<h4>Plan the day by the hour</h4>
+Drag undated tasks from the side list onto the hour you'll do them.
 </td>
 <td width="50%" valign="top">
-<img src="docs/anh/shop.webp" alt="Shop trong Profile với sân khấu và các món giảm giá hôm nay">
-<h3>Shop: tiêu Xu kiếm được</h3>
-Đồ trang trí cho đảo và 30 widget. Trả bằng Xu trong game, không bán gì bằng tiền thật.
+<img src="docs/anh/year.webp" alt="Year calendar with darker squares on busier days">
+<h4>See the whole year</h4>
+Darker squares are busier days. This is what 754 tasks look like.
 </td>
 </tr>
 </table>
 
-**Habit** là màn có những bong bóng ở đầu trang: làm càng nhiều ngày, bong bóng càng to. Bạn đặt được ảnh và ghi chú cạnh chúng, và nối các thói quen thành một chuỗi.
+## Habit
 
-## Xong việc thật, lên level thật
+<div align="center">
+<img src="docs/anh/habit.webp" alt="Holding a habit bubble until its ring fills up, then a dotted line lights the way to the next habit" width="100%">
+<br>
+<sub>Hold a bubble to log today. Linked habits light up the path to the next one.</sub>
+<br><br>
+</div>
 
-| Bạn làm | Bạn được |
-|---|---|
-| Xong một việc 15 phút | 10 XP |
-| Xong một việc 1 tiếng | 40 XP |
-| Xong một việc cả ngày | 320 XP |
-| Làm một thói quen hôm nay | 10 XP |
-
-XP tính theo thời gian bỏ ra, nên chia nhỏ việc hay gộp lại cũng không lời hơn. Đi kèm là 24 thành tích, 4 bí mật, và hũ quà để dành giờ công cho một món đồ thật bạn muốn tự thưởng.
-
-**App không phạt.** Trễ việc hay đứt chuỗi thì không bị trừ gì và không bị trách. Nghỉ từ 3 ngày rồi quay lại còn được cộng 20 XP.
-
-## Một con thú lớn lên nhờ việc bạn làm
+Your habits are bubbles on a canvas, and the more days you put in, the bigger they grow. Group them, link them into a chain, and leave photos and notes next to them, like a corner of your wall.
 
 <table>
 <tr>
-<td width="52%"><img src="docs/anh/cho-thu-an.webp" alt="Kéo xiên thịt cho thú ăn, nó nhai rồi hắt hơi"></td>
+<td width="50%" valign="top">
+<img src="docs/anh/habit-new.webp" alt="Creating a habit by completing the sentence: I will sketch, when, so I become someone who">
+<h4>One sentence to start</h4>
+"I will … when … so I become someone who …" The idea comes from <i>Atomic Habits</i>, and only the first blank is required.
+</td>
+<td width="50%" valign="top">
+<img src="docs/anh/habit-detail.webp" alt="A habit panel with this month's calendar and the whole year in dots">
+<h4>Your month and your year</h4>
+Daily, on set weekdays, a few times a week, or several times a day. Set a lighter version for busy days.
+</td>
+</tr>
+</table>
+
+## Board
+
+<img src="docs/anh/board.webp" alt="A board for a café booking app with sticky notes, a user flow, a hand-drawn wireframe, a mood board and a live task" width="100%">
+
+A field notebook with no page edges. Write, draw, paste, connect, and move things around until the idea makes sense. The task card at the bottom left is the real task from your Inbox, so ticking it here ticks it there.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/anh/board-interviews.webp" alt="Four sticky notes selected at once, with a button that says Turn into 4 tasks">
+<h4>From talking to doing</h4>
+Select a handful of notes and turn all of them into tasks at once, straight into the folder you choose.
+</td>
+<td width="50%" valign="top">
+<img src="docs/anh/board-sketch.webp" alt="A hand-drawn box and cup with notes in handwriting">
+<h4>Draw it badly, that's fine</h4>
+Pens, highlighter, shapes, arrows that stick to things, handwriting, and photos you can paste in.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/anh/board-templates.webp" alt="A new board offering templates such as Persona, Mind map, Weekly plan and Customer journey">
+<h4>31 templates</h4>
+Persona, mind map, weekly plan, customer journey, user flow and more, for when a blank page is too blank.
+</td>
+<td width="50%" valign="top">
+<img src="docs/anh/board-folder.webp" alt="A folder of boards shown as thumbnails with the number of tasks left on each">
+<h4>One board per project</h4>
+Folders keep them tidy, and each board shows how many tasks are still open on it.
+</td>
+</tr>
+</table>
+
+## Profile
+
+<img src="docs/anh/profile.webp" alt="A Profile page with experience, skills, highlights marked In CV, education, hobbies and level" width="100%">
+
+A page about you that fills up while you work. Experience, skills, hobbies, and the results you're proud of, laid out in blocks you can rearrange. It's for showing other people, and for the evenings when you're not sure you've done anything at all.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/anh/ask-result.webp" alt="After a big task is ticked, a small card asks: What was the result? One line is enough">
+<h4>1. Finish something big</h4>
+When a task took half a day or more, the app asks what came out of it. One line is enough, and you can skip it.
+</td>
+<td width="50%" valign="top">
+<img src="docs/anh/results.webp" alt="A list of results, each one sentence, with the story behind the selected one">
+<h4>2. It keeps the story</h4>
+What you did, what was hard, who you worked with. Written down while you still remember it.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/anh/files.webp" alt="A project's files shown as a wall of posters, wireframes, notes and photos">
+<h4>3. Your work sits next to it</h4>
+Each project opens as a wall of posters, wireframes, notes, videos and boards, read from the folder where they already live.
+</td>
+<td width="50%" valign="top">
+<img src="docs/anh/myself.webp" alt="Importing a MYSELF.md file, which becomes blocks on the page">
+<h4>4. Take it with you</h4>
+Import an existing CV as text, or export the page as one Markdown file. Hand it to an AI to write your CV, or just keep it.
+</td>
+</tr>
+</table>
+
+## Real work, real levels
+
+| You do | You get |
+|---|---|
+| A 15-minute task | 10 XP |
+| A one-hour task | 40 XP |
+| A full-day task | 320 XP |
+| A habit, today | 10 XP |
+
+XP follows the time you put in, so splitting a task into ten pieces earns nothing extra. **Nothing is ever taken away.** A late task or a broken streak costs you no points and gets you no lecture. Come back after a few days away and you get 20 XP for it.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/anh/gifts.webp" alt="The level-up path with gifts at each level">
+<h4>Gifts as you level up</h4>
+Covers, countdown cards, outfits, eggs and widgets, almost every level up to 30.
+</td>
+<td width="50%" valign="top">
+<img src="docs/anh/achievements.webp" alt="An achievement shelf with medals">
+<h4>28 achievements</h4>
+Four of them are secret. Put your favorites on the shelf on your Profile.
+</td>
+</tr>
+</table>
+
+### Somebody to feed
+
+<table>
+<tr>
+<td width="52%"><img src="docs/anh/feeding.webp" alt="Dragging a treat to a leaf-eared bunny, which chews it and enjoys being petted"></td>
 <td width="48%" valign="middle">
 
-Việc thật cho năng lượng. Năng lượng đổi thành món ngon, và món ngon giúp thú lớn. Bạn chăm nó thế nào thì nó lớn thành dạng đó, dạng nào cũng dễ thương.
+Your work also feeds a pet. Finished tasks give energy, energy buys treats, and treats help it grow. How you look after it decides what it grows into.
 
-- **8 loài**, 30 món ăn, 18 món đồ mặc
-- **6 trò chơi ngắn**, không trò nào có thua
-- **44 khoảnh khắc hiếm** để bắt gặp, như cú hắt hơi bên cạnh
-- **Không bao giờ ốm, chết hay bỏ đi**, kể cả khi bạn bận cả tuần
+- **8 species**, 30 foods, 26 things to wear
+- **6 short games**, and you can't lose any of them
+- **44 rare moments** to catch it in
+- **It never gets sick, dies or leaves**, even if you're away for a month
 
 </td>
 </tr>
 </table>
 
-<img src="docs/anh/phong.webp" alt="Bốn phòng trong nhà thú: bếp, phòng chơi, phòng tắm, phòng ngủ" width="100%">
+<img src="docs/anh/rooms.webp" alt="Four rooms in the pet's home: kitchen, playroom, bathroom and bedroom" width="100%">
 
-## Widget trên desktop
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/anh/isle.webp" alt="Little Isle, where the pets live together">
+<h4>Little Isle</h4>
+Where they all live together. Decorate it, or send them out to explore.
+</td>
+<td width="50%" valign="top">
+<img src="docs/anh/shop.webp" alt="The Shop, with a dwarf apple tree on stage and three discounted items">
+<h4>A shop that takes no money</h4>
+Furniture for the isle and 30 desktop widgets, paid for with coins you earn in the app. Nothing here is sold for real money.
+</td>
+</tr>
+</table>
 
-<img src="docs/anh/widget.webp" alt="Các widget Pomodoro, Hôm nay, lịch tháng, âm nền, nhà thú và đếm ngày trên desktop" width="100%">
+## On your desktop
 
-39 widget ghim thẳng ra desktop: Pomodoro, việc hôm nay, lịch tháng, âm nền, ô ghi vội, kệ thả file, và Zét, tia sét vàng làm linh vật của app. Chín cái có sẵn, còn lại mua bằng Xu.
+39 widgets you can pin straight to the Windows desktop. Nine are there from the start, and the rest come from the Shop or from leveling up.
 
-## Trên điện thoại và tablet
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/anh/desk-focus.webp" alt="A desktop with a slim progress bar for the current task and Zét working on a laptop">
+<h4>While you work</h4>
+The current task, the time left, and Zét working next to you.
+</td>
+<td width="50%" valign="top">
+<img src="docs/anh/desk-clear.webp" alt="A desktop with finished tasks, three for today, a month calendar and a small isle">
+<h4>Between things</h4>
+What's done, three things for today, this month, and your pets.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/anh/desk-evening.webp" alt="A desktop in the evening with a year heatmap, a gift jar and a card to close the day">
+<h4>At the end of the day</h4>
+Close the day and pick tomorrow's tasks. The jar fills with hours worked until it's time to buy yourself something real.
+</td>
+<td width="50%" valign="top">
+<img src="docs/anh/desk-bar.webp" alt="The widget bar open at the side with Today, Pomodoro, habits and sticky notes">
+<h4>One corner away</h4>
+Rest the mouse in a corner and a bar slides out with today, a Pomodoro, your habits and quick notes.
+</td>
+</tr>
+</table>
 
-<img src="docs/anh/dien-thoai.webp" alt="Bốn màn trên điện thoại: Tasks, Habit, Board và bản tối" width="100%">
+## On your phone
 
-Đủ cả bốn màn, thêm 13 widget cho màn hình chính. Tablet cầm dọc dùng bố cục điện thoại, xoay ngang thì đổi sang bố cục máy tính. Có giao diện sáng và tối, tiếng Việt và tiếng Anh.
+<img src="docs/anh/phones.webp" alt="Tasks, Habit, Board and Profile on an Android phone" width="100%">
 
-## Zét và AI, chỉ khi bạn muốn
+All four parts, on Android phones and tablets. A tablet held upright uses the phone layout, and turned sideways it switches to the desktop one.
 
-Trên PC, bấm vào Zét để nhờ: tách một câu nói thành task có ngày giờ, dời cả nhóm việc sang ngày khác, vẽ sơ đồ lên Board.
+<img src="docs/anh/phone-home.webp" alt="Home screen widgets, a reminder on the lock screen, the Today list, and dark mode" width="100%">
 
-- **Dùng gói bạn đang có.** Zét chạy bằng Claude Code hoặc Codex đã cài trên máy. Muốn dùng API như OpenRouter hay Ollama thì tự bật; app không bao giờ tự chuyển sang chỗ tính tiền.
-- **Bạn là người bấm.** AI chỉ đề nghị thay đổi với task, bấm "Làm đi" mới đổi. Lỡ đổi rồi vẫn hoàn tác được.
-- **Nói thay cho gõ.** Giọng nói đổi thành chữ ngay trên máy bằng whisper.cpp, chỉ cần tải gói nghe một lần.
-- **MCP hai chiều.** AI khác trên máy thêm được task vào BlitzBlitz, và Zét dùng được công cụ của hệ thống khác. Mặc định tắt.
+13 home screen widgets, reminders you can answer from the lock screen, and light and dark themes. The app speaks English and Vietnamese.
 
-Không bật AI thì mọi phần còn lại vẫn chạy bình thường.
+## AI, only if you want it
 
-## Dữ liệu là của bạn
+Everything above works without AI. On PC you can connect one, and Zét, the yellow bolt in the corner, starts to talk back. It turns a spoken sentence into tasks, reschedules a group of them, or sketches a flow on a Board.
 
-- **Nằm trên máy bạn**, trong một file SQLite và một thư mục ảnh. PC tự sao lưu mỗi ngày.
-- **File gốc không bị đụng tới.** Profile đọc thư mục dự án ngay tại chỗ, không chép đi và không sửa.
-- **Đồng bộ là tùy chọn, qua server của chính bạn** trên gói miễn phí của Cloudflare. Máy khác quét mã QR để ghép. Dữ liệu mã hóa trước khi rời máy, server không đọc được.
-- **Không sinh bản sao.** Hai máy cùng sửa một việc thì app gộp từng ô: máy này đổi tên, máy kia đổi ngày, cả hai đều còn.
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/anh/voice.webp" alt="A spoken sentence turned into a task with folder, date, time, priority and effort filled in">
+<h4>Say it</h4>
+"Tomorrow at three, call the client, urgent, probably an hour." You check the result, then add it. By default, speech becomes text right on your PC.
+</td>
+<td width="50%" valign="top">
+<img src="docs/anh/zet-chat.webp" alt="Zét chat proposes moving two tasks to tomorrow and waits for a click on Do it">
+<h4>Or ask Zét</h4>
+Ask for a change and it shows you the plan first. Nothing moves until you press "Do it".
+</td>
+</tr>
+</table>
 
-Dựng server một lần theo [server/README.md](server/README.md), không cần nhập thẻ. Chỉ dùng một máy thì bỏ qua bước này.
+- **Pick what it runs on.** Codex or Claude Code if you have one on your PC, or an API you choose, such as OpenRouter or a local Ollama. The app never switches to a paid API by itself.
+- **Connect other tools over MCP.** Let an AI tool on your PC see, add and edit your tasks, or let Zét use other systems. Both are off until you turn them on, and an outside tool can never permanently delete anything in the app.
+- **Know what it sees.** When you message Zét, your question goes to the AI you picked, together with your open tasks and the board on screen, so it can answer. Nothing is sent before that.
 
-## Bên trong
+## Download
 
-Khoảng 120.000 dòng Rust, từ luật tính XP tới giao diện.
+| Your device | File | Notes |
+|---|---|---|
+| **Windows** | [**BlitzBlitz-cai-dat.exe**](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz-cai-dat.exe) | Installer, about 11 MB |
+| **Windows**, no install | [BlitzBlitz.exe](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.exe) | Open it and it runs |
+| **Android 7 or later**, 64-bit | [BlitzBlitz.apk](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.apk) | Phones and tablets |
+
+The files aren't signed with a paid certificate, so Windows may say "Windows protected your PC". Click **More info**, then **Run anyway**. Android will ask whether to allow installs from this source. See [Releases](https://github.com/RealDangTan/BlitzBlitz/releases) for what changed in each version.
+
+To switch to English, open Settings, then General.
+
+## Under the hood
+
+About 124,000 lines of Rust, from the XP rules to every button on screen. It uses the web view already on your system instead of shipping a browser, which is why the installer stays small.
 
 ```mermaid
 flowchart LR
-  subgraph may["Máy của bạn"]
-    ui["<b>ui</b><br/>Leptos, WebAssembly"] <--> shell["<b>shell</b><br/>Tauri 2: cửa sổ, khay,<br/>nhắc giờ, widget"]
-    shell --> core["<b>core</b><br/>luật của Task, Habit, XP, thú"]
+  subgraph device["Your device"]
+    ui["<b>ui</b><br/>Leptos, WebAssembly"] <--> shell["<b>shell</b><br/>Tauri 2: windows, tray,<br/>reminders, widgets"]
+    shell --> core["<b>core</b><br/>rules for tasks, habits, XP, pets"]
     shell --> store[("<b>store</b><br/>SQLite")]
-    shell --> files["<b>files</b><br/>đọc thư mục tại chỗ"]
-    shell --> ai["<b>ai</b><br/>Claude, Codex, API, MCP"]
-    shell --> sync["<b>sync</b><br/>mã hóa, gộp từng ô"]
+    shell --> files["<b>files</b><br/>reads folders in place"]
+    shell --> ai["<b>ai</b><br/>Codex, Claude, API, MCP"]
+    shell --> sync["<b>sync</b><br/>encrypts, merges field by field"]
   end
-  sync <-->|bản mã| server["<b>server</b><br/>Cloudflare Durable Object"]
-  server <-->|bản mã| other["Điện thoại, tablet"]
+  sync <-. "encrypted, optional" .-> server["<b>server</b><br/>your own Cloudflare<br/>Durable Object"]
+  server <-. "encrypted" .-> other["Your phone or tablet"]
 ```
 
-Hơn 900 bài test chạy trên GitHub Actions. Ngoài ra còn các lượt thử mở exe thật trên Windows, bấm qua từng màn trong trình duyệt, và đợi lời nhắc kêu trên một máy Android ảo.
+If two devices edit the same task while offline, the app merges field by field. Rename it on one, move the date on the other, and both changes survive. You won't find a "conflicted copy" anywhere.
 
-| Muốn xem | Ở đâu |
+More than 900 tests run on GitHub Actions. On top of those, robots open the real Windows app, click through every screen in a browser, and wait for a reminder to ring on an Android emulator.
+
+The developer docs are in Vietnamese:
+
+| To read about | Go to |
 |---|---|
-| Chạy bản nháp, sửa code, build | [docs/phat-trien.md](docs/phat-trien.md) |
-| Giao diện viết thế nào | [ui/README.md](ui/README.md) |
-| App làm gì và vì sao | [docs/context.md](docs/context.md) |
-| Các quyết định kỹ thuật | [docs/adr/](docs/adr/) |
-| Luật của game nuôi thú | [docs/game-nuoi-thu.md](docs/game-nuoi-thu.md) |
-| Bản Android | [docs/android.md](docs/android.md) |
-| Tên gọi dùng trong code | [GLOSSARY.md](GLOSSARY.md) |
+| Running a draft build, editing, building | [docs/phat-trien.md](docs/phat-trien.md) |
+| How the interface is written | [ui/README.md](ui/README.md) |
+| What the app does and why | [docs/context.md](docs/context.md) |
+| Technical decisions | [docs/adr/](docs/adr/) |
+| Rules of the pet game | [docs/game-nuoi-thu.md](docs/game-nuoi-thu.md) |
+| The Android build | [docs/android.md](docs/android.md) |
+| Names used in the code | [GLOSSARY.md](GLOSSARY.md) |
 
-## Ghi công
+## Credits
 
-Dựng trên [Tauri](https://tauri.app), [Leptos](https://leptos.dev), [SQLite](https://sqlite.org) và [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Icon của [Lucide](https://lucide.dev). Phông chữ Baloo 2, Nunito và Patrick Hand, giấy phép OFL.
+Built on [Tauri](https://tauri.app), [Leptos](https://leptos.dev), [SQLite](https://sqlite.org) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Icons by [Lucide](https://lucide.dev). Fonts are Baloo 2, Nunito and Patrick Hand, under the OFL.
+
+<sub>The people, cafés and projects in the pictures are sample data.</sub>

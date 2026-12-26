@@ -78,4 +78,9 @@ Bỏ mọi thứ dựng lại được, giữ bộ công cụ và dữ liệu c�
 
 ## Ảnh trong README
 
-Nằm ở `docs/anh/`, chụp từ bản demo với dữ liệu mẫu: `node scripts/build.mjs ui --demo`, rồi mở `ui/dist-demo` với `?sample`. Giao diện đổi nhiều thì chụp lại. Không chụp từ app đang dùng, vì repo này công khai.
+Nằm ở `docs/anh/`, chữ trong ảnh là tiếng Anh. Ảnh lấy từ hai nơi, đều dùng dữ liệu mẫu:
+
+- Bản demo: `node scripts/build.mjs ui --demo`, rồi mở `ui/dist-demo` với `?sample&lang=en`. Ba đoạn động (`habit`, `note-to-task`, `feeding`) cũng quay ở đây.
+- Các màn trên bản vẽ, thư mục `.tools/design/`, cho những lúc khó bày ra trong bản demo. Chữ trên bản vẽ là tiếng Việt nên phải dịch trước khi chụp.
+
+Giao diện đổi nhiều thì chụp lại. Không chụp từ app đang dùng, vì repo này công khai.
