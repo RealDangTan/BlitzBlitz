@@ -1,0 +1,78 @@
+# Dựng bản demo rồi tự bấm trong trình duyệt: các màn, canvas, chat, tablet, chuyển động, nhà của thú.
+# Bấm tay ở tab Actions, hay: gh workflow run thu-demo.yml
+name: thử trong trình duyệt
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUST: 1.100.1
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  demo:
+    name: dựng bản demo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install $RUST --profile minimal --target wasm32-unknown-unknown && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ui
+      - name: wasm-bindgen đúng bản trong ui/Cargo.lock
+        run: |
+          v=$(grep -A1 '^name = "wasm-bindgen"$' ui/Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
+          curl -sSfL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$v/wasm-bindgen-$v-x86_64-unknown-linux-musl.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/wasm-bindgen-$v-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+      - run: node scripts/build.mjs ui --demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo
+          path: ui/dist-demo
+          retention-days: 7
+
+  thu:
+    name: ${{ matrix.bai }}${{ matrix.giam && ', giảm chuyển động' || '' }}
+    needs: demo
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        bai: [test-gop/chuyen-dong, pw/use-try, pw/go-try, pw/chat-try, pw/tablet-try, pw/canvas-try, pw/nha-try]
+        giam: ['', '1']
+    steps:
+      - uses: actions/checkout@v4
+      - run: tzutil //s "SE Asia Standard Time"
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo
+          path: ui/dist-demo
+      - run: npm install --no-audit --no-fund
+        working-directory: .tools/pw
+      - run: |
+          mkdir -p .tools/tmp
+          node -e "import('./.tools/pw/lib.mjs').then((l) => l.serve('ui/dist-demo', 4180))" &
+          sleep 2
+          node .tools/${{ matrix.bai }}.mjs | tee ket-qua.txt
+          ! grep -qE '^ *HỎNG|[1-9][0-9]* (chỗ )?hỏng' ket-qua.txt
+        env:
+          GIAM: ${{ matrix.giam }}
+      - if: always()
+        run: echo "ten=$(basename ${{ matrix.bai }})${{ matrix.giam }}" >> "$GITHUB_ENV"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-${{ env.ten }}
+          path: .tools/tmp/**/*.png
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
