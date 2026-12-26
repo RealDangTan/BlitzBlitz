@@ -20,19 +20,22 @@ const nodes = () => { sh('uiautomator dump /sdcard/man.xml'); return [...sh('cat
 const press = async (say) => { for (let i = 0; i < 4; i++) { const n = nodes().find((x) => x.say === say); if (n) { sh(`input tap ${(n.b[0] + n.b[2]) >> 1} ${(n.b[1] + n.b[3]) >> 1}`); return true; } await wait(800); } return false; };
 
 let ws, seq = 0; const wait4 = new Map();
-async function join() {
+const pages = () => fetch('http://127.0.0.1:9333/json').then((r) => r.json()).then((l) => l.filter((p) => p.type === 'page')).catch(() => []);
+/** Nối vào trang của app. `mo` là false thì chỉ nối, không tự mở app, để không che mất lần app đã văng. */
+async function join(mo = true) {
   ws?.close(); ws = null;
-  sh(`am start -n ${APP}/${MAN}`);
+  if (mo) sh(`am start -n ${APP}/${MAN}`);
   for (let i = 0; i < 60; i++) {
     await wait(1000);
     const pid = sh(`pidof ${APP}`).trim(); if (!pid) continue;
     adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
-    const page = await fetch('http://127.0.0.1:9333/json').then((r) => r.json()).then((l) => l.find((p) => p.type === 'page')).catch(() => null);
-    if (!page) continue;
-    ws = new WebSocket(page.webSocketDebuggerUrl);
-    await new Promise((y, n) => { ws.onopen = y; ws.onerror = n; });
-    ws.onmessage = (m) => { const d = JSON.parse(m.data); wait4.get(d.id)?.(d); wait4.delete(d.id); };
-    if (await run('!!window.__TAURI__?.core').catch(() => false)) return;
+    // Màn vừa bị hủy có thể còn trang cũ một lúc: lấy trang đang hiện.
+    for (const page of await pages()) {
+      ws?.close(); ws = new WebSocket(page.webSocketDebuggerUrl);
+      if (!(await new Promise((y) => { ws.onopen = () => y(true); ws.onerror = () => y(false); }))) continue;
+      ws.onmessage = (m) => { const d = JSON.parse(m.data); wait4.get(d.id)?.(d); wait4.delete(d.id); };
+      if (await run(`!!window.__TAURI__?.core && (${i > 20} || document.visibilityState === 'visible')`).catch(() => false)) return;
+    }
   }
   throw new Error('không nối được vào app');
 }
@@ -207,6 +210,15 @@ const field = (label, v) => run(`(() => { const i = document.querySelector('inpu
 const allow = async (re) => { for (let i = 0; i < 6; i++) { const n = nodes().find((x) => re.test(x.say)); if (n) { sh(`input tap ${(n.b[0] + n.b[2]) >> 1} ${(n.b[1] + n.b[3]) >> 1}`); return n.say; } await wait(900); } return ''; };
 const sheets = `[...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length).length`;
 
+/** Vuốt bỏ app khỏi danh sách gần đây. */
+const swipe = async () => { const task = (sh('dumpsys activity activities').match(/topResumedActivity=.*? t(\d+)/) ?? [])[1]; home(); await wait(1200); sh(`am stack remove ${task}`); return task; };
+const opened = () => /\.(App|Main)Activity|\.icon\./.test(front());
+/** App đang đứng trên cùng, có nội dung và bấm được, không phải màn trắng. */
+const alive = async () => { if (!opened()) return 'không đứng trên cùng: ' + front(); try { await join(false); } catch (e) { return String(e); } if (!(await until(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button').length > 3`, 10000))) return 'không thấy thanh màn chính'; await tabAt(1); const a = await until(`/Habit/i.test(document.querySelector('nav[aria-label="Màn chính"] [aria-current]')?.getAttribute('aria-label') ?? '')`, 5000); await tabAt(0); return a ? '' : 'bấm Habit không ăn'; };
+const ram = () => +(sh(`dumpsys meminfo ${APP}`).match(/TOTAL(?: PSS)?:?\s+(\d+)/) ?? [])[1] / 1024 | 0;
+/** Giây CPU app đã dùng từ lúc chạy. */
+const cpu = () => { const t = sh(`cat /proc/${pid()}/stat`).split(') ')[1]?.split(' '); return t ? (+t[11] + +t[12]) / 100 : NaN; };
+
 await part('Back sau khi mở từ widget, và Back đóng tấm trước', async () => {
   await join(); await wait(2000); await greet();
   for (const lan of [1, 2]) {
@@ -240,14 +252,34 @@ await part('Nhắc sau khi thoát bằng Back', async () => {
 await part('Vuốt khỏi danh sách gần đây rồi mở lại', async () => {
   await join(); await wait(1500);
   const [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number);
-  for (const gap of [0, 0, 1, 2, 5]) {
+  for (const gap of [0, 0, 0, 1, 1, 2, 2, 5]) {
     adb('logcat', '-c'); await icon(); const cu = pid(), task = (sh('dumpsys activity activities').match(/topResumedActivity=.*? t(\d+)/) ?? [])[1];
     home(); await wait(1200); sh(`am stack remove ${task}`); await wait(200 + gap * 1000); const con = pid();
     sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); const seen = []; for (let i = 0; i < 16; i++) { seen.push(/\.(App|Main)Activity|\.icon\./.test(front()) ? 'A' : '-'); await wait(500); }
     ok(`vuốt bỏ, nghỉ ${gap}s: app mở và ở yên`, seen.slice(-6).every((x) => x === 'A'), `${seen.join('')} | task ${task} | ${cu} → ${con || 'đã tắt'} → ${pid() || 'không có'}`);
-    if (!seen.slice(-6).every((x) => x === 'A')) console.log(adb('logcat', '-b', 'all', '-d').split('\n').filter((l) => /blitz/i.test(l) && /am_|wm_|ActivityManager|ActivityTaskManager|Zygote|AndroidRuntime|RustStd|libc|Keep|WindowManager/.test(l)).slice(-70).map((l) => 'KY ' + l.slice(0, 230)).join('\n'));
+    if (seen.slice(-6).every((x) => x === 'A')) { const hong = await alive(); ok(`nghỉ ${gap}s: có nội dung, bấm được`, !hong, hong); shot(`13-vuot-${gap}`); }
+    else console.log(adb('logcat', '-b', 'all', '-d').split('\n').filter((l) => /blitz/i.test(l) && /am_|wm_|ActivityManager|ActivityTaskManager|Zygote|AndroidRuntime|RustStd|libc|Keep|WindowManager/.test(l)).slice(-70).map((l) => 'KY ' + l.slice(0, 230)).join('\n'));
     const chet = adb('logcat', '-d').split('\n').filter((l) => /Fatal signal|has died|destroyed mutex/.test(l) && /blitz|libc|FORTIFY/.test(l)); if (chet.length) console.log(chet.slice(-6).map((l) => 'LOG ' + l.slice(0, 200)).join('\n'));
   }
+});
+
+await part('Vuốt bỏ rồi: widget, lời nhắc, link, cỡ chữ', async () => {
+  await join(); await wait(1500); await greet(); await swipe(); await wait(500);
+  await goto({ settings: 'ai' }); await wait(2500); ok('mở từ widget tới đúng trang AI', opened() && (await join(false).then(() => says('/Thêm khóa|Thay khóa/', 12000), () => false)), front()); shot('14-widget');
+  await click('/^Thêm khóa$/'); await wait(1500); const mo = await run(sheets); sh('input keyevent KEYCODE_BACK'); await wait(1500); ok('Back vẫn đóng tấm trước', mo > 0 && (await run(sheets)) < mo && opened(), `${mo} tấm, ${front()}`);
+  await run(`(() => { const a = document.createElement('a'); a.href = 'https://example.com/'; document.body.append(a); a.click(); a.remove(); })()`); await wait(4000); ok('link mở ra ngoài app', !front().includes(APP), front()); shot('14-link'); home(); await icon();
+  await join(); const at = await add('Viec sau khi vuot'); await swipe(); const late = await came(at, 'Viec sau khi vuot'); ok('vuốt bỏ, không mở lại: vẫn nhắc', late !== null, `trễ ${late}s | ${pid() || 'đã tắt'}`);
+  await wait(3000); ok('tấm nhắc tự hiện', sheet(), front()); shot('14-nhac'); ok('bấm Xong trên tấm', await press('Xong')); await wait(3000); ok('thông báo mất', !note('Viec sau khi vuot'));
+  await icon(); await join(false); ok('mở lại: việc đã xong', /done_at"?:"?\d|"done/.test((await stored('Viec sau khi vuot')).join('')), (await stored('Viec sau khi vuot')).join('').slice(0, 300));
+  sh('settings put system font_scale 1.3'); await wait(5000); let hong = await alive(); ok('đổi cỡ chữ lúc app đang mở: trang vẫn hiện', !hong, hong); shot('14-co-chu'); sh('settings put system font_scale 1.0'); await wait(5000); hong = await alive(); ok('đổi lại cỡ chữ: trang vẫn hiện', !hong, hong);
+});
+
+await part('Vuốt và mở lại mười lần: bộ nhớ', async () => {
+  await icon(); await join(false); await wait(5000); const dau = ram(), so = [];
+  for (let i = 0; i < 10; i++) { await swipe(); await wait(400); await icon(); so.push(ram()); }
+  await wait(15000); const hong = await alive(), cuoi = ram(), trang = (await pages()).length; shot('15-muoi-lan');
+  ok('vẫn mở và dùng được', !hong, hong); ok('chỉ còn một khung sống', trang === 1, `${trang} khung`); ok('bộ nhớ không phình', cuoi < dau * 1.6, `${dau} → ${cuoi} MB | ${so.join(' ')}`);
+  await swipe(); await wait(8000); const p = pid(), a = cpu(); await wait(40000); const b = cpu(); ok('vuốt bỏ rồi để yên: gần như không ăn CPU', !p || pid() !== p || b - a < 2, `${(b - a).toFixed(2)} giây CPU trong 40 giây | ${p || 'đã tắt'} → ${pid() || 'đã tắt'}`);
 });
 
 // Khóa giả, nên không lần nào mất tiền: máy chủ từ chối trước khi làm gì.
@@ -266,6 +298,7 @@ await part('AI và micro qua API, khóa giả', async () => {
   sh(`am force-stop ${APP}`); await wait(1000); await join(); await wait(2000); await goto({ settings: 'ai' });
   ok('tắt hẳn mở lại: vẫn nhớ khóa', await says('/Khóa không đúng/', 20000)); shot('12-mo-lai');
   local = (await call('open')).local; await call('set_local', { local: { ...local, api: { ...local.api, hears: true } } }); sh(`am force-stop ${APP}`); await wait(1000); await join(); await wait(2500);
+  await swipe(); await icon(); await join(false); ok('vuốt bỏ rồi mở lại: vẫn nhớ khóa', await goto({ settings: 'ai' }).then(() => says('/Khóa không đúng/', 20000)));
   await goto('voice'); const tu = await allow(/^Don.t allow$/); ok('lần đầu Android hỏi quyền micro', !!tu, tu); ok('từ chối: có câu báo, không văng', await says('/chưa được dùng micro/') && !!pid()); shot('12-tu-choi');
   await wait(4500); await goto('voice'); const cho = await allow(/^(While using the app|Only this time)$/); ok('hỏi lại lần nữa', !!cho, cho); await wait(2000); shot('12-dang-nghe');
   const the = await run(`[...document.querySelectorAll('button')].some((b) => b.getAttribute('aria-label') === 'Nói xong')`); ok('cho phép: thanh Add task đang nghe', the === true, `${the}`);
