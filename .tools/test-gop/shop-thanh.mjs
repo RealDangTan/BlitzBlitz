@@ -53,12 +53,12 @@ await Promise.all([
     await run('dữ liệu mới', 9403, moi, data, false, async (m, d) => {
       const l = await local(m); ok('chưa có widget nào được cho sẵn', l.given.length === 0, l.given);
       await tab(m, 3); await m.getByText('Shop', { exact: true }).first().click(); await wait(900); const t = await text(m); await m.screenshot({ path: `${OUT}/shop-1.png` });
-      ok('chưa mở đảo: có nút mở đảo tặng 40 xu', /Mở đảo, có ngay 40 xu/.test(t), t.slice(0, 500)); ok('Shop đủ 30 widget', (await m.locator('section[aria-label="Shop"] button').count()) >= 30);
+      ok('chưa mở đảo: có sẵn 40 xu và nút Mở đảo', /\n40\n/.test(t) && /Mở đảo/.test(t), t.slice(0, 500)); ok('Shop đủ 30 widget', (await m.locator('section[aria-label="Shop"] button').count()) >= 30);
       await act(m, { isle: { start: { sp: 'rua-reu' } } }); await wait(700);
       await m.getByText('Việc đang làm', { exact: true }).first().click(); await wait(900); await m.screenshot({ path: `${OUT}/shop-2.png` });
       const buy = m.locator('section[aria-label="Tiệm của Zét"]').getByRole('button', { name: /Mua/ }).first(); ok('có nút mua', await buy.isVisible().catch(() => false), await m.locator('section[aria-label="Tiệm của Zét"]').innerText());
       await buy.click(); await wait(1200); await m.screenshot({ path: `${OUT}/shop-3.png` }); ok('màn mừng', /Bật trong Cài đặt là widget hiện/.test(await text(m)));
-      await btn(m, 'Mở Cài đặt').click(); await wait(1000); await m.screenshot({ path: `${OUT}/caidat-widget.png` }); const c = await text(m); ok('Cài đặt có nút Xem trong Shop', /Xem trong Shop/.test(c), c.slice(0, 400));
+      await m.getByRole('dialog').getByRole('button', { name: 'Bật trong Cài đặt' }).click(); await wait(1000); await m.screenshot({ path: `${OUT}/caidat-widget.png` }); const c = await text(m); ok('Cài đặt có nút Xem trong Shop', /Xem trong Shop/.test(c), c.slice(0, 400));
       await btn(m, 'Xem trong Shop', false).click(); await wait(900); ok('nút đó mở Shop', await m.locator('section[aria-label="Shop"]').isVisible());
       await turn(m, (x) => { x.widgets.find((w) => w.kind === 'now').on = true; x.widgets.find((w) => w.kind === 'now').desk = true; });
       await m.getByText('Việc đang làm', { exact: true }).first().click(); await wait(900); const back = m.locator('section[aria-label="Tiệm của Zét"]').getByRole('button', { name: /Trả/ }).first(); await back.click(); await wait(1200); await m.screenshot({ path: `${OUT}/shop-4.png` });

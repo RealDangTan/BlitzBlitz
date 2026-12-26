@@ -16,14 +16,14 @@ await turn(m, (l) => { l.ai = 'api'; l.api = { base: 'http://127.0.0.1:8899/v1',
 await act(m, 'clear_samples').catch(() => {}); await m.reload(); await wait(2500);
 // Tiếng giả: một nốt đều, to hẳn hơn tiếng ồn.
 await m.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination(); g.gain.value = 0; g.gain.setValueAtTime(0.3, c.currentTime + 0.3); o.connect(g).connect(d); o.start(); await c.resume(); window.__im = () => { g.gain.value = 0; }; return d.stream; }; });
-const ten = m.locator('input[aria-label="Add task"], input[aria-label="Thêm task"]').first();
+const ten = m.locator('[data-bar] input').first();
 const nut = (n) => m.getByRole('button', { name: n, exact: true }).first();
 const viec = async () => (await stored(m, 'task')).map((t) => JSON.stringify(t));
 const co = async (t) => (await viec()).filter((s) => s.includes(t));
 const noi = async (cau) => { nghe = cau; await nut('Nói để thêm task').click(); await until(() => nut('Nói xong').isVisible()); };
 const xong = async () => { await nut('Nói xong').click(); };
 const them = async () => { await m.keyboard.press('Enter'); await wait(500); };
-const mo = async () => { await tab(m, 0); if (!(await nut('Nói để thêm task').isVisible())) { await ten.click().catch(() => {}); await wait(400); } };
+const mo = async () => { if (await nut('Bỏ').isVisible().catch(() => false)) { await nut('Bỏ').click(); await wait(400); } await tab(m, 0); if (!(await nut('Nói để thêm task').isVisible())) { await ten.click().catch(() => {}); await wait(400); } };
 const hai = (x, y) => () => [{ title: x, start: mai, time: '08:00' }, { title: y, start: mai, time: '09:00' }];
 
 await part('nói một câu hai việc, đợi Zét tách', async () => {
