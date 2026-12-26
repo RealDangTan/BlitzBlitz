@@ -6,7 +6,7 @@ const run = async (name, q, opt) => {
   const ok = (n, y, m = '') => { if (!y) bad++; out.push(`${y ? 'đạt ' : 'HỎNG'} | ${name}: ${n}${y ? '' : ` ${JSON.stringify(m)}`}`); };
   const step = async (n, f) => { try { await f(); } catch (e) { ok(n, false, String(e).slice(0, 300)); await p.screenshot({ path: `${OUT}/cd-${name}-loi-${out.length}.png` }).catch(() => {}); } };
   p.on('console', (m) => m.type() === 'error' && !m.location().url.startsWith('look:') && errs.push(m.text().slice(0, 300))); p.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
-  await p.goto(`http://127.0.0.1:${site.port}/?${q}`); await w(1800);
+  await p.addInitScript(() => localStorage.setItem('blitz.invited', '2999-01-01')); await p.goto(`http://127.0.0.1:${site.port}/?${q}`); await w(1800);
   // Đếm bản sao trong từng khung hình, vì nó chỉ sống dưới 0,2 giây
   await p.evaluate(() => { window.__cd = { leave: 0, block: 0, way: 0 }; const f = () => { const t = document.querySelectorAll('.bz-leave'); __cd.leave += t.length; for (const e of t) { const r = e.getBoundingClientRect(); if (document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.bz-leave')) __cd.block++; } if (document.documentElement.dataset.way) __cd.way++; requestAnimationFrame(f); }; f(); });
   const take = () => p.evaluate(() => { const r = { ...__cd }; __cd.leave = __cd.block = __cd.way = 0; return r; });
@@ -27,7 +27,7 @@ const run = async (name, q, opt) => {
   await step('dòng việc', async () => {
     const ids = () => p.evaluate(() => [...document.querySelectorAll('[data-task]')].map((e) => e.dataset.task)); const add = p.getByLabel('Add task', { exact: true }).last(); const had = (await ids()).length;
     await add.click(); await w(400); await p.keyboard.type('Dòng thử chuyển động'); await p.keyboard.press('Enter'); await w(700); ok('thêm: có dòng mới', (await p.evaluate(() => document.body.innerText)).includes('Dòng thử chuyển động')); await p.keyboard.press('Escape'); await w(500);
-    const all = await ids(); ok('không có dòng trùng', new Set(all).size === all.length, all); const row = p.locator('[data-task]', { hasText: 'Dòng thử chuyển động' }).first(); await row.getByRole('checkbox').first().click(); await w(1500); await rest('tick xong'); const now = await ids(); ok('tick: không có dòng trùng', new Set(now).size === now.length, [had, now.length]); });
+    const all = await ids(); ok('không có dòng trùng', new Set(all).size === all.length, all); const row = p.locator('[data-task]', { hasText: 'Dòng thử chuyển động' }).first(); await row.locator('button').first().click(); await w(1500); await rest('tick xong'); const now = await ids(); ok('tick: không có dòng trùng', new Set(now).size === now.length, [had, now.length]); });
   await step('Cài đặt', async () => { if (n < 5) return; await hit(4); await w(800); await take(); for (const t of ['Nhắc giờ', 'Widget', 'Phím tắt', 'Thùng rác', 'Chung']) { const e = p.getByRole('button', { name: t, exact: true }).first(); if (await e.count()) await e.click(); await w(60); } await w(900); await rest('trang cài đặt'); });
   ok('console sạch', !errs.length, errs.slice(0, 4)); await c.close(); return out;
 };

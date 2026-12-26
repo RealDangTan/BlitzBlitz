@@ -171,11 +171,11 @@ await Promise.all([
   }),
   visit('tay-caidat', 'sample&tablet', LAND, async (p, { must }) => {
     await go(p, 'settings');
-    await poke(p, p.locator('button').filter({ hasText: '04:00' }).first());
-    const open = await seen(p, '05:00');
+    await poke(p, p.locator('button').filter({ hasText: '00:00' }).first());
+    const open = await seen(p, '01:00');
     must(open, 'bấm giờ bắt đầu ngày mà không ra danh sách');
     await back(p, must, 'danh sách giờ');
-    must(!await seen(p, '05:00'), 'Back không đóng danh sách giờ');
+    must(!await seen(p, '01:00'), 'Back không đóng danh sách giờ');
   }),
 ]);
 await browser.close();

@@ -4,9 +4,14 @@ name: thử trong trình duyệt
 
 on:
   workflow_dispatch:
+    inputs:
+      run:
+        description: Dùng lại bản demo của lượt này, khỏi dựng lại
+        default: ''
 
 permissions:
   contents: read
+  actions: read
 
 env:
   RUST: 1.100.1
@@ -20,6 +25,7 @@ defaults:
 jobs:
   demo:
     name: dựng bản demo
+    if: inputs.run == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +48,7 @@ jobs:
   thu:
     name: ${{ matrix.bai }}${{ matrix.giam && ', giảm chuyển động' || '' }}
     needs: demo
+    if: ${{ !cancelled() && (needs.demo.result == 'success' || inputs.run != '') }}
     runs-on: windows-latest
     timeout-minutes: 15
     strategy:
@@ -56,10 +63,12 @@ jobs:
         with:
           name: demo
           path: ui/dist-demo
+          run-id: ${{ inputs.run || github.run_id }}
+          github-token: ${{ github.token }}
       - run: npm install --no-audit --no-fund
         working-directory: .tools/pw
       - run: |
-          mkdir -p .tools/tmp
+          mkdir -p .tools/tmp .tools/shots
           node -e "import('./.tools/pw/lib.mjs').then((l) => l.serve('ui/dist-demo', 4180))" &
           sleep 2
           node .tools/${{ matrix.bai }}.mjs | tee ket-qua.txt
@@ -72,7 +81,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: anh-${{ env.ten }}
-          path: .tools/tmp/**/*.png
+          path: |
+            .tools/tmp/**/*.png
+            .tools/shots/*.png
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7
