@@ -35,7 +35,7 @@ const allGifts = async (t, en) => {
   await p.locator('section', { hasText: /Level/ }).getByRole('button', { name: en ? 'See all' : 'Xem tất cả' }).first().click(); await wait(700);
   const page = p.locator(`section[aria-label="${en ? 'Level-up gifts' : 'Quà lên Level'}"]`).first(); must(await until(() => page.isVisible()), 'trang Quà lên Level mở được');
   await shot('qua'); await wide('trang quà');
-  const steps = await page.locator('ol > li').count(); must(steps >= 5, `con đường có ${steps} bậc`); must((await page.locator('ol > li').last().innerText()).includes('30'), 'bậc cuối là Level 30');
+  const steps = await page.locator('ol > li').count(); must(steps >= 5, `con đường có ${steps} bậc`); must((await page.locator('ol > li').last().innerText()).includes('70'), 'bậc cuối là Level 70');
   await page.locator('ol > li').last().scrollIntoViewIfNeeded(); await wait(400); await shot('qua-cuoi');
 };
 const link = { kind: 'task', body: { id: 'lk', created: now, title: 'Việc có link', note: 'Xem https://example.com/abc nhé', plan: { start: day(0), end: day(0) } } };
@@ -49,7 +49,7 @@ await Promise.all([
     await p.getByLabel('Add task', { exact: true }).first().click(); await wait(400); await btn('Ngày', { exact: true }).click(); await wait(400);
     await p.getByRole('group', { name: 'Loại ngày' }).getByRole('button', { name: 'Đếm ngày', exact: true }).click(); await wait(300);
     await p.getByRole('group', { name: 'Đếm ngày', exact: true }).locator('[data-set="look"]').click(); await wait(400);
-    const all = p.getByRole('radiogroup', { name: 'Kiểu thẻ' }).getByRole('radio'); must(await all.count() === 18, `có ${await all.count()} kiểu thẻ`); await shot('1'); await all.last().scrollIntoViewIfNeeded(); await wait(300); await shot('2');
+    const all = p.getByRole('radiogroup', { name: 'Kiểu thẻ' }).getByRole('radio'); must(await all.count() === 29, `có ${await all.count()} kiểu thẻ`); await shot('1'); await all.last().scrollIntoViewIfNeeded(); await wait(300); await shot('2');
     const was = await p.getByRole('radio', { checked: true }).first().innerText(); const shut = all.filter({ hasText: /Level \d+/ }); const k = await shut.count(); if (k) { await shut.last().click(); await wait(300); must(await p.getByRole('radio', { checked: true }).first().innerText() === was, 'kiểu khóa không chọn được'); } console.log(n, 'kiểu còn khóa:', k);
   }, { query: q, dark })),
   ...[['gio', D, 'sample'], ['gio-dt', P, 'sample&phone']].map(([n, s, q]) => visit(n, s, async ({ p, must, shot, btn }) => {

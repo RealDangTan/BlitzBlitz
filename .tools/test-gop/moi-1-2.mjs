@@ -10,7 +10,7 @@ const visit = async (name, query, viewport, dark, lang = 'vi-VN') => {
   const nav = (i) => p.locator('nav').filter({ visible: true }).first().locator('a, button').nth(i).tap();
   try {
     await p.goto(`http://127.0.0.1:${site.port}/?${query}`); await p.waitForSelector('[data-screen]', { timeout: 20000, state: 'attached' }); await wait(900); await nav(3); await wait(1000);
-    await p.getByText('Shop', { exact: true }).first().tap(); await wait(1000); must(/Xu đến từ đâu\?|Where do/.test(await says()), 'có mục Xu đến từ đâu?');
+    const shop = p.getByRole('button', { name: 'Shop', exact: true }).first(); if (!(await shop.isVisible().catch(() => false))) { await p.touchscreen.tap(26, 27); await wait(700); } await shop.tap(); await wait(1000); must(/Xu đến từ đâu\?|Where do/.test(await says()), 'có mục Xu đến từ đâu?');
     for (const [i, t] of (lang === 'vi-VN' ? ['Tất cả', 'Làm đẹp', 'Widget', 'Cho đảo', 'Của bạn'] : []).entries()) { await p.getByText(t, { exact: true }).first().tap(); await wait(600); await shot(`shop-${i}`); await wide(`Shop, ${t}`); }
     if (lang !== 'vi-VN') await shot('shop');
     await p.locator('section[aria-label="Shop"] li').last().scrollIntoViewIfNeeded(); await wait(400); await shot('xu'); await wide('Xu đến từ đâu');
