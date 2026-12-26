@@ -213,6 +213,8 @@ new MutationObserver((all) => {
 // ---- 3. Đổi màn, đổi trang con
 
 let turns = 0;
+/** Cảnh đang chạy. */
+let running = null;
 
 /**
  * Chụp cảnh đang có, gọi `change` để đổi, rồi cho cảnh mới vào thay. `change` luôn chạy đúng một lần. Gọi lồng nhau thì
@@ -248,8 +250,103 @@ globalThis.blitzScene = (way, change) => {
       turning -= 1;
     }
   });
+  running = scene;
   scene.ready.catch(() => {});
   scene.finished.catch(() => {}).then(() => {
+    if (running === scene) running = null;
     if (turn === turns) delete page.dataset.way;
   });
 };
+
+// ---- Bấm trong lúc cảnh đang chạy
+
+// Trang đang được chụp thì trình duyệt không tìm ra nút dưới con trỏ, mọi cú bấm rơi vào thẻ html. Nên cú bấm nào tới lúc
+// đó thì dừng cảnh ngay, giữ cú bấm lại, đợi trang mới đứng yên rồi mới chuyển nó tới đúng thẻ. Cú gốc luôn bị chặn, để
+// không nút nào chạy hai lần. Nhiều cú liền nhau thì chuyển lần lượt, đúng thứ tự đã bấm.
+
+const SEAT = 'a[href],button,input,select,textarea,[tabindex],[contenteditable]';
+let queue = Promise.resolve();
+let waiting = 0;
+/** Cú bấm đang giữ mà người dùng chưa bấm xong. */
+let press = null;
+
+const under = (e) => document.elementFromPoint(e.clientX, e.clientY) ?? page;
+const send = (to, Kind, type, e) => to.dispatchEvent(new Kind(type, e));
+
+/** Đợi tới khi không còn cảnh nào, kể cả cảnh do cú bấm trước vừa gọi. */
+async function settled() {
+  do {
+    while (running) {
+      running.skipTransition();
+      await running.finished.catch(() => {});
+    }
+    await new Promise(requestAnimationFrame);
+  } while (running);
+}
+
+async function pass(one) {
+  await settled();
+  const hit = under(one.down);
+  const early = one.up;
+  send(hit, PointerEvent, 'pointerdown', one.down);
+  if (send(hit, MouseEvent, 'mousedown', one.down)) {
+    const seat = hit.closest(SEAT);
+    if (seat) seat.focus({ preventScroll: true });
+    else document.activeElement?.blur();
+  }
+  // Đã nhấc tay từ trước thì báo lại, kẻo thẻ vừa nhận tưởng còn đang giữ. Chưa nhấc thì sự kiện thật sẽ tự tới.
+  if (early) send(hit, PointerEvent, early.type, early);
+  await one.over;
+  if (!one.click) return;
+  // Như trình duyệt: nhấn một chỗ, nhả một chỗ thì `click` về thẻ chung gần nhất.
+  const end = under(one.click);
+  let to = hit;
+  while (to && !to.contains(end)) to = to.parentElement;
+  if (to?.isConnected && !to.closest(':disabled')) send(to, MouseEvent, 'click', one.click);
+}
+
+addEventListener('pointerdown', (e) => {
+  if (!e.isTrusted || !e.isPrimary) return;
+  press = null;
+  if (!running && !waiting) return;
+  running?.skipTransition();
+  // Nút phải thì chỉ cần dừng cảnh: menu mở lúc nhả, khi đó trình duyệt đã tìm được đúng thẻ.
+  if (e.button !== 0) return;
+  e.stopImmediatePropagation();
+  const one = { down: e, up: null, click: null };
+  one.over = new Promise((go) => {
+    one.end = () => {
+      if (press === one) press = null;
+      go();
+    };
+  });
+  press = one;
+  waiting += 1;
+  queue = queue.then(() => pass(one)).catch(console.error).finally(() => { waiting -= 1; });
+}, true);
+
+addEventListener('mousedown', (e) => {
+  if (!e.isTrusted || !press) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
+
+for (const name of ['pointerup', 'pointercancel']) {
+  addEventListener(name, (e) => {
+    const one = press;
+    if (!e.isTrusted || !one || e.pointerId !== one.down.pointerId) return;
+    one.up = e;
+    // `click` tới ngay sau khi nhấc tay. Không tới thì đó là một cú kéo hay cuộn.
+    if (name === 'pointerup') setTimeout(one.end, 80);
+    else one.end();
+  }, true);
+}
+
+addEventListener('click', (e) => {
+  // `detail` bằng 0 là bấm bằng bàn phím.
+  if (!e.isTrusted || !press || !e.detail) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  press.click = e;
+  press.end();
+}, true);
