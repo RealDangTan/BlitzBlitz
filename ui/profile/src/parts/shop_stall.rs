@@ -15,6 +15,8 @@ struct Fit {
     side: u32,
     edge: u32,
     purse: u32,
+    /// Nút vào đảo, chỉ có trên điện thoại và tablet.
+    door: &'static str,
     stand: u32,
     stand_top: i32,
     item: i32,
@@ -44,6 +46,8 @@ const DESK: Fit = Fit {
     side: 14,
     edge: 24,
     purse: 72,
+    // Ngay dưới ví: bên trái là tên món.
+    door: "right: 24px; top: 126px",
     stand: 300,
     stand_top: 62,
     item: 196,
@@ -71,6 +75,8 @@ const PHONE: Fit = Fit {
     side: 8,
     edge: 12,
     purse: 50,
+    // Ngang hàng với ví, ở góc bên kia.
+    door: "left: 12px; top: 50px",
     stand: 210,
     stand_top: 34,
     item: 128,
@@ -134,9 +140,12 @@ pub fn ShopStall(
     #[prop(into)]
     coins: Signal<Option<i64>>,
     #[prop(into, default = "idle".into())] mood: Signal<&'static str>,
-    /// Điện thoại: chưa có đảo và không có màn hình ngoài để bật widget, nên chỉ mua và trả.
+    /// Điện thoại: không có màn hình ngoài để bật widget, nên chỉ mua và trả.
     #[prop(optional)]
     phone: bool,
+    /// Điện thoại và tablet: đảo mở ngay trong app, và đây là lối vào, nên đã mở đảo rồi thì nút vẫn còn.
+    #[prop(optional)]
+    touch: bool,
     #[prop(into, optional)] on_zet: On,
     #[prop(into, optional)] on_buy: On,
     /// Mở trang Widget trong Cài đặt.
@@ -144,7 +153,7 @@ pub fn ShopStall(
     on_set: On,
     #[prop(into, optional)] on_keep: On,
     #[prop(into, optional)] on_back: On,
-    /// Mở đảo lần đầu.
+    /// Mở đảo, lần đầu hay những lần sau.
     #[prop(into, optional)]
     on_isle: On,
 ) -> impl IntoView {
@@ -182,6 +191,7 @@ pub fn ShopStall(
         _ => String::new(),
     });
     let can_open = calc(move || !opened.get() && !mine.get());
+    let can_go = calc(move || touch && opened.get());
     let can_set = calc(move || mine.get() && !phone);
     let can_keep = calc(move || now.with(|w| w.sale) && opened.get());
     let kept = calc(move || now.with(|w| w.kept));
@@ -201,6 +211,11 @@ pub fn ShopStall(
                 <div role="status" aria-label=at!(purse_say) style=format!("position: absolute; right: {}px; top: {}px; z-index: 4", f.edge, f.purse)>
                     <CoinTag text=purse kind="purse" />
                 </div>
+                <Show when=yes!(can_go)>
+                    <div style=format!("position: absolute; {}; z-index: 4", f.door)>
+                        <Button label=t!("Mở đảo") icon="tree-palm" kind="color" hue="mint" on_press=on_isle />
+                    </div>
+                </Show>
                 <div aria-hidden="true" style=format!("position: absolute; left: {px}; top: {py}; width: {stand}px; margin-left: -{}px; margin-top: {}px", stand / 2, f.stand_top)>
                     <svg width="100%" viewBox="0 0 300 104" style="display: block; overflow: visible" inner_html=include_str!("art/shop-stand.svg") />
                 </div>

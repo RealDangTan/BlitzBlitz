@@ -66,7 +66,7 @@ Ngày 26/12/2026, `TimeWheel` quay vòng và bấm đúp thì gõ được; `Sec
 
 Ngày 26/12/2026 thêm đường ra cho mọi hộp nổi và cảnh chuyển khi đổi màn (mục Chuyển động ở dưới). Trong `.tools/design/` đã thêm hiệu ứng mở còn thiếu ở `PriorityMap`, `YearHeat`, `SectionPill`, `PhotoViewer`, `ProfileScreen`, `BoardScreen`, thẻ `data-dock` ở `Dock`, và đường ra trong `bz.css`. Đường ra và cảnh chuyển chỉ chạy trong app. Chưa gửi lên mạng, chưa chạy `same.mjs`.
 
-Cũng ngày 26/12/2026, các thứ sau mới chỉ có trong code, chưa sửa trên bản vẽ: nút Bây giờ và cộng phút (`TimeQuick`), 14 kiểu thẻ đếm ngày thêm sau cùng ổ khóa theo Level (`CountPaper`, `CountPicker`), kệ thành tích theo độ rộng, chọn ảnh cho kết quả (`PicPick`), icon và màu của thư mục ở Board và Profile, Đảo nhỏ mở trong app trên điện thoại (`IsleSheet`), widget Nuôi thú cho Android, trang Quà lên Level (`screen/levels.rs`, `GiftArt`) cùng dòng quà trong khối Level, sáu ảnh bìa và tám đồ đeo là quà lên Level, nhãn "Tặng ở Level N" trên `ShopCard`.
+Cũng ngày 26/12/2026, các thứ sau mới chỉ có trong code, chưa sửa trên bản vẽ: nút Bây giờ và cộng phút (`TimeQuick`), 14 kiểu thẻ đếm ngày thêm sau cùng ổ khóa theo Level (`CountPaper`, `CountPicker`), kệ thành tích theo độ rộng, chọn ảnh cho kết quả (`PicPick`), icon và màu của thư mục ở Board và Profile, Đảo nhỏ mở trong app trên điện thoại (`IsleSheet`), widget Nuôi thú cho Android, trang Quà lên Level (`screen/levels.rs`, `GiftArt`) cùng dòng quà trong khối Level, sáu ảnh bìa và tám đồ đeo là quà lên Level, nhãn "Tặng ở Level N" trên `ShopCard`, nút "Mở đảo" ở đầu trang Shop khi dùng ngón tay (`ShopStall`), hai nút ở đầu trang Main xuống dòng khi cửa sổ hẹp (`ProfileHero`).
 
 Riêng `app/assets/bz.css` là bản sao của `bz.css` trên bản vẽ.
 

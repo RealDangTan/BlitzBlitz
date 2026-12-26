@@ -250,7 +250,7 @@ Mọi màn dùng chung component: tám màn lớn là `TasksScreen`, `BoardScree
   - **Đã vẽ 19 khung, đánh số G1 tới G19 (25/12/2026).** Nằm cuối tab Desktop của bản vẽ, trong bốn khung tên bắt đầu bằng "Đảo nhỏ". G6 tới G14 là bản 0.1. G15 tới G19 là các bản sau, chỉ là nháp, đừng code theo.
   - Người dùng đã chọn kiểu vẽ thú A, nhìn thẳng (25/12/2026). `Pet` là kiểu đó; `PetFrame` và `PetSketch` chỉ còn để tham khảo.
   - Code nằm ở: luật `core/src/isle.rs` và `core/src/act/play.rs`, con số `core/src/rules.rs`, loài và món đồ `core/src/isle/pack.rs`, việc chăm và bốn thanh `core/src/isle/care.rs`, nội dung trong nhà (món ăn, khoảnh khắc, đồ đeo, chuyện) `core/src/isle/life.rs`, màn hình `ui/widgets/src/desk/isle.rs` và thư mục `isle/` cạnh nó, hình vẽ `ui/widgets/src/parts/`.
-  - Widget Đảo nhỏ mặc định tắt, bật trong Cài đặt, mục Widget. Trên điện thoại và tablet thì chơi ngay trong app, mở từ widget Nuôi thú hoặc từ Shop.
+  - Widget Đảo nhỏ mặc định tắt, bật trong Cài đặt, mục Widget. Trên điện thoại và tablet thì chơi ngay trong app, mở từ widget Nuôi thú hoặc từ nút "Mở đảo" luôn có ở đầu trang Shop.
   - Trong túi có gì được chốt lúc đội đi, không phải lúc mở, để hai máy mở ra như nhau.
   - Chưa làm trong 0.1: đếm số lần mở và số phút trên đảo (game-nuoi-thu.md, mục 9).
   - Bản vẽ và code tự chọn, chưa ai duyệt: widget tên "Đảo nhỏ", rộng 312 trong thanh và 560 khi ghim; mở đảo thì Zét đứng ở bến trên đảo; quả trứng không chọn lúc đầu ở lại đợi ấp; mua thêm đất trong lúc sắp đồ; chữ trên bưu thiếp ở G18.

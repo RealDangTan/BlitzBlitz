@@ -144,7 +144,7 @@ pub(super) fn ShopPage() -> impl IntoView {
     view! {
         <section aria-label="Shop" style=format!("position: absolute; inset: {room}; overflow: hidden; color-scheme: light; background: #17277a; font-family: Nunito, sans-serif")>
             <div data-scroll style="position: absolute; inset: 0; overflow: auto">
-                <ShopStall phone=phone now=now coins=coins mood=s.mood on_zet=move |_| s.react("wave")
+                <ShopStall phone=phone touch=touch now=now coins=coins mood=s.mood on_zet=move |_| s.react("wave")
                     on_buy=move |_| s.buy(at()) on_back=move |_| s.give_back(at()) on_keep=move |_| s.keep_good(at())
                     on_set=move |_| s.open_widgets() on_isle=move |_| s.open_isle(touch) />
                 <div style=format!("position: relative; padding: {pad}; box-sizing: border-box; background: linear-gradient(#17277a, #1b2f94 460px)")>

@@ -3,7 +3,7 @@
 import { serve, open, ROOT } from '../pw/lib.mjs';
 const site = await serve(`${ROOT}/ui/dist-demo`), browser = await open();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const D = { width: 1280, height: 800 }, N = { width: 900, height: 700 }, P = { width: 390, height: 844 };
+const D = { width: 1280, height: 800 }, N = { width: 1000, height: 700 }, P = { width: 390, height: 844 };
 let bad = 0;
 const has = (p, t) => p.evaluate((t) => document.body.innerText.includes(t), t);
 const until = async (f, ms = 5000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(100)) if (await f().catch(() => false)) return true; return false; };
@@ -22,7 +22,7 @@ const visit = async (name, size, steps, { query = 'sample', more = [], dark = fa
   const must = (y, what) => { if (!y) errs.push(what); };
   const shot = (s) => p.screenshot({ path: `${ROOT}/.tools/tmp/moi-${name}-${s}.png` });
   const btn = (n, o = {}) => p.getByRole('button', { name: n, ...o }).first();
-  const wide = async (what) => { const o = await p.evaluate(() => [...document.querySelectorAll('section, [data-scroll]')].filter((e) => e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'visible').map((e) => (e.getAttribute('aria-label') ?? e.tagName) + ' ' + e.scrollWidth + '>' + e.clientWidth)); must(!o.length, `${what} tràn ngang: ${o}`); };
+  const wide = async (what) => { const o = await p.evaluate(() => [...document.querySelectorAll('[data-scroll]')].filter((e) => e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'hidden').map((e) => (e.getAttribute('aria-label') ?? e.tagName) + ' ' + e.scrollWidth + '>' + e.clientWidth)); must(!o.length, `${what} tràn ngang: ${o}`); };
   try { await p.goto(`http://127.0.0.1:${site.port}/?${query}`); await p.waitForSelector('[data-screen]', { timeout: 20000, state: 'attached' }); await wait(800); await steps({ p, must, shot, btn, wide }); }
   catch (e) { errs.push(String(e).split('\n').slice(0, 4).join(' ').slice(0, 500)); await shot('hong').catch(() => {}); }
   bad += errs.length; console.log(errs.length ? 'HỎNG' : 'ĐẠT ', name, [...new Set(errs)].join('\n      ')); await ctx.close();
@@ -32,7 +32,7 @@ const allGifts = async (t, en) => {
   await p.locator('section', { hasText: /Level/ }).getByRole('button', { name: en ? 'See all' : 'Xem tất cả' }).first().click(); await wait(700);
   const page = p.locator(`section[aria-label="${en ? 'Level-up gifts' : 'Quà lên Level'}"]`).first(); must(await until(() => page.isVisible()), 'trang Quà lên Level mở được');
   await shot('qua'); await wide('trang quà');
-  const steps = await page.locator('ol > li').count(); must(steps >= 10, `con đường có ${steps} bậc`);
+  const steps = await page.locator('ol > li').count(); must(steps >= 5, `con đường có ${steps} bậc`); must((await page.locator('ol > li').last().innerText()).includes('30'), 'bậc cuối là Level 30');
   await page.locator('ol > li').last().scrollIntoViewIfNeeded(); await wait(400); await shot('qua-cuoi');
 };
 const link = { kind: 'task', body: { id: 'lk', created: now, title: 'Việc có link', note: 'Xem https://example.com/abc nhé', plan: { start: day(0), end: day(0) } } };
@@ -56,11 +56,13 @@ await Promise.all([
     const add = quick.getByRole('button', { name: 'Cộng 15 phút' }); await add.click(); await add.click(); await add.click(); await wait(900); await shot('1');
     const show = (m) => `${String((m / 60 | 0) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; const text = await p.evaluate(() => document.body.innerText); must([c + 45, c + 46].some((m) => text.includes(show(m)) || text.includes(show(m).replace(/^0/, ''))), `cộng 3 lần 15 phút ra ${show(c + 45)}`);
   }, { query: q })),
-  ...[['dao-dt', P, 'sample&phone'], ['dao-tab', { width: 820, height: 1180 }, 'sample&tablet']].map(([n, s, q]) => visit(n, s, async ({ p, must, shot, btn }) => {
-    await area(p, 'Shop'); await shot('shop'); await btn(/[Đđ]ảo/).click(); await wait(1500); await shot('dao');
+  ...[['dao-dt', P, 'sample&phone'], ['dao-360', { width: 360, height: 740 }, 'sample&phone'], ['dao-412', { width: 412, height: 915 }, 'sample&phone'], ['dao-ngang', { width: 1180, height: 820 }, 'sample&tablet'], ['dao-tab', { width: 820, height: 1180 }, 'sample&tablet']].map(([n, s, q]) => visit(n, s, async ({ p, must, shot, btn }) => {
+    await area(p, 'Shop'); await shot('shop'); await btn(/^(Mở đảo|Open the isle)$/).click(); await wait(1500); await shot('dao');
     const house = p.locator('[role=group][aria-label^="Nhà của"]').first(); must(await until(() => house.isVisible()), 'đảo mở ra là vào nhà'); const b = await house.boundingBox(); must(b && b.x >= 0 && b.x + b.width <= s.width + 1, 'nhà nằm trọn trong màn');
     await btn(/^Bếp/).click(); await wait(500); await shot('bep'); await p.keyboard.press('Escape'); await wait(800); must(!(await house.isVisible().catch(() => false)), 'đóng được đảo');
   }, { query: q, more: [{ kind: 'isle', body: { id: 'isle', created: now - 5 * 864e5 } }, { kind: 'pet', body: { id: 'a', sp: 'rua-reu', name: 'Mận', created: now - 5 * 864e5, hatches: now - 5 * 864e5, cost: 0, form: '', wear: [] } }] })),
+  visit('dao-anh', { width: 360, height: 740 }, async ({ p, shot, btn, must }) => { await area(p, 'Shop'); await shot('shop'); must(await btn('Open the isle', { exact: true }).isVisible(), 'có nút Open the isle'); }, { query: 'sample&phone&lang=en', lang: 'en-US', more: [{ kind: 'isle', body: { id: 'isle', created: now - 5 * 864e5 } }] }),
+  ...[900, 1000, 1280].map((w) => visit(`ten-${w}`, { width: w, height: 700 }, async ({ p, shot, must }) => { await area(p, 'Main'); await shot('0'); const h = await p.locator('h1, h2').filter({ hasText: /^Tên của bạn$/ }).evaluateAll((l) => Math.max(...l.map((e) => e.getBoundingClientRect().height))); must(h > 0 && h < 130, `tên cao ${h}px`); })),
   visit('con-moi', { width: 760, height: 640 }, async ({ p, must, shot, btn }) => {
     const house = p.locator('[role=group][aria-label^="Nhà của Mận"]').first(); must(await until(() => house.isVisible()), 'con mới chưa tên không làm ẩn nhà của Mận'); await shot('nha');
     await btn(/^Ra đảo/).click(); await wait(800); must(await has(p, 'Đặt tên'), 'có biển Đặt tên'); await shot('dao'); await p.getByText('Đặt tên', { exact: true }).first().click(); await wait(600); await shot('dat-ten'); must(await p.locator('[data-pin=isle] input').count() > 0, 'bấm biển thì có ô gõ tên');

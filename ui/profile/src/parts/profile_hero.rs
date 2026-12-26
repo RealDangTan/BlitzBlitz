@@ -132,11 +132,14 @@ pub fn ProfileHero(
                 <button type="button" aria-label=t!("Đổi avatar") title=t!("Đổi avatar") on:click=fire!(on_face) style="flex: none; margin-top: -72px; padding: 6px; border: 0; border-radius: 48px; background: var(--paper); cursor: pointer">
                     {avatar(136.0)}
                 </button>
-                <div style="flex: 1; min-width: 0; padding-top: 14px">
-                    {about()}
-                </div>
-                <div style="flex: none; padding-top: 18px; display: flex; gap: 8px">
-                    {arrange()}
+                // Hẹp thì hai nút xuống dưới, để tên không bị ép thành từng chữ cái.
+                <div style="flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 22px">
+                    <div style="flex: 1 1 300px; min-width: 0; padding-top: 14px">
+                        {about()}
+                    </div>
+                    <div style="flex: none; max-width: 100%; padding-top: 18px; display: flex; flex-wrap: wrap; gap: 8px">
+                        {arrange()}
+                    </div>
                 </div>
             </div>
         }
