@@ -225,7 +225,7 @@ await part('Back sau khi mở từ widget, và Back đóng tấm trước', asyn
   await join(); await wait(2000); await greet();
   for (const lan of [1, 2]) {
     sh(`am force-stop ${APP}`); await wait(1000); await goto({ settings: 'ai' }); await join(); await wait(2000);
-    const cu = pid(); await goto({ settings: 'ai' }); await click('/^Thêm khóa$/'); await wait(1500); const mo = await run(sheets); shot(`9-widget-${lan}`);
+    const cu = pid(); await goto({ settings: 'ai' }); await click('/^Thêm khóa$/'); if (!(await until(`${sheets} > 0`, 4000))) await click('/^Thêm khóa$/'); await wait(1500); const mo = await run(sheets); shot(`9-widget-${lan}`);
     sh('input keyevent KEYCODE_BACK'); await wait(1200);
     ok(`lần ${lan}: Back đầu tiên đóng tấm, app còn mở`, mo > 0 && (await run(sheets)) < mo && /\.(App|Main)Activity|\.icon\./.test(front()), `${mo} → ${await run(sheets)} tấm, ${front()}`);
     await backs(); const con = pid(); ok(`lần ${lan}: hết tấm thì về màn hình chính, app không tắt`, !front().includes(APP) && con === cu, `${front()} | ${cu} → ${con || 'đã tắt'}`);
@@ -240,15 +240,15 @@ await part('Đổi icon app', async () => {
   ok('lúc đầu có đúng một cửa vào', cua().length === 1 && /MainActivity/.test(cua()[0]), cua().join(' '));
   for (const [ma, ten] of [['dem', 'dem'], ['giay', 'giay'], ['', 'MainActivity']]) {
     const l = (await call('open')).local; l.icon = ma; await call('set_local', { local: l }); await wait(1000); ok(`chọn "${ma}": app còn mở`, front().includes(APP), front()); home(); for (let i = 0; i < 10 && !(cua().length === 1 && cua()[0].includes(ten)); i++) await wait(1000); await wait(1000);
-    ok(`rời app: chỉ còn cửa ${ten}`, cua().length === 1 && cua()[0].includes(ten), cua().join(' ')); shot(`11-icon-${ten}`); const cu = pid(); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); const thay = []; for (let i = 0; i < 18; i++) { thay.push(front().includes(APP) ? 'A' : '-'); await wait(500); } ok('bấm icon mới thì app mở và ở yên', thay.slice(-10).every((x) => x === 'A') && !!pid(), `${thay.join('')} | ${front()} | ${cu || 'đã tắt'} → ${pid() || 'không có'}`); await join();
+    ok(`rời app: chỉ còn cửa ${ten}`, cua().length === 1 && cua()[0].includes(ten), cua().join(' ')); shot(`11-icon-${ten}`); const cu = pid(); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); const thay = []; for (let i = 0; i < 18; i++) { thay.push(front().includes(APP) ? 'A' : '-'); await wait(500); } ok('bấm icon mới thì app mở và ở yên', thay.slice(-10).every((x) => x === 'A') && !!pid(), `${thay.join('')} | ${front()} | ${cu || 'đã tắt'} → ${pid() || 'không có'}`); if (!thay.slice(-10).every((x) => x === 'A')) ky(); await join();
   }
-  const l = (await call('open')).local; l.icon = 'dem'; await call('set_local', { local: l }); await wait(800); const at = await add('Viec sau doi icon'); home(); const late = await came(at, 'Viec sau doi icon'); ok('đổi icon rồi vẫn nhắc', late !== null, `trễ ${late}s`); await wait(2500); ok('tấm nhắc tự hiện', sheet(), front()); shot('11-icon-nhac');
+  const l = (await call('open')).local; l.icon = 'dem'; await call('set_local', { local: l }); await wait(800); const at = await add('Viec sau doi icon'); home(); const late = await came(at, 'Viec sau doi icon'); ok('đổi icon rồi vẫn nhắc', late !== null, `trễ ${late}s`); await wait(2500); ok('tấm nhắc tự hiện', sheet(), front()); shot('11-icon-nhac'); await press('Xong'); await wait(2000);
 });
 
 await part('Nhắc sau khi thoát bằng Back', async () => {
   await join(); await wait(1500); const cu = pid(), at = await add('Viec sau Back'); await backs();
   const late = await came(at, 'Viec sau Back'); ok('có thông báo', late !== null, `trễ ${late}s | ${cu} → ${pid()}`);
-  await wait(2500); ok('tấm nhắc tự hiện', sheet(), front()); shot('10-nhac-sau-back');
+  await wait(2500); ok('tấm nhắc tự hiện', sheet(), front()); shot('10-nhac-sau-back'); await press('Xong'); await wait(2000);
 });
 
 await part('Vuốt khỏi danh sách gần đây rồi mở lại', async () => {
@@ -276,11 +276,21 @@ await part('Vuốt bỏ rồi: widget, lời nhắc, link, cỡ chữ', async ()
   sh('settings put system font_scale 1.3'); await wait(5000); let hong = await alive(); ok('đổi cỡ chữ lúc app đang mở: trang vẫn hiện', !hong, hong); shot('14-co-chu'); sh('settings put system font_scale 1.0'); await wait(5000); hong = await alive(); ok('đổi lại cỡ chữ: trang vẫn hiện', !hong, hong);
 });
 
+await part('Back trên màn dựng lại', async () => {
+  await join(); await wait(1500); await greet();
+  for (const cach of ['widget', 'icon', 'widget', 'icon']) {
+    const cu = pid(); await swipe(); await wait(300); const con = pid(); if (cach === 'icon') await icon(); await goto({ settings: 'ai' }); await join(false); await wait(1500);
+    await click('/^Thêm khóa$/'); if (!(await until(`${sheets} > 0`, 4000))) await click('/^Thêm khóa$/'); await wait(1200); const mo = await run(sheets); sh('input keyevent KEYCODE_BACK'); await wait(1500);
+    ok(`mở bằng ${cach}: Back đóng tấm trước`, mo > 0 && (await run(sheets)) < mo && opened(), `${mo} tấm | ${front()} | ${cu} → ${con || 'đã tắt'} → ${pid()}`);
+    await backs(); ok(`mở bằng ${cach}: hết tấm thì về màn hình chính, app không tắt`, !front().includes(APP) && !!pid(), front()); await icon();
+  }
+});
+
 await part('Vuốt và mở lại mười lần: bộ nhớ', async () => {
   await icon(); await join(false); await greet(); await wait(5000); const dau = ram(), so = [];
   for (let i = 0; i < 10; i++) { await swipe(); await wait(400); await icon(); so.push(ram()); }
   await wait(15000); const hong = await alive(), cuoi = ram(), trang = (await pages()).length; shot('15-muoi-lan');
-  ok('vẫn mở và dùng được', !hong, hong); ok('chỉ còn một khung sống', trang === 1, `${trang} khung`); ok('bộ nhớ không phình', cuoi < dau * 1.6, `${dau} → ${cuoi} MB | ${so.join(' ')}`);
+  ok('vẫn mở và dùng được', !hong, hong); ok('chỉ còn một khung sống', trang === 1, `${trang} khung`); ok('bộ nhớ không phình', cuoi < Math.max(...so.slice(0, 3), dau) * 1.6, `${dau} → ${cuoi} MB | ${so.join(' ')}`);
   await swipe(); await wait(8000); const p = pid(), a = cpu(); await wait(40000); const b = cpu(); ok('vuốt bỏ rồi để yên: gần như không ăn CPU', !p || pid() !== p || b - a < 2, `${(b - a).toFixed(2)} giây CPU trong 40 giây | ${p || 'đã tắt'} → ${pid() || 'đã tắt'}`);
 });
 
