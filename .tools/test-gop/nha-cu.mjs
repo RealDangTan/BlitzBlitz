@@ -29,14 +29,14 @@ const run = async (name, port, exe, data, keep, work) => {
 };
 const dir = (n) => `${ROOT}/.tools/tmp/nha-${n}`;
 // Mọi con thú trong dữ liệu, ở chỗ nào cũng tìm ra
-const pets = async (p) => { const got = new Map(); const dig = (x) => { if (!x || typeof x !== 'object') return; if (!Array.isArray(x) && typeof x.sp === 'string' && 'hatches' in x && x.id) got.set(x.id, x); for (const v of Object.values(x)) dig(v); }; dig((await call(p, 'open')).v); return [...got.values()].filter((x) => x.created).sort((a, b) => (a.id < b.id ? -1 : 1)); };
-const slim = (l) => l.map((x) => [x.id, x.sp, x.hatches, x.cost]);
+const pets = async (p) => (await call(p, 'open')).v.stored.filter((x) => x.kind === 'pet').map((x) => ({ ...x.fields, id: x.id })).sort((a, b) => (a.id < b.id ? -1 : 1));
+const slim = (l) => l.map((x) => [x.id, x.sp, x.name ?? '', x.hatches ?? null, x.cost ?? 0]);
 const data = dir('dao'); let was = [];
 const show = (l) => { const w = l.widgets.find((x) => x.kind === 'isle'); w.on = true; w.desk = true; w.at = [60, 40]; for (const x of l.widgets) if (x.kind !== 'isle' && x.desk) x.on = false; };
 await run('đảo bản 0.3.0', 9411, cu, data, false, async (m, d) => {
   for (let i = 0; i < 12; i++) { const r = await act(m, { add: { title: `Việc nuôi thú ${i}` } }); const id = r?.reply?.made?.[0] ?? r?.made?.[0]; if (id) await act(m, { done: { id, on: null } }); }
   await act(m, { isle: { start: { sp: 'rua-reu' } } }); await turn(m, show); await wait(1200); was = await pets(m); ok('có thú trong bản cũ', was.length >= 2, was);
-  const baby = was.find((x) => x.sp === 'rua-reu'), egg = was.find((x) => x.sp !== 'rua-reu'); await act(m, { isle: { feed: { pet: baby.id } } }); await act(m, { isle: { buy: { item: 'bui-co' } } }); if (egg) await act(m, { isle: { nest: { pet: egg.id } } });
+  await act(m, { save: [{ kind: 'pet', body: { ...was.find((x) => x.sp === 'rua-reu'), name: 'Mít' } }] }); const baby = was.find((x) => x.sp === 'rua-reu'), egg = was.find((x) => x.sp !== 'rua-reu'); await act(m, { isle: { feed: { pet: baby.id } } }); await act(m, { isle: { buy: { item: 'bui-co' } } }); if (egg) await act(m, { isle: { nest: { pet: egg.id } } });
   await wait(1200); was = await pets(m); await d.screenshot({ path: `${OUT}/cu.png` });
 });
 await run('đảo cũ mở bằng bản mới', 9412, moi, data, true, async (m, d) => {
