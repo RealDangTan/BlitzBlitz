@@ -20,7 +20,7 @@ const nodes = () => { sh('uiautomator dump /sdcard/man.xml'); return [...sh('cat
 const press = async (say) => { for (let i = 0; i < 4; i++) { const n = nodes().find((x) => x.say === say); if (n) { sh(`input tap ${(n.b[0] + n.b[2]) >> 1} ${(n.b[1] + n.b[3]) >> 1}`); return true; } await wait(800); } return false; };
 
 /** Kể lại những gì Android làm với app gần đây. */
-const ky = (n = 90) => console.log(adb('logcat', '-b', 'all', '-d').split('\n').filter((l) => /blitz|RustStd/i.test(l) && /am_|wm_|ActivityManager|ActivityTaskManager|Zygote|AndroidRuntime|RustStd|libc|Keep|WindowManager/.test(l)).slice(-n).map((l) => 'KY ' + l.slice(0, 260)).join('\n'));
+const ky = (n = 90) => console.log(adb('logcat', '-b', 'all', '-d').split('\n').filter((l) => /blitz|RustStd/i.test(l) && /am_|wm_|ActivityManager|ActivityTaskManager|Zygote|AndroidRuntime|RustStd|libc|Keep|WindowManager/.test(l)).slice(-n).map((l) => 'KY ' + l.slice(0, 260)).join('\n') + '\n' + sh(`dumpsys activity exit-info ${APP}`).split('\n').filter((l) => /timestamp|reason|description/.test(l)).slice(0, 12).map((l) => 'KY exit-info ' + l.trim().slice(0, 240)).join('\n'));
 let ws, seq = 0; const wait4 = new Map();
 const pages = () => fetch('http://127.0.0.1:9333/json').then((r) => r.json()).then((l) => l.filter((p) => p.type === 'page')).catch(() => []);
 /** Nối vào trang của app. `mo` là false thì chỉ nối, không tự mở app, để không che mất lần app đã văng. */
@@ -310,7 +310,7 @@ await part('AI và micro qua API, khóa giả', async () => {
   sh(`am force-stop ${APP}`); await wait(1000); await join(); await wait(2000); await goto({ settings: 'ai' });
   ok('tắt hẳn mở lại: vẫn nhớ khóa', await says('/Khóa không đúng/', 20000)); shot('12-mo-lai');
   local = (await call('open')).local; await call('set_local', { local: { ...local, api: { ...local.api, hears: true } } }); sh(`am force-stop ${APP}`); await wait(1000); await join(); await wait(2500);
-  await swipe(); await icon(); await join(false); ok('vuốt bỏ rồi mở lại: vẫn nhớ khóa', await goto({ settings: 'ai' }).then(() => says('/Khóa không đúng/', 20000)));
+  const cuMic = pid(); await swipe(); await icon(); await join(false); console.log(`tiến trình trước và sau khi vuốt: ${cuMic} → ${pid()}`); ok('vuốt bỏ rồi mở lại: vẫn nhớ khóa', await goto({ settings: 'ai' }).then(() => says('/Khóa không đúng/', 20000)));
   await goto('voice'); const tu = await allow(/^Don.t allow$/); ok('lần đầu Android hỏi quyền micro', !!tu, tu); ok('từ chối: có câu báo, không văng', await says('/chưa được dùng micro/') && !!pid()); shot('12-tu-choi');
   await wait(4500); await goto('voice'); const cho = await allow(/^(While using the app|Only this time)$/); ok('hỏi lại lần nữa', !!cho, cho); await wait(2000); shot('12-dang-nghe');
   const the = await run(`[...document.querySelectorAll('button')].some((b) => b.getAttribute('aria-label') === 'Nói xong')`); ok('cho phép: thanh Add task đang nghe', the === true, `${the}`);

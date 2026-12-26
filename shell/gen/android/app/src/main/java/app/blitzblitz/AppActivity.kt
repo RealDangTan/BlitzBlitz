@@ -33,8 +33,12 @@ class AppActivity : TauriActivity() {
     if (!again) go(intent, false)
     // Không còn gì để đóng thì Back đưa app xuống nền, như nút Home, để mở lại là có ngay. Android 12 trở lên tự làm vậy,
     // nhưng chỉ khi app được mở bằng icon, không phải từ widget hay thông báo.
-    // Phải thêm trước `super`: nơi thêm sau được hỏi trước, nên thứ đang mở trong trang vẫn đóng trước.
-    onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
+    // Tauri cũng lùi trang khi Back, nhưng chỉ gắn vào màn đầu tiên của tiến trình (`AppPlugin`). Màn dựng lại sau khi vuốt
+    // bỏ app phải tự lùi, để Back vẫn đóng thứ đang mở trong trang trước.
+    onBackPressedDispatcher.addCallback(this) {
+      val web = page
+      if (web != null && web.canGoBack()) web.goBack() else moveTaskToBack(true)
+    }
     super.onCreate(savedInstanceState)
   }
 
