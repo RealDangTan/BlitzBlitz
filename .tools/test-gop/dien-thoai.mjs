@@ -10,8 +10,8 @@ const sh = (c) => adb('shell', c);
 let bad = 0;
 const ok = (name, good, more = '') => { if (!good) bad++; console.log(good ? 'đạt ' : 'HỎNG', '|', name, '|', more); };
 const shot = (name) => { try { writeFileSync(`${ANH}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 })); } catch {} };
-// Trước bản 1.2.0 màn chính tên là MainActivity.
-const MAN = /AppActivity/.test(sh(`dumpsys package ${APP}`)) ? '.AppActivity' : '.MainActivity';
+// Widget và thông báo mở thẳng AppActivity. Trước bản 1.2.0 nó tên là MainActivity; từ 1.2.0 tên đó chỉ là cửa của icon gốc, đổi icon thì bị tắt.
+const MAN = /\.icon\./.test(sh(`dumpsys package ${APP}`)) ? '.AppActivity' : '.MainActivity';
 const front = () => (sh('dumpsys activity activities').match(/topResumedActivity=.*? (\S+\/\S+)/) ?? [])[1] ?? '';
 const sheet = () => front().includes('RemindActivity');
 /** Thông báo của app mang tên này: cả đoạn Android kể về nó. */
@@ -239,7 +239,7 @@ await part('Đổi icon app', async () => {
   await join(); await wait(1500); await greet(); const cua = () => sh(`cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER ${APP}`).split('\n').filter((l) => l.includes(APP + '/')).map((l) => l.trim());
   ok('lúc đầu có đúng một cửa vào', cua().length === 1 && /MainActivity/.test(cua()[0]), cua().join(' '));
   for (const [ma, ten] of [['dem', 'dem'], ['giay', 'giay'], ['', 'MainActivity']]) {
-    const l = (await call('open')).local; l.icon = ma; await call('set_local', { local: l }); await wait(1000); ok(`chọn "${ma}": app còn mở`, front().includes(APP), front()); home(); await wait(3500);
+    const l = (await call('open')).local; l.icon = ma; await call('set_local', { local: l }); await wait(1000); ok(`chọn "${ma}": app còn mở`, front().includes(APP), front()); home(); for (let i = 0; i < 10 && !(cua().length === 1 && cua()[0].includes(ten)); i++) await wait(1000); await wait(1000);
     ok(`rời app: chỉ còn cửa ${ten}`, cua().length === 1 && cua()[0].includes(ten), cua().join(' ')); shot(`11-icon-${ten}`); const cu = pid(); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); const thay = []; for (let i = 0; i < 18; i++) { thay.push(front().includes(APP) ? 'A' : '-'); await wait(500); } ok('bấm icon mới thì app mở và ở yên', thay.slice(-10).every((x) => x === 'A') && !!pid(), `${thay.join('')} | ${front()} | ${cu || 'đã tắt'} → ${pid() || 'không có'}`); await join();
   }
   const l = (await call('open')).local; l.icon = 'dem'; await call('set_local', { local: l }); await wait(800); const at = await add('Viec sau doi icon'); home(); const late = await came(at, 'Viec sau doi icon'); ok('đổi icon rồi vẫn nhắc', late !== null, `trễ ${late}s`); await wait(2500); ok('tấm nhắc tự hiện', sheet(), front()); shot('11-icon-nhac');
