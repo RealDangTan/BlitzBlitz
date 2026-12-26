@@ -138,7 +138,7 @@ pub async fn ai_traces() -> Got<Tracing> {
 
 // ---- AI qua API
 
-/// Thử khóa với máy chủ rồi cất vào kho mật khẩu của Windows. Khóa trống là bỏ khóa đang có.
+/// Thử khóa với máy chủ rồi cất vào nơi giữ khóa của máy. Khóa trống là bỏ khóa đang có.
 pub async fn api_key(base: &str, key: &str) -> Got<AiLogin> {
     call("api_key", json!({ "base": base, "key": key })).await
 }

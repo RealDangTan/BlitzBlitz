@@ -6,7 +6,7 @@ use blitz_core::cloud::{self, Gate};
 use blitz_core::id::Ctx;
 use blitz_core::ledger::{Change, Commit, Ledger, Stamp, Stored, Touched, Write};
 use blitz_core::model::Media;
-use blitz_core::wire::{ChatSaved, Done, Local, Oops, Snapshot, Spent};
+use blitz_core::wire::{AiKind, ChatSaved, Done, Local, Oops, Snapshot, Spent};
 use blitz_core::{Clock, Data, Id, Kind, lang};
 use blitz_store::Store;
 use std::collections::BTreeMap;
@@ -65,11 +65,21 @@ impl Home {
         let mut ledger = Ledger::new(store.device_id());
         ledger.load(store.load()?);
         lang::set(ledger.data().prefs().lang);
-        let local = store.get::<Local>(LOCAL)?.unwrap_or_default().upgraded();
+        let local = Home::local_of(&store)?;
         let paths = store.get(PATHS)?.unwrap_or_default();
         let mut home = Home { ledger, store, local, paths, rev: 1, note: None };
         home.act(Action::Roll)?;
         Ok(home)
+    }
+
+    /// Cài đặt riêng của máy này. Điện thoại không chạy được Codex hay Claude Code, nên ở đó AI luôn là API; chưa có khóa
+    /// thì chưa có gì được gửi đi.
+    fn local_of(store: &Store) -> Result<Local, Oops> {
+        let mut local = store.get::<Local>(LOCAL)?.unwrap_or_default().upgraded();
+        if cfg!(mobile) {
+            local.ai = AiKind::Api;
+        }
+        Ok(local)
     }
 
     pub fn data(&self) -> &Data {
@@ -174,7 +184,7 @@ impl Home {
         let batch = Ctx::new(clock, seed()?).id();
         let commit = self.store.restore(&mut self.ledger, from, keep_in, clock, batch.clone())?;
         self.store.save(&Commit { changes: cloud::freed(&self.ledger, &commit.changes), ..Commit::default() })?;
-        self.local = self.store.get::<Local>(LOCAL)?.unwrap_or_default().upgraded();
+        self.local = Home::local_of(&self.store)?;
         self.paths = self.store.get(PATHS)?.unwrap_or_default();
         self.rev += 1;
         self.renew(Done { rev: self.rev, touched: commit.touched, reply: Reply { batch, ..Reply::default() } })

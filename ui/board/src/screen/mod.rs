@@ -93,8 +93,8 @@ pub fn BoardScreen(#[prop(optional)] corner: Option<fn(Signal<f64>) -> AnyView>)
     let grid = calc(move || !canvas.get());
     let dock = calc(move || b.phone || b.dock.get());
     let lift = calc(move || if canvas.get() && b.tight(BESIDE) { 114.0 } else { 0.0 });
-    // AI chỉ chạy trên PC. Phím gõ trong khung chat không được thành phím tắt của Board.
-    let corner = corner.filter(|_| !b.phone && !b.touch).map(|corner| {
+    // Màn điện thoại không đủ chỗ cho khung chat cạnh board. Phím gõ trong khung chat không được thành phím tắt của Board.
+    let corner = corner.filter(|_| !b.phone).map(|corner| {
         view! {
             <div data-ui="" on:keydown=|e: ev::KeyboardEvent| e.stop_propagation()>
                 {corner(lift)}

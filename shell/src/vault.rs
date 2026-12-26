@@ -1,5 +1,5 @@
-//! Khóa API và mã truy cập, cất trong kho mật khẩu của Windows (Credential Manager). Không cất cạnh dữ liệu của app, để
-//! không lọt vào bản sao lưu hay lên cloud.
+//! Khóa API và mã truy cập, cất trong kho mật khẩu của Windows (Credential Manager), còn trên Android thì mã hóa bằng
+//! Android Keystore (`Vault.kt`). Không cất cạnh dữ liệu của app, để không lọt vào bản sao lưu hay lên cloud.
 
 use blitz_core::t;
 use blitz_core::wire::Oops;
@@ -77,7 +77,25 @@ mod os {
     }
 }
 
-#[cfg(not(windows))]
+/// Hai hàm này đợi luồng chính của Android trả lời, nên đừng gọi chúng từ chính luồng đó.
+#[cfg(target_os = "android")]
+mod os {
+    use super::*;
+    use crate::phone;
+
+    pub fn get(name: &str) -> Option<String> {
+        phone::secret(&place(name)).inspect_err(|e| eprintln!("đọc khóa: {e}")).ok().flatten()
+    }
+
+    pub fn set(name: &str, secret: Option<&str>) -> Result<(), Oops> {
+        phone::keep_secret(&place(name), secret.unwrap_or_default()).map_err(|e| {
+            eprintln!("cất khóa: {e}");
+            Oops(t!("Android không cất được khóa này. Bạn thử lại nhé.").into())
+        })
+    }
+}
+
+#[cfg(not(any(windows, target_os = "android")))]
 mod os {
     use super::*;
 

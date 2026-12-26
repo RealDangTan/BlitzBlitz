@@ -1,6 +1,6 @@
 # AI chạy bằng gói Claude và ChatGPT có sẵn trên máy
 
-Người dùng muốn có AI trong app mà không tốn thêm tiền. Trên PC, app gọi chính `claude` và `codex` đã cài và đã đăng nhập bằng gói tháng của người dùng, thay vì gọi API bằng key. Điện thoại không có hai công cụ này, nên sau này dùng OpenRouter.
+Người dùng muốn có AI trong app mà không tốn thêm tiền. Trên PC, app gọi chính `claude` và `codex` đã cài và đã đăng nhập bằng gói tháng của người dùng, thay vì gọi API bằng key. Điện thoại không có hai công cụ này, nên dùng OpenRouter bằng khóa của người dùng ([ADR 0007](0007-ai-va-nghe-qua-api.md)).
 
 Từ 25/12/2026 có thêm đường gọi qua API, chỉ chạy khi người dùng tự chọn: [ADR 0007](0007-ai-va-nghe-qua-api.md). Gói có sẵn trên máy vẫn là mặc định.
 

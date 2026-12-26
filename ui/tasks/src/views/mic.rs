@@ -97,7 +97,7 @@ fn missing(e: &JsValue) -> bool {
 
 fn why(e: JsValue) -> Oops {
     Oops(match name_of(&e).as_str() {
-        "NotAllowedError" | "SecurityError" => t!("App chưa được dùng micro. Bạn cho phép micro trong cài đặt của Windows rồi thử lại nhé.").into(),
+        "NotAllowedError" | "SecurityError" => t!("App chưa được dùng micro. Bạn cho phép micro trong cài đặt của máy rồi thử lại nhé.").into(),
         "NotFoundError" | "OverconstrainedError" => t!("Không thấy micro nào trên máy. Bạn cắm micro rồi thử lại nhé.").into(),
         "NotReadableError" => t!("App khác đang giữ micro. Bạn tắt app đó rồi thử lại nhé.").into(),
         _ => t!("Không mở được micro. Bạn thử lại nhé.").into(),

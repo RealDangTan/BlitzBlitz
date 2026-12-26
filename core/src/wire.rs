@@ -234,8 +234,8 @@ impl From<AiTool> for AiKind {
     }
 }
 
-/// Máy chủ AI gọi thẳng bằng API kiểu OpenAI, như OpenRouter. Khóa không nằm ở đây mà ở kho mật khẩu của Windows, để
-/// không lọt vào bản sao lưu.
+/// Máy chủ AI gọi thẳng bằng API kiểu OpenAI, như OpenRouter. Khóa không nằm ở đây mà ở nơi cất khóa của máy
+/// (`shell/src/vault.rs`), để không lọt vào bản sao lưu.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ApiSet {

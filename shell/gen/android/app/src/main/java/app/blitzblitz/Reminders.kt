@@ -35,6 +35,7 @@ import app.tauri.annotation.TauriPlugin
 import app.tauri.notification.NotificationStorage
 import app.tauri.notification.TauriNotificationManager
 import app.tauri.plugin.Invoke
+import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -419,5 +420,26 @@ class RingPlugin(private val activity: Activity) : Plugin(activity) {
   fun power(invoke: Invoke) {
     activity.runOnUiThread { Reminders.power(activity) }
     invoke.resolve()
+  }
+
+  /** Hai lệnh của `vault.rs`, xem [Vault]. */
+  @Command
+  fun secretGet(invoke: Invoke) {
+    try {
+      invoke.resolve(JSObject().put("secret", Vault.get(activity, invoke.getArgs().getString("name"))))
+    } catch (e: Exception) {
+      invoke.reject(e.message)
+    }
+  }
+
+  @Command
+  fun secretSet(invoke: Invoke) {
+    try {
+      val args = invoke.getArgs()
+      Vault.set(activity, args.getString("name"), args.getString("secret"))
+      invoke.resolve()
+    } catch (e: Exception) {
+      invoke.reject(e.message)
+    }
   }
 }

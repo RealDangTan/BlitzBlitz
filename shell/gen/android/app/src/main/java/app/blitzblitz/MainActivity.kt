@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.SystemBarStyle
+import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -20,6 +21,11 @@ class MainActivity : TauriActivity() {
     // Mở lại từ danh sách app gần đây thì Android đưa lại đúng Intent cũ. Lần đó không phải một lần bấm widget.
     val again = savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
     if (!again) go(intent, false)
+    // Không còn gì để đóng thì Back đưa app xuống nền, như nút Home. Đóng hẳn màn này thì Tauri thoát cả tiến trình, và
+    // người dùng mở lại ngay sẽ vào đúng tiến trình đang chết rồi bị văng ra. Android 12 trở lên tự làm vậy, nhưng chỉ khi
+    // app được mở bằng icon, không phải từ widget hay thông báo.
+    // Phải thêm trước `super`: nơi thêm sau được hỏi trước, nên thứ đang mở trong trang vẫn đóng trước.
+    onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
     super.onCreate(savedInstanceState)
   }
 

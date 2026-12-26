@@ -2,6 +2,8 @@
 //!
 //! Với Codex và Claude Code, app không giữ khóa nào: nút đăng nhập mở công cụ của hãng, người dùng tự đăng nhập ở đó.
 //! AI và nghe qua API nằm ở `remote.rs`, MCP nằm ở `links.rs`.
+//!
+//! Android chỉ có đường API: Codex, Claude Code, gói nghe và cửa MCP đều cần máy tính, nên không hiện ra ở đó.
 
 use super::ui::{Card, Ui};
 use crate::prelude::*;
@@ -51,17 +53,14 @@ async fn microphones() -> Option<Vec<(String, String)>> {
 }
 
 impl Ui {
-    /// AI và gói nghe chỉ chạy trên PC. Điện thoại nói thẳng điều đó thay vì đưa ra nút không làm được gì.
-    fn pc_only(self) -> bool {
-        self.touch && bridge::is_native()
-    }
-
     pub fn load_ai(self) {
-        if self.pc_only() || !bridge::is_native() {
+        if !bridge::is_native() {
             return;
         }
         self.check_ai();
-        self.load_door();
+        if !self.touch {
+            self.load_door();
+        }
         spawn_local(async move {
             if let Ok(pack) = api::voice_pack().await {
                 self.st.pack.set(pack);
@@ -89,41 +88,38 @@ impl Ui {
 
     pub fn brain(self) -> Vec<Card> {
         let ai = self.st.ai.get();
+        let mut rows = if self.touch { vec![] } else { self.tool_lines(&ai) };
+        rows.extend(self.api_lines(&ai));
+        let open = self.st.panel.get().filter(|_| !self.phone);
+        let brain = Card { panel: open.filter(|p| matches!(p, Panel::Api | Panel::Model)), ..Card::new("AI", rows) };
+        let mut voice = self.ear_lines();
+        if !self.touch {
+            voice.push(self.pack_line());
+        }
+        voice.push(self.mic_line());
+        let voice = Card { panel: open.filter(|p| *p == Panel::Ear), ..Card::new(t!("Giọng nói"), voice) };
+        let mut cards = vec![brain, voice];
+        if !self.touch {
+            cards.push(self.link_card(open));
+        }
+        cards
+    }
+
+    /// Chọn AI nào, và hai công cụ của gói tháng.
+    fn tool_lines(self, ai: &AiState) -> Vec<Line> {
         let now = self.app.local.with(|l| l.ai);
         let choice = |kind: AiKind| {
-            let login = of(&ai, kind);
+            let login = of(ai, kind);
             Choice { label: name(kind).into(), on: now == kind, press: On::from(move |_| self.choose_ai(kind, login)) }
         };
-        // Khóa API nằm trong kho mật khẩu của Windows, nên AI qua API chỉ có trên PC.
-        let kinds = [AiKind::Codex, AiKind::Claude, AiKind::Api].into_iter().filter(|k| !self.touch || *k != AiKind::Api);
-        let which = Ctl { kind: "seg", what: t!("Dùng AI nào").into(), items: kinds.map(choice).collect(), ..Ctl::default() };
-        let tools = [AiTool::Codex, AiTool::Claude].map(|kind| self.tool_line(kind, of(&ai, kind.into())));
+        let items = [AiKind::Codex, AiKind::Claude, AiKind::Api].map(choice).into();
+        let which = Ctl { kind: "seg", what: t!("Dùng AI nào").into(), items, ..Ctl::default() };
+        let tools = [AiTool::Codex, AiTool::Claude].map(|kind| self.tool_line(kind, of(ai, kind.into())));
         let note = match now {
             AiKind::Api => t!("App gọi thẳng bằng khóa của bạn. Model nào tính tiền thì dòng dưới ghi rõ"),
             _ => t!("App dùng gói tháng bạn đang có, không tính thêm tiền"),
         };
-        let mut rows = vec![Line::new(t!("Dùng AI nào"), [which]).note(note)];
-        if self.pc_only() {
-            rows.clear();
-        }
-        rows.extend(tools);
-        if self.touch {
-            return vec![Card::new("AI", rows), Card::new(t!("Giọng nói"), self.voice_lines())];
-        }
-        rows.extend(self.api_lines(&ai));
-        let open = self.st.panel.get().filter(|_| !self.phone);
-        let brain = Card { panel: open.filter(|p| matches!(p, Panel::Api | Panel::Model)), ..Card::new("AI", rows) };
-        let voice = self.ear_lines().into_iter().chain(self.voice_lines()).collect::<Vec<_>>();
-        let voice = Card { panel: open.filter(|p| *p == Panel::Ear), ..Card::new(t!("Giọng nói"), voice) };
-        vec![brain, voice, self.link_card(open)]
-    }
-
-    fn voice_lines(self) -> Vec<Line> {
-        if self.pc_only() {
-            vec![Line::new(t!("Gói nghe tiếng Việt"), [Ctl::state(t!("Chỉ chạy trên PC"), "gray")]).note(t!("Trên {} bạn dùng nút micro của bàn phím nhé", kit::screen::handheld()))]
-        } else {
-            vec![self.pack_line(), self.mic_line()]
-        }
+        std::iter::once(Line::new(t!("Dùng AI nào"), [which]).note(note)).chain(tools).collect()
     }
 
     fn choose_ai(self, kind: AiKind, login: AiLogin) {
@@ -136,8 +132,6 @@ impl Ui {
             }
         } else if matches!(login, AiLogin::In | AiLogin::Unknown) {
             self.app.set_local(|l| l.ai = kind);
-        } else if self.touch {
-            self.app.say(t!("Đăng nhập {} trên PC trước rồi chọn nhé", name(kind)));
         } else {
             self.app.say(t!("Đăng nhập {} trước rồi chọn nhé", name(kind)));
         }
@@ -145,10 +139,7 @@ impl Ui {
 
     fn tool_line(self, kind: AiTool, login: AiLogin) -> Line {
         let name = name(kind.into());
-        let note = t!("Qua {} {}", tool(kind), if self.touch { t!("trên PC") } else { t!("trên máy này") });
-        if self.pc_only() {
-            return Line::new(name, [Ctl::state(t!("Chỉ chạy trên PC"), "gray")]).note(note);
-        }
+        let note = t!("Qua {} trên máy này", tool(kind));
         let waiting = self.st.login.get() == Some(kind);
         let busy = self.st.ai_busy.get();
         let sign_in = Ctl::button(t!("Đăng nhập"), "soft", "", move |_: ev::MouseEvent| self.sign_in(kind));
@@ -175,8 +166,6 @@ impl Ui {
                 (Ctl::state(t!("Chưa cài"), "gray"), Some(look), t!("Cài {} vào máy này rồi bấm Xem lại", tool(kind)))
             }
         };
-        // Android chỉ xem, vì đăng nhập phải làm trên PC.
-        let action = action.filter(|_| !self.touch);
         Line::new(name, [Some(state), action].into_iter().flatten().collect::<Vec<_>>()).note(note)
     }
 

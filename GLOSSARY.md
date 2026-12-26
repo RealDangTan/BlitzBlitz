@@ -345,7 +345,7 @@ Cách gọi AI hoặc nghe giọng nói bằng khóa của người dùng, qua O
 _Tránh_: provider, nhà cung cấp
 
 **Gói nghe**:
-Bộ nghe tiếng Việt tải về và chạy ngay trên máy. Trong code là `VoicePack`.
+Bộ nghe tiếng Việt tải về và chạy ngay trên máy, chỉ có trên PC. Trong code là `VoicePack`.
 _Tránh_: TTS (là đọc chữ thành tiếng, chiều ngược lại), model nghe (là tên model khi nghe qua API)
 
 **Link** (chỉ trong code):

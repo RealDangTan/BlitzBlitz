@@ -11,6 +11,7 @@ Luật miễn phí của dự án vẫn còn. Ngày 25/12/2026 người dùng ch
 - Nghe: chọn sẵn `qwen/qwen3-asr-1.7b`, khoảng 0,027 đô la một giờ nói. Mặc định vẫn là nghe bằng gói trên máy.
 - Không báo trước cho model là người dùng nói tiếng nào, cả qua API lẫn gói trên máy. Trước 26/12/2026 app lấy theo ngôn ngữ giao diện, nên để giao diện tiếng Anh mà nói tiếng Việt thì chữ ra tiếng Anh. Người dùng hay nói lẫn Việt và Anh trong một câu, nên cũng không có ô chọn tiếng.
 - Cài đặt hiện số tiền đã trả trong tháng, theo số máy chủ báo lại sau mỗi lần gọi.
+- Điện thoại và tablet Android cũng dùng được (người dùng yêu cầu 26/12/2026). Ở đó API là đường duy nhất: không có Codex, Claude Code hay gói nghe. Người dùng dán khóa vào máy đó thì Zét chạy; nghe thì vẫn phải tự bật, vì model nghe tính tiền, và giá hiện ngay dưới công tắc.
 
 ## Vì sao chọn model nghe đó
 
@@ -35,9 +36,10 @@ Chưa đo bằng giọng của chính người dùng. Nếu thấy sai nhiều t
 
 ## Hệ quả
 
-- Khóa nằm trong kho mật khẩu của Windows (Credential Manager), cất theo máy chủ. Nó không nằm trong dữ liệu của app, nên không vào bản sao lưu, không đồng bộ. Đổi sang máy chủ khác thì khóa cũ không đi theo.
+- Khóa nằm trong kho mật khẩu của Windows (Credential Manager), cất theo máy chủ. Trên Android, khóa được mã hóa bằng một chìa nằm trong Android Keystore (`Vault.kt`), và bản mã nằm trong vùng riêng của app. Mỗi máy phải dán khóa một lần. Nó không nằm trong dữ liệu của app, nên không vào bản sao lưu, không đồng bộ. Đổi sang máy chủ khác thì khóa cũ không đi theo.
 - Chỉ gửi khóa tới địa chỉ `https://`. `http://` chỉ được dùng cho máy chủ ngay trên máy này. Không đi theo chuyển hướng.
 - Giọng nói rời khỏi máy khi nghe qua API, và Cài đặt nói rõ điều đó. Đoạn ghi âm im lặng thì không gửi, nên không mất tiền.
-- Mất mạng thì app dùng gói nghe trên máy, nếu đã tải.
-- Chỉ có trên PC. Điện thoại để sau, vì cần nơi cất khóa riêng của Android.
+- Mất mạng thì app dùng gói nghe trên máy, nếu đã tải. Android không có gói này, nên mất mạng là không nói được.
+- MCP vẫn chỉ có trên PC.
+- Trên Android, phần AI gọi mạng bằng `rustls` như phần đồng bộ, vì TLS của máy không gọi được từ Rust.
 - Các luật của [ADR 0006](0006-ai-chay-bang-goi-co-san-tren-may.md) về Codex và Claude Code giữ nguyên, kể cả việc bỏ biến môi trường chứa khóa trước khi chạy hai công cụ đó.

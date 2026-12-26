@@ -6,14 +6,14 @@
 
 use blitz_core::t;
 use crate::home::Home;
-use crate::Shell;
+use crate::{Shell, lock};
 use blitz_core::act::Action;
 use blitz_core::remind::{self, Reminder, What};
 use blitz_core::time::DAY_MS;
 use blitz_core::wire::{Go, Oops};
 use blitz_core::{Id, Millis};
 use serde::de::IgnoredAny;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tauri::plugin::{PluginHandle, TauriPlugin};
@@ -32,10 +32,15 @@ static WAITING: AtomicBool = AtomicBool::new(false);
 /// Cửa sang `RingPlugin` trong `Reminders.kt`.
 struct Ring(PluginHandle<Wry>);
 
+/// Cũng cửa đó, cho [`crate::vault`]: nơi cần khóa không cầm app trong tay.
+static VAULT: Mutex<Option<PluginHandle<Wry>>> = Mutex::new(None);
+
 pub fn plugin() -> TauriPlugin<Wry> {
     tauri::plugin::Builder::new("ring")
         .setup(|app, api| {
-            app.manage(Ring(api.register_android_plugin("app.blitzblitz", "RingPlugin")?));
+            let ring = api.register_android_plugin("app.blitzblitz", "RingPlugin")?;
+            *lock(&VAULT) = Some(ring.clone());
+            app.manage(Ring(ring));
             Ok(())
         })
         .build()
@@ -178,6 +183,25 @@ pub fn open_web(app: &tauri::AppHandle, address: &str) {
             eprintln!("mở link: {e}");
         }
     });
+}
+
+/// Hỏi `Vault.kt`. Lỗi trả về không bao giờ kèm khóa.
+fn ask_vault<T: serde::de::DeserializeOwned>(command: &str, words: serde_json::Value) -> Result<T, String> {
+    let vault = lock(&VAULT).clone().ok_or("app chưa mở xong")?;
+    vault.run_mobile_plugin(command, words).map_err(|e| e.to_string())
+}
+
+pub fn secret(name: &str) -> Result<Option<String>, String> {
+    #[derive(serde::Deserialize)]
+    struct Kept {
+        secret: Option<String>,
+    }
+    ask_vault::<Kept>("secretGet", serde_json::json!({ "name": name })).map(|k| k.secret)
+}
+
+/// Khóa trống là bỏ khóa đang có.
+pub fn keep_secret(name: &str, secret: &str) -> Result<(), String> {
+    ask_vault::<IgnoredAny>("secretSet", serde_json::json!({ "name": name, "secret": secret })).map(|_| ())
 }
 
 /// Danh sách mới ngay sau khi tấm nhắc được trả lời lúc app đang mở, để bên hỏi giao luôn, khỏi đợi [`plan`].

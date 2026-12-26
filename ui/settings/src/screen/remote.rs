@@ -1,6 +1,6 @@
 //! AI và nghe giọng nói qua API: khóa, model, giá, và số tiền đã trả.
 //!
-//! Khóa đi thẳng từ ô nhập tới kho mật khẩu của Windows, trạng thái của màn không giữ nó. Model tính tiền thì ở đâu hiện
+//! Khóa đi thẳng từ ô nhập tới nơi cất khóa của máy (`shell/src/vault.rs`), trạng thái của màn không giữ nó. Model tính tiền thì ở đâu hiện
 //! ra cũng phải nói rõ là tính tiền.
 
 use super::panels::PanelBox;
@@ -61,7 +61,8 @@ impl Ui {
             _ => (Ctl::state(t!("Chưa rõ"), "gray"), t!("Đổi")),
         };
         let key = Line::new("API", [state, Ctl::button(act, "soft", "", self.opens(Panel::Api))]);
-        let mut rows = vec![key.note(t!("Qua {name}, dùng được cả khi không có Codex hay Claude Code", name))];
+        let note = if self.touch { t!("Zét trả lời qua {name}, bằng khóa của bạn", name) } else { t!("Qua {name}, dùng được cả khi không có Codex hay Claude Code", name) };
+        let mut rows = vec![key.note(note)];
         if ai.api != AiLogin::Missing {
             rows.push(self.model_line(t!("Model trả lời"), &set.model, Panel::Model));
         }
@@ -82,9 +83,16 @@ impl Ui {
         Line::new(what, [tag(m.price), Ctl::button(t!("Đổi"), "soft", "", self.opens(panel))]).note(note)
     }
 
-    /// Nghe bằng gói trên máy hay qua API, và model đang nghe.
+    /// Nghe bằng gói trên máy hay qua API, và model đang nghe. Android không có gói nghe nên chỉ còn bật hay tắt, và model
+    /// luôn hiện để người dùng thấy giá trước khi bật.
     pub fn ear_lines(self) -> Vec<Line> {
         let set = self.app.local.with(|l| l.api.clone());
+        if self.touch {
+            let (what, name, far) = (t!("Nghe qua API"), set.name(), !set.hears);
+            let switch = Ctl::switch(what, set.hears, move |_: ev::MouseEvent| self.hear_by(far));
+            let note = t!("Bật thì nút micro nghe được bạn nói. Tiếng nói được gửi tới {name} để đổi thành chữ, cần mạng và thường tính tiền", name);
+            return vec![Line::new(what, [switch]).note(note), self.model_line(t!("Model nghe"), &set.ear, Panel::Ear)];
+        }
         let item = |label: &str, far: bool| Choice { label: label.into(), on: set.hears == far, press: On::from(move |_| self.hear_by(far)) };
         let items = vec![item(t!("Gói trên máy"), false), item(t!("Qua API"), true)];
         let which = Ctl { kind: "seg", what: t!("Nghe bằng gì").into(), items, ..Ctl::default() };
@@ -205,7 +213,11 @@ pub fn ApiPanel(u: Ui) -> impl IntoView {
     view! {
         <PanelBox u=u panel=Panel::Api>
             <p style="margin: 0; font: 700 15px/1.5 Nunito, sans-serif; color: var(--ink-2); text-wrap: pretty">
-                {t!("Khóa OpenRouter lấy ở openrouter.ai, mục Keys. Nơi khác có API kiểu OpenAI, kể cả máy chủ chạy ngay trên máy này, thì dán địa chỉ của nó vào ô đầu.")}
+                {if u.touch {
+                    t!("Khóa OpenRouter lấy ở openrouter.ai, mục Keys. Nơi khác có API kiểu OpenAI thì dán địa chỉ của nó vào ô đầu.")
+                } else {
+                    t!("Khóa OpenRouter lấy ở openrouter.ai, mục Keys. Nơi khác có API kiểu OpenAI, kể cả máy chủ chạy ngay trên máy này, thì dán địa chỉ của nó vào ô đầu.")
+                }}
             </p>
             <Named label=t!("Địa chỉ API")>
                 <Field label=t!("Địa chỉ API") hint=ApiSet::OPENROUTER value=base on_enter=move |()| save() />
@@ -214,7 +226,11 @@ pub fn ApiPanel(u: Ui) -> impl IntoView {
                 <Field label=t!("Khóa API") hint=t!("Để trống nếu khóa đã lưu trên máy này") value=key most=1000 secret=true on_enter=move |()| save() />
             </Named>
             <p style="margin: 10px 0 0; font: 700 14px/1.5 Nunito, sans-serif; color: var(--ink-mid); text-wrap: pretty">
-                {t!("Khóa nằm trong kho mật khẩu của Windows, không vào bản sao lưu và không sang máy khác.")}
+                {if u.touch {
+                    t!("Khóa được mã hóa bằng Android Keystore, không vào bản sao lưu và không sang máy khác.")
+                } else {
+                    t!("Khóa nằm trong kho mật khẩu của Windows, không vào bản sao lưu và không sang máy khác.")
+                }}
             </p>
             <div style="margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px">
                 <Show when=yes!(has_key)>

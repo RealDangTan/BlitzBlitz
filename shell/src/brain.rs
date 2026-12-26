@@ -1,16 +1,22 @@
 //! AI, giọng nói và các hệ thống ngoài. AI chạy bằng công cụ có sẵn trên máy, hoặc bằng máy chủ API khi người dùng tự chọn.
 //! Mọi thứ ở đây chỉ đề nghị; giao diện mới gửi lệnh ghi.
+//!
+//! Điện thoại chỉ có đường API (xem `Home::local_of`), và nghe cũng qua API.
 
 use blitz_core::t;
 use crate::commands::{Me, away, raw};
-use crate::{Places, Shell, door, lock, vault};
+#[cfg(desktop)]
+use crate::door;
+use crate::{Places, Shell, lock, vault};
 use blitz_ai::voice::{Pack, State};
 use blitz_ai::{Api, Around, Stop, Tool};
 use blitz_core::act::{Action, Draft};
 use blitz_core::wire::{
-    AiLogin, AiModel, AiState, AiTool, ApiSet, Door, DoorFor, Event, Link, LinkCall, LinkTool, Local, Oops, Plan, Turn, VoicePack, is_near,
+    AiLogin, AiModel, AiState, AiTool, ApiSet, Event, Link, LinkCall, LinkTool, Local, Oops, Plan, Turn, VoicePack, is_near,
     Trace, Tracing, origin, tidy_base,
 };
+#[cfg(desktop)]
+use blitz_core::wire::{Door, DoorFor};
 use blitz_core::{Clock, Data, Id};
 use std::collections::VecDeque;
 use std::path::PathBuf;
@@ -107,9 +113,11 @@ pub async fn ai_state(shell: Me<'_>) -> Result<AiState, Oops> {
     let me = shell.inner().clone();
     away(move || {
         let set = me.home().local.api.clone();
-        let codex = std::thread::spawn(|| blitz_ai::status(AiTool::Codex));
+        // Điện thoại không cài được hai công cụ này, nên khỏi tìm.
+        let status = |tool| if cfg!(desktop) { blitz_ai::status(tool) } else { AiLogin::Missing };
+        let codex = std::thread::spawn(move || status(AiTool::Codex));
         let far = std::thread::spawn(move || api(&set).check(&Stop::new()));
-        let claude = blitz_ai::status(AiTool::Claude);
+        let claude = status(AiTool::Claude);
         let spent = me.home().spent();
         Ok(AiState { codex: codex.join().unwrap_or_default(), claude, api: far.join().unwrap_or_default(), spent })
     })
@@ -338,16 +346,19 @@ pub async fn link_forget(id: Id, at: String) -> Result<(), Oops> {
 
 // ---- Cửa cho hệ thống ngoài gọi vào app
 
+#[cfg(desktop)]
 #[tauri::command]
 pub fn door(shell: Me<'_>) -> Door {
     door::look(&shell)
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 pub fn door_words(how: DoorFor) -> Result<String, Oops> {
     door::words(how)
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 pub fn door_renew() -> Result<(), Oops> {
     door::renew()

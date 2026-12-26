@@ -151,14 +151,16 @@ fn zet(look: &Look, pen: &mut Pen, w: f32, h: f32) -> String {
     format!("{when}: {}", task.title)
 }
 
-/// W2. Bấm là mở app với ô thêm việc đã sẵn con trỏ. Bản vẽ có nút micro, nhưng app Android chưa có giọng nói.
+/// W2. Bấm là mở app với ô thêm việc đã sẵn con trỏ, bấm nút micro thì app mở ra và nghe luôn.
 fn add(_: &Look, pen: &mut Pen, w: f32, h: f32) -> String {
     let y = (h - 54.0) / 2.0;
     pen.zet(12.0, y + 1.0, 52.0, false, false);
     pen.plate([74.0, y, w - 84.0, 54.0], 17.0, var("--page"), var("--line-2"), 2.0, 2.0);
-    let text = nunito([90.0, y, w - 116.0, 54.0], t!("Thêm việc"), 17.0, 22.0, var("--ink-2"));
+    let text = nunito([90.0, y, w - 156.0, 54.0], t!("Thêm việc"), 17.0, 22.0, var("--ink-2"));
     pen.text(text.middle().icon("plus", 20.0, 10.0, 3.0));
+    pen.icon("mic", w - 50.0, y + 16.0, 22.0, None, var("--ink-2"), 2.4);
     pen.tap([0.0, 0.0, w, h], t!("Thêm việc"), open(Go::QuickAdd));
+    pen.tap([w - 66.0, y, 56.0, 54.0], t!("Nói để thêm task"), open(Go::Voice));
     t!("Thêm việc").into()
 }
 

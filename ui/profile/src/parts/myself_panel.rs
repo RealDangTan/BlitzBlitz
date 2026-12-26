@@ -189,7 +189,7 @@ fn Coming(
     let ask_kind = calc(move || if some.get() { "soft" } else { "primary" });
     let rim = calc(move || if over.get() { "var(--blue)" } else { "var(--line)" });
     let ground = calc(move || if over.get() { "var(--pick)" } else { "var(--paper)" });
-    let more = RwSignal::new(phone);
+    let more = RwSignal::new(false);
     let picked = move |e: ev::Event| {
         let input = event_target::<HtmlInputElement>(&e);
         let file = input.files().and_then(|f| f.get(0));
@@ -203,7 +203,6 @@ fn Coming(
     let none_text = calc(move || match (busy.get(), blank.get()) {
         (true, _) => t!("Zét đang đọc và xếp lại từng phần."),
         (_, true) => t!("Có chữ rồi là thấy ngay trang sẽ có những khối nào."),
-        _ if phone => t!("Chưa thấy khối nào. Mỗi khối cần mở đầu bằng một dòng có ##."),
         _ => t!("Chữ này chưa chia thành khối. Bấm Để Zét xếp là xong."),
     });
     let mood = calc(move || if busy.get() { "dance" } else { "idle" });
@@ -239,29 +238,27 @@ fn Coming(
                         <h3 style=H3>{t!("Nhờ Zét xếp thành khối")}</h3>
                         <p style="margin: 3px 0 0; color: var(--ink-2)">
                             {if phone {
-                                t!("Zét xếp giúp được khi bạn mở app trên máy tính. Ở đây bạn nhờ một AI khác bằng câu lệnh bên dưới.")
+                                t!("Chữ của bạn được gửi tới AI đang chọn trong Cài đặt. Bên dưới đã hiện đúng ý rồi thì bỏ qua bước này.")
                             } else {
                                 t!("Chữ của bạn được gửi tới AI đang chọn trong Cài đặt. Bên cạnh đã hiện đúng ý rồi thì bỏ qua bước này.")
                             }}
                         </p>
-                        {(!phone).then(|| view! {
-                            <Show when=yes!(can_ask)>
-                                <div style="margin-top: 10px">
-                                    <Button label=t!("Để Zét xếp") icon="sparkles" kind=ask_kind on_press=on_ask />
-                                </div>
-                            </Show>
-                            <Show when=yes!(busy)>
-                                <div role="status" style="margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px">
-                                    <span style="font-weight: 800">{t!("Zét đang xếp…")}</span>
-                                    <Button label=t!("Dừng") icon="x" kind="soft" on_press=on_stop />
-                                </div>
-                            </Show>
-                            <Show when=yes!(now.oops)>
-                                <p role="alert" style="margin: 10px 0 0; padding: 9px 14px 10px; border-radius: 14px; background: var(--sun); color: var(--sun-ink)">
-                                    {txt!(now.oops)}
-                                </p>
-                            </Show>
-                        })}
+                        <Show when=yes!(can_ask)>
+                            <div style="margin-top: 10px">
+                                <Button label=t!("Để Zét xếp") icon="sparkles" kind=ask_kind on_press=on_ask />
+                            </div>
+                        </Show>
+                        <Show when=yes!(busy)>
+                            <div role="status" style="margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px">
+                                <span style="font-weight: 800">{t!("Zét đang xếp…")}</span>
+                                <Button label=t!("Dừng") icon="x" kind="soft" on_press=on_stop />
+                            </div>
+                        </Show>
+                        <Show when=yes!(now.oops)>
+                            <p role="alert" style="margin: 10px 0 0; padding: 9px 14px 10px; border-radius: 14px; background: var(--sun); color: var(--sun-ink)">
+                                {txt!(now.oops)}
+                            </p>
+                        </Show>
                         <button type="button" aria-expanded=at!(more) on:click=move |_| more.update(|m| *m = !*m) style="min-height: 44px; margin-top: 6px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; gap: 6px; color: var(--blue); font: 800 15px/1.3 Nunito, sans-serif; text-align: left; cursor: pointer">
                             {t!("Dùng AI khác")}
                             <Icon icon=calc(move || if more.get() { "chevron-up" } else { "chevron-down" }.to_owned()) size=18.0 fill="none" stroke="var(--blue)" w=2.6 />

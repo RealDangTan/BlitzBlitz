@@ -286,11 +286,12 @@ dependencies = [
 
 [[package]]
 name = "blitz-ai"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "blitz-core",
  "chrono",
  "data-encoding",
+ "rustls",
  "serde",
  "serde_json",
  "sha2",
@@ -302,7 +303,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "serde",
@@ -312,7 +313,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-files"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "blitz-core",
  "dirs 7.0.0",
@@ -329,7 +330,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-shell"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "blitz-ai",
  "blitz-core",
@@ -356,7 +357,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-store"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "blitz-core",
  "chrono",
@@ -370,7 +371,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-sync"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "blitz-core",
  "chacha20poly1305",
@@ -3392,6 +3393,7 @@ version = "0.23.49"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f"
 dependencies = [
+ "log",
  "once_cell",
  "ring",
  "rustls-pki-types",
@@ -4699,9 +4701,11 @@ dependencies = [
  "log",
  "native-tls",
  "percent-encoding",
+ "rustls",
  "rustls-pki-types",
  "ureq-proto",
  "utf8-zero",
+ "webpki-roots 1.0.12",
 ]
 
 [[package]]

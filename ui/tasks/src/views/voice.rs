@@ -6,7 +6,7 @@ use crate::prelude::*;
 use crate::screen::pick::{PickChips, PickDate, PickLevel, PickPlace, Sketch};
 use blitz_core::act::Action;
 use blitz_core::wire::Go;
-use kit::bridge::{api, is_native};
+use kit::bridge::api;
 use std::cell::{Cell, RefCell};
 
 /// Nói lâu hơn thế này thì tự dừng, để quên tắt cũng không thu mãi.
@@ -34,18 +34,13 @@ fn turn_to(s: State, card: Option<Voice>) {
     s.stay();
 }
 
-/// Mở micro và bắt đầu nghe. Chưa có gói nghe và cũng chưa bật nghe qua API thì chỉ đường tới Cài đặt.
+/// Mở micro và bắt đầu nghe. Máy chưa nghe được bằng cách nào thì chỉ đường tới Cài đặt.
 pub fn listen(s: State) {
     batch(|| {
         s.pop.set(Pop::Shut);
         s.bar.set(false);
         s.zet.set(false);
     });
-    if s.touch && is_native() {
-        s.app.say(t!("Trên {} bạn gõ bằng nút micro của bàn phím nhé.", kit::screen::handheld()));
-        s.focus_bar();
-        return;
-    }
     let turn = next_turn();
     drop_dictation(s);
     spawn_local(async move {
@@ -73,6 +68,8 @@ async fn mic_for(s: State, turn: u32) -> Option<Mic> {
     if !pack.ready && !pack.far {
         close_voice(s);
         let text = match pack.part {
+            // Android không có gói nghe, chỉ có đường API.
+            _ if s.touch => t!("Muốn nói thì bạn thêm khóa API và bật nghe qua API trong Cài đặt nhé.").into(),
             Some(p) => t!("Gói nghe tiếng Việt đang tải, được {p}%.", p),
             None => t!("Máy chưa nghe được tiếng Việt. Bạn tải gói nghe, hoặc bật nghe qua API trong Cài đặt nhé.").into(),
         };

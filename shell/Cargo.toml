@@ -18,6 +18,7 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+blitz-ai = { path = "../ai" }
 blitz-core.workspace = true
 blitz-store = { path = "../store" }
 blitz-files = { path = "../files" }
@@ -30,9 +31,8 @@ getrandom = "0.4.4"
 percent-encoding = "2"
 tauri = { version = "2", features = [] }
 
-# AI, giọng nói, khay hệ thống và phím toàn máy chỉ có trên máy tính
+# Khay hệ thống, phím toàn máy và cửa MCP chỉ có trên máy tính
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
-blitz-ai = { path = "../ai" }
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-single-instance = "2"
 # Cửa MCP ở 127.0.0.1

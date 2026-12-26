@@ -5,19 +5,21 @@
 //! - [`scheme`]: ảnh và file cho thẻ `<img>`, `<video>`
 //! - [`tick`]: nhắc giờ, Pomodoro, sang ngày mới, sao lưu
 //! - [`peer`]: nối đồng bộ với dữ liệu
-//! - chỉ trên máy tính: [`desk`] (lớp trong suốt trên desktop), [`tray`], [`keys`], [`music`] (app nghe nhạc của máy), [`brain`] (AI và giọng nói), [`door`]
-//!   (cửa MCP cho hệ thống khác gọi vào), [`vault`] (khóa API và mã truy cập)
+//! - [`brain`]: AI và giọng nói
+//! - [`vault`]: khóa API và mã truy cập
+//! - chỉ trên máy tính: [`desk`] (lớp trong suốt trên desktop), [`tray`], [`keys`], [`music`] (app nghe nhạc của máy), [`door`] (cửa MCP cho hệ
+//!   thống khác gọi vào)
 //! - chỉ trên Android: [`phone`] (lời nhắc đặt giờ trước), [`night`] (đồng bộ khi app đã đóng), [`widget`] (widget ở màn hình chính và thẻ nhắc phủ màn hình)
 
+mod brain;
 mod commands;
 mod home;
 mod peer;
 mod scheme;
 mod tick;
+mod vault;
 mod window;
 
-#[cfg(desktop)]
-mod brain;
 #[cfg(desktop)]
 mod desk;
 #[cfg(desktop)]
@@ -30,16 +32,11 @@ mod keys;
 mod music;
 #[cfg(desktop)]
 mod tray;
-#[cfg(desktop)]
-mod vault;
 
 #[cfg(target_os = "android")]
 mod night;
 #[cfg(target_os = "android")]
 mod phone;
-#[cfg(mobile)]
-#[path = "brain_off.rs"]
-mod brain;
 // Phần vẽ không cần Android, nên test của nó chạy trên PC.
 #[cfg(any(target_os = "android", test))]
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
@@ -248,7 +245,8 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_notification::init()).plugin(phone::plugin());
 
     let app = builder
-        // Người dùng đã bấm nút micro trong app rồi, trình duyệt khỏi hỏi lại. Windows vẫn có công tắc quyền riêng của nó.
+        // Người dùng đã bấm nút micro trong app rồi, trình duyệt khỏi hỏi lại. Windows vẫn có công tắc quyền riêng của nó, còn
+        // Android vẫn hỏi người dùng ở lần đầu.
         .on_permission_request(|_, kind| match kind {
             PermissionKind::Microphone => PermissionResponse::Allow,
             _ => PermissionResponse::Default,
@@ -283,8 +281,11 @@ pub fn run() {
             brain::api_models,
             brain::link_read,
             brain::link_forget,
+            #[cfg(desktop)]
             brain::door,
+            #[cfg(desktop)]
             brain::door_words,
+            #[cfg(desktop)]
             brain::door_renew,
             brain::ai_chat,
             brain::ai_draft,

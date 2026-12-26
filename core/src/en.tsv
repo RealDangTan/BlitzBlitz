@@ -166,7 +166,6 @@ Gói tải về bị hỏng nên mình đã bỏ. Bấm Tải về để tải l
 Ổ đĩa hết chỗ. Gói nghe cần khoảng 500 MB, bạn dọn bớt rồi bấm Tải về nhé.	The disk is full. The voice pack needs about 500 MB. Free up some space, then press Download.
 Không ghi được vào thư mục của app. Bạn thử lại sau một lát nhé.	Can't write to the app's folder. Try again in a moment.
 App không ghi được đoạn vừa nói: {e}	The app couldn't save what you just said: {e}
-Chỗ này chạy trên máy tính. Trên điện thoại bạn gõ giúp mình nhé.	This works on a computer. On a phone, please type it instead.
 App vừa gặp lỗi. Thử lại nhé.	The app ran into a problem. Try again.
 Lần thêm file này đã dừng. Bạn kéo file vào lại nhé.	Adding this file was stopped. Drag the file in again.
 App không ghi được file tạm: {e}	The app couldn't write a temporary file: {e}
@@ -1285,14 +1284,11 @@ Micro {}	{} microphone
 Dùng AI nào	Which AI to use
 App dùng gói tháng bạn đang có, không tính thêm tiền	The app uses the monthly plan you already have, at no extra cost
 Gói nghe tiếng Việt	Voice pack
-Chỉ chạy trên PC	PC only
-Trên {} bạn dùng nút micro của bàn phím nhé	On a {}, use the keyboard's mic button
+Nghe qua API	Listen through the API
+Bật thì nút micro nghe được bạn nói. Tiếng nói được gửi tới {name} để đổi thành chữ, cần mạng và thường tính tiền	Turn this on and the mic button can hear you. Your voice is sent to {name} to become text. It needs a connection and usually costs money
 Giọng nói	Voice
-Đăng nhập {} trên PC trước rồi chọn nhé	Sign in to {} on your PC first, then choose it
 Đăng nhập {} trước rồi chọn nhé	Sign in to {} first, then choose it
-Qua {} {}	Through {} {}
-trên PC	on your PC
-trên máy này	on this device
+Qua {} trên máy này	Through {} on this device
 Đăng nhập	Sign in
 Xem lại	Check again
 Đang chờ bạn đăng nhập	Waiting for you to sign in
@@ -1725,7 +1721,7 @@ Giữ nguyên như cũ	Kept as it was
 Xem thêm {more} việc	Show {more} more {more:task|tasks}
 Mất mạng rồi. Mình vẫn thêm việc và xem việc hôm nay cho bạn được.	You're offline. I can still add tasks and show today's tasks.
 nơi để	place
-App chưa được dùng micro. Bạn cho phép micro trong cài đặt của Windows rồi thử lại nhé.	The app can't use the microphone yet. Allow it in Windows settings, then try again.
+App chưa được dùng micro. Bạn cho phép micro trong cài đặt của máy rồi thử lại nhé.	The app can't use the microphone yet. Allow it in your device's settings, then try again.
 Không thấy micro nào trên máy. Bạn cắm micro rồi thử lại nhé.	No microphone found. Plug one in and try again.
 App khác đang giữ micro. Bạn tắt app đó rồi thử lại nhé.	Another app is using the microphone. Close that app and try again.
 Không mở được micro. Bạn thử lại nhé.	Couldn't open the microphone. Try again.
@@ -1750,7 +1746,7 @@ Hôm nay còn {} việc, khoảng {long}. Làm “{}” trước nhé{at}.	{} {0
 {minutes} phút	{minutes} {minutes:minute|minutes}
 {} tiếng	{} {0:hour|hours}
 {} tiếng rưỡi	{} and a half hours
-Trên {} bạn gõ bằng nút micro của bàn phím nhé.	On a {}, use the keyboard's mic button to type.
+Muốn nói thì bạn thêm khóa API và bật nghe qua API trong Cài đặt nhé.	To speak, add an API key and turn on listening through the API in Settings.
 Gói nghe tiếng Việt đang tải, được {p}%.	The voice pack is downloading, {p}% so far.
 Mở Cài đặt	Open Settings
 Mình chưa nghe rõ câu nào.	I didn't catch anything.
@@ -3736,6 +3732,7 @@ Công cụ này còn hỏi thêm thông tin, mà app chưa trả lời giúp b�
 Hệ thống này đã tắt hoặc đã bị bỏ.	This system is turned off or has been removed.
 Khóa này có chữ lạ, có thể bạn chép dư. Bạn chép lại rồi dán nhé.	This key has odd characters in it, maybe from copying too much. Copy it again and paste it.
 Windows không cất được khóa này. Bạn thử lại nhé.	Windows couldn't store this key. Please try again.
+Android không cất được khóa này. Bạn thử lại nhé.	Android couldn't store this key. Please try again.
 App chưa cất được khóa trên loại máy này.	The app can't store keys on this kind of device yet.
 Một app khác đang chiếm cổng {port} trên máy này.	Another app is using port {port} on this computer.
 Cửa MCP chưa có mã. Bạn tắt rồi bật lại giúp mình nhé.	The MCP door has no access key. Turn it off and on again.
@@ -3798,6 +3795,7 @@ Thêm khóa	Add key
 Khóa không đúng	Wrong key
 Thay khóa	Replace key
 Qua {name}, dùng được cả khi không có Codex hay Claude Code	Through {name}. Works even without Codex or Claude Code
+Zét trả lời qua {name}, bằng khóa của bạn	Zét answers through {name}, with your key
 Model trả lời	Answering model
 Theo số {name} báo lại, trong đó có {minutes} phút nói	As reported by {name}, including {minutes} {minutes:minute|minutes} of speech
 Theo số {name} báo lại	As reported by {name}
@@ -3821,10 +3819,12 @@ Dùng API luôn	Use the API now
 Đang thử	Checking
 Lưu khóa	Save key
 Khóa OpenRouter lấy ở openrouter.ai, mục Keys. Nơi khác có API kiểu OpenAI, kể cả máy chủ chạy ngay trên máy này, thì dán địa chỉ của nó vào ô đầu.	Get an OpenRouter key at openrouter.ai, under Keys. For any other place with an OpenAI-style API, even a server on this computer, paste its address in the first box.
+Khóa OpenRouter lấy ở openrouter.ai, mục Keys. Nơi khác có API kiểu OpenAI thì dán địa chỉ của nó vào ô đầu.	Get an OpenRouter key at openrouter.ai, under Keys. For any other place with an OpenAI-style API, paste its address in the first box.
 Địa chỉ API	API address
 Khóa API	API key
 Để trống nếu khóa đã lưu trên máy này	Leave empty if the key is already saved on this computer
 Khóa nằm trong kho mật khẩu của Windows, không vào bản sao lưu và không sang máy khác.	The key stays in the Windows password store. It's never put in backups or sent to your other devices.
+Khóa được mã hóa bằng Android Keystore, không vào bản sao lưu và không sang máy khác.	The key is encrypted with Android Keystore. It's never put in backups or sent to your other devices.
 Xóa khóa	Delete key
 Tìm model	Find a model
 Gõ để tìm, hoặc dán đúng tên model	Type to search, or paste the exact model name
@@ -4096,7 +4096,6 @@ Sẽ thành {} khối	Becomes {} {0:block|blocks}
 Xem trước	Preview
 Zét đang đọc và xếp lại từng phần.	Zét is reading and arranging each part.
 Có chữ rồi là thấy ngay trang sẽ có những khối nào.	Add some text and you'll see right away which blocks the page will have.
-Chưa thấy khối nào. Mỗi khối cần mở đầu bằng một dòng có ##.	No blocks yet. Each block needs to start with a line that has ##.
 Chữ này chưa chia thành khối. Bấm Để Zét xếp là xong.	This text isn't split into blocks yet. Click Let Zét arrange it.
 Giữ nguyên: {}.	Staying the same: {}.
 Đưa vào rồi vẫn hoàn tác được.	You can still undo this after importing.
@@ -4108,7 +4107,7 @@ Chữ viết về bạn	Text about you
 Chọn file .md	Choose a .md file
 Lấy lại chữ cũ	Bring back my text
 Nhờ Zét xếp thành khối	Ask Zét to arrange it into blocks
-Zét xếp giúp được khi bạn mở app trên máy tính. Ở đây bạn nhờ một AI khác bằng câu lệnh bên dưới.	Zét can do this when you open the app on a computer. Here, ask another AI with the prompt below.
+Chữ của bạn được gửi tới AI đang chọn trong Cài đặt. Bên dưới đã hiện đúng ý rồi thì bỏ qua bước này.	Your text is sent to the AI chosen in Settings. If the preview below already looks right, skip this step.
 Chữ của bạn được gửi tới AI đang chọn trong Cài đặt. Bên cạnh đã hiện đúng ý rồi thì bỏ qua bước này.	Your text is sent to the AI chosen in Settings. If the preview already looks right, skip this step.
 Để Zét xếp	Let Zét arrange it
 Zét đang xếp…	Zét is arranging…

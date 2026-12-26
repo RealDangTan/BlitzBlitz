@@ -42,11 +42,28 @@ pub(crate) enum Cut {
     TooBig,
 }
 
+/// TLS và danh sách nơi cấp chứng chỉ có sẵn trên máy.
+#[cfg(not(target_os = "android"))]
+fn tls() -> TlsConfig {
+    TlsConfig::builder().provider(TlsProvider::NativeTls).root_certs(RootCerts::PlatformVerifier).build()
+}
+
+/// Bộ TLS đi kèm app, cùng bộ mà phần đồng bộ dùng trên mọi máy.
+#[cfg(target_os = "android")]
+fn tls() -> TlsConfig {
+    #[expect(deprecated, reason = "ring thiếu phần chống máy tính lượng tử, nhưng dựng được cho Android mà không cần cmake")]
+    let provider = rustls::crypto::ring::default_provider();
+    TlsConfig::builder()
+        .provider(TlsProvider::Rustls)
+        .root_certs(RootCerts::WebPki)
+        .unversioned_rustls_crypto_provider(std::sync::Arc::new(provider))
+        .build()
+}
+
 /// `hops` là số lần được chuyển sang địa chỉ khác. Địa chỉ bắt đầu bằng https thì không bao giờ rơi xuống http.
 pub(crate) fn agent(url: &str, connect: Duration, silence: Duration, hops: u32) -> ureq::Agent {
-    let tls = TlsConfig::builder().provider(TlsProvider::NativeTls).root_certs(RootCerts::PlatformVerifier).build();
     ureq::Agent::config_builder()
-        .tls_config(tls)
+        .tls_config(tls())
         .https_only(url.starts_with("https://"))
         .http_status_as_error(false)
         .max_redirects(hops)

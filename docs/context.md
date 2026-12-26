@@ -40,7 +40,7 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Ảnh và file đưa vào Tasks bằng nút chọn, bằng cách dán, hoặc kéo từ ngoài vào. Tasks và ghi chú nhận mọi loại file tới 8 MB; Board và ảnh của Habit chỉ nhận ảnh. Ảnh HEIC (iPhone) và TIFF chưa đọc được, app nói rõ file nào bị bỏ. Bảng "All" cũng hiện ảnh và ghi chú, ở cột của Task folder chứa chúng. Ảnh và file kéo xếp thứ tự được, xen giữa các task (người dùng yêu cầu 25/12/2026); khi nhóm theo thứ khác Section thì ảnh và file đứng ở cột riêng và chưa xếp được.
 - Tag do người dùng tự đặt tên, icon và màu, thêm bằng nút "+ Add tag" trong bảng chi tiết. Một task mang được nhiều tag.
 - Tick xong thì task rời danh sách ngay và vào Archive. Archive xếp theo ngày xong; bỏ tick ở đó thì task về chỗ cũ.
-- Thêm bằng giọng nói: nói, đổi thành chữ, AI tách ra tên, ngày, Priority, Effort. Luôn cho xem lại bản nháp trước khi thêm. Không có AI hoặc mất mạng thì câu nói thành tên task. Nghe bằng gói trên máy (mặc định) hoặc qua API, chuẩn hơn và rất rẻ, theo [ADR 0007](adr/0007-ai-va-nghe-qua-api.md). Model tự nhận ra tiếng đang nói, không theo ngôn ngữ giao diện, vì người dùng hay nói lẫn Việt và Anh.
+- Thêm bằng giọng nói: nói, đổi thành chữ, AI tách ra tên, ngày, Priority, Effort. Luôn cho xem lại bản nháp trước khi thêm. Không có AI hoặc mất mạng thì câu nói thành tên task. Nghe bằng gói trên máy (mặc định) hoặc qua API, chuẩn hơn và rất rẻ, theo [ADR 0007](adr/0007-ai-va-nghe-qua-api.md). Trên Android chỉ có đường API. Model tự nhận ra tiếng đang nói, không theo ngôn ngữ giao diện, vì người dùng hay nói lẫn Việt và Anh.
 - Thanh trên có Group by và Filter. Group by chia nhóm theo Section, Priority, ngày, Effort hoặc tag, và chọn luôn cách sắp xếp bên trong. Kéo task sang nhóm khác là đổi thuộc tính đó. Dock của Tasks không có nút sắp xếp riêng.
 - Ctrl K là nhảy vào ô tìm, ở cả Tasks và Board.
 - Inbox, Today, All và từng Task folder nhớ cách sắp xếp riêng, và cách đó đồng bộ sang máy khác. Kéo một task, ghi chú, đếm ngày, ảnh hay file là nó nằm đúng chỗ vừa thả, ở kiểu xếp nào cũng vậy: lần kéo đầu giữ nguyên thứ tự đang thấy rồi chuyển nơi đó sang "Tự kéo", hoàn tác được trong một lần bấm.
@@ -55,7 +55,7 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Khung chat có Lịch sử: cất ở máy này, không đồng bộ, giữ 50 cuộc mới nhất. Mở lại thì nói tiếp được, đề nghị cũ chỉ để xem (người dùng yêu cầu có lịch sử 25/12/2026; số 50 và cách mở lại tự chọn, chưa duyệt).
 - Khung chat có nút Tracing cho người lập trình: model, token, tiền, thời gian, lời nhắc đã gửi và câu trả lời của 30 lần gọi gần nhất, chỉ nằm trong bộ nhớ, không bao giờ có khóa (người dùng yêu cầu 25/12/2026).
 - Deadline chỉ là ngày. Nói kèm giờ, hay "30 phút nữa", thì giờ đó thành giờ bắt đầu của ngày ấy và app nhắc lúc đó (tự chọn khi sửa lỗi Zét làm rơi giờ ngày 25/12/2026, chưa duyệt).
-- AI chạy bằng ChatGPT hoặc Claude theo gói tháng. Khi hai bên đó không dùng được thì người dùng tự chuyển sang API trong Cài đặt; app không bao giờ tự chuyển, và model nào tính tiền thì ghi rõ (người dùng chốt 25/12/2026).
+- AI chạy bằng ChatGPT hoặc Claude theo gói tháng. Khi hai bên đó không dùng được thì người dùng tự chuyển sang API trong Cài đặt; app không bao giờ tự chuyển, và model nào tính tiền thì ghi rõ (người dùng chốt 25/12/2026). Điện thoại và tablet chỉ chạy bằng API, với khóa dán riêng trên máy đó (26/12/2026).
 - Nối với hệ thống khác qua MCP, cả hai chiều, theo [ADR 0008](adr/0008-mcp-hai-chieu.md): Claude Code, Codex hay app khác trên máy này điều khiển được BlitzBlitz (mặc định tắt), và Zét dùng được công cụ của hệ thống mà người dùng thêm vào. Chỉ có trên PC.
 - Task mở trong bảng bên phải, tự lưu khi gõ. Bảng là một trang Markdown liền mạch: Sub-task, ảnh và file nằm ngay trong trang, không chia thành các mục như một form. Bảng việc còn hẹp dưới 480 px thì bảng này nằm đè lên thay vì ép bảng việc nhỏ thêm.
 - Dock ở Tasks, Board và Profile: nhấn giữ một thư mục rồi kéo là đổi thứ tự. Thứ nằm trong thư mục (section, board, project, file) cũng kéo được; board kéo sang thư mục khác được (người dùng yêu cầu 25/12/2026). Dock của Board đang xem theo tên mà kéo thì chuyển sang "Tự kéo", giữ nguyên thứ tự đang thấy.
@@ -194,7 +194,7 @@ Code có từ đêm 24/12/2026. Kiểu dữ liệu, lệnh và sự kiện là c
 | `files` | Đọc Linked folder, làm ảnh thu nhỏ, theo dõi thay đổi | Backend |
 | `sync` | Mã hóa, gộp thay đổi, nối tới server | Backend |
 | `server` | Worker và Durable Object, viết bằng TypeScript ([ADR 0003](adr/0003-dong-bo-qua-durable-object-mien-phi.md)) | Backend |
-| `ai` | Gọi `claude` và `codex`, và giọng nói, trên PC ([ADR 0006](adr/0006-ai-chay-bang-goi-co-san-tren-may.md)) | Backend |
+| `ai` | Gọi `claude` và `codex` trên PC ([ADR 0006](adr/0006-ai-chay-bang-goi-co-san-tren-may.md)), gọi API và nghe giọng nói trên mọi máy ([ADR 0007](adr/0007-ai-va-nghe-qua-api.md)) | Backend |
 | `shell` | Vỏ Tauri: cửa sổ, khay, lớp trong suốt trên desktop, phím tắt, nhắc giờ. `gen/android` là dự án Android ([android.md](android.md)) | Backend |
 | `ui` | Giao diện Leptos, mỗi màn một crate ([ui/README.md](../ui/README.md)) | Frontend |
 | `scripts` | Lệnh dựng app | Khung |
@@ -269,7 +269,7 @@ Mọi màn dùng chung component: tám màn lớn là `TasksScreen`, `BoardScree
 
 Backend không phải đợi phần này: nó lưu Completion, còn mọi luật tính điểm nằm ở một chỗ trong `core` để đổi sau.
 
-**Giọng nói: đã chọn kỹ thuật, chưa thử với giọng thật.** Đổi giọng nói thành chữ bằng `whisper.cpp` chạy ngay trên PC, model `small` nặng 466 MB, tải một lần trong Cài đặt. Nó chạy ở tiến trình riêng, nên lỗi gì cũng không kéo app theo. Sau đó Codex hoặc Claude Code tách câu nói thành task nháp; không có AI thì app tự đọc ngày, giờ và tag theo luật. Trên điện thoại chưa có.
+**Giọng nói: đã chọn kỹ thuật, chưa thử với giọng thật.** Đổi giọng nói thành chữ bằng `whisper.cpp` chạy ngay trên PC, model `small` nặng 466 MB, tải một lần trong Cài đặt. Nó chạy ở tiến trình riêng, nên lỗi gì cũng không kéo app theo. Sau đó Codex hoặc Claude Code tách câu nói thành task nháp; không có AI thì app tự đọc ngày, giờ và tag theo luật. Trên điện thoại thì nghe và tách việc đều qua API (code xong 26/12/2026, chưa thử trên máy thật).
 
 **Widget ngoài desktop: người dùng đã chốt sáu widget đầu và cách mở (23/12/2026).**
 
@@ -313,7 +313,7 @@ Backend không phải đợi phần này: nó lưu Completion, còn mọi luật
 - Các chi tiết sau do code tự chọn, người dùng chưa duyệt:
   - Nuôi thú: nút to là việc đang cần nhất, nút nhỏ là việc kế tiếp. Được chăm xong thì nó vui 6 giây. Gặp khoảnh khắc hiếm thì widget kể ngay câu đó. Con chưa có tên, hay chưa mở đảo, thì bấm là vào app.
   - Tick xong thì việc còn đứng đó 6 giây, bấm lại là hoàn tác.
-  - Thêm nhanh không có nút micro như bản vẽ, vì app Android chưa có giọng nói.
+  - Thêm nhanh có nút micro như bản vẽ: bấm là app mở ra và nghe luôn.
   - Việc kế tiếp: còn trên 2 giờ thì chỉ nói "còn hơn", tới giờ rồi thì việc còn đứng thêm 1 tiếng.
   - Bốc một việc chọn trong các việc 15 phút, hết thì tới việc 1 tiếng.
   - Tuần này sang hôm sau thì về lại hôm nay.
@@ -336,7 +336,7 @@ Tình trạng ngày 24/12/2026. Kiểm tra lại bằng lệnh, đừng tin bả
 | Cloudflare | Đồng bộ | Đã đăng nhập, server chạy ở địa chỉ ghi trong `.tools/dia-chi-server.md`, đã chạy thử | mở địa chỉ đó |
 | Codex (gói ChatGPT) | AI trên PC | Đã đăng nhập, đã chạy thử | `codex login status` |
 | Claude Code (gói Claude) | AI trên PC | Đã đăng nhập, đã chạy thử | `claude auth status` |
-| OpenRouter, hoặc nơi khác có API kiểu OpenAI | AI và nghe giọng nói trên PC, khi người dùng tự chọn | Code xong 25/12/2026, chưa chạy với khóa thật. Người dùng tự dán khóa trong Cài đặt. Trên điện thoại thì để sau | Cài đặt, mục AI và giọng nói |
+| OpenRouter, hoặc nơi khác có API kiểu OpenAI | AI và nghe giọng nói, khi người dùng tự chọn | Code xong 25/12/2026, bản Android xong 26/12/2026, chưa chạy với khóa thật. Người dùng tự dán khóa trong Cài đặt, mỗi máy một lần | Cài đặt, mục AI và giọng nói |
 
 Cloudflare không cần API key: Wrangler đăng nhập qua trình duyệt. Không đăng ký R2 và không nâng lên Workers Paid.
 

@@ -1,6 +1,6 @@
 # Bản Android
 
-Cùng một code với bản Windows. Điện thoại dùng bố cục điện thoại. Tablet cầm dọc cũng vậy, còn nằm ngang thì dùng bố cục máy tính, xoay là đổi ngay. Còn phần nền bỏ khay, widget desktop, phím tắt, AI và giọng nói vì những thứ đó chỉ chạy trên PC. Điện thoại có widget riêng ở màn hình chính.
+Cùng một code với bản Windows. Điện thoại dùng bố cục điện thoại. Tablet cầm dọc cũng vậy, còn nằm ngang thì dùng bố cục máy tính, xoay là đổi ngay. Còn phần nền bỏ khay, widget desktop, phím tắt, Codex, Claude Code, gói nghe và MCP vì những thứ đó chỉ chạy trên PC. AI và giọng nói chạy qua API, như OpenRouter. Điện thoại có widget riêng ở màn hình chính.
 
 ## Cài một lần
 
@@ -24,10 +24,14 @@ APK được ký bằng khóa mà Android tự tạo trên PC này, nằm ở `.
 
 ## Khác bản Windows
 
+- AI và nút micro cần khóa API: Cài đặt, mục AI và giọng nói. Có khóa là Zét trả lời được; muốn nói thì bật thêm "Nghe qua API" ở cùng trang. Khóa trên PC không tự sang đây.
+- Khóa API được mã hóa bằng Android Keystore (`Vault.kt`, gọi từ `shell/src/vault.rs`). Gỡ app là mất khóa.
+- Lần đầu bấm nút micro thì Android hỏi quyền ghi âm. Lỡ từ chối thì bật lại trong Thông tin ứng dụng, mục Quyền.
 - Lời nhắc được giao trước cho Android (14 ngày tới, tối đa 120 lời), nên app đã tắt vẫn nhắc. Mở app, bấm widget, khởi động lại máy hay có thay đổi từ máy khác thì giao lại theo dữ liệu mới.
 - Đặt giờ, báo chuông và mở tấm nhắc ở đáy màn hình là code của app: `Reminders.kt` và `RemindActivity.kt`. Plugin thông báo của Tauri chỉ còn dùng để xin quyền thông báo, vì nó không dùng được thông báo toàn màn hình.
 - Tiếng nhắc là ba file trong `res/raw`, do `node scripts/bells.mjs` tạo từ các nốt ở `ui/widgets/src/sound.rs`. Android không cho đổi tiếng của kênh thông báo đã tạo, nên mỗi tiếng có kênh riêng, và app xóa kênh của tiếng không còn chọn.
 - Tấm nhắc cần quyền thông báo, quyền "Hiển thị trên ứng dụng khác" và quyền "Truy cập dữ liệu sử dụng" (để biết đang ở màn hình chính, khỏi đè lên app khác). App hỏi một lần và mở một trang; quyền còn thiếu thì bấm Cài đặt, trang Nhắc giờ, nút "Cấp quyền", mỗi lần một trang. Android 14 trở lên còn có quyền "thông báo toàn màn hình"; nếu máy chưa bật sẵn thì nút đó cũng đưa tới. Công tắc quyền bị mờ thì vào Thông tin ứng dụng, menu ⋮, bật "Cho phép chế độ cài đặt bị hạn chế". Xiaomi và vài hãng còn có quyền riêng cho cửa sổ bật lên khi chạy nền hay trên màn hình khóa, phải bật tay trong cài đặt app.
+- Nút Back đóng thứ đang mở trong trang trước. Ở màn gốc thì nó đưa app xuống nền như nút Home, không đóng màn chính (`MainActivity`): đóng màn chính thì Tauri thoát cả tiến trình, và mở lại ngay lúc đó thì app bị văng.
 - App đã đóng vẫn đồng bộ, khi máy đã ghép và công tắc "Giữ kết nối khi đã đóng app" (Cài đặt, Máy và sao lưu) đang bật; mặc định bật. Android bắt dịch vụ kiểu này có một thông báo thường trực, app để nó không kêu. `Keep.kt` giữ tiến trình sống, `shell/src/night.rs` giữ dữ liệu và kết nối.
 - Tới giờ nhắc thì app hỏi server trước, đợi tối đa 4 giây, rồi mới kêu: việc vừa xong ở máy khác thì không kêu nữa. Lời nhắc đang hiện mà được trả lời ở máy khác thì tự gỡ. Vuốt bỏ thông báo là đóng lời nhắc trên mọi máy.
 - Máy nằm yên lâu với màn hình tắt thì Android cắt mạng của app, tới khi mở màn hình mới khớp lại. Bấm "Cho phép" ở dòng "Chạy không giới hạn pin" thì hết.

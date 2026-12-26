@@ -395,8 +395,7 @@ fn Chat() -> impl IntoView {
     view! {
         <ZetChat log=lines phone=s.phone busy=s.chat_busy note=note value=s.chat_text focused=calc(move || s.chat_focus.get() && !s.touch)
             panel=s.chat_panel on_panel=move |to| turn_panel(s, to) side=side
-            tracing=calc(move || !(s.touch && is_native()))
-            voice=calc(move || !(s.touch && is_native())) mic=s.chat_mic on_mic=move |()| dictate(s)
+            tracing=true voice=true mic=s.chat_mic on_mic=move |()| dictate(s)
             on_text=move |t: String| s.chat_text.set(t)
             on_send=move |()| tell(s, s.chat_text.get_untracked(), None)
             on_close=move |()| close_chat(s)
