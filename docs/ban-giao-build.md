@@ -2,7 +2,7 @@
 
 File tạm. Session viết code ghi vào đây cách kiểm phần của mình; test xong phần nào thì xóa phần đó.
 
-Hai đợt ngày 25/12/2026 đã test: v0.1.0 ([kết quả](../reports/test-gop-25-12-2026.md)) và v0.2.0 ([kết quả](../reports/test-gop-0.2.0.md)). Những mục còn lại ở đây là phần cần điện thoại thật, micro hoặc khóa thật, chưa thử được.
+Hai đợt ngày 25/12/2026 đã test: v0.1.0 ([kết quả](../reports/test-gop-25-12-2026.md)) và v0.2.0 ([kết quả](../reports/test-gop-0.2.0.md)). v0.4.0 (26/12/2026) đã phát hành, gồm nhà của thú, chuyển động, nghe tự nhận tiếng và MYSELF.md không giới hạn độ dài; mọi bài trên GitHub đạt. Những mục còn lại ở đây là phần cần điện thoại thật, micro hoặc khóa thật, chưa thử được.
 
 ## Giữ cho máy không quá tải
 
