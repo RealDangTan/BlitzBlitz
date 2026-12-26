@@ -209,12 +209,12 @@ await part('Back sau khi mở từ widget, và Back đóng tấm trước', asyn
   await join(); await wait(2000); await greet();
   for (const lan of [1, 2]) {
     sh(`am force-stop ${APP}`); await wait(1000); await goto('quick_add'); await join(); await wait(2000);
-    const cu = pid(); await goto('quick_add'); const mo = await run(sheets); shot(`9-widget-${lan}`);
+    const cu = pid(); await click('/^Mở Zét$/'); await wait(1500); const mo = await run(sheets); shot(`9-widget-${lan}`);
     sh('input keyevent KEYCODE_BACK'); await wait(1200);
-    ok(`lần ${lan}: Back đầu tiên đóng ô thêm việc, app còn mở`, mo > 0 && (await run(sheets)) < mo && front().includes('MainActivity'), `${mo} → ${await run(sheets)} tấm, ${front()}`);
+    ok(`lần ${lan}: Back đầu tiên đóng khung chat, app còn mở`, mo > 0 && (await run(sheets)) < mo && front().includes('MainActivity'), `${mo} → ${await run(sheets)} tấm, ${front()}`);
     await backs(); const con = pid(); ok(`lần ${lan}: hết tấm thì về màn hình chính, app không tắt`, !front().includes(APP) && con === cu, `${front()} | ${cu} → ${con || 'đã tắt'}`);
     await icon(); ok(`lần ${lan}: bấm icon ngay thì mở lại, không văng`, front().includes('MainActivity') && pid() === cu, `${front()} | ${pid()}`);
-    await join(); await goto('quick_add'); const nua = await run(sheets); sh('input keyevent KEYCODE_BACK'); await wait(1200);
+    await join(); await click('/^Mở Zét$/'); await wait(1500); const nua = await run(sheets); sh('input keyevent KEYCODE_BACK'); await wait(1200);
     ok(`lần ${lan}: mở lại rồi Back vẫn đóng tấm trước`, nua > 0 && (await run(sheets)) < nua && front().includes('MainActivity'), `${nua} → ${await run(sheets)}, ${front()}`);
   }
 });
