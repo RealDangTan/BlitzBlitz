@@ -245,6 +245,7 @@ await part('Vuốt khỏi danh sách gần đây rồi mở lại', async () => 
     home(); await wait(1200); sh(`am stack remove ${task}`); await wait(200 + gap * 1000); const con = pid();
     sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); const seen = []; for (let i = 0; i < 16; i++) { seen.push(/\.(App|Main)Activity|\.icon\./.test(front()) ? 'A' : '-'); await wait(500); }
     ok(`vuốt bỏ, nghỉ ${gap}s: app mở và ở yên`, seen.slice(-6).every((x) => x === 'A'), `${seen.join('')} | task ${task} | ${cu} → ${con || 'đã tắt'} → ${pid() || 'không có'}`);
+    if (!seen.slice(-6).every((x) => x === 'A')) console.log(adb('logcat', '-b', 'all', '-d').split('\n').filter((l) => /blitz/i.test(l) && /am_|wm_|ActivityManager|ActivityTaskManager|Zygote|AndroidRuntime|RustStd|libc|Keep|WindowManager/.test(l)).slice(-70).map((l) => 'KY ' + l.slice(0, 230)).join('\n'));
     const chet = adb('logcat', '-d').split('\n').filter((l) => /Fatal signal|has died|destroyed mutex/.test(l) && /blitz|libc|FORTIFY/.test(l)); if (chet.length) console.log(chet.slice(-6).map((l) => 'LOG ' + l.slice(0, 200)).join('\n'));
   }
 });
