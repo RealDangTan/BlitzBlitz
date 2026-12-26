@@ -159,11 +159,16 @@ pub fn ShopStall(
     let opened = calc(move || coins.with(Option::is_some));
     let short = calc(move || now.with(|w| w.price) - coins.get().unwrap_or_default());
     let words = calc(move || {
-        let (line, have) = now.with(|w| (t!(w.good.line), w.have));
+        let (line, have, gift, gifted) = now.with(|w| (t!(w.good.line), w.have, w.gift, w.gifted));
         match (mine.get(), have) {
+            (true, _) if gifted && phone => t!("Quà Level {} của bạn, bật trên máy tính là dùng.", gift.unwrap_or_default()),
+            (true, _) if gifted => t!("Quà Level {} của bạn, bật lên là dùng.", gift.unwrap_or_default()),
             (true, _) if phone => t!("Món này của bạn rồi, bật trên máy tính là dùng.").to_owned(),
             (true, _) => t!("Món này của bạn rồi, bật lên là dùng.").to_owned(),
-            (_, 0) => line.to_owned(),
+            (_, 0) => match gift {
+                Some(level) => t!("{line} Lên Level {level} thì được tặng.", line, level),
+                None => line.to_owned(),
+            },
             _ => t!("{line} Bạn đang có {have} món.", line, have),
         }
     });
@@ -174,16 +179,16 @@ pub fn ShopStall(
     let lack = calc(move || match opened.get() {
         _ if mine.get() => String::new(),
         true if short.get() > 0 => t!("Thêm {} xu nữa là có", short.get()),
-        false if phone => t!("Mở đảo trên máy tính là có những xu đầu tiên").to_owned(),
         _ => String::new(),
     });
-    let can_open = calc(move || !opened.get() && !mine.get() && !phone);
+    let can_open = calc(move || !opened.get() && !mine.get());
     let can_set = calc(move || mine.get() && !phone);
     let can_keep = calc(move || now.with(|w| w.sale) && opened.get());
     let kept = calc(move || now.with(|w| w.kept));
     let keep = calc(move || if kept.get() { t!("Đang giữ") } else { t!("Giữ lại") });
     let keep_bg = calc(move || if kept.get() { "#2560f0" } else { "rgba(16, 26, 85, .4)" });
-    let can_back = calc(move || now.with(|w| w.have > 0));
+    // Món đã được Level tặng thì tiền mua trước đó tự về ví, nên không còn gì để trả.
+    let can_back = calc(move || now.with(|w| w.have > 0 && !w.gifted));
     let purse = calc(move || coins.get().unwrap_or_default().to_string());
     let purse_say = calc(move || t!("Bạn có {} xu", purse.get()));
     let (stand, item, act, just) = (f.stand, f.item, f.act, f.just);

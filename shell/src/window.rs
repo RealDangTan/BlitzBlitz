@@ -3,9 +3,11 @@
 use blitz_core::t;
 use crate::Shell;
 use crate::commands::Me;
-use blitz_core::Id;
+use blitz_core::{Id, web};
 use blitz_core::wire::{DeskInfo, Dial, Go, Oops, Song, Win};
 use std::sync::Arc;
+#[cfg(desktop)]
+use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, RunEvent, WebviewUrl, WebviewWindowBuilder};
 
 #[cfg(desktop)]
@@ -16,7 +18,36 @@ pub use pocket::*;
 pub const MAIN: &str = "main";
 
 fn build<'a>(shell: &'a Shell, label: &str) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
-    WebviewWindowBuilder::new(&shell.app, label, WebviewUrl::App("index.html".into()))
+    let w = WebviewWindowBuilder::new(&shell.app, label, WebviewUrl::App("index.html".into()));
+    outward(w, shell.app.clone())
+}
+
+/// Link ra ngoài thì mở bằng trình duyệt của máy. Tauri tự nó chặn mọi cửa sổ mới, nên không có đoạn này thì bấm link nào
+/// cũng im lặng.
+#[cfg(desktop)]
+fn outward(w: WebviewWindowBuilder<'_, tauri::Wry, AppHandle>, _: AppHandle) -> WebviewWindowBuilder<'_, tauri::Wry, AppHandle> {
+    w.on_new_window(|url, _| {
+        if web::may_open(url.as_str()) {
+            std::thread::spawn(move || {
+                if let Err(e) = blitz_files::open_web(url.as_str()) {
+                    eprintln!("mở link: {e}");
+                }
+            });
+        }
+        NewWindowResponse::Deny
+    })
+}
+
+/// Trên Android, link mở ngay trong khung của app và thay mất cả app, nên phải chặn lại ở đây rồi giao cho máy.
+#[cfg(mobile)]
+fn outward(w: WebviewWindowBuilder<'_, tauri::Wry, AppHandle>, app: AppHandle) -> WebviewWindowBuilder<'_, tauri::Wry, AppHandle> {
+    w.on_navigation(move |url| {
+        let own = url.host_str().is_some_and(|h| h.ends_with(".localhost")) || !web::may_open(url.as_str());
+        if !own {
+            crate::phone::open_web(&app, url.as_str());
+        }
+        own
+    })
 }
 
 fn oops(e: tauri::Error) -> Oops {

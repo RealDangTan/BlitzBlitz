@@ -11,6 +11,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -20,6 +21,9 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
@@ -170,37 +174,61 @@ object Reminders {
   fun which(bell: JSONObject): JSONObject =
     JSONObject().put("what", bell.getString("what")).put("id", bell.getString("id")).put("at", bell.getLong("at"))
 
+  /** Các lời nhắc đang nằm ở khay thông báo. */
+  fun posted(context: Context): List<JSONObject> =
+    context.getSystemService(NotificationManager::class.java).activeNotifications
+      .mapNotNull { it.notification.extras.getString(BELL) }
+      .map { JSONObject(it) }
+
   /**
-   * Tới giờ. Đăng thông báo ngay bằng chữ đã giao từ trước, vì lỡ một lời nhắc là lỗi nặng nhất, rồi hỏi Rust chữ và nút
-   * của đúng lúc này để thay vào. Việc đã xong hay đã xóa thì gỡ luôn.
+   * Tới giờ. Hỏi Rust trước, và Rust đợi một chút để nhận nốt những gì máy khác vừa làm: việc đã xong ở máy tính thì điện
+   * thoại không kêu nữa. Lâu quá mà chưa có câu trả lời thì cứ đăng bằng chữ đã giao từ trước, vì lỡ một lời nhắc là lỗi
+   * nặng nhất.
    */
   fun ring(receiver: BroadcastReceiver, context: Context, bell: JSONObject) {
+    val pending = receiver.goAsync()
     val away = !context.getSystemService(PowerManager::class.java).isInteractive ||
       context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
-    post(context, bell, null, away)
-    if (bell.getBoolean("full") && Settings.canDrawOverlays(context) && (away || RemindActivity.showing || atHome(context))) {
-      try {
-        context.startActivity(cover(context, bell))
-      } catch (e: RuntimeException) {
-        Log.w(LOG, e)
+    val main = Handler(Looper.getMainLooper())
+    var rung = false
+    fun show(note: JSONObject?) {
+      post(context, bell, note, away)
+      if (rung) return
+      rung = true
+      if (bell.getBoolean("full") && Settings.canDrawOverlays(context) && (away || RemindActivity.showing || atHome(context))) {
+        try {
+          context.startActivity(cover(context, bell))
+        } catch (e: RuntimeException) {
+          Log.w(LOG, e)
+        }
       }
     }
-    val pending = receiver.goAsync()
-    Widgets.ask(context, JSONObject().put("note", which(bell))) { reply ->
-      try {
-        if (reply != null) {
-          val note = reply.optJSONObject("note")
-          if (note == null) clear(context, bell) else post(context, bell, note, away)
+    val late = Runnable { show(null) }
+    main.postDelayed(late, 5_000)
+    Widgets.ask(context, JSONObject().put("note", which(bell)).put("fresh", 4_000)) { reply ->
+      // Mọi thứ về hiện hay gỡ đều ở luồng chính, nên không đua với `late`.
+      main.post {
+        try {
+          main.removeCallbacks(late)
+          val note = reply?.optJSONObject("note")
+          when {
+            note != null -> show(note)
+            reply != null -> clear(context, bell)
+            !rung -> show(null)
+          }
+        } finally {
+          pending.finish()
         }
-      } finally {
-        pending.finish()
       }
     }
   }
 
-  /** Một nút trên thông báo: làm như bấm đúng nút đó trên tấm nhắc. Không ghi được thì thông báo hiện lại. */
+  /**
+   * Một nút trên thông báo, hoặc vuốt bỏ thông báo: làm như bấm đúng nút đó trên tấm nhắc. Không ghi được thì thông báo
+   * hiện lại. Máy khác vừa trả lời lời nhắc này rồi thì Rust không làm gì thêm.
+   */
   fun answer(receiver: BroadcastReceiver, context: Context, bell: JSONObject) {
-    val ask = JSONObject().put("card", which(bell).put("tap", bell.get("tap")))
+    val ask = JSONObject().put("card", which(bell).put("tap", bell.get("tap"))).put("fresh", 3_000)
     // Gỡ ngay, để thấy đã bấm được và không bấm hai lần.
     clear(context, bell)
     RemindActivity.answered(bell)
@@ -261,6 +289,9 @@ object Reminders {
       .setAutoCancel(true)
       .setVisibility(if (full) NotificationCompat.VISIBILITY_PUBLIC else NotificationCompat.VISIBILITY_PRIVATE)
       .setContentIntent(page)
+      // Vuốt bỏ ở đây là đóng lời nhắc trên mọi máy, như bấm Đóng ở thẻ trên máy tính.
+      .setDeleteIntent(button(context, bell, -1, "close"))
+      .addExtras(Bundle().apply { putString(BELL, bell.toString()) })
     if (note != null) {
       card.setStyle(NotificationCompat.BigTextStyle().bigText(note.getString("long")))
       note.getJSONArray("acts").objects().forEachIndexed { n, act ->
@@ -288,6 +319,22 @@ object Reminders {
   @Suppress("DEPRECATION")
   private fun seesApps(context: Context) = context.getSystemService(AppOpsManager::class.java)
     .checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
+
+  /** Xin cho app chạy không giới hạn pin: máy nằm yên lâu thì Android cắt mạng của mọi app không có quyền này. */
+  @SuppressLint("BatteryLife")
+  fun power(activity: Activity) {
+    val free = activity.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(activity.packageName)
+    val ask = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.fromParts("package", activity.packageName, null))
+    val list = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+    // Đã có quyền thì mở danh sách, để người dùng thấy là đang bật.
+    for (page in if (free) listOf(list) else listOf(ask, list)) {
+      try {
+        return activity.startActivity(page)
+      } catch (e: RuntimeException) {
+        Log.w(LOG, e)
+      }
+    }
+  }
 
   /** Xem `phone::allow`. */
   fun allow(activity: Activity, words: JSONObject) {
@@ -339,6 +386,8 @@ class RingPlugin(private val activity: Activity) : Plugin(activity) {
   fun set(invoke: Invoke) {
     try {
       Reminders.set(activity.applicationContext, invoke.getArgs())
+      // Dữ liệu vừa đổi, có thể từ máy khác: thông báo của việc đã xong phải đi, và widget phải theo kịp.
+      Widgets.refresh(activity)
       invoke.resolve()
     } catch (e: Exception) {
       invoke.reject(e.message)
@@ -349,6 +398,26 @@ class RingPlugin(private val activity: Activity) : Plugin(activity) {
   fun allow(invoke: Invoke) {
     val words = invoke.getArgs()
     activity.runOnUiThread { Reminders.allow(activity, words) }
+    invoke.resolve()
+  }
+
+  /** Mở một link bằng trình duyệt, app thư hay app gọi điện của máy. */
+  @Command
+  fun openWeb(invoke: Invoke) {
+    val go = Intent(Intent.ACTION_VIEW, Uri.parse(invoke.getArgs().getString("address"))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    activity.runOnUiThread {
+      try {
+        activity.startActivity(go)
+        invoke.resolve()
+      } catch (e: ActivityNotFoundException) {
+        invoke.reject(e.message)
+      }
+    }
+  }
+
+  @Command
+  fun power(invoke: Invoke) {
+    activity.runOnUiThread { Reminders.power(activity) }
     invoke.resolve()
   }
 }

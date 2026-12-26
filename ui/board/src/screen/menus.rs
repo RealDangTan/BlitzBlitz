@@ -32,11 +32,17 @@ impl Origin {
 pub struct Choice {
     look: MenuItem,
     act: Box<dyn Fn() + Send + Sync>,
+    /// Dòng chọn màu thì nhận màu ở đây, thay cho `act`.
+    paint: Option<Box<dyn Fn(&'static str) + Send + Sync>>,
 }
 
 impl Choice {
     pub fn new(label: impl Into<String>, icon: &str, act: impl Fn() + Send + Sync + 'static) -> Self {
-        Choice { look: MenuItem::new(label, icon, On::default()), act: Box::new(act) }
+        Choice { look: MenuItem::new(label, icon, On::default()), act: Box::new(act), paint: None }
+    }
+
+    pub fn colors(label: impl Into<String>, now: &'static str, paint: impl Fn(&'static str) + Send + Sync + 'static) -> Self {
+        Choice { look: MenuItem::colors(label, now, On::default()), act: Box::new(|| {}), paint: Some(Box::new(paint)) }
     }
 
     pub fn on(self, on: bool) -> Self {
@@ -57,7 +63,7 @@ impl Bench {
         let Some(root) = self.root.get_untracked() else { return };
         let (r, k) = (root.get_bounding_client_rect(), self.scale(root.unchecked_ref::<HtmlElement>()));
         let (wide, tall) = (root.offset_width() as f64, root.offset_height() as f64);
-        let high = items.len() as f64 * 43.0 + 24.0;
+        let high = items.iter().map(|c| if c.look.colors { 100.0 } else { 43.0 }).sum::<f64>() + 24.0;
         let (x, mut y) = match &from {
             Origin::Point(x, y) => ((x - r.left()) / k, (y - r.top()) / k),
             Origin::Under(b) => {
@@ -79,13 +85,20 @@ impl Bench {
     }
 
     /// Bấm một mục thì menu đóng trước rồi mới làm.
-    fn closing(self, Choice { look, act }: Choice) -> MenuItem {
+    fn closing(self, Choice { look, act, paint }: Choice) -> MenuItem {
+        let pick = paint.map_or_else(On::default, |paint| {
+            On::from(move |hue: &'static str| {
+                self.menu.set(None);
+                paint(hue);
+                self.stay();
+            })
+        });
         let press = On::from(move |_| {
             self.menu.set(None);
             act();
             self.stay();
         });
-        MenuItem { press, ..look }
+        MenuItem { press, pick, ..look }
     }
 
     pub fn menu_is(self, key: &str) -> bool {
@@ -118,18 +131,20 @@ impl Bench {
     }
 
     pub fn folder_menu(self, id: &str, e: &ev::MouseEvent) {
-        let read = self.app.peek(|d| d.board_folders.get(id).map(|f| (f.name.clone(), f.cloud, d.live_board_folders().len())));
-        let Some((name, cloud, many)) = read else { return };
-        let (add, edit, bin) = (id.to_owned(), id.to_owned(), id.to_owned());
+        let read = self.app.peek(|d| d.board_folders.get(id).map(|f| (f.clone(), d.live_board_folders().len())));
+        let Some((f, many)) = read else { return };
+        let [add, edit, look, paint, bin] = std::array::from_fn(|_| id.to_owned());
         let mut items = vec![
             Choice::new(t!("Board mới"), "plus", move || self.new_board(add.clone())),
-            Choice::new(t!("Đổi tên, đổi màu"), "pencil", move || self.edit_folder(&edit)),
-            self.cloud_choice(Kind::BoardFolder, id, cloud),
+            Choice::new(t!("Đổi tên"), "pencil", move || self.edit_folder(&edit, false)),
+            Choice::new(t!("Đổi icon"), f.icon(), move || self.edit_folder(&look, true)),
+            Choice::colors(t!("Đổi màu"), hue_of(&f), move |hue| self.paint_folder(&paint, hue)),
+            self.cloud_choice(Kind::BoardFolder, id, f.cloud),
         ];
         if many > 1 {
             items.push(Choice::new(t!("Xóa thư mục"), "trash-2", move || self.bin_folder(&bin)).danger());
         }
-        self.open_menu(&format!("f:{id}"), Origin::event(e), t!("Tùy chọn {name}", name), items);
+        self.open_menu(&format!("f:{id}"), Origin::event(e), t!("Tùy chọn {}", f.name), items);
     }
 
     fn cloud_choice(self, kind: Kind, id: &str, now: bool) -> Choice {
@@ -149,7 +164,7 @@ impl Bench {
         let items = self.app.peek(|d| {
             let row = |f: &BoardFolder| {
                 let id = f.id.clone();
-                Choice::new(f.name.clone(), "folder", move || self.place_board(|b| b.folder = id.clone())).on(f.id == now).hue(hue_of(f))
+                Choice::new(f.name.clone(), f.icon(), move || self.place_board(|b| b.folder = id.clone())).on(f.id == now).hue(hue_of(f))
             };
             d.live_board_folders().into_iter().map(row).collect()
         });
@@ -293,7 +308,7 @@ impl Bench {
     }
 
     pub fn new_folder(self) {
-        self.form.set(Some(Form { id: None, title: String::new(), hue: "mint" }));
+        self.form.set(Some(Form { id: None, title: String::new(), icon: "folder".into(), hue: "mint", icons: false }));
     }
 }
 

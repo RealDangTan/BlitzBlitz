@@ -78,10 +78,36 @@ impl Ui {
             let note = t!("Đã dùng {} trong {} miễn phí", used(all), used(FREE));
             rows.push(Line::new(t!("Chỗ chứa để đồng bộ"), [Ctl::meter(t!("Chỗ đã dùng"), part, "mint")]).note(note).icon("hard-drive", "mint"));
         }
+        if pair.on && self.touch {
+            rows.extend(self.nonstop_lines());
+        }
         let open = self.st.panel.get().filter(|_| !self.phone);
         let mine = Card { panel: open.filter(|p| matches!(p, Panel::Pair | Panel::Rename)), ..Card::new(t!("Máy của bạn"), rows) };
         let backup = Card { panel: open.filter(|p| *p == Panel::Folder), ..self.backup_card() };
         vec![mine, backup]
+    }
+
+    /// Trên Android: giữ kết nối khi app đã đóng, để thông báo ở đây đi theo việc vừa xong ở máy khác.
+    fn nonstop_lines(self) -> Vec<Line> {
+        let (name, on) = (t!("Giữ kết nối khi đã đóng app"), self.app.local.with(|l| l.nonstop));
+        let note = if on {
+            t!("Xong việc ở máy khác thì thông báo ở đây cũng đi. Android hiện một thông báo nhỏ không kêu khi đang nối")
+        } else {
+            t!("Chỉ khớp với máy khác khi bạn mở app")
+        };
+        let mut lines = vec![Line::new(name, [Ctl::switch(name, on, self.on_local(|l| l.nonstop = !l.nonstop))]).note(note)];
+        if on {
+            let open = move |_: ev::MouseEvent| {
+                spawn_local(async move {
+                    if let Err(e) = api::power_allow().await {
+                        self.app.say(e.0);
+                    }
+                });
+            };
+            let line = Line::new(t!("Chạy không giới hạn pin"), [Ctl::button(t!("Cho phép"), "soft", "", open)]);
+            lines.push(line.note(t!("Chưa cho thì máy để yên lâu Android sẽ cắt mạng, tới khi bạn mở màn hình mới khớp lại")));
+        }
+        lines
     }
 
     fn this_device(self, icon: &str) -> &'static str {

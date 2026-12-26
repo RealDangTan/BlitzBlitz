@@ -202,7 +202,8 @@ fn pair<'a>(s: &'a str, mark: &str) -> Option<&'a str> {
     (end > 0).then(|| &inner[..end])
 }
 
-fn link(s: &str) -> Option<(&str, &str)> {
+/// `[chữ](địa chỉ)` đứng ngay ở đầu.
+pub(crate) fn link(s: &str) -> Option<(&str, &str)> {
     let (text, rest) = s.strip_prefix('[')?.split_once("](")?;
     let end = rest.find(')')?;
     (!text.is_empty() && !text.contains(']')).then(|| (text, &rest[..end]))

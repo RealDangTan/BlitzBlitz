@@ -145,7 +145,7 @@ fn Main(touch: bool) -> impl IntoView {
             Some(Go::Settings(_)) => Some("settings"),
             Some(Go::Board { .. }) => Some("board"),
             Some(Go::Shop(_)) => Some("profile"),
-            None => None,
+            Some(Go::Isle) | None => None,
         });
         if let Some(to) = to {
             tab.set(to);
@@ -153,6 +153,14 @@ fn Main(touch: bool) -> impl IntoView {
     });
 
     let known = app.memo(|d, _| d.me().onboarded.is_some());
+    // Điện thoại và tablet không có lớp trên desktop, nên Đảo nhỏ trượt lên trên màn đang mở.
+    let isle = RwSignal::new(false);
+    Effect::new(move |_| {
+        if known.get() && app.go.with(|go| *go == Some(Go::Isle)) {
+            app.go.set(None);
+            isle.set(touch);
+        }
+    });
     // Màn cần có lúc này, và màn đang hiện: giữa hai cái là một cảnh chuyển. Chuỗi trống là màn chào.
     // Bấm lại đúng tab đang mở thì không dựng lại màn, kẻo chữ đang gõ mất con trỏ.
     let want = Memo::new(move |_| if known.get() { tab.get() } else { "" });
@@ -170,7 +178,7 @@ fn Main(touch: bool) -> impl IntoView {
             }
         });
     });
-    move || {
+    let screens = move || {
         let now = shown.get();
         if now.is_empty() {
             // Màn chào tự đổi bố cục, kẻo xoay máy là mất cái tên đang gõ.
@@ -192,6 +200,12 @@ fn Main(touch: bool) -> impl IntoView {
         let screen = if now == "tasks" { screen } else { (screen, view! { <tasks::DueCorner /> }).into_any() };
         // Hai kiểu khác nhau, để xoay máy là dựng màn mới hẳn chứ không vá bố cục này thành bố cục kia.
         if phone { screen } else { (screen, ()).into_any() }
+    };
+    view! {
+        {screens}
+        <Show when=move || isle.get()>
+            <widgets::IsleSheet on_close=On::from(move |_| isle.set(false)) />
+        </Show>
     }
 }
 

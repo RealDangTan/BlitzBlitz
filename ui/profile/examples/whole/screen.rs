@@ -32,6 +32,7 @@ fn apply(s: State, set: &Props) {
         "main" => s.view.set(Area::Main),
         "results" => s.view.set(Area::Results),
         "wins" => s.view.set(Area::Wins),
+        "levels" => s.view.set(Area::Levels),
         "shop" => s.view.set(Area::Shop),
         _ => {}
     }
@@ -55,7 +56,7 @@ fn apply(s: State, set: &Props) {
         if !pick.is_empty() {
             s.try_folder(pick.clone());
         }
-        s.adding.set(Some(Adding { at: at.clone(), title: last_of(&pick).to_owned(), pick, hue: Hue::Mint, edit: None }));
+        s.adding.set(Some(Adding { at: at.clone(), title: last_of(&pick).to_owned(), pick, hue: Hue::Mint, ..Adding::default() }));
         s.load_roots(at);
     }
 }

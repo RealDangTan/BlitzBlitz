@@ -19,6 +19,8 @@ pub enum Area {
     Results,
     /// Trang Thành tích, cũng mở ra từ Main.
     Wins,
+    /// Trang Quà lên Level, cũng mở ra từ Main.
+    Levels,
     Shop,
 }
 
@@ -56,6 +58,10 @@ pub struct Adding {
     /// Thư mục đang được chọn. Trống là chưa.
     pub pick: String,
     pub title: String,
+    /// Trống là icon thư mục.
+    pub icon: String,
+    /// Bảng icon đang mở.
+    pub icons: bool,
     pub hue: Hue,
     pub edit: Option<Id>,
 }
@@ -76,6 +82,15 @@ pub struct MenuBox {
     pub x: f64,
     pub y: f64,
     pub items: Vec<MenuItem>,
+    /// Đang chọn icon cho chỗ này, thay cho các mục menu.
+    pub icons: Option<Place>,
+}
+
+/// Đang kéo một thư mục trong lưới: khóa của nó, và của thư mục đang nằm dưới con trỏ. Trống là chưa ở trên thư mục nào.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Carry {
+    pub key: String,
+    pub over: String,
 }
 
 #[derive(Clone, Copy)]
@@ -172,6 +187,7 @@ pub struct State {
     pub ask_text: RwSignal<String>,
     pub mood: RwSignal<&'static str>,
     pub menu: RwSignal<Option<MenuBox>>,
+    pub carry: RwSignal<Option<Carry>>,
     /// Bề ngang của vùng chính, quyết định số cột.
     pub w: RwSignal<f64>,
 
@@ -261,6 +277,7 @@ impl State {
             ask_text: RwSignal::default(),
             mood: RwSignal::new("idle"),
             menu: RwSignal::default(),
+            carry: RwSignal::default(),
             w: RwSignal::new(if phone { 412.0 } else { 1092.0 }),
             in_a_row: StoredValue::default(),
             skip: StoredValue::new(false),
@@ -282,9 +299,9 @@ impl State {
                 self.nav.set(false);
                 self.menu.set(None);
                 self.arrange.set(false);
-                // Hai trang này chỉ mở ra từ Main, nên quay lại luôn là về đó.
+                // Các trang này chỉ mở ra từ Main, nên quay lại luôn là về đó.
                 let main = Back { view: Area::Main, place: self.place.get_untracked(), scroll: 0 };
-                self.back.set(if phone && matches!(self.view.get_untracked(), Area::Results | Area::Wins) { vec![main] } else { vec![] });
+                self.back.set(if phone && matches!(self.view.get_untracked(), Area::Results | Area::Wins | Area::Levels) { vec![main] } else { vec![] });
             });
         }
         State { phone, ..self }

@@ -400,7 +400,7 @@ pub fn PetGame(
     let (dir, gap, font) = if wide { ("row", 7, 15.0) } else { ("column", 2, 12.5) };
     let w = v.w();
     view! {
-        <WidgetBox title=title icon=icon hue="mint" float=wide pinned=pinned on_pin=on_pin on_fold=on_fold on_grab=on_grab>
+        <WidgetBox title=title icon=icon hue="mint" float=wide pinned=pinned can_pin=on_pin.is_set() on_pin=on_pin on_fold=on_fold on_grab=on_grab>
             <div style=format!("width: {w}px; color: var(--ink); font: 700 15px/1.35 Nunito, 'Segoe UI', sans-serif")>
                 <Show when=yes!(inside)>
                     <house::Inside v=v />

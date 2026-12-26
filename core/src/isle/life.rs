@@ -384,6 +384,8 @@ pub enum Need {
     Trips(usize),
     /// Nuôi lớn bấy nhiêu con.
     Grown(usize),
+    /// Quà lên Level của món mang mã này, xem [`crate::rewards`].
+    Gift(&'static str),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -400,7 +402,12 @@ const fn wear(code: &'static str, slot: Slot, name: &'static str, need: Need, ho
     Wear { code, slot, name, how, need }
 }
 
-pub const WEARS: [Wear; 18] = [
+/// Món tặng ở một Level. Level nào thì chỉ ghi trong [`crate::rewards`].
+const fn gift(code: &'static str, slot: Slot, name: &'static str) -> Wear {
+    wear(code, slot, name, Need::Gift(code), vi!("Quà lên Level"))
+}
+
+pub const WEARS: [Wear; 26] = [
     wear("khan-do", Slot::Neck, vi!("Khăn đỏ"), Need::Days(1), vi!("Ở bên nhau ngày đầu tiên")),
     wear("mu-dau-bep", Slot::Head, vi!("Mũ đầu bếp"), Need::Foods(12), vi!("Cho nếm 12 món khác nhau")),
     wear("mu-la", Slot::Head, vi!("Mũ lá"), Need::Trips(3), vi!("Mở 3 túi thám hiểm")),
@@ -419,6 +426,14 @@ pub const WEARS: [Wear; 18] = [
     wear("huy-chuong", Slot::Neck, vi!("Huy chương"), Need::Grown(4), vi!("Nuôi lớn 4 con")),
     wear("vuong-mien", Slot::Head, vi!("Vương miện"), Need::Days(25), vi!("Ở bên một con đủ 25 ngày")),
     wear("quang-sao", Slot::Head, vi!("Vòng sao"), Need::Moments(30), vi!("Dán 30 khoảnh khắc vào sổ")),
+    gift("mu-ech", Slot::Head, vi!("Mũ ếch")),
+    gift("kinh-tim", Slot::Eyes, vi!("Kính trái tim")),
+    gift("ca-vat", Slot::Neck, vi!("Cà vạt")),
+    gift("mu-phu-thuy", Slot::Head, vi!("Mũ phù thủy")),
+    gift("kinh-pixel", Slot::Eyes, vi!("Kính ô vuông")),
+    gift("tai-nghe", Slot::Head, vi!("Tai nghe mèo")),
+    gift("ao-choang", Slot::Neck, vi!("Áo choàng")),
+    gift("sung-ky-lan", Slot::Head, vi!("Sừng kỳ lân")),
 ];
 
 pub fn wear_of(code: &str) -> Option<&'static Wear> {

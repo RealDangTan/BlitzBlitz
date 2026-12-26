@@ -122,7 +122,7 @@ Việc thật cho năng lượng. Năng lượng đổi thành món ngon, và m�
 
 <img src="docs/anh/dien-thoai.webp" alt="Bốn màn trên điện thoại: Tasks, Habit, Board và bản tối" width="100%">
 
-Đủ cả bốn màn, thêm 12 widget cho màn hình chính. Tablet cầm dọc dùng bố cục điện thoại, xoay ngang thì đổi sang bố cục máy tính. Có giao diện sáng và tối, tiếng Việt và tiếng Anh.
+Đủ cả bốn màn, thêm 13 widget cho màn hình chính. Tablet cầm dọc dùng bố cục điện thoại, xoay ngang thì đổi sang bố cục máy tính. Có giao diện sáng và tối, tiếng Việt và tiếng Anh.
 
 ## Zét và AI, chỉ khi bạn muốn
 

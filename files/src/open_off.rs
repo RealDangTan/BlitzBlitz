@@ -7,6 +7,10 @@ pub fn open(_: &Path) -> Result<()> {
     Err(Error::PcOnly)
 }
 
+pub fn open_web(_: &str) -> Result<()> {
+    Err(Error::PcOnly)
+}
+
 pub fn reveal(_: &Path) -> Result<()> {
     Err(Error::PcOnly)
 }

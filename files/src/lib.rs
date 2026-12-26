@@ -18,7 +18,7 @@ mod watch;
 pub use browse::{dirs, roots};
 pub use error::{Error, Result};
 pub use image::{Packed, keep, pack, sweep_thumbs, thumb};
-pub use open::{open, reveal};
+pub use open::{open, open_web, reveal};
 pub use path::{Text, import, read_text, resolve};
 pub use scan::{Scan, scan};
 pub use watch::Watcher;

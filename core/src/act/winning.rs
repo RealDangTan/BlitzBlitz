@@ -8,8 +8,9 @@ use crate::wins;
 pub enum Winning {
     /// Một bí mật mà chỉ giao diện mới thấy được: [`wins::HELLO`] hoặc [`wins::COVERS`].
     Found { code: String },
-    /// Đưa một thành tích lên Main hoặc lấy xuống. Kệ đã đủ thì `instead` là cái nhường chỗ.
-    Show { win: Id, on: bool, instead: Option<Id> },
+    /// Đưa một thành tích lên Main hoặc lấy xuống. Kệ đã đủ thì `instead` là cái nhường chỗ. `room` là số chỗ của khối trên
+    /// máy này, xem [`wins::room`]: khối ở mỗi máy rộng hẹp khác nhau, còn thành tích thì chung.
+    Show { win: Id, on: bool, instead: Option<Id>, room: usize },
 }
 
 /// Bản ghi loại này đổi thì có thể vừa đủ điều kiện cho một thành tích.
@@ -25,7 +26,7 @@ impl Run<'_> {
                 }
                 Ok(())
             }
-            Winning::Show { win, on, instead } => self.show_win(&win, on, instead),
+            Winning::Show { win, on, instead, room } => self.show_win(&win, on, instead, room),
         }
     }
 
@@ -43,19 +44,22 @@ impl Run<'_> {
         self.reply.wins.extend(wins::find(code).map(|m| t!(m.name).to_owned()));
     }
 
-    fn show_win(&mut self, id: &str, on: bool, instead: Option<Id>) -> Result<(), Refused> {
+    fn show_win(&mut self, id: &str, on: bool, instead: Option<Id>, room: usize) -> Result<(), Refused> {
         let w = self.data().wins.get(id).cloned().ok_or(Refused::Missing)?;
-        let shown: Vec<Id> = wins::shelf(self.data()).into_iter().map(|m| m.code.into()).filter(|x| instead.as_ref() != Some(x)).collect();
-        if on && !shown.contains(&w.id) && shown.len() >= WINS_ON_MAIN {
+        let shown: Vec<Id> = wins::shelf(self.data(), room).into_iter().map(|m| m.code.into()).filter(|x| instead.as_ref() != Some(x)).collect();
+        if on && !shown.contains(&w.id) && shown.len() >= room {
             return Err(Refused::ShelfFull);
         }
         let leaving = instead.or_else(|| (!on).then(|| w.id.clone()));
-        if leaving.is_some() {
-            // Lấy một cái xuống thì chỗ đó để trống, không cho cái cũ nào tự nhảy vào.
-            let waiting = |x: &&Win| x.main.is_none() && x.id != w.id && !shown.contains(&x.id);
-            let rest: Vec<Win> = self.data().wins.values().filter(waiting).cloned().collect();
-            for x in rest {
-                self.put(Win { main: Some(false), ..x });
+        let waiting = |x: &&Win| x.id != w.id && leaving.as_ref() != Some(&x.id) && !shown.contains(&x.id);
+        let rest: Vec<Win> = self.data().wins.values().filter(waiting).cloned().collect();
+        for x in rest {
+            match (on, x.main) {
+                // Lấy một cái xuống thì chỗ đó để trống, không cho cái cũ nào tự nhảy vào.
+                (false, None) => self.put(Win { main: Some(false), ..x }),
+                // Cái chọn từ lúc khối còn rộng, giờ hết chỗ: xếp hàng lại, không tranh chỗ với cái vừa chọn.
+                (true, Some(true)) => self.put(Win { main: None, ..x }),
+                _ => {}
             }
         }
         if let Some(old) = leaving.and_then(|old| self.data().wins.get(&old).cloned()) {

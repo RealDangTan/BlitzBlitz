@@ -16,7 +16,8 @@ const fn art(id: &'static str, name: &'static str, foot: &'static str, svg: &'st
     BannerArt { id, name, foot, svg }
 }
 
-pub const BANNERS: [BannerArt; 8] = [
+/// Sáu mẫu cuối là quà lên Level: mã, tên và Level nằm ở `blitz_core::rewards`.
+pub const BANNERS: [BannerArt; 14] = [
     art("nang", vi!("Nắng"), "#e0a800", include_str!("art/banner-nang.svg")),
     art("doi", vi!("Đồi xanh"), "#1f8a56", include_str!("art/banner-doi.svg")),
     art("bien", vi!("Biển"), "#1a6fb0", include_str!("art/banner-bien.svg")),
@@ -25,6 +26,12 @@ pub const BANNERS: [BannerArt; 8] = [
     art("pho", vi!("Phố"), "#2c1650", include_str!("art/banner-pho.svg")),
     art("giay", vi!("Giấy vẽ"), "#1e9bdb", include_str!("art/banner-giay.svg")),
     art("hoa", vi!("Hoa"), "#e0609a", include_str!("art/banner-hoa.svg")),
+    art("cau-vong", vi!("Cầu vồng"), "#1f8a56", include_str!("art/banner-cau-vong.svg")),
+    art("rung-nam", vi!("Rừng nấm"), "#0b4f4a", include_str!("art/banner-rung-nam.svg")),
+    art("xu-keo", vi!("Xứ kẹo"), "#ff8fc0", include_str!("art/banner-xu-keo.svg")),
+    art("day-bien", vi!("Đáy biển"), "#d9a441", include_str!("art/banner-day-bien.svg")),
+    art("ngan-ha", vi!("Ngân hà"), "#2a1a6c", include_str!("art/banner-ngan-ha.svg")),
+    art("dao-bay", vi!("Đảo bay"), "#f79ab4", include_str!("art/banner-dao-bay.svg")),
 ];
 
 #[component]
@@ -58,5 +65,19 @@ pub fn Banner(#[prop(into, optional)] look: Signal<Cover>, #[prop(into, default 
                 </Show>
             </div>
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use blitz_core::rewards::{self, Gift, LAST};
+
+    #[test]
+    fn the_covers_of_the_ladder_are_drawn_here_under_the_same_names() {
+        let given: Vec<_> = (1..=LAST).flat_map(rewards::gifts).filter_map(|g| if let Gift::Cover { code, name } = g { Some((code, name)) } else { None }).collect();
+        let locked: Vec<_> = BANNERS.iter().filter(|a| rewards::cover_level(a.id).is_some()).map(|a| (a.id, a.name)).collect();
+        assert_eq!(given, locked);
+        assert!(BANNERS.iter().all(|a| !a.svg.is_empty()));
     }
 }

@@ -3,7 +3,11 @@ use super::menus::Anchor;
 use super::project::ProjectHead;
 use crate::prelude::*;
 use blitz_core::fmt;
+use kit::sort::{far, point};
 use std::sync::Arc;
+
+/// Chuột đi quá chừng này mới tính là kéo, để cú bấm run tay vẫn là bấm.
+const START: f64 = 6.0;
 
 /// Một thẻ trong lưới.
 #[derive(Clone, PartialEq)]
@@ -70,7 +74,6 @@ fn high_of(s: State, i: &Item, look: &Look, w: f64) -> f64 {
 fn cards(s: State, w: f64) -> Vec<Card> {
     let place = s.place.get();
     let paths = s.app.paths.get();
-    let kids = s.app.with(|d| kids_of(d, &paths, &place.project));
     let folder = |key: String, to: Place, title: String, hue: &'static str, icon: String, note: String| Card {
         key,
         cover: s.cover_of(&to),
@@ -86,20 +89,20 @@ fn cards(s: State, w: f64) -> Vec<Card> {
         playing: false,
         high: 190.0,
     };
-    let mut all: Vec<Card> = kids
-        .iter()
-        .filter(|(_, rel)| dir_of(rel) == place.sub)
-        .map(|(p, _)| {
-            let icon = if p.icon.is_empty() { "folder".into() } else { p.icon.clone() };
-            folder(p.id.clone(), Place::root(p.id.clone()), p.name.clone(), p.hue.as_str(), icon, s.count_note(&p.id))
+    let nooks = s.app.with(|d| s.trees.with(|t| nooks(d, &paths, t.get(&place.project).and_then(Shelf::tree), &place)));
+    let mut all: Vec<Card> = nooks
+        .into_iter()
+        .map(|(to, name)| {
+            let note = if to.sub.is_empty() {
+                s.count_note(&to.project)
+            } else {
+                let n = with_tree(s, &to.project, |t| count_in(t, &to.sub)).unwrap_or_default();
+                t!("{n} file", n)
+            };
+            let (icon, hue) = s.app.with(|d| dress_of(d, &to));
+            folder(format!("dir {}", to.key()), to, name, hue.as_str(), icon, note)
         })
         .collect();
-    let hue = s.project(&place.project).map_or("yellow", |p| p.hue.as_str());
-    let dirs = with_tree(s, &place.project, |t| dirs_in(t, &place.sub, &kids).into_iter().map(|d| (count_in(t, &d.path), d)).collect::<Vec<_>>());
-    for (n, d) in dirs.unwrap_or_default() {
-        let to = Place { project: place.project.clone(), sub: d.path.clone() };
-        all.push(folder(format!("dir {}", d.path), to, d.name, hue, "folder".into(), t!("{n} file", n)));
-    }
     let (fresh, play) = (s.fresh.get(), s.play.get());
     let items: Vec<Item> = s.items(&place).into_iter().take(s.shown.get()).collect();
     s.read_notes(items.iter());
@@ -188,7 +191,7 @@ pub fn FileGrid() -> impl IntoView {
                     <Each list=cols key=|i, _| i let:c>
                         <div style=format!("flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: {gap}px")>
                             <Each list=c key=|_, x| x.key.clone() let:x>
-                                <OneCard x=x />
+                                <OneCard x=x all=all />
                             </Each>
                         </div>
                     </Each>
@@ -241,8 +244,55 @@ fn right(s: State, x: Signal<Card>, e: ev::MouseEvent) {
     }
 }
 
+/// Khóa của thư mục mà thẻ này vẽ. File thì trống.
+fn dir_key(x: &Card) -> String {
+    if let What::Place(p) = &x.what { p.key().to_owned() } else { String::new() }
+}
+
+/// Chuột kéo thẻ thư mục trong lưới: thả lên thư mục nào thì đứng vào chỗ của thư mục đó. Ngón tay thì đổi chỗ bằng menu,
+/// vì nhấn giữ ở đây là mở menu.
+fn carry(s: State, x: Signal<Card>, all: Memo<Vec<Card>>, e: &ev::PointerEvent) {
+    let What::Place(at) = x.with_untracked(|x| x.what.clone()) else { return };
+    if s.touch || e.button() != 0 {
+        return;
+    }
+    let start = point(e);
+    let line: Vec<String> = all.with_untracked(|all| all.iter().map(dir_key).filter(|k| !k.is_empty()).collect());
+    let moved = {
+        let key = at.key().to_owned();
+        move |e: ev::PointerEvent| {
+            if s.carry.with_untracked(Option::is_none) && far(point(&e), start) < START {
+                return;
+            }
+            let hit = document().element_from_point(e.client_x() as f32, e.client_y() as f32);
+            let over = hit.and_then(|el| el.closest("[data-dir]").ok().flatten()).and_then(|el| el.get_attribute("data-dir")).unwrap_or_default();
+            let now = Some(Carry { key: key.clone(), over: if over == key { String::new() } else { over } });
+            if s.carry.with_untracked(|c| *c != now) {
+                s.carry.set(now);
+            }
+        }
+    };
+    Drag::start(moved, move |e| {
+        let Some(c) = s.carry.get_untracked() else { return };
+        s.carry.set(None);
+        s.eat_click();
+        if let Some(to) = line.iter().position(|k| *k == c.over).filter(|_| e.type_() != "pointercancel") {
+            s.seat_at(&at, to);
+        }
+    });
+}
+
+/// Danh sách: nhấn giữ một thư mục rồi kéo lên xuống, như ở dock.
+fn sort_line(s: State, x: Signal<Card>, e: &ev::PointerEvent) {
+    let What::Place(at) = x.with_untracked(|x| x.what.clone()) else { return };
+    sort_in(e, "[role=list]", "[data-dir]", 0, move |to, seat| {
+        s.seat_at(&at, to);
+        drop(seat);
+    });
+}
+
 #[component]
-fn OneCard(x: Signal<Card>) -> impl IntoView {
+fn OneCard(x: Signal<Card>, all: Memo<Vec<Card>>) -> impl IntoView {
     let s = State::here();
     let phone = s.phone;
     let is_file = x.with_untracked(|x| matches!(x.what, What::File(_)));
@@ -263,7 +313,20 @@ fn OneCard(x: Signal<Card>) -> impl IntoView {
             right(s, x, e);
         }
     };
-    view! { <div on:pointerdown=hold on:contextmenu=context>{card}</div> }
+    let down = move |e: ev::PointerEvent| {
+        carry(s, x, all, &e);
+        hold(e);
+    };
+    let dir = calc(move || x.with(|x| Some(dir_key(x)).filter(|k| !k.is_empty())));
+    let look = move || {
+        let key = dir.get();
+        s.carry.with(|c| match c {
+            Some(c) if Some(&c.key) == key.as_ref() => "opacity: .45",
+            Some(c) if Some(&c.over) == key.as_ref() => "border-radius: 22px; outline: 3px dashed var(--blue); outline-offset: 2px",
+            _ => "",
+        })
+    };
+    view! { <div data-dir=move || dir.get() on:pointerdown=down on:contextmenu=context style=look>{card}</div> }
 }
 
 #[component]
@@ -271,19 +334,34 @@ fn OneLine(x: Signal<Card>) -> impl IntoView {
     let s = State::here();
     let over = RwSignal::new(false);
     let edge = calc(move || if over.get() || x.with(|x| x.fresh) { "var(--line-2)" } else { "var(--line)" });
-    let look = calc(move || x.with(|x| if x.cover.is_empty() { x.look.clone() } else { x.cover[0].clone() }));
+    let look: Signal<Look> = sig!(x.look);
     let note = calc(move || x.with(|x| match &x.what {
         What::Place(_) => x.note.clone(),
         What::File(i) if i.bytes == 0 => ago(s.app.clock.get().day_of(i.modified), s.app.clock.get().today()),
         What::File(i) => t!("{}, sửa {}", fmt::bytes(i.bytes), ago(s.app.clock.get().day_of(i.modified), s.app.clock.get().today())),
     }));
     let kind = calc(move || x.with(|x| x.kind.clone()));
+    let is_dir = x.with_untracked(|x| matches!(x.what, What::Place(_)));
+    // Thư mục thì nhấn giữ là nhấc lên để kéo, thả ngay tại chỗ mới mở menu. File thì nhấn giữ mở menu luôn.
+    let down = move |e: ev::PointerEvent| if is_dir { sort_line(s, x, &e) } else { s.hold(e, move |at| menu(s, x, at)) };
+    let context = move |e: ev::MouseEvent| if is_dir { menu(s, x, Anchor::mouse(&e)) } else { right(s, x, e) };
+    let face = move || {
+        if is_dir {
+            view! {
+                <span data-hue=at!(x.hue) style="width: 100%; height: 100%; background: var(--tint); display: flex; align-items: center; justify-content: center">
+                    <Icon icon=sig!(x.icon) size=27.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
+                </span>
+            }.into_any()
+        } else {
+            view! { <FileThumb f=look mark=26.0 {..} style="height: 100%" /> }.into_any()
+        }
+    };
     view! {
-        <div role="listitem">
-            <button type="button" on:click=move |_| press(s, x) on:contextmenu=move |e| right(s, x, e) on:pointerdown=move |e| s.hold(e, move |at| menu(s, x, at)) on:mouseenter=move |_| over.set(true) on:mouseleave=move |_| over.set(false)
+        <div role="listitem" data-dir=move || x.with(|x| Some(dir_key(x)).filter(|k| !k.is_empty())) on:pointerdown=down on:contextmenu=context>
+            <button type="button" on:click=move |_| press(s, x) on:mouseenter=move |_| over.set(true) on:mouseleave=move |_| over.set(false)
                 style=css!("width: 100%; min-height: 66px; box-sizing: border-box; padding: 7px 14px 7px 8px; background: var(--paper); border: 2px solid {}; border-bottom-width: 5px; border-radius: 18px; display: flex; align-items: center; gap: 14px; color: var(--ink); font: 800 16px/1.3 Nunito, sans-serif; text-align: left; cursor: pointer", edge)>
                 <span style="flex: none; width: 48px; height: 48px; border-radius: 12px; overflow: hidden">
-                    <FileThumb f=look mark=26.0 {..} style="height: 100%" />
+                    {face()}
                 </span>
                 <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{txt!(x.title)}</span>
                 <span style="flex: none; color: var(--ink-2); font-size: 14px; font-weight: 700">{txt!(note)}</span>

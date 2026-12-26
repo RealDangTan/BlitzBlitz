@@ -16,6 +16,8 @@ use crate::model::*;
 use crate::note::{self, LineKind};
 use crate::nudge;
 use crate::progress;
+use crate::remind::{Reminder, What};
+use crate::rewards;
 use crate::rules::*;
 use crate::samples;
 use crate::time::*;
@@ -148,7 +150,10 @@ pub enum Action {
     Drop { ids: Vec<Id> },
     /// Lấy lại một việc Someday hoặc Dropped.
     Reopen { id: Id },
+    /// "Báo lại" ở thẻ nhắc của một Task hay một Habit.
     Snooze { id: Id, to: Later },
+    /// Lời nhắc này đã được trả lời hoặc đóng, nên máy nào còn hiện nó thì cất đi.
+    Heard(Reminder),
     Pick { task: Id, day: Day },
     Unpick { task: Id, day: Day },
     /// Xếp lại các Pick của một ngày.
@@ -249,9 +254,14 @@ pub enum Action {
 }
 
 impl Reply {
-    /// Tin vui để nối sau câu báo: ". Lên Level 9. Thành tích mới: Mười giờ". Trống khi không có gì.
+    /// Tin vui để nối sau câu báo: ". Lên Level 9, nhận Cà vạt, 140 xu. Thành tích mới: Mười giờ". Trống khi không có gì.
     pub fn news(&self) -> String {
-        let level = self.level_up.map(|n| t!(". Lên Level {n}", n)).unwrap_or_default();
+        let gifts = self.gifts.join(", ");
+        let level = match self.level_up {
+            None => String::new(),
+            Some(n) if gifts.is_empty() => t!(". Lên Level {n}", n),
+            Some(n) => t!(". Lên Level {n}, nhận {gifts}", n, gifts),
+        };
         let wins = self.wins.join(", ");
         if wins.is_empty() { level } else { level + &t!(". Thành tích mới: {wins}", wins) }
     }
@@ -271,6 +281,8 @@ pub struct Reply {
     pub gains: Vec<(i64, String)>,
     /// Vừa lên Level này.
     pub level_up: Option<i64>,
+    /// Tên những món quà mà các Level vừa lên mở ra, xem [`crate::rewards`].
+    pub gifts: Vec<String>,
     /// Tên những thành tích vừa đạt.
     pub wins: Vec<String>,
     /// Lượt kế tiếp của Repeating task vừa xong.
@@ -287,7 +299,7 @@ pub enum Refused {
     NoName,
     #[error("{}", t!("Main đã đủ {RESULTS_ON_MAIN} kết quả. Gỡ bớt một cái rồi bật lại nhé", RESULTS_ON_MAIN))]
     MainFull,
-    #[error("{}", t!("Kệ đã đủ {WINS_ON_MAIN} cái. Chọn một cái để thay nhé", WINS_ON_MAIN))]
+    #[error("{}", t!("Kệ trên Main đã đủ. Chọn một cái để thay nhé"))]
     ShelfFull,
     #[error("{}", t!("Không tìm thấy, có thể nó vừa bị xóa ở máy khác"))]
     Missing,
@@ -326,7 +338,10 @@ pub fn run(ledger: &mut Ledger, ctx: &mut Ctx, action: Action) -> Result<(Commit
         reply.gains.extend(progress::gain_of(ledger.data(), &id).into_iter().map(|(xp, why)| (xp, why.label())));
     }
     let after = progress::level(ledger.data()).level;
-    reply.level_up = (after > before).then_some(after);
+    if after > before {
+        reply.level_up = Some(after);
+        reply.gifts = rewards::told(before, after, ledger.data().isles.contains_key(crate::isle::ISLE));
+    }
     if !commit.changes.is_empty() {
         reply.batch = batch;
     }
@@ -419,6 +434,10 @@ impl Run<'_> {
                 Ok(())
             }
             Action::Snooze { id, to } => self.snooze(&id, to),
+            Action::Heard(r) => {
+                self.heard(&r);
+                Ok(())
+            }
             Action::Pick { task, day } => self.pick(&task, day),
             Action::Unpick { task, day } => {
                 self.gone(Kind::Pick, pick_id(&task, day));
@@ -1173,6 +1192,11 @@ impl Run<'_> {
 
     fn snooze(&mut self, id: &str, to: Later) -> Result<(), Refused> {
         let at = to.at(&self.data().prefs(), &self.ctx.clock);
+        let heard = Some(self.now());
+        if let Some(h) = self.data().habits.get(id).cloned() {
+            self.put(Habit { snoozed: Some(at), heard, ..h });
+            return Ok(());
+        }
         if to == Later::Tomorrow {
             let t = self.task(id)?;
             let day = add_days(self.today(), 1);
@@ -1183,8 +1207,26 @@ impl Run<'_> {
             }
         }
         let t = self.task(id)?;
-        self.touch(Task { snoozed: Some(at), ..t });
+        self.touch(Task { snoozed: Some(at), heard, ..t });
         Ok(())
+    }
+
+    /// Không tính là đụng tới việc đó, và trả lời muộn không xóa dấu của một lời nhắc mới hơn. Bản ghi vừa bị xóa ở máy
+    /// khác thì bỏ qua.
+    fn heard(&mut self, r: &Reminder) {
+        let newer = |old: Option<Millis>| old.is_none_or(|old| old < r.at);
+        match r.what {
+            What::Task => {
+                if let Some(t) = self.data().tasks.get(&r.id).filter(|t| newer(t.heard)).cloned() {
+                    self.put(Task { heard: Some(r.at), ..t });
+                }
+            }
+            What::Habit => {
+                if let Some(h) = self.data().habits.get(&r.id).filter(|h| newer(h.heard)).cloned() {
+                    self.put(Habit { heard: Some(r.at), ..h });
+                }
+            }
+        }
     }
 
     fn pick(&mut self, task: &str, day: Day) -> Result<(), Refused> {

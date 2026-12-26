@@ -25,7 +25,7 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Thêm nhanh: gõ rồi Enter. Không chọn gì thì Effort là 15 phút, Priority là None, không có ngày. App nhớ Effort đó là mặc định chứ không phải người dùng chọn.
 - Thanh Add task: dấu + ở đầu là đính kèm (ảnh, file, board, link); ba nút ở cuối là giọng nói, ngày, ma trận. Mỗi thứ đã chọn thành một chip có dấu x ở bên trong, phía phải. Nút ma trận mở một priority matrix nhỏ: chỉ có 2 trục và 1 hình tròn để gạt, lên cao là quan trọng hơn, sang phải là tốn effort hơn. Gạt một lần là chọn cả Priority lẫn Effort, nên không có nút Priority riêng.
 - Ngày của Task là Planned date (định làm): một ngày hoặc một khoảng liền nhau, như 24 – 27/12. Deadline (hạn chót) là ô riêng, tùy chọn. Chỉ việc quá Deadline mới là việc trễ.
-- Ngày và giờ của Task luôn chọn bằng picker, không bắt gõ (người dùng yêu cầu 24/12/2026). Bảng chọn ngày có lịch và vài ngày chọn nhanh, dưới đó là bốn dòng Giờ, Nhắc, Lặp lại, Hạn chót, mỗi dòng mở một trang riêng. Giờ và phút là hai bánh xe để cuộn, phút đi từng 1 (người dùng yêu cầu 25/12/2026). Bánh xe quay vòng: hết 23 lại tới 0, hết 59 lại tới 00; bấm đúp vào giờ hoặc phút thì gõ số được (người dùng yêu cầu 26/12/2026). Trang Giờ đọc từ trái sang: Bắt đầu, Kéo dài, Kết thúc; bánh xe Kết thúc chỉ hiện khi việc có giờ kết thúc. Đổi giờ bắt đầu thì giữ nguyên độ dài, và không qua nửa đêm.
+- Ngày và giờ của Task luôn chọn bằng picker, không bắt gõ (người dùng yêu cầu 24/12/2026). Bảng chọn ngày có lịch và vài ngày chọn nhanh, dưới đó là bốn dòng Giờ, Nhắc, Lặp lại, Hạn chót, mỗi dòng mở một trang riêng. Giờ và phút là hai bánh xe để cuộn, phút đi từng 1 (người dùng yêu cầu 25/12/2026). Bánh xe quay vòng: hết 23 lại tới 0, hết 59 lại tới 00; bấm đúp vào giờ hoặc phút thì gõ số được (người dùng yêu cầu 26/12/2026). Trang Giờ đọc từ trái sang: Bắt đầu, Kéo dài, Kết thúc; bánh xe Kết thúc chỉ hiện khi việc có giờ kết thúc. Đổi giờ bắt đầu thì giữ nguyên độ dài, và không qua nửa đêm. Mọi chỗ chọn giờ có nút Bây giờ và các nút cộng thêm phút, chỉ cộng, không có trừ (người dùng yêu cầu 26/12/2026).
 - Ngoài xong và xóa, một Task còn có thể để sau (Someday) hoặc thôi không làm (Dropped). Cả hai đều lấy lại được.
 - Chọn nơi để task: danh sách hiện đúng các Task folder như ở dock, mở ra là các Section bên trong.
 - Mô tả viết bằng Markdown, ngay dưới tên task. Gõ tới đâu hiện định dạng tới đó, và dán ảnh thẳng vào được. Trong thanh Add task, ô này cao lên khi bấm vào, và có nút phóng to để viết gần kín màn.
@@ -53,6 +53,8 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Task mở trong bảng bên phải, tự lưu khi gõ. Bảng là một trang Markdown liền mạch: Sub-task, ảnh và file nằm ngay trong trang, không chia thành các mục như một form. Bảng việc còn hẹp dưới 480 px thì bảng này nằm đè lên thay vì ép bảng việc nhỏ thêm.
 - Dock ở Tasks, Board và Profile: nhấn giữ một thư mục rồi kéo là đổi thứ tự. Thứ nằm trong thư mục (section, board, project, file) cũng kéo được; board kéo sang thư mục khác được (người dùng yêu cầu 25/12/2026). Dock của Board đang xem theo tên mà kéo thì chuyển sang "Tự kéo", giữ nguyên thứ tự đang thấy.
 - Đổi tên, đổi icon, đổi màu, xóa Task folder: bấm ⋯ trên dòng của nó ở dock. Lúc tạo hoặc đổi tên cũng chọn được icon. Không có nút menu ☰.
+- Thư mục của Board, project và thư mục con trong Profile cũng chọn được icon, màu và thứ tự như Task folder (người dùng yêu cầu 26/12/2026). Với thư mục thật trên máy thì icon, màu và thứ tự chỉ nằm trong app, bản gốc không bị đụng tới. Kéo được ở dock, ở danh sách và ở lưới.
+- Bấm một đường link ở bất cứ đâu thì mở bằng trình duyệt của máy, không bao giờ thay trang của app (người dùng yêu cầu 26/12/2026).
 - Đầu mỗi Section có, theo thứ tự: chấm để cầm kéo, tên, số task, nút + để thêm task vào đó, rồi ⋯. Giữ đầu Section rồi kéo là đổi thứ tự Section, ở Kanban và List.
 - Task mới mặc định chưa vào Section nào, nằm ở nhóm "Chưa có section" của thư mục đang mở; muốn vào Section nào thì chọn ở chip nơi để, hoặc bấm + của Section đó. Nhóm "Chưa có section" cũng có nút + (người dùng yêu cầu 26/12/2026). Ghi chú và ảnh mới đi cùng chỗ với task. Kéo một task đã có sang thư mục khác thì vẫn như trước: nó vào Section đầu của thư mục đó.
 - Kanban: Section dài hơn màn hình thì cuộn riêng trong Section đó, cả bảng chỉ cuộn ngang (người dùng yêu cầu 25/12/2026).
@@ -66,7 +68,7 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Trên điện thoại, tới giờ nhắc của task hay habit thì luôn có thông báo. Thẻ nhắc trượt lên từ đáy chỉ khi máy đang tắt màn hình, đang khóa hay đang ở màn hình chính; đang dùng app khác hay chơi game thì chỉ có thông báo trên thanh, không đè lên (người dùng chốt 26/12/2026). Thẻ không phủ mờ phía sau và chừa thêm một khoảng dưới hàng nút cho khỏi chen vào phím điều hướng (người dùng chốt cùng ngày). Thẻ cao khoảng một phần tư tới một phần ba màn hình, cùng bộ nút với thẻ trên PC và trả lời được ngay ở đó (người dùng yêu cầu 25/12/2026, đổi từ thẻ kín màn hình sang tấm ở đáy ngày 26/12/2026). Máy rung và kêu nhẹ một lần, đúng tiếng đã chọn ở "Tiếng nhắc" như trên PC, không reo liên tục (người dùng chốt 26/12/2026). Muốn thẻ tự hiện ở màn hình chính thì cần cấp hai quyền "Hiển thị trên ứng dụng khác" và "Truy cập dữ liệu sử dụng" (để app biết đang ở màn hình chính); thiếu thì chỉ có thông báo. Tắt "Hiện thông báo trên màn hình khóa" ở trang Nhắc giờ thì chỉ còn thông báo thường. Các chi tiết sau do code tự chọn, người dùng chưa duyệt: tiếng theo âm lượng thông báo, nên máy để im lặng thì không kêu; chọn "Im lặng" ở Tiếng nhắc thì chỉ rung; bấm ra ngoài tấm thì đóng, thông báo vẫn còn; tấm không có Zét, như thẻ trên PC; nhiều lời nhắc cùng lúc thì xếp hàng, hiện từng thẻ; bấm vào chữ lúc máy đang khóa thì mở khóa rồi mới vào app; Android hiện icon báo thức trên thanh trạng thái khi có lời nhắc đang chờ.
 - Thông báo trên điện thoại phải có ích chứ không chỉ là câu vui (người dùng yêu cầu 26/12/2026). Code tự chọn, người dùng chưa duyệt: dòng gọn là giờ và danh sách của task, hay giờ, số lần hôm nay và chuỗi của habit; kéo ra thì thêm hạn, số Sub-task đã xong và cái kế tiếp, "Bắt đầu từ", ba dòng đầu mô tả, tuần này và mức ít nhất của habit; ba nút Xong (hay Đã xem), 10 phút, 1 tiếng, bấm là xong, không mở app. Nội dung tính đúng lúc nhắc, và việc đã xong thì gỡ thông báo.
 - Sticky note và countdown là hai dạng của Task (người dùng yêu cầu 24/12/2026). Cả hai không có ô tick, không có Priority và Effort, không vào Today trừ khi được đặt ngày, và mở trong bảng bên phải như mọi task. Sticky note chọn được màu giấy. Task đổi được thành sticky note và ngược lại.
-- Countdown nằm trong bảng chọn ngày: trên cùng có hai trang "Ngày" và "Đếm ngày". Đặt được còn bao lâu hay đã bao lâu, lặp lại mỗi năm theo lịch dương hoặc lịch âm, kiểu thẻ, màu, icon, cách đếm, và nhắc trước mấy ngày.
+- Countdown nằm trong bảng chọn ngày: trên cùng có hai trang "Ngày" và "Đếm ngày". Đặt được còn bao lâu hay đã bao lâu, lặp lại mỗi năm theo lịch dương hoặc lịch âm, kiểu thẻ, màu, icon, cách đếm, và nhắc trước mấy ngày. Có 18 kiểu thẻ (người dùng xin thêm 26/12/2026); vài kiểu là quà lên Level, kiểu đang dùng thì không bao giờ bị khóa lại.
 - Bấm vào chỗ nào trên thẻ task cũng mở task. Thẻ có chuông khi task có nhắc giờ, và "+5" khi có 5 Sub-task có nhắc giờ.
 - Rê chuột vào một Sub-task thì bên phải hiện hai icon: đặt giờ nhắc và xóa.
 
@@ -91,14 +93,16 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
   - Núm trên đầu khối chỉ hiện lúc sắp khối, mỗi núm là một cột. Lúc xem thì khối phẳng.
   - Ảnh bìa: tám mẫu có sẵn, ảnh trong Profile, hoặc ảnh từ máy (kéo để chỉnh chỗ). Bật tắt được Zét đứng trên ảnh.
   - Mỗi sở thích nối được với một Habit và hiện số ngày đã làm trong tháng. Sở thích chưa nối thì mời tạo Habit hoặc nối với cái có sẵn.
-  - Khối Thành tích khoe ba cái người dùng tự chọn; "Xem tất cả" mở trang đủ Đã có, Chưa có, Bí mật. Danh sách lấy từ mục 5.9 của [game-nuoi-thu.md](game-nuoi-thu.md). Bốn thành tích bí mật cũng ghi ở đó.
-  - Khối Kết quả nổi bật hiện tối đa ba Result được ghim. Còn chỗ thì app tự thêm cái mới nhất mà người dùng chưa chọn hiện hay ẩn. Bấm vào thì mở trang riêng: câu kết quả, đã làm gì, chỗ khó, làm cùng ai, từ project và task nào, công tắc "Hiện trên Main" và "Đưa vào CV".
+  - Khối Thành tích khoe những cái người dùng tự chọn: một cột một cái, hai cột tối đa năm, ba cột tối đa tám; "Xem tất cả" mở trang đủ Đã có, Chưa có, Bí mật. Danh sách lấy từ mục 5.9 của [game-nuoi-thu.md](game-nuoi-thu.md). Bốn thành tích bí mật cũng ghi ở đó.
+  - Khối Kết quả nổi bật hiện tối đa ba Result được ghim. Còn chỗ thì app tự thêm cái mới nhất mà người dùng chưa chọn hiện hay ẩn. Bấm vào thì mở trang riêng: câu kết quả, đã làm gì, chỗ khó, làm cùng ai, từ project và task nào, công tắc "Hiện trên Main" và "Đưa vào CV". Ảnh của Result chọn được: đưa ảnh từ máy lên, lấy một ảnh trong project, hay bỏ ảnh (người dùng yêu cầu 26/12/2026).
   - App góp thêm bốn khối: Level, Thành tích, Kết quả nổi bật, Project. Tên và Avatar vẫn của app, đặt lúc mở app lần đầu.
   - Nút "Sắp khối": kéo để dời, đổi độ rộng một tới ba cột, cất xuống khay. Thứ tự, độ rộng và khối đang cất lưu trong app, không ghi vào file. Lưu một khối thì chỉ bỏ dòng trống hẳn; dòng mới ghi một nửa vẫn giữ và vẫn hiện.
   - Các khối, ảnh bìa và dòng liên hệ chỉ ở máy này, như phần còn lại của Profile, nên điện thoại có Main riêng của nó. Tên, câu giới thiệu, Avatar, sở thích và Result thì vẫn đồng bộ như trước.
 - Người dùng muốn (comment, 25/12/2026): trang Skill cũ thành **Shop**, nơi mua widget và đồ trong game nuôi thú, trông như một quầy hàng. Mục Shop nằm dưới Main trong dock. Đã vẽ ở `Profile-shop` và `Profile-shop-mua`. **Người dùng duyệt bản vẽ ngày 25/12/2026**, viết code ngày 26/12/2026, chờ build và test.
   - Trả bằng Xu, không bán gì bằng tiền thật. Tám món cho đảo lấy tên và giá từ [game-nuoi-thu.md](game-nuoi-thu.md). Người dùng muốn khóa hầu hết widget thành món trong Shop (26/12/2026): 30 widget phải mua, chín cái cơ bản có sẵn, danh sách và giá tạm ở mục 3.6 của file đó. Shop có sân khấu cho món đang xem, Sạp hôm nay theo mục 3.6 của file đó, và màn mừng khi mua xong.
   - Luật của Shop (Sạp, giữ lại, trả lại, widget mua một lần, widget đang bật từ trước thì khỏi mua) nằm ở mục 3.6 của [game-nuoi-thu.md](game-nuoi-thu.md). Cần mở đảo một lần thì mới có Xu; Shop có sẵn nút mở. Trên điện thoại thì mua và trả lại được, bật widget thì phải ở máy tính.
+- Lên Level có quà (người dùng yêu cầu 26/12/2026, viết code cùng ngày, chờ build và test): ngoài hộp xu, gần như Level nào từ 2 tới 30 cũng mở thêm một món, gồm ảnh bìa, kiểu thẻ đếm ngày, đồ đeo, trứng, và từ Level 10 là năm widget khỏi phải mua. Không cất gì, tính lại từ XP. Bảng quà ở `core/src/rewards.rs`; lý do và con số cân bằng ở mục 3.12 của [game-nuoi-thu.md](game-nuoi-thu.md). Danh sách quà do Claude tự chọn, người dùng chưa duyệt.
+  - Khối Level trên Main có "Xem tất cả", mở trang Quà lên Level (`ui/profile/src/screen/levels.rs`).
 - App không có Skill nữa: người dùng bỏ nút "Add skill" rồi bỏ luôn trang Skill trong Profile (24/12/2026). `core` vẫn giữ bản ghi và ô Skill cũ để đọc được dữ liệu và đồng bộ với bản app cũ, nhưng không màn nào hiện hay sửa.
 - Xong một việc lớn thì app hỏi Result bằng một câu, luôn bỏ qua được. Việc lớn là Effort từ nửa ngày trở lên.
 - Khép một Project thì app hỏi bốn dòng: đã làm gì, kết quả, chỗ khó, làm cùng ai. Nhờ vậy dự án toàn việc nhỏ cũng được ghi lại.
@@ -246,7 +250,7 @@ Mọi màn dùng chung component: tám màn lớn là `TasksScreen`, `BoardScree
   - **Đã vẽ 19 khung, đánh số G1 tới G19 (25/12/2026).** Nằm cuối tab Desktop của bản vẽ, trong bốn khung tên bắt đầu bằng "Đảo nhỏ". G6 tới G14 là bản 0.1. G15 tới G19 là các bản sau, chỉ là nháp, đừng code theo.
   - Người dùng đã chọn kiểu vẽ thú A, nhìn thẳng (25/12/2026). `Pet` là kiểu đó; `PetFrame` và `PetSketch` chỉ còn để tham khảo.
   - Code nằm ở: luật `core/src/isle.rs` và `core/src/act/play.rs`, con số `core/src/rules.rs`, loài và món đồ `core/src/isle/pack.rs`, việc chăm và bốn thanh `core/src/isle/care.rs`, nội dung trong nhà (món ăn, khoảnh khắc, đồ đeo, chuyện) `core/src/isle/life.rs`, màn hình `ui/widgets/src/desk/isle.rs` và thư mục `isle/` cạnh nó, hình vẽ `ui/widgets/src/parts/`.
-  - Widget Đảo nhỏ mặc định tắt, bật trong Cài đặt, mục Widget. Chỉ có trên PC; điện thoại chưa có.
+  - Widget Đảo nhỏ mặc định tắt, bật trong Cài đặt, mục Widget. Trên điện thoại và tablet thì chơi ngay trong app, mở từ widget Nuôi thú hoặc từ Shop.
   - Trong túi có gì được chốt lúc đội đi, không phải lúc mở, để hai máy mở ra như nhau.
   - Chưa làm trong 0.1: đếm số lần mở và số phút trên đảo (game-nuoi-thu.md, mục 9).
   - Bản vẽ và code tự chọn, chưa ai duyệt: widget tên "Đảo nhỏ", rộng 312 trong thanh và 560 khi ghim; mở đảo thì Zét đứng ở bến trên đảo; quả trứng không chọn lúc đầu ở lại đợi ấp; mua thêm đất trong lúc sắp đồ; chữ trên bưu thiếp ở G18.
@@ -289,13 +293,15 @@ Backend không phải đợi phần này: nó lưu Completion, còn mọi luật
   - Hũ quà: bỏ dở một hũ thì mất phần đã để dành, có Hoàn tác. Bỏ tick một việc thì hũ vơi đi đúng phần đó, không bao giờ xuống dưới 0. Vừa đầy thì Zét trên desktop báo một lần. Từ hôm sau, Zét ở màn Tasks hỏi "Bạn đã nhận quà chưa?"; bấm "Để sau" thì hôm khác hỏi lại. Quà đã nhận và những việc đã đổi lấy nó nằm ở Profile, tab Main.
   - Khép ngày hiện từ 18 giờ. Năm của tôi tính theo năm dương lịch.
 
-**Widget trên điện thoại: người dùng bảo đưa lên điện thoại (25/12/2026). Đã viết code và build cả 12 mẫu cho Android, chưa thử trên điện thoại thật.**
+**Widget trên điện thoại: người dùng bảo đưa lên điện thoại (25/12/2026). Đã viết code và build cả 12 mẫu cho Android, chưa thử trên điện thoại thật; mẫu thứ mười ba mới viết code.**
 
 - Nằm ở tab Mobile của bản vẽ, khung "Widget để chọn", giữ nguyên mã W1 tới W12: Zét nhắc việc, Thêm nhanh, Việc kế tiếp, Bốc một việc, Tuần này, Priority Matrix, Một habit, Bong bóng habit, Đưa vào Profile, Board gần đây, Khung ảnh, Đếm ngày.
 - Màn hình chính Android chỉ cho widget nhận bấm và cuộn dọc, nên không có nhấn giữ, kéo thả hay gõ chữ: habit ghi bằng một lần bấm, cần gõ thì mở app. Widget chỉ đổi hình, không chạy hoạt ảnh.
 - Code ở `shell/src/widget/` (tính hình và chỗ bấm) và ba file `Widgets.kt`, `Painter.kt`, `HabitPick.kt` trong `shell/gen/android`. Cách chạy ở [android.md](android.md).
-- Bấm widget khi app đã tắt vẫn ghi thật vào dữ liệu. Các máy khác thấy sau khi mở app, vì chỉ đồng bộ lúc app mở.
+- Bấm widget khi app đã tắt vẫn ghi thật vào dữ liệu. Các máy khác thấy ngay, vì điện thoại vẫn giữ kết nối khi app đã đóng (26/12/2026, xem [ADR 0003](adr/0003-dong-bo-qua-durable-object-mien-phi.md)).
+- Widget thứ mười ba là **Nuôi thú** (người dùng yêu cầu 26/12/2026). Cho ăn, vuốt, quét dọn, tắt đèn, ngủ trưa ngay trên widget, theo đúng luật của Đảo nhỏ; hình con thú là chính hình trên desktop. Bấm vào thẻ hay nút hình ngôi nhà thì Đảo nhỏ mở ngay trong app: một tấm trượt từ đáy lên, chơi được đủ mọi thứ như trên máy tính. Shop trên điện thoại cũng mở được đảo. Trước đó điện thoại chưa có chỗ nào để chơi.
 - Các chi tiết sau do code tự chọn, người dùng chưa duyệt:
+  - Nuôi thú: nút to là việc đang cần nhất, nút nhỏ là việc kế tiếp. Được chăm xong thì nó vui 6 giây. Gặp khoảnh khắc hiếm thì widget kể ngay câu đó. Con chưa có tên, hay chưa mở đảo, thì bấm là vào app.
   - Tick xong thì việc còn đứng đó 6 giây, bấm lại là hoàn tác.
   - Thêm nhanh không có nút micro như bản vẽ, vì app Android chưa có giọng nói.
   - Việc kế tiếp: còn trên 2 giờ thì chỉ nói "còn hơn", tới giờ rồi thì việc còn đứng thêm 1 tiếng.
@@ -304,7 +310,7 @@ Backend không phải đợi phần này: nó lưu Completion, còn mọi luật
   - Một habit: chọn habit lúc đặt widget, giữ tay vào widget để đổi. Chưa chọn thì lấy habit đầu tiên.
   - Đưa vào Profile: việc lớn xong trong 7 ngày qua mà chưa lưu. "Lớn" theo cùng mức với câu hỏi trong Cài đặt.
   - Board gần đây: mũi tên vẽ thẳng, không uốn như trên board.
-- Cả 12 widget miễn phí. Shop chỉ khóa widget trên desktop; widget màn hình chính do Android đặt, app không chặn được lúc đặt.
+- Cả 13 widget miễn phí. Shop chỉ khóa widget trên desktop; widget màn hình chính do Android đặt, app không chặn được lúc đặt.
 
 **Chưa ai hỏi người dùng:**
 

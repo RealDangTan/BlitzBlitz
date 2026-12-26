@@ -6,6 +6,7 @@ pub fn FolderPick(
     #[prop(into)] title: Signal<String>,
     #[prop(into, optional)] note: Signal<String>,
     #[prop(into, default = "yellow".into())] hue: Signal<&'static str>, // ["yellow","sky","coral","grape","mint","pink"]
+    #[prop(into, default = "folder".into())] icon: Signal<String>,
     #[prop(into, optional)] on: Signal<bool>,
     /// Có thư mục con để vào xem.
     #[prop(into, optional)]
@@ -25,7 +26,7 @@ pub fn FolderPick(
         <div>
             <div data-hue=at!(hue) style="position: relative; width: 100%">
                 <button type="button" on:click=fire!(on_press) aria-pressed=at!(on) style=css!("{}; width: 100%; min-height: 58px; box-sizing: border-box; border-radius: 14px; padding: 6px 48px 6px 10px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer", look)>
-                    <Icon icon="folder" size=28.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
+                    <Icon icon=icon size=28.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
                     <span style="flex: 1; min-width: 0">
                         <span style="display: block; font: 800 16px/1.3 Nunito, sans-serif; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">
                             <span>{txt!(title)}</span>

@@ -166,6 +166,24 @@ pub fn focus(el: &web_sys::HtmlElement) {
     let _ = el.focus_with_options(&options);
 }
 
+/// Đảo nhỏ mở ngay trong app, cho máy không có lớp trên desktop: một tấm trượt từ đáy lên.
+#[component]
+pub fn IsleSheet(on_close: On) -> impl IntoView {
+    let room = window().inner_width().ok().and_then(|w| w.as_f64()).unwrap_or_default();
+    let wide = room >= isle::OUTER.0 + 32.0;
+    let across = if wide { isle::OUTER.0 } else { 312.0 };
+    view! {
+        <div style="position: fixed; inset: 0; z-index: 70">
+            <style>{MOVES}</style>
+            <Sheet title="" label=t!("Đảo nhỏ") on_close=on_close>
+                <div style=format!("width: {across}px; margin: 0 auto")>
+                    <isle::PetGame wide=wide />
+                </div>
+            </Sheet>
+        </div>
+    }
+}
+
 /// Mọi thứ nổi trên desktop. `children` nằm dưới cùng, cho trang trưng bày đặt hình nền giả.
 #[component]
 pub fn Layer(s: State, #[prop(default = LOOK)] look: &'static str, #[prop(optional)] children: Option<Children>) -> impl IntoView {

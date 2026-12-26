@@ -32,7 +32,7 @@ File này là nơi duy nhất quyết định trong game có gì. Muốn thêm, 
 - Ghép đôi có gen ẩn (mục 3.4 và 3.5) là vòng dài, để chơi nhiều tháng. Trước ngày 26/12/2026 nó là vòng chính.
 - Thú là các loài tưởng tượng mới. Zét trông đảo và mang năng lượng tới, không phải một con thú.
 - Có xu và cửa hàng. Xu mua đồ cho đảo và mua widget của app, ở Shop trong Profile (người dùng duyệt ngày 25/12/2026). Xu không đổi ra quà thật, đó là việc của Gift jar.
-- Làm Widget trên desktop trước, điện thoại sau. Cả nhà, đảo, cửa hàng và sổ nằm trong Widget đó, ở Widget bar hoặc ghim ra desktop. Không thêm tab vào rail. Shop trong Profile bán cùng những món đó, cùng giá, cùng một ví.
+- Làm Widget trên desktop trước, điện thoại sau. Từ 26/12/2026 điện thoại cũng chơi được: xem mục "Widget trên điện thoại" trong [context.md](context.md). Cả nhà, đảo, cửa hàng và sổ nằm trong Widget đó, ở Widget bar hoặc ghim ra desktop. Không thêm tab vào rail. Shop trong Profile bán cùng những món đó, cùng giá, cùng một ví.
 - Thành tích chưa đạt vẫn hiện ở Main cùng điều kiện, không có phần trăm. Món nó mở ra thì để kín tới lúc đạt.
 - Zét nhảy mặc định mở được lúc nào cũng được, không chỉ trong giờ nghỉ Pomodoro.
 - Bản 0.1 có thám hiểm, và nội dung của bản đó đã duyệt (mục 9).
@@ -325,11 +325,11 @@ Ví dụ: hai con đều trông Trơn nhưng đều ẩn gen Sao. Ghép với nh
 
 ### 3.6. Xu và cửa hàng
 
-- **Có xu từ:** thám hiểm, và Hộp Level. Lên một Level thì được **50 + 10 × Level** xu: Level 2 được 70, Level 10 được 150. Cứ **5** Level thì được chọn thêm **1 trong 3** món trang trí chưa có. Chỉ tính những Level lên sau khi mở đảo. Quà mở đầu là **40** xu.
+- **Có xu từ:** thám hiểm, và Hộp Level. Lên một Level thì được **50 + 10 × Level** xu: Level 2 được 70, Level 10 được 150. Chỉ tính những Level lên sau khi mở đảo. Ngoài xu, gần như Level nào cũng mở thêm một món (mục 3.12). Quà mở đầu là **40** xu.
 - **Tiêu xu vào:** đồ trang trí, đất, đường tới vùng mới, đồ mặc và đồ phòng (mục 5.18), widget, nhuộm đồ, đêm hội.
 - **Cửa hàng** bán mọi món đã mở khóa, giá không đổi, mua bao nhiêu cái cũng được. Trả lại thì nhận đúng số xu đã trả.
 - **Sạp mỗi ngày** có **3** món giảm **25%**, đổi khi sang ngày mới. Sạp chỉ bán món bạn chưa từng mua. Bấm "Giữ lại" thì một món ở nguyên đó cho tới khi bạn mua. Lỡ món nào cũng gặp lại sau. Mua một món ở Sạp thì chỗ đó để trống tới hôm sau. Giá ở Sạp áp dụng cả trong cửa hàng của đảo.
-- **Widget trong Shop:** 30 widget trên desktop phải mua (người dùng muốn khóa hầu hết widget, 26/12/2026). Chín cái có sẵn: Ghi chú dán, Hôm nay, Pomodoro, Habit hôm nay, Zét, Zét nhảy, Đảo nhỏ, Thêm nhanh (gắn với phím tắt) và Nhắc to (gắn với lời nhắc). Giá là số tạm, tổng **3.600** xu, khoảng sáu tuần ở nhịp vừa. Món rẻ nhất đúng **40** xu, bằng quà mở đảo, nên mở đảo xong là mua được ngay một widget. Sạp không bày widget. Mỗi widget mua một lần. Trả lại thì nhận đủ số xu đã trả và widget đó tắt đi. Widget nào đang bật từ trước khi có Shop thì vẫn là của người dùng, khỏi mua. Widget trên điện thoại không bán.
+- **Widget trong Shop:** 30 widget trên desktop phải mua (người dùng muốn khóa hầu hết widget, 26/12/2026). Chín cái có sẵn: Ghi chú dán, Hôm nay, Pomodoro, Habit hôm nay, Zét, Zét nhảy, Đảo nhỏ, Thêm nhanh (gắn với phím tắt) và Nhắc to (gắn với lời nhắc). Giá là số tạm, tổng **3.600** xu, khoảng sáu tuần ở nhịp vừa. Món rẻ nhất đúng **40** xu, bằng quà mở đảo, nên mở đảo xong là mua được ngay một widget. Sạp không bày widget. Mỗi widget mua một lần. Trả lại thì nhận đủ số xu đã trả và widget đó tắt đi. Widget nào đang bật từ trước khi có Shop thì vẫn là của người dùng, khỏi mua. Widget trên điện thoại không bán. Năm widget sẽ được tặng khi đủ Level (mục 3.12); Shop ghi "Tặng ở Level N" lên thẻ để người dùng tự chọn mua luôn hay đợi.
 
   | Giá | Widget |
   |---|---|
@@ -369,7 +369,7 @@ Ví dụ: hai con đều trông Trơn nhưng đều ẩn gen Sao. Ghép với nh
 - **Mỗi lần chơi tự hết sau một tới ba phút:** thanh đầy, cử hết đội, ấp hết ổ thì chỉ còn ngắm. Zét nói "Đảo ổn rồi." và không nói gì về việc phải làm.
 - **Trong lượt làm Pomodoro** thú ngồi làm cùng, không gọi.
 - Trò chơi nhỏ, kể cả Zét nhảy, để chơi cho vui, không cho xu hay năng lượng.
-- Ngoài game và Shop, không chỗ nào hiện xu hay năng lượng. Thông báo xong việc vẫn chỉ nói XP.
+- Ngoài game, Shop và trang Quà lên Level, không chỗ nào hiện xu hay năng lượng. Thông báo xong việc chỉ nói XP; lúc lên Level thì kể thêm quà vừa nhận, trong đó có số xu.
 
 ### 3.10. Thành tích
 
@@ -379,7 +379,7 @@ Ví dụ: hai con đều trông Trơn nhưng đều ẩn gen Sao. Ghép với nh
 - Có vài thành tích cho cách làm khác nhau, không chỉ cho làm nhiều.
 - Bỏ tick khiến không còn đủ điều kiện thì thành tích đã nhận vẫn giữ. Bấm Hoàn tác ngay lúc đó thì thành tích vừa hiện cũng mất, vì cả hai là một lần làm.
 - Ngày ghi trên thành tích là ngày đủ điều kiện, kể cả khi đếm lại việc cũ.
-- Kệ trên Main khoe ba cái. Chưa chọn thì app lấy ba cái mới nhất; lấy một cái xuống thì chỗ đó để trống.
+- Kệ trên Main khoe được mấy cái là theo độ rộng của khối: một cột một cái, hai cột tối đa năm, ba cột tối đa tám (`WINS_BY_WIDTH`); điện thoại tối đa năm. Chưa chọn thì app lấy những cái mới nhất; lấy một cái xuống thì chỗ đó để trống.
 - Mở đảo lần đầu mà đã đạt nhiều thành tích thì quà nằm đợi ở bến, người chơi mở từng món khi muốn.
 
 ### 3.11. Nền kinh tế
@@ -415,6 +415,48 @@ Mọi đồng xu đều truy ngược về việc thật. Ngồi chơi lâu hơn
 | 18 món đồ mặc và đồ phòng (mục 5.18) | 2.330 |
 | **Cộng** | **24.570** |
 | Nhuộm đồ, đêm hội | Không có điểm dừng |
+
+### 3.12. Quà lên Level
+
+*Tình trạng: trong app (26/12/2026). Người dùng muốn lên Level có thưởng và trông thật giàu quà, nhưng không lạm phát. Bảng nằm ở `core/src/rewards.rs`, trang xem quà mở từ "Xem tất cả" của khối Level trên Main.*
+
+Hộp xu ở mục 3.6 thì Level nào cũng có. Bảng này là phần thêm vào:
+
+| Level | Quà | Level | Quà |
+|---|---|---|---|
+| 2 | Ảnh bìa Cầu vồng | 16 | Thẻ đếm ngày Trời đêm |
+| 3 | Thẻ đếm ngày Viên kẹo | 17 | Tai nghe mèo |
+| 4 | Mũ ếch | 18 | Ảnh bìa Đáy biển |
+| **5** | **Trứng Cú Đèn** | 19 | Chỉ có xu |
+| 6 | Kính trái tim | **20** | **Widget Zét ngồi làm cùng (200 xu)**, Áo choàng |
+| 7 | Thẻ đếm ngày Sóng biển | 21 | Chỉ có xu |
+| 8 | Ảnh bìa Rừng nấm | 22 | Thẻ đếm ngày Đèn neon |
+| 9 | Cà vạt | 23 | Chỉ có xu |
+| **10** | **Widget Hũ quà (100 xu)**, Mũ phù thủy | 24 | Ảnh bìa Ngân hà |
+| 11 | Thẻ đếm ngày Bảng phấn | **25** | **Trứng Dê Sương, widget Năm của tôi (180 xu)** |
+| 12 | Ảnh bìa Xứ kẹo | 26 | Chỉ có xu |
+| 13 | Kính ô vuông | 27 | Sừng kỳ lân |
+| 14 | Chỉ có xu | 28 | Ảnh bìa Đảo bay |
+| **15** | **Trứng Mèo Mây, widget Khung ảnh (150 xu)** | 29 | Chỉ có xu |
+| | | **30** | **Thẻ đếm ngày Mạ vàng, widget Đời theo tuần (240 xu)** |
+
+Từ Level 31 thì mỗi Level có hộp xu.
+
+- **Tới Level nào thì có mọi quà tới Level đó**, kể cả người đã ở Level cao từ trước. Không phải bấm nhận, không có hạn. Riêng xu chỉ tính những Level lên sau khi mở đảo.
+- **Không cất gì cả.** Có quà hay chưa thì tính lại từ XP, nên hai máy luôn thấy như nhau. Trứng chỉ thành bản ghi lúc vào ổ, với id tính ra từ số Level.
+- **Mua sớm không thiệt.** Đã mua một widget rồi mới tới Level tặng nó thì số xu đã trả tự về ví.
+- **Bỏ tick làm Level tụt** thì món chưa dùng khóa lại, lên lại là có. Ảnh bìa, thẻ đếm ngày và đồ đang dùng thì vẫn ở nguyên đó.
+- **Mã đã phát hành thì không đổi.** Một món đã có chỗ thì chỉ được dời lên Level thấp hơn, để không ai mất thứ đang dùng.
+
+**Cân bằng.** Widget tặng chỉ có từ Level 10 và cách nhau ít nhất năm Level. Ảnh bìa, thẻ đếm ngày, đồ đeo không có giá xu, nên không đụng tới kinh tế. Số ngày dưới đây là ở nhịp vừa, khoảng 170 XP một ngày.
+
+| Tới Level | Khoảng | Hộp xu | Widget được tặng | Cộng | So với 24.570 xu của Gói 1 |
+|---|---|---|---|---|---|
+| 10 | 2 tháng | 990 | 100 | 1.090 | 4% |
+| 20 | 7 tháng | 3.040 | 450 | 3.490 | 14% |
+| 30 | 1 năm rưỡi | 6.090 | 870 | 6.960 | 28% |
+
+Hộp xu đã có từ trước, nên phần thật sự thêm vào là 870 xu widget trong một năm rưỡi, bằng 24% giá của cả 30 widget. Test `the_ladder_stays_a_modest_share_of_what_there_is_to_buy` giữ đúng các số này.
 
 ## 4. Mở dần cho người chơi
 
@@ -908,7 +950,7 @@ Bấm vào tên trò trong trang của nó thì nó diễn. Hai ý cũ chưa là
 
 *Tình trạng: trong app. Người dùng bảo viết code và thêm thật nhiều nội dung (26/12/2026), chưa đọc duyệt từng món*
 
-**Đồ đeo không bán bằng xu, mở bằng cách chăm.** Không cái nào cần làm liên tục, cái nào cũng ghi rõ còn thiếu bao nhiêu. Mở một lần thì con nào đeo cũng được, mỗi con một mũ, một kính, một món ở cổ.
+**Đồ đeo không bán bằng xu.** 18 cái mở bằng cách chăm, 8 cái là quà lên Level (mục 3.12). Không cái nào cần làm liên tục, cái nào cũng ghi rõ còn thiếu bao nhiêu. Mở một lần thì con nào đeo cũng được, mỗi con một mũ, một kính, một món ở cổ.
 
 | Chỗ | Mã | Món | Mở khi |
 | --- | --- | --- | --- |
@@ -930,6 +972,14 @@ Bấm vào tên trò trong trang của nó thì nó diễn. Hai ý cũ chưa là
 |  | `chuong-co` | Chuông cổ | Hưởng ứng 6 lần nó làm nũng |
 |  | `khan-len` | Khăn len | Ở bên một con đủ 10 ngày |
 |  | `huy-chuong` | Huy chương | Nuôi lớn 4 con |
+| Mũ | `mu-ech` | Mũ ếch | Level 4 |
+|  | `mu-phu-thuy` | Mũ phù thủy | Level 10 |
+|  | `tai-nghe` | Tai nghe mèo | Level 17 |
+|  | `sung-ky-lan` | Sừng kỳ lân | Level 27 |
+| Kính | `kinh-tim` | Kính trái tim | Level 6 |
+|  | `kinh-pixel` | Kính ô vuông | Level 13 |
+| Cổ | `ca-vat` | Cà vạt | Level 9 |
+|  | `ao-choang` | Áo choàng | Level 20 |
 
 **Đồ phòng, bán bằng xu.** *Tình trạng: nháp, chưa có code.*
 
@@ -1016,7 +1066,7 @@ Chưa thiết kế, chỉ ghi lại để không quên.
 - **Nấu ăn:** ghép hai món thường ra một món lạ.
 - **Mùa:** Tết, hè, Trung thu, Giáng sinh. Đồ theo mùa ra nhiều hơn trong mùa, hết mùa vẫn gặp ở Sạp, và năm sau lại tới. Không có món nào "chỉ hôm nay".
 - **Máy ảnh:** chụp nhà hay đảo, dán vào sổ.
-- **Thú trên điện thoại:** một con đứng ở màn hình chính. Chạm bằng ngón tay còn hợp với các động tác ở mục 2 hơn cả chuột.
+- **Thú trên điện thoại:** đã làm ngày 26/12/2026, là widget Nuôi thú ở màn hình chính.
 
 ## 9. Thứ tự dựng
 
@@ -1028,7 +1078,7 @@ Người dùng đã chốt thứ tự: ba luật nhắc Habit, Gift jar, thành 
 | **0.2, nhà của thú**, đã có code | Bốn phòng, bốn thanh, kéo thả đồ ăn, tắm, tắt đèn, ném bóng, vuốt, mắt nhìn theo chuột, nét mặt, Zét trông hộ, ngồi làm cùng lúc Pomodoro. Thú ngoài đảo biết đi lại | Có tự nhiên muốn ghé nó không? Ghé xong có quay lại việc được không? |
 | **0.3, lớn theo cách chăm**, viết code cùng lúc với 0.2 | Tuổi nhỡ, nhiều nhất 2 món ngon mỗi ngày, bốn dạng, năm trò chơi ngắn, làm nũng, khoảnh khắc hiếm, thân và trò học được, cuốn sổ. Kèm theo từ các bản sau: trứng lạc của sáu loài, 24 chuyện nhỏ, 18 đồ đeo | Có tò mò nó lớn thành gì không? Sau hai tuần còn thấy cảnh mới không? |
 | **0.4, tủ đồ** | Đồ phòng và đồ trên lưng bán bằng xu, đồ đeo từ thành tích, nhại giọng | Xu có chỗ tiêu đáng không? |
-| 0.5 | Rừng Đèn Lồng, đội 2, Hộp Level cho chọn món | Có con mới thì có háo hức nuôi lại từ đầu không? |
+| 0.5 | Rừng Đèn Lồng, đội 2 | Có con mới thì có háo hức nuôi lại từ đầu không? |
 | 0.6 | Gen và ghép đôi, sổ đầy đủ | Vòng dài có cuốn không? |
 | 0.7 | Góc và khách, các ô đất còn lại, nhuộm đồ, đêm hội, món trang trí mở từ thành tích | Hòn đảo có thành chỗ của mình không? |
 | 0.8 | Hai vùng sau, ghép đặc biệt, chuyện nhỏ | Hết Gói 1 |
@@ -1053,14 +1103,14 @@ Người dùng đã chốt thứ tự: ba luật nhắc Habit, Gift jar, thành 
 - Khoảnh khắc đã thấy, món đã thử, đồ đang mặc, đồ đang bày trong phòng.
 - Từng chuyến: đội, vùng, độ dài, lúc đi, lúc nhận.
 - Từng lần mua, trả lại, nhuộm, mở vùng, mở đêm hội; đồ đang đặt ở đâu; món đang giữ ở Sạp.
-- Lựa chọn trong Hộp Level; thành tích đã nhận.
+- Thành tích đã nhận. Quà lên Level thì không ghi, tính lại từ XP (mục 3.12).
 - Tên người chơi đặt cho thú.
 
 **Riêng phần chăm thú**
 
 - Ước chừng 10 tới 15 việc chăm mỗi ngày, vài nghìn dòng mỗi năm. Backend chọn cách gọn hơn nếu cần, như gộp việc của những ngày đã qua thành một dòng cho mỗi con mỗi ngày. Các con đã lớn không cần việc chăm cũ để tính gì ngoài số ngày bên nhau.
 - Kỷ lục trò chơi ngắn tính từ điểm của từng lần chơi đã ghi, nên hai máy cùng một kỷ lục.
-- Dữ liệu từ bản 0.1: mỗi lần cho ăn cũ là một món ngon. Con đã ăn đủ 8 lần vẫn là con lớn, dạng Gốc. Lần đầu mở bản mới thì con nở gần nhất vào nhà, và người chơi đổi được.
+- Dữ liệu từ bản 0.1: mỗi lần cho ăn cũ là một món ngon. Con đã ăn đủ 8 lần vẫn là con lớn, dạng Gốc. Lần đầu mở bản mới thì con nở gần nhất đã có tên vào nhà, và người chơi đổi được. Con chưa có tên đứng ngoài đảo, trên đầu có tấm biển "Đặt tên".
 - Việc nào làm bằng kéo thả thì cũng phải làm được bằng bấm hoặc bàn phím: bấm vào món thì nó tự tới ăn.
 - Widget nằm trên màn hình cả ngày, nên phải nhẹ: chuột ra khỏi widget thì mắt thôi nhìn theo, widget bị che hay thu nhỏ thì hoạt ảnh dừng.
 - Món ưa, món chê, chỗ thích gãi, món thèm hôm nay, lúc nào làm nũng, khoảnh khắc nào ra đều bốc từ mã của con thú và số thứ tự việc, để hai máy ra như nhau.
@@ -1104,12 +1154,15 @@ Người dùng đã chốt thứ tự: ba luật nhắc Habit, Gift jar, thành 
 | Mua ở Sạp giá 75 xu rồi trả lại | Nhận 75 xu, và món đó không lên Sạp nữa |
 | Đội về lúc 10 giờ, ba tháng sau mới mở | Túi còn nguyên |
 | Một Habit có 100 ngày làm, rải trong hai năm | Có thành tích Một trăm ngày |
-| Lên Level 10 | Hộp có 150 xu |
+| Lên Level 10 | Hộp có 150 xu, có luôn widget Hũ quà và Mũ phù thủy |
+| Mua widget Hũ quà 100 xu từ Level 6, rồi lên Level 10 | 100 xu tự về ví, widget vẫn dùng được |
+| Tới Level 5 trên hai máy khi mất mạng, cả hai cùng đặt trứng Cú Đèn vào ổ | Vẫn là một quả trứng |
+| Đang ở Level 12 mới mở đảo | Có ngay mọi quà tới Level 12, riêng xu tính từ Level 13 |
 
 ## 11. Còn để ngỏ
 
 1. **Nghe lại sau khi chơi thật:** chỉ một con ở nhà mỗi lúc; thanh Sạch chỉ vơi vì ăn, chơi và đi xa; có phân để dọn. Ba chỗ này mình tự quyết, đã nói với người dùng và chưa bị phản đối.
-2. **Đọc duyệt nội dung đã vào app:** 30 món ăn, 44 khoảnh khắc, 20 trò nũng, 12 trò học, 18 đồ đeo, 24 chuyện, sáu loài mới, dạng Gốc. Sửa lời ở `core/src/isle/life.rs` và `pack.rs`; mã thì giữ nguyên.
+2. **Đọc duyệt nội dung đã vào app:** 30 món ăn, 44 khoảnh khắc, 20 trò nũng, 12 trò học, 26 đồ đeo, 24 chuyện, sáu loài mới, dạng Gốc. Sửa lời ở `core/src/isle/life.rs` và `pack.rs`; mã thì giữ nguyên.
 3. **Trước bản 0.5:** duyệt Rừng Đèn Lồng, ba loài và sáu đồ lạ của vùng đó.
 4. **Lúc nào cũng được:** xem lại 24 thành tích và bốn bí mật ở mục 5.9. Đã có code, đổi điều kiện hay tên thì sửa ở `core/src/wins.rs`.
 5. **Trước bản 0.8:** viết 12 chuyện của bốn loài ghép đặc biệt.

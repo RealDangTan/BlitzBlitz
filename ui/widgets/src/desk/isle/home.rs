@@ -81,6 +81,7 @@ fn folk(v: Visit, stands: Stands) -> Vec<Folk> {
                 walk: stand.is_some_and(|s| s.walk),
                 bag: seat.is_some(),
                 picked: picked.as_ref() == Some(&m.pet.id),
+                fresh: m.pet.name.is_empty(),
             })
         };
         s.pets.iter().filter_map(one).collect()
@@ -121,7 +122,7 @@ fn hut(v: Visit) -> Option<Hut> {
             stage: m.stage(),
             form: m.pet.form.clone(),
             wear: m.pet.wear.clone(),
-            mood: if h.asleep { "ngu" } else { house::mood_of(h) },
+            mood: if h.asleep { "ngu" } else { h.mood() },
             away: h.away,
         })
     })

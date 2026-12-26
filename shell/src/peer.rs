@@ -3,59 +3,70 @@
 use blitz_core::t;
 use blitz_core::{Id, Kind};
 use crate::commands::{Me, away};
+use crate::home::Home;
 use crate::{Shell, lock};
 use blitz_core::cloud::Gate;
 use blitz_core::ledger::{Change, Stamp, Stored};
-use blitz_core::wire::{DeviceInfo, Event, Oops, PairCode, Pairing, SyncState};
-use blitz_sync::{Client, Config, Local, MediaList, News};
-use std::sync::{Arc, Weak};
+use blitz_core::wire::{DeviceInfo, Done, Event, Oops, PairCode, Pairing, SyncState};
+use blitz_sync::{Client, Config, Handle, Local, MediaList, News};
+use std::sync::{Arc, MutexGuard, Weak};
 use std::time::Duration;
 
 /// Có khóa bí mật bên trong. Khóa bắt đầu bằng `sync` thì không bị một lần lấy lại bản sao lưu ghi đè.
 pub const CONFIG: &str = "sync.config";
 const ROOM: &str = "sync.room";
 
-struct Peer(Weak<Shell>);
+/// Nơi đang giữ dữ liệu: app đang mở, hoặc phần chạy nền trên Android khi app đã đóng (`night.rs`).
+pub trait Host: Send + Sync + 'static {
+    fn home(&self) -> MutexGuard<'_, Home>;
 
-impl Peer {
-    fn shell(&self) -> Result<Arc<Shell>, Oops> {
+    /// Dữ liệu vừa đổi vì máy khác.
+    fn changed(&self, done: &Done);
+
+    fn news(&self, news: News);
+}
+
+struct Peer<H>(Weak<H>);
+
+impl<H: Host> Peer<H> {
+    fn host(&self) -> Result<Arc<H>, Oops> {
         self.0.upgrade().ok_or_else(|| Oops(t!("App đang tắt.").into()))
     }
 }
 
-impl Local for Peer {
+impl<H: Host> Local for Peer<H> {
     fn place(&self) -> Result<(String, i64), Oops> {
-        let shell = self.shell()?;
-        let home = shell.home();
+        let host = self.host()?;
+        let home = host.home();
         Ok((home.store.get(ROOM)?.unwrap_or_default(), home.store.seq()?))
     }
 
     fn joined(&self, room: &str) -> Result<(), Oops> {
-        Ok(self.shell()?.home().store.set(ROOM, room)?)
+        Ok(self.host()?.home().store.set(ROOM, room)?)
     }
 
     fn receive(&self, changes: Vec<Change>, seq: i64) -> Result<(), Oops> {
-        let shell = self.shell()?;
-        let done = shell.home().receive(changes, seq)?;
-        shell.changed(&done);
+        let host = self.host()?;
+        let done = host.home().receive(changes, seq)?;
+        host.changed(&done);
         Ok(())
     }
 
     fn outbox(&self, limit: usize) -> Result<Vec<Change>, Oops> {
-        self.shell()?.home().outbox(limit)
+        self.host()?.home().outbox(limit)
     }
 
     fn mark_sent(&self, stamps: &[Stamp]) -> Result<(), Oops> {
-        Ok(self.shell()?.home().store.mark_sent(stamps)?)
+        Ok(self.host()?.home().store.mark_sent(stamps)?)
     }
 
     fn everything(&self) -> Result<Vec<Stored>, Oops> {
-        Ok(self.shell()?.home().everything())
+        Ok(self.host()?.home().everything())
     }
 
     fn media(&self) -> Result<MediaList, Oops> {
-        let shell = self.shell()?;
-        let home = shell.home();
+        let host = self.host()?;
+        let home = host.home();
         let mut list = MediaList::default();
         let gate = Gate::new(home.ledger());
         for m in home.data().media.values() {
@@ -70,16 +81,16 @@ impl Local for Peer {
     }
 
     fn media_has(&self, id: &str) -> bool {
-        self.shell().is_ok_and(|s| s.home().store.media_path(id).is_some())
+        self.host().is_ok_and(|h| h.home().store.media_path(id).is_some())
     }
 
     fn media_get(&self, id: &str) -> Result<Option<Vec<u8>>, Oops> {
-        Ok(self.shell()?.home().store.media_get(id)?)
+        Ok(self.host()?.home().store.media_get(id)?)
     }
 
     fn media_put(&self, id: &str, bytes: Vec<u8>) -> Result<(), Oops> {
-        let shell = self.shell()?;
-        let home = shell.home();
+        let host = self.host()?;
+        let home = host.home();
         let ext = home.data().media.get(id).map(|m| ext(&m.mime, &m.name)).unwrap_or_default();
         if home.store.media_put(&bytes, &ext)? != id {
             return Err(Oops(t!("Ảnh tải về không khớp với bản gốc.").into()));
@@ -88,25 +99,40 @@ impl Local for Peer {
     }
 
     fn news(&self, news: News) {
-        let Ok(shell) = self.shell() else { return };
+        if let Ok(host) = self.host() {
+            host.news(news);
+        }
+    }
+}
+
+impl Host for Shell {
+    fn home(&self) -> MutexGuard<'_, Home> {
+        Shell::home(self)
+    }
+
+    fn changed(&self, done: &Done) {
+        Shell::changed(self, done);
+    }
+
+    fn news(&self, news: News) {
         match news {
-            News::State(state) => set_state(&shell, state),
+            News::State(state) => set_state(self, state),
             News::Room { devices, used } => {
-                *lock(&shell.room) = (devices, used);
-                shell.tell(Event::Sync(lock(&shell.sync_state).clone()));
+                *lock(&self.room) = (devices, used);
+                self.tell(Event::Sync(lock(&self.sync_state).clone()));
             }
             News::Media(id) => {
                 // Ảnh vừa về tới máy: báo như bản ghi của nó vừa đổi, để chỗ đang hiện ô trống vẽ lại.
-                let done = shell.home().again(Kind::Media, &id);
-                shell.tell(Event::Changed { rev: done.rev, touched: done.touched });
+                let done = Shell::home(self).again(Kind::Media, &id);
+                self.tell(Event::Changed { rev: done.rev, touched: done.touched });
             }
             News::TooLong { .. } => set_state(
-                &shell,
+                self,
                 SyncState::Failed(t!("Có một ghi chú quá dài nên chỉ nằm trên máy này. Bạn chia nó ra nhé.").into()),
             ),
             News::Removed => {
-                forget(&shell);
-                set_state(&shell, SyncState::Off);
+                forget(self);
+                set_state(self, SyncState::Off);
             }
             // Bản đầu chưa vẽ con trỏ của máy khác.
             News::Live { .. } => {}
@@ -135,10 +161,21 @@ fn config(shell: &Shell) -> Option<Config> {
     shell.home().store.get(CONFIG).ok().flatten()
 }
 
+/// Nối với phòng chung nếu máy này đã ghép. `None` là chưa ghép.
+pub fn connect<H: Host>(host: &Arc<H>) -> Option<Handle> {
+    let config: Config = host.home().store.get(CONFIG).ok().flatten()?;
+    Some(Client::start(config, Peer(Arc::downgrade(host))))
+}
+
+/// Người dùng muốn máy này vẫn nối khi app đã đóng, và máy này có ai để nối.
+#[cfg(target_os = "android")]
+pub fn nonstop(home: &Home) -> bool {
+    home.local.nonstop && home.store.get::<Config>(CONFIG).ok().flatten().is_some()
+}
+
 /// Bắt đầu đồng bộ nếu máy này đã ghép.
 pub fn start(shell: &Arc<Shell>) {
-    let Some(config) = config(shell) else { return };
-    let handle = Client::start(config, Peer(Arc::downgrade(shell)));
+    let Some(handle) = connect(shell) else { return };
     let old = lock(&shell.sync).replace(handle);
     drop(old);
 }
@@ -152,12 +189,14 @@ fn stop(shell: &Shell) {
 }
 
 /// Quên lần ghép này. Dữ liệu trên máy còn nguyên.
-fn forget(shell: &Shell) {
-    let home = shell.home();
+pub fn unpair(home: &Home) {
     let _ = home.store.remove(CONFIG);
     let _ = home.store.remove(ROOM);
     let _ = home.store.set_seq(0);
-    drop(home);
+}
+
+fn forget(shell: &Shell) {
+    unpair(&shell.home());
     *lock(&shell.room) = Default::default();
 }
 

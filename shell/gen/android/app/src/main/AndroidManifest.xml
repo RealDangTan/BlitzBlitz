@@ -3,6 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Đồng bộ giữa các máy -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Vẫn đồng bộ khi app đã đóng, và biết lúc nào có mạng lại, xem Keep.kt -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Giao lại lời nhắc sau khi máy khởi động lại -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Nhắc đúng phút. Android 12 dùng dòng đầu, Android 13 trở lên dùng dòng sau -->
@@ -52,6 +57,16 @@
             android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Đồng bộ khi app đã đóng. Kiểu "dataSync" chỉ được chạy 6 giờ một ngày nên không dùng được. -->
+        <service
+            android:name=".Keep"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps tasks and reminders in sync with the user's other paired devices" />
+        </service>
+
         <!-- Lời nhắc tới giờ và tấm nhắc, xem Reminders.kt -->
         <receiver
             android:name=".ReminderReceiver"
@@ -72,8 +87,10 @@
             android:label="@string/widget_zet">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <!-- Ba tin này đến cả khi chưa đặt widget nào: sau khi khởi động lại máy phải giao lại lời nhắc. -->
+                <!-- Bốn tin này đến cả khi chưa đặt widget nào: sau khi khởi động lại máy phải giao lại lời nhắc, và sau
+                     khi khởi động lại hay cài bản mới phải bật lại đồng bộ. -->
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
@@ -201,6 +218,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_count" />
+        </receiver>
+        <receiver
+            android:name=".PetWidget"
+            android:exported="false"
+            android:label="@string/widget_pet">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_pet" />
         </receiver>
         <activity
             android:name=".HabitPick"

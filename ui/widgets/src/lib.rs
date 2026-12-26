@@ -1,4 +1,5 @@
-//! Widget ngoài desktop: thanh widget, các widget ghim, Zét và thẻ nhắc. Bên ngoài chỉ cần [`Desk`].
+//! Widget ngoài desktop: thanh widget, các widget ghim, Zét và thẻ nhắc. Bên ngoài chỉ cần [`Desk`], và
+//! [`IsleSheet`] để chơi Đảo nhỏ trên điện thoại.
 //!
 //! | Nơi | Có gì |
 //! |---|---|
@@ -20,4 +21,4 @@ pub mod parts;
 pub mod prelude;
 pub mod sound;
 
-pub use desk::Desk;
+pub use desk::{Desk, IsleSheet};

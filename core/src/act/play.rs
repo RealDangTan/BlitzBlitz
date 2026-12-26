@@ -42,7 +42,8 @@ impl Run<'_> {
             Play::Nest { pet } => {
                 let scene = self.isle()?;
                 let egg = scene.eggs.iter().find(|p| p.id == pet).filter(|_| scene.nest.is_none()).ok_or(Refused::IsleMoved)?;
-                let egg = Pet { hatches: Some(isle::due(now, NEST_MINUTES)), cost: NEST_ENERGY, ..egg.clone() };
+                // Trứng tặng khi lên Level thì tới lúc này mới thành bản ghi.
+                let egg = Pet { created: egg.created.or(Some(now)), hatches: Some(isle::due(now, NEST_MINUTES)), cost: NEST_ENERGY, ..egg.clone() };
                 spend_energy(&scene, NEST_ENERGY)?;
                 self.put(egg);
                 Ok(())

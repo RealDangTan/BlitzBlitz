@@ -427,11 +427,11 @@ pub fn ViewTools() -> impl IntoView {
 fn PlaceBar(tall: bool) -> impl IntoView {
     let b = Bench::here();
     let folder = Memo::new(move |_| {
-        b.now.with(|now| b.app.with(|d| now.as_ref().and_then(|n| d.board_folders.get(&n.folder)).map(|f| (f.name.clone(), super::boards::hue_of(f))))).unwrap_or_default()
+        b.now.with(|now| b.app.with(|d| now.as_ref().and_then(|n| d.board_folders.get(&n.folder)).map(|f| (f.name.clone(), f.icon().to_owned(), super::boards::hue_of(f))))).unwrap_or_default()
     });
     let project = Memo::new(move |_| b.now.with(|now| b.app.with(|d| now.as_ref().and_then(|n| n.project.as_ref()).and_then(|p| d.projects.get(p)).map(|p| p.name.clone()))));
     let dest = calc(move || b.dest());
-    let folder_chip = move || view! { <Chip label=calc(move || folder.get().0) icon="folder" hue=calc(move || folder.get().1) on=true on_press=move |e| b.folder_pick(&e) /> };
+    let folder_chip = move || view! { <Chip label=calc(move || folder.get().0) icon=calc(move || folder.get().1) hue=calc(move || folder.get().2) on=true on_press=move |e| b.folder_pick(&e) /> };
     let project_chip = move || view! { <Chip label=calc(move || project.get().unwrap_or_else(|| t!("Chưa gắn").into())) icon="link" hue="grape" on=calc(move || project.with(Option::is_some)) on_press=move |e| b.project_pick(&e) /> };
     let strong = "font-weight: 800; color: var(--ink)";
     if tall {

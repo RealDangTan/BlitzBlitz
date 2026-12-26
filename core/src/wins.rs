@@ -8,7 +8,7 @@ use crate::habits;
 use crate::lunar::Lunar;
 use crate::model::*;
 use crate::progress::{self, Why};
-use crate::rules::{PICKS_A_DAY, WINS_ON_MAIN};
+use crate::rules::{PICKS_A_DAY, WINS_BY_WIDTH};
 use crate::time::{Clock, Day, days_between};
 use crate::today::completion_id;
 use crate::vi;
@@ -180,12 +180,18 @@ pub fn got(data: &Data) -> Vec<(&'static Medal, &Win)> {
     all
 }
 
-/// Những cái khoe trên Main: cái người dùng đã chọn trước, còn chỗ thì thêm cái mới nhất mà họ chưa nói gì.
-pub fn shelf(data: &Data) -> Vec<&'static Medal> {
+/// Khối Thành tích rộng `span` cột thì khoe được mấy cái.
+pub fn room(span: u8) -> usize {
+    WINS_BY_WIDTH[usize::from(span.clamp(1, 3)) - 1]
+}
+
+/// Những cái khoe trên Main khi có `room` chỗ: cái người dùng đã chọn trước, còn chỗ thì thêm cái mới nhất mà họ chưa nói
+/// gì.
+pub fn shelf(data: &Data, room: usize) -> Vec<&'static Medal> {
     let all = got(data);
-    let picked = all.iter().filter(|(_, w)| w.main == Some(true)).take(WINS_ON_MAIN);
-    let room = WINS_ON_MAIN - picked.clone().count();
-    let fresh = all.iter().filter(|(_, w)| w.main.is_none()).take(room);
+    let picked = all.iter().filter(|(_, w)| w.main == Some(true)).take(room);
+    let left = room - picked.clone().count();
+    let fresh = all.iter().filter(|(_, w)| w.main.is_none()).take(left);
     let shown: Vec<Id> = picked.chain(fresh).map(|(_, w)| w.id.clone()).collect();
     all.iter().filter(|(_, w)| shown.contains(&w.id)).map(|(m, _)| *m).collect()
 }

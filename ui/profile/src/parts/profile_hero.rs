@@ -1,6 +1,6 @@
 //! Từ ProfileHero.dc.html của bản vẽ.
 use crate::prelude::*;
-use blitz_core::{Cover, Pair, fmt};
+use blitz_core::{Cover, Pair, fmt, web};
 
 #[component]
 pub fn ProfileHero(
@@ -8,7 +8,7 @@ pub fn ProfileHero(
     #[prop(into)] title: Signal<String>,
     #[prop(into, optional)] intro: Signal<String>,
     #[prop(into, optional)] face: Signal<Face>,
-    /// Email, web, nơi ở. Icon đoán theo tên.
+    /// Email, web, nơi ở. Icon đoán theo tên, và dòng nào là địa chỉ thì bấm được.
     #[prop(into, optional)]
     links: Signal<Vec<Pair>>,
     /// Con số và chữ đi sau nó: ("46", "việc đã xong").
@@ -43,7 +43,7 @@ pub fn ProfileHero(
         }
     };
     let avatar = move |size: f64| view! { <Avatar who=sig!(face.who) hue=sig!(face.hue) photo=sig!(face.photo) size=size /> };
-    let (intro_size, word, num, gap, name) = if phone { (16, 15, 23, 16, 30) } else { (18, 16, 28, 26, 40) };
+    let (intro_size, word, num, gap, name, tap) = if phone { (16, 15, 23, 16, 30, 40) } else { (18, 16, 28, 26, 40, 30) };
     let about = move || {
         view! {
             <div style="display: flex; align-items: center; gap: 4px">
@@ -58,11 +58,16 @@ pub fn ProfileHero(
                 </p>
             </Show>
             <Show when=yes!(links)>
-                <ul style="list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px">
+                <ul style="list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 18px">
                     <Each list=links key=|i, _| i let:l>
-                        <li title=at!(l.name) style="display: flex; align-items: center; gap: 7px; font: 800 15px/1.4 Nunito, sans-serif; color: var(--ink); overflow-wrap: anywhere">
-                            <Icon icon=calc(move || l.with(|l| link_icon(&l.name)).to_owned()) size=20.0 fill="var(--sky)" stroke="var(--sky-ink)" w=2.0 />
-                            {move || l.with(|l| if l.text.is_empty() { l.name.clone() } else { l.text.clone() })}
+                        <li title=at!(l.name) style="min-width: 0">
+                            <a href=move || l.with(web::contact).1 target="_blank" rel="noreferrer" style=move || {
+                                let line = if l.with(web::contact).1.is_some() { "underline" } else { "none" };
+                                format!("min-height: {tap}px; display: flex; align-items: center; gap: 7px; font: 800 15px/1.4 Nunito, sans-serif; color: var(--ink); overflow-wrap: anywhere; text-decoration: {line}; text-decoration-color: var(--line-2); text-decoration-thickness: 2px; text-underline-offset: 4px")
+                            }>
+                                <Icon icon=calc(move || l.with(link_icon).to_owned()) size=20.0 fill="var(--sky)" stroke="var(--sky-ink)" w=2.0 />
+                                {move || l.with(web::contact).0}
+                            </a>
                         </li>
                     </Each>
                 </ul>
@@ -146,12 +151,14 @@ pub fn ProfileHero(
     }
 }
 
-fn link_icon(name: &str) -> &'static str {
-    match fmt::fold(name.trim()).as_str() {
+fn link_icon(l: &Pair) -> &'static str {
+    match fmt::fold(l.name.trim()).as_str() {
         "email" | "mail" => "mail",
         "noi o" | "dia chi" | "location" | "address" => "map-pin",
         "dien thoai" | "phone" => "phone",
         "web" | "website" => "globe",
+        // Dòng chỉ có địa chỉ mà không có tên.
+        _ if web::contact(l).1.is_some_and(|to| to.starts_with("mailto:")) => "mail",
         _ => "link",
     }
 }

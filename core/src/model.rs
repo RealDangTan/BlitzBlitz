@@ -270,6 +270,8 @@ pub struct Task {
     pub remind: Option<Remind>,
     /// Người dùng bấm Dời ở thẻ nhắc: nhắc lại đúng lúc này.
     pub snoozed: Option<Millis>,
+    /// Lời nhắc từ lúc này trở về trước đã được trả lời. Trả lời ở máy nào thì thẻ và thông báo ở mọi máy cũng đi theo.
+    pub heard: Option<Millis>,
     pub status: Status,
     /// Lúc người dùng tick. Completion tương ứng có id `c-<id task>`.
     pub done_at: Option<Millis>,
@@ -345,8 +347,13 @@ impl Folder {
 
     /// Icon để vẽ.
     pub fn icon(&self) -> &str {
-        if self.icon.is_empty() { Self::ICON } else { &self.icon }
+        or_folder(&self.icon)
     }
+}
+
+/// Mọi loại thư mục chưa chọn icon thì vẽ icon thư mục.
+pub fn or_folder(icon: &str) -> &str {
+    if icon.is_empty() { Folder::ICON } else { icon }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -585,6 +592,10 @@ pub struct Habit {
     pub cue_at: Option<Millis>,
     /// Lúc Weekly review hỏi "Đổi sang lúc nào?" gần nhất.
     pub cue_asked: Option<Millis>,
+    /// Người dùng bấm "Báo lại" ở thẻ nhắc: nhắc thêm một lần lúc này.
+    pub snoozed: Option<Millis>,
+    /// Như [`Task::heard`].
+    pub heard: Option<Millis>,
     /// "đọc 1 trang"
     pub least: String,
     /// "đọc 20 phút"
@@ -628,6 +639,8 @@ impl Default for Habit {
             cue: None,
             cue_at: None,
             cue_asked: None,
+            snoozed: None,
+            heard: None,
             least: String::new(),
             full: String::new(),
             weekly_goal: None,
@@ -773,6 +786,8 @@ pub struct Outcome {
     pub did: String,
     pub hard: String,
     pub with: String,
+    /// Ảnh người dùng chọn cho kết quả này, viết như [`Cover::photo`]. Trống thì app tự tìm.
+    pub photo: String,
     /// Người dùng muốn nó đứng trên Main hay không. `None` là chưa nói gì, xem [`crate::blocks::on_main`].
     pub main: Option<bool>,
     pub trashed: Option<Millis>,
@@ -830,7 +845,8 @@ pub struct Project {
     pub with: String,
     pub cv: bool,
     pub skills: Vec<Id>,
-    /// Thứ tự người dùng tự xếp cho các dòng dưới tên Project trong dock. Dòng không có ở đây thì đứng sau.
+    /// Thứ tự người dùng tự xếp cho thư mục con ở mọi tầng và các dòng dưới tên Project trong dock. Thứ không có ở đây
+    /// thì đứng sau.
     pub rows: Vec<String>,
     pub asked_again: bool,
     /// Của bản cũ. Profile giờ chỉ ở trên máy (ADR 0004).
@@ -838,7 +854,15 @@ pub struct Project {
     pub trashed: Option<Millis>,
 }
 
-/// Dấu người dùng gắn lên một file trong Linked folder. Id là `f-<id project>-<băm của đường dẫn tương đối>`.
+impl Project {
+    /// Icon để vẽ.
+    pub fn icon(&self) -> &str {
+        or_folder(&self.icon)
+    }
+}
+
+/// Dấu người dùng gắn lên một file hay một thư mục con trong Linked folder. Id là
+/// `f-<id project>-<băm của đường dẫn tương đối>`.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct FileMark {
@@ -853,6 +877,10 @@ pub struct FileMark {
     pub pinned: bool,
     /// Bản sao nằm trong kho ảnh của app.
     pub media: Option<Id>,
+    /// Chỉ thư mục con có: icon người dùng chọn cho nó. Trống là icon thư mục.
+    pub icon: String,
+    /// Như `icon`. `None` là theo màu của Project.
+    pub hue: Option<Hue>,
 }
 
 /// Một ảnh hoặc file mà người dùng đưa vào app (dán, kéo thả). Nội dung nằm trong kho ảnh của máy.
@@ -874,12 +902,21 @@ pub struct BoardFolder {
     pub id: Id,
     pub created: Option<Millis>,
     pub name: String,
+    /// Trống là icon thư mục. Lấy để vẽ thì dùng [`BoardFolder::icon`].
+    pub icon: String,
     /// `None` là màu mặc định của thư mục board.
     pub hue: Option<Hue>,
     pub order: f64,
     /// Mọi board trong thư mục đều lên cloud, kể cả board thêm vào sau.
     pub cloud: bool,
     pub trashed: Option<Millis>,
+}
+
+impl BoardFolder {
+    /// Icon để vẽ.
+    pub fn icon(&self) -> &str {
+        or_folder(&self.icon)
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -1067,7 +1104,8 @@ pub struct Front {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Cover {
-    /// Mẫu có sẵn: `nang`, `doi`, `bien`, `dem`, `gach`, `pho`, `giay`, `hoa`.
+    /// Mẫu có sẵn: `nang`, `doi`, `bien`, `dem`, `gach`, `pho`, `giay`, `hoa`, và các mẫu tặng khi lên Level
+    /// ([`crate::rewards`]).
     pub art: String,
     /// Ảnh của người dùng, dùng thay mẫu: `media:<id>` hoặc `file:<id project>/<đường dẫn>`.
     pub photo: String,

@@ -54,6 +54,10 @@ pub fn serve(house: &House, ask: Ask) -> Result<Option<Face>, Oops> {
 }
 
 fn answer(house: &House, r: Reminder, tap: Tap) -> Result<(), Oops> {
+    // Vừa được trả lời ở máy khác thì lần bấm này đã muộn: không tick thêm lần nữa, không báo lại một việc đã xong.
+    if !house.with(|h| r.still_due(h.data(), &h.clock())) {
+        return Ok(());
+    }
     match tap {
         Tap::Done(id) => {
             house.change(|h| h.act(Action::Done { id, on: None }))?;
@@ -61,23 +65,12 @@ fn answer(house: &House, r: Reminder, tap: Tap) -> Result<(), Oops> {
         Tap::Press(habit) => {
             house.change(|h| h.act(Action::Press { habit, amount: Default::default(), on: None }))?;
         }
-        Tap::Snooze(to) if r.what == What::Task => {
+        Tap::Snooze(to) => {
             house.change(|h| h.act(Action::Snooze { id: r.id.clone(), to }))?;
         }
-        // Lời nhắc của Habit chỉ có giờ của mỗi ngày, nên "Báo lại" nằm ở danh sách riêng.
-        Tap::Snooze(to) => match house {
-            House::Live(shell) => {
-                crate::commands::later_habit(shell, r.id, to);
-                return Ok(());
-            }
-            House::Cold(home) => {
-                let home = home.borrow();
-                let at = to.at(&home.data().prefs(), &home.clock());
-                home.snooze_habit(&r.id, at)?;
-            }
-        },
         _ => {}
     }
+    house.change(|h| h.act(Action::Heard(r.clone())))?;
     // App đang mở thì thẻ nhắc trong app của việc này cũng coi như đã trả lời.
     if let House::Live(shell) = house {
         crate::commands::answered(shell, r.id);
@@ -254,7 +247,12 @@ mod tests {
 
         assert!(taps(ask(What::Habit, "h", None)).unwrap().contains(&Tap::Press("h".into())));
         taps(ask(What::Habit, "h", Some(Tap::Snooze(Later::Soon))));
-        assert_eq!(house.with(|h| h.snoozed_habits().len()), 1);
+        assert!(house.with(|h| h.data().habits["h"].snoozed.is_some_and(|at| at > now.now)));
+        // Bấm nút trên một thông báo đã cũ thì không tính thêm lần nào.
+        let presses = || house.with(|h| h.data().completions.len());
+        let before = presses();
+        taps(ask(What::Habit, "h", Some(Tap::Press("h".into()))));
+        assert_eq!((presses(), acts(What::Habit, "h")), (before, None));
         drop(house);
         std::fs::remove_dir_all(&dir).unwrap();
     }

@@ -1,4 +1,6 @@
 <resources>
+    <string name="keep">Connected to your other devices</string>
+    <string name="keep_about">Finish a task on any device and its notification goes away here too. Turn this off in Settings, under Devices and backup.</string>
     <string name="widget_zet">Zét’s reminder</string>
     <string name="widget_zet_about">Zét tells you what is next today. Tap when it is done.</string>
     <string name="widget_add">Quick add</string>
@@ -23,5 +25,7 @@
     <string name="widget_photo_about">Photos you added to the app. Tap for another one.</string>
     <string name="widget_count">Countdown</string>
     <string name="widget_count_about">How many days to go. Tap for another countdown.</string>
+    <string name="widget_pet">Your pet</string>
+    <string name="widget_pet_about">Feed, stroke, sweep up after and tuck in your pet, right on your home screen.</string>
     <string name="widget_habit_pick">Choose a habit for this widget</string>
 </resources>

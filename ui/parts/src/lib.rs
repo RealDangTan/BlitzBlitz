@@ -37,6 +37,7 @@ mod sub_tools;
 mod tag_menu;
 mod task_panel;
 mod task_row;
+mod time_quick;
 mod time_wheel;
 
 pub use alarm_mark::*;
@@ -65,4 +66,5 @@ pub use sub_tools::*;
 pub use tag_menu::*;
 pub use task_panel::*;
 pub use task_row::*;
+pub use time_quick::*;
 pub use time_wheel::*;

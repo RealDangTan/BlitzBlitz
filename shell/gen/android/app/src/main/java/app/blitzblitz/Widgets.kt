@@ -33,6 +33,17 @@ object Core {
   external fun ask(dir: String, ask: String): String?
 
   external fun go(to: String, ready: Boolean)
+
+  /** Năm hàm sau là của `Keep.kt`. Đợi được dữ liệu mới gọi xong, nên không gọi từ luồng giao diện, trừ [stir]. */
+  external fun keep(dir: String): Boolean
+
+  external fun await(seen: Long): Long
+
+  external fun stir()
+
+  external fun rest()
+
+  external fun retry()
 }
 
 /** Android nhận ra widget theo tên lớp, nên mỗi widget có một lớp riêng. Đổi tên lớp thì widget người dùng đã đặt sẽ mất. */
@@ -48,6 +59,7 @@ abstract class Widget : AppWidgetProvider() {
       AppWidgetManager.ACTION_APPWIDGET_OPTIONS_CHANGED,
       Widgets.REDRAW,
       Intent.ACTION_BOOT_COMPLETED,
+      Intent.ACTION_MY_PACKAGE_REPLACED,
       Intent.ACTION_TIME_CHANGED,
       Intent.ACTION_TIMEZONE_CHANGED -> Widgets.refresh(context, goAsync())
       else -> super.onReceive(context, intent)
@@ -70,6 +82,7 @@ class ProfileWidget : Widget()
 class BoardWidget : Widget()
 class PhotoWidget : Widget()
 class CountWidget : Widget()
+class PetWidget : Widget()
 
 /**
  * Rust quyết định vẽ gì và bấm vào đâu thì làm gì. Ở đây chỉ hỏi Rust, đưa hình lên màn hình chính, và nhờ Android gọi lại
@@ -95,6 +108,7 @@ object Widgets {
     "board" to BoardWidget::class.java,
     "photo" to PhotoWidget::class.java,
     "count" to CountWidget::class.java,
+    "pet" to PetWidget::class.java,
   )
 
   private class Slot(val id: Int, val kind: String, val sizes: List<SizeF>)
@@ -103,7 +117,7 @@ object Widgets {
   private val worker = Executors.newSingleThreadExecutor()
   private val waiting = AtomicBoolean()
 
-  /** Vẽ lại mọi widget. Gọi dồn dập thì chỉ vẽ một lần. */
+  /** Vẽ lại mọi widget và gỡ những thông báo đã cũ. Gọi dồn dập thì chỉ làm một lần. */
   fun refresh(context: Context, pending: BroadcastReceiver.PendingResult? = null) {
     if (waiting.getAndSet(true)) {
       pending?.finish()
@@ -155,7 +169,6 @@ object Widgets {
     val prefs = context.getSharedPreferences("widget", Context.MODE_PRIVATE)
     val boot = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
     val lost = prefs.getInt("boot", -1) != boot
-    if (slots.isEmpty() && !lost && ask.length() == 0) return null
 
     val metrics = context.resources.displayMetrics
     val corner =
@@ -165,7 +178,8 @@ object Widgets {
       val sizes = slot.sizes.map { JSONArray().put(it.width.toDouble()).put(it.height.toDouble()) }
       JSONObject().put("id", slot.id).put("kind", slot.kind).put("sizes", JSONArray(sizes)).put("corner", corner.toDouble())
     }
-    ask.put("draw", JSONArray(draw)).put("lost", lost)
+    val posted = Reminders.posted(context)
+    ask.put("draw", JSONArray(draw)).put("lost", lost).put("posted", JSONArray(posted.map { Reminders.which(it) }))
     ask.put("allowed", NotificationManagerCompat.from(context).areNotificationsEnabled())
     val reply = JSONObject(Core.ask(context.dataDir.absolutePath, ask.toString()) ?: return null)
     if (reply.has("error")) {
@@ -174,6 +188,12 @@ object Widgets {
     }
 
     reply.optJSONObject("bells")?.let { Reminders.set(context, it) }
+    val over = reply.getJSONArray("over").objects().map { Reminders.tag(it) }
+    posted.filter { Reminders.tag(it) in over }.forEach {
+      Reminders.clear(context, it)
+      RemindActivity.answered(it)
+    }
+    Keep.set(context, reply.getBoolean("keep"))
     if (lost) prefs.edit().putInt("boot", boot).apply()
     val themes = when (reply.getString("theme")) {
       "light" -> listOf(0)

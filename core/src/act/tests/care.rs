@@ -274,6 +274,28 @@ fn an_isle_from_the_first_version_has_someone_at_home() {
 }
 
 #[test]
+fn a_newborn_without_a_name_leaves_the_house_to_the_one_who_has_one() {
+    let mut a = app();
+    let now = a.clock.now;
+    let pet = |id: &str, name: &str, hatches| Pet { id: id.into(), sp: "tho-la".into(), name: name.into(), hatches: Some(hatches), ..Pet::default() };
+    a.go(Action::Save(vec![
+        Isle { id: isle::ISLE.into(), created: Some(now), ..Isle::default() }.into(),
+        pet("cũ", "Mận", now - DAY_MS).into(),
+        pet("mới", "", now).into(),
+    ]));
+    assert_eq!(a.house().pet, "cũ");
+    a.eat(Course::Snack);
+    assert_eq!(a.house().pet, "cũ");
+    // Đặt tên xong thì con nở gần nhất vào nhà, như lúc chưa mời ai.
+    a.go(Action::Save(vec![pet("mới", "Bông", now).into()]));
+    assert_eq!(a.house().pet, "mới");
+    // Đã mời rồi thì con được mời ở lại, có thêm con mới nở cũng vậy.
+    a.play(Play::Invite { pet: "cũ".into() });
+    a.go(Action::Save(vec![pet("mới nữa", "", now).into()]));
+    assert_eq!(a.house().pet, "cũ");
+}
+
+#[test]
 fn travelling_stops_the_clock_and_brings_mud_home() {
     let mut a = opened();
     a.raise(&turtle());

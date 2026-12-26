@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::convert::Infallible;
-use std::sync::Arc;
+use std::sync::{Arc, mpsc as wait};
 use std::thread::JoinHandle;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::net::TcpStream;
@@ -44,6 +44,7 @@ pub struct Handle {
 enum Order {
     Nudge,
     Retry,
+    Fresh(wait::Sender<()>),
     Live(Value),
     Remove(Id),
 }
@@ -59,6 +60,9 @@ pub(crate) struct Pace {
     pub ping: Duration,
     /// Im lặng lâu hơn thế thì coi như đứt.
     pub silent: Duration,
+    /// Có người đang đợi mà hỏi server lâu hơn thế không thấy trả lời thì coi như đứt. Điện thoại vừa thức dậy thì kết nối
+    /// cũ hay đã chết từ lâu mà không ai báo.
+    pub probe: Duration,
     /// Đang đợi một câu trả lời mà lâu hơn thế thì nối lại.
     pub stuck: Duration,
     /// Giữ được kết nối chừng này thì lần hỏng sau tính lại từ đầu.
@@ -74,6 +78,7 @@ impl Default for Pace {
             soonest: s(15),
             ping: s(20),
             silent: s(45),
+            probe: s(2),
             stuck: s(90),
             steady: s(60),
         }
@@ -128,6 +133,14 @@ impl Handle {
     /// Nối lại ngay, ví dụ khi máy vừa có mạng, vừa thức dậy, hoặc người dùng bấm "Thử lại".
     pub fn retry(&self) {
         self.order(Order::Retry);
+    }
+
+    /// Hỏi server xem còn thay đổi nào chưa nhận. Có tin nhắn về là máy này đã có mọi thứ tính tới lúc hỏi; kênh đóng là
+    /// không hỏi được, thường vì mất mạng.
+    pub fn fresh(&self) -> wait::Receiver<()> {
+        let (tell, told) = wait::channel();
+        self.order(Order::Fresh(tell));
+        told
     }
 
     /// Cho máy khác thấy điều đang kéo hoặc đang gõ. Gọi dày cũng được: chỉ cái mới nhất được gửi.
@@ -200,6 +213,8 @@ struct Engine {
 #[derive(Default)]
 struct Memory {
     shown: Option<SyncState>,
+    /// Những nơi đang đợi biết là đã nhận đủ, xem [`Handle::fresh`].
+    waiting: Vec<wait::Sender<()>>,
     /// Máy cần gỡ mà chưa gửi được.
     removals: Vec<Id>,
     /// Ảnh có trên máy này.
@@ -224,6 +239,9 @@ impl Engine {
             };
             if began.elapsed() >= self.pace.steady {
                 self.backoff.reset();
+            } else {
+                // Vừa nối lại mà cũng không được thì đừng bắt ai đợi nữa.
+                self.memory.waiting.clear();
             }
             let hurry = matches!(end, End::Offline);
             match end {
@@ -238,6 +256,10 @@ impl Engine {
                     () = sleep_until(until) => break,
                     order = self.orders.recv() => match order {
                         Some(Order::Retry) => break,
+                        Some(Order::Fresh(tell)) => {
+                            self.memory.waiting.push(tell);
+                            break;
+                        }
                         Some(Order::Nudge) if hurry => until = until.min(began + self.pace.soonest),
                         Some(Order::Remove(seat)) => self.memory.removals.push(seat),
                         Some(_) => {}
@@ -279,6 +301,7 @@ impl Engine {
             live_at: now,
             heard: now,
             talked: now,
+            probe: None,
         };
         session.run().await
     }
@@ -381,6 +404,8 @@ struct Session<'a> {
     heard: Instant,
     /// Lần cuối hỏi hoặc được trả lời.
     talked: Instant,
+    /// Quá lúc này mà server vẫn im thì kết nối đã chết.
+    probe: Option<Instant>,
 }
 
 impl Session<'_> {
@@ -403,7 +428,14 @@ impl Session<'_> {
         tick.set_missed_tick_behavior(MissedTickBehavior::Delay);
         loop {
             tokio::select! {
-                message = self.ws.next() => self.hear(message).await?,
+                message = self.ws.next() => {
+                    self.hear(message).await?;
+                    if self.caught_up {
+                        for tell in self.e.memory.waiting.drain(..) {
+                            let _ = tell.send(());
+                        }
+                    }
+                }
                 order = self.e.orders.recv() => match order {
                     Some(Order::Nudge) => {
                         self.media_stale = true;
@@ -412,10 +444,15 @@ impl Session<'_> {
                     Some(Order::Live(value)) => self.live = Some(value),
                     Some(Order::Remove(device)) => self.send(&ToServer::Remove { device }).await?,
                     // Máy vừa thức dậy thì kết nối cũ thường đã chết: xem ngay thay vì đợi nhịp kế tiếp.
-                    Some(Order::Retry) => self.check().await?,
+                    Some(Order::Retry) => self.probe().await?,
+                    Some(Order::Fresh(tell)) => {
+                        self.e.memory.waiting.push(tell);
+                        self.probe().await?;
+                    }
                     None => std::future::pending().await,
                 },
                 _ = tick.tick() => self.check().await?,
+                () = sleep_until(self.probe.unwrap_or(self.heard)), if self.probe.is_some() => return Err(End::Offline),
                 () = sleep_until(self.live_at + LIVE_GAP), if self.live.is_some() => self.send_live().await?,
             }
         }
@@ -423,6 +460,7 @@ impl Session<'_> {
 
     async fn hear(&mut self, message: Option<Result<Message, tungstenite::Error>>) -> Step {
         self.heard = Instant::now();
+        self.probe = None;
         match message.ok_or(End::Offline)?? {
             Message::Text(text) => {
                 self.talked = self.heard;
@@ -794,6 +832,15 @@ impl Session<'_> {
             return Err(End::Offline);
         }
         self.write(Message::Ping(Default::default())).await
+    }
+
+    /// Như [`Self::check`], nhưng không đợi được lâu. Đang gửi dở thì trả lời phải xếp hàng, nên khi đó để nhịp thường lo.
+    async fn probe(&mut self) -> Step {
+        self.check().await?;
+        if !self.busy() {
+            self.probe = self.probe.or(Some(Instant::now() + self.e.pace.probe));
+        }
+        Ok(())
     }
 
     async fn send(&mut self, m: &ToServer) -> Step {

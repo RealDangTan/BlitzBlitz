@@ -1,9 +1,8 @@
 //! Trang Thành tích, khối Thành tích trên Main, và hai bí mật mà chỉ giao diện mới thấy được.
 use crate::prelude::*;
 use blitz_core::act::Winning;
-use blitz_core::rules::WINS_ON_MAIN;
 use blitz_core::wins::{self, HELLO, IN_A_ROW, MEDALS, Medal};
-use blitz_core::{Day, fmt};
+use blitz_core::{Data, Day, blocks, fmt};
 
 /// Hai lần làm liền nhau thì cách nhau không quá chừng này.
 const GAP_HELLO: u64 = 4_000;
@@ -34,9 +33,15 @@ fn told(m: &Medal, day: Option<Day>, pinned: bool, today: Day) -> WinTold {
 }
 
 impl State {
+    /// Khối Thành tích trên Main đang đủ chỗ cho mấy cái. Điện thoại chỉ có một cột, nhưng cột đó đủ cho hai hàng huy hiệu.
+    fn win_room(self, d: &Data) -> usize {
+        let span = blocks::slots(d).iter().find(|s| s.block.id == blocks::WINS).map_or(1, |s| s.span);
+        wins::room(if self.phone { 2 } else { span })
+    }
+
     /// Những thành tích đang khoe trên Main.
     fn shelf(self) -> Memo<Vec<MedalLook>> {
-        self.app.memo(|d, clock| wins::shelf(d).into_iter().map(|m| look(m, d.wins.get(m.code).map(|w| w.day), clock.today())).collect())
+        self.app.memo(move |d, clock| wins::shelf(d, self.win_room(d)).into_iter().map(|m| look(m, d.wins.get(m.code).map(|w| w.day), clock.today())).collect())
     }
 
     /// Mở trang Thành tích, đứng sẵn ở một cái.
@@ -54,12 +59,13 @@ impl State {
         let name = wins::find(&id).map_or("", |m| t!(m.name));
         let said = if on { t!("Đã đưa {name} lên kệ", name) } else { t!("Đã lấy {name} khỏi kệ", name) };
         self.win_swap.set(None);
-        self.app.send_undoable(Action::Win(Winning::Show { win: id, on, instead }), move |_| said);
+        let room = self.app.peek(|d| self.win_room(d));
+        self.app.send_undoable(Action::Win(Winning::Show { win: id, on, instead, room }), move |_| said);
     }
 
     /// Bấm "Khoe trên Main" hoặc "Thôi khoe". Kệ đủ rồi thì hỏi thay cái nào trước.
     fn pin_win(self, id: Id, pinned: bool) {
-        let full = self.app.peek(|d| wins::shelf(d).len() >= WINS_ON_MAIN);
+        let full = self.app.peek(|d| wins::shelf(d, self.win_room(d)).len() >= self.win_room(d));
         if self.phone {
             self.win.set(None);
         }
@@ -122,7 +128,7 @@ fn seen(s: State) -> Memo<WinTold> {
         let (id, today) = (s.win.get(), s.app.clock.get().today());
         s.app.with(|d| {
             let m = id.and_then(|id| wins::find(&id)).or_else(|| wins::got(d).first().map(|x| x.0)).unwrap_or(&MEDALS[0]);
-            let on_shelf = wins::shelf(d).iter().any(|x| x.code == m.code);
+            let on_shelf = wins::shelf(d, s.win_room(d)).iter().any(|x| x.code == m.code);
             told(m, d.wins.get(m.code).map(|w| w.day), on_shelf, today)
         })
     })
@@ -163,6 +169,7 @@ pub(super) fn WinsPage() -> impl IntoView {
         }
     };
     let room = if phone { "56px 0 0" } else { "0" };
+    let seats = s.app.memo(move |d, _| s.win_room(d));
     view! {
         <section aria-label=t!("Thành tích") style=format!("position: absolute; inset: {room}; display: flex; flex-direction: column")>
             {(!phone).then(|| view! {
@@ -174,7 +181,7 @@ pub(super) fn WinsPage() -> impl IntoView {
                 </header>
             })}
             <div data-scroll style="flex: 1; min-height: 0; overflow: auto">
-                <WinsView phone=phone groups=groups(s) shelf=s.shelf() now=now swap=swap on_open=on_open on_shelf=on_shelf on_stop=move |_| s.win_swap.set(None) on_pin=on_pin />
+                <WinsView phone=phone groups=groups(s) shelf=s.shelf() room=seats now=now swap=swap on_open=on_open on_shelf=on_shelf on_stop=move |_| s.win_swap.set(None) on_pin=on_pin />
             </div>
         </section>
     }
@@ -206,18 +213,38 @@ pub(super) fn WinSheet() -> impl IntoView {
 pub(super) fn WinsBody() -> impl IntoView {
     let s = State::here();
     let shelf = s.shelf();
-    // Khối này chật, nên dưới huy hiệu chỉ có tên.
-    let list = Memo::new(move |_| shelf.get().into_iter().map(|x| MedalLook { note: String::new(), ..x }).collect::<Vec<_>>());
-    let none = calc(move || list.with(Vec::is_empty));
+    // Một cái thì có chỗ để kể thêm. Từ hai cái trở lên thì dưới huy hiệu chỉ có tên.
+    let one = Memo::new(move |_| shelf.with(|l| if let [x] = l.as_slice() { Some(x.clone()) } else { None }));
+    let list = Memo::new(move |_| {
+        let all = shelf.get();
+        if all.len() < 2 { vec![] } else { all.into_iter().map(|x| MedalLook { note: String::new(), ..x }).collect::<Vec<_>>() }
+    });
+    let none = calc(move || shelf.with(Vec::is_empty));
+    let alone = move |x: MedalLook| {
+        let (id, need) = (x.id.clone(), wins::find(&x.id).map_or("", |m| t!(m.need)));
+        let (title, day) = (x.title, t!("Đạt ngày {}", x.note));
+        view! {
+            <button type="button" on:click=move |_| s.open_win(id.clone()) style="margin: -4px 0; width: 100%; padding: 0; border: 0; border-radius: 18px; background: transparent; display: flex; align-items: center; gap: 16px; color: var(--ink); text-align: left; cursor: pointer">
+                <MedalArt x=x size=92 />
+                <span style="flex: 1; min-width: 0; font: 700 15px/1.4 Nunito, sans-serif; color: var(--ink-2)">
+                    <span style="display: block; font: 800 21px/1.2 'Baloo 2', Nunito, sans-serif; color: var(--ink); overflow-wrap: anywhere">{title}</span>
+                    <span style="display: block">{need}</span>
+                    <span style="display: block">{day}</span>
+                </span>
+            </button>
+        }
+    };
     view! {
         <Show when=yes!(none)>
             <p style="margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty">
-                {t!("Chọn tối đa {} cái để khoe ở đây.", WINS_ON_MAIN)}
+                {t!("Chọn một thành tích bạn thích để khoe ở đây.")}
             </p>
         </Show>
-        <div style=format!("margin: -4px -8px -6px; display: grid; grid-template-columns: repeat({WINS_ON_MAIN}, minmax(0, 1fr))")>
+        {move || one.get().map(alone)}
+        // Hết chỗ ngang thì xuống hàng, nên cửa sổ hẹp tới đâu cũng không cái nào bị cắt.
+        <div style="margin: -4px -8px -6px; display: flex; flex-wrap: wrap; justify-content: center">
             <Each list=list key=|_, x| x.id.clone() let:x>
-                <WinMedal x=x size=76 on_press=move |_| s.open_win(x.with_untracked(|x| x.id.clone())) />
+                <WinMedal x=x size=76 on_press=move |_| s.open_win(x.with_untracked(|x| x.id.clone())) {..} style="flex: 1 1 100px; max-width: 170px; min-width: 0" />
             </Each>
         </div>
     }

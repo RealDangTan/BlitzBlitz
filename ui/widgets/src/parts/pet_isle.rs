@@ -20,7 +20,7 @@ const HUT_DOOR: &str = r##"<path d="M46 116V93Q46 76 66 76T86 93V116Z" fill="#ed
 /// Sóng: chỗ, bề ngang và lệch nhịp mấy giây.
 const WAVES: [(f64, f64, f64, f64); 4] = [(3.0, 30.0, 22.0, 0.0), (86.0, 27.0, 30.0, -2.0), (1.5, 92.0, 34.0, -3.0), (78.0, 96.0, 26.0, -1.0)];
 
-/// Chữ trên tấm bảng gỗ cạnh cổng và cạnh ổ.
+/// Chữ trên tấm bảng gỗ cạnh cổng, cạnh ổ và trên đầu con chưa có tên.
 const SIGN: &str = "z-index: 120; height: 28px; box-sizing: border-box; padding: 0 10px; border: 2px solid #c98f52; border-radius: 10px; background: #ffffff; display: flex; align-items: center; font: 800 13px/1 Nunito, sans-serif; color: #4a2a10; white-space: nowrap; font-variant-numeric: tabular-nums";
 
 /// Một con thú đang ở trên đảo.
@@ -41,6 +41,8 @@ pub struct Folk {
     pub bag: bool,
     /// Đang được chọn: to lên và vui.
     pub picked: bool,
+    /// Vừa nở, chưa có tên. Trên đầu có tấm biển mời đặt tên.
+    pub fresh: bool,
 }
 
 /// Con đang ở trong căn nhà nhỏ.
@@ -344,8 +346,13 @@ pub fn PetIsle(
                         () if x.picked => "happy",
                         () => "idle",
                     }));
+                    let label = calc(move || x.with(|x| if x.fresh { t!("{} vừa nở!", x.name) } else { x.name.clone() }));
+                    let nameless = calc(move || !edit.get() && x.with(|x| x.fresh && !x.picked));
                     view! {
-                    <button type="button" on:click=move |_| on_pet.call(x.with_untracked(|x| x.id.clone())) aria-label=at!(x.name) style=css!("{}", look)>
+                    <button type="button" on:click=move |_| on_pet.call(x.with_untracked(|x| x.id.clone())) aria-label=at!(label) style=css!("{}", look)>
+                        <Show when=yes!(nameless)>
+                            <span style=format!("position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); {SIGN}")>{t!("Đặt tên")}</span>
+                        </Show>
                         <Pet sp=sig!(x.sp) stage=sig!(x.stage) form=sig!(x.form) wear=sig!(x.wear) mood=mood flip=sig!(x.flip) size=size />
                         <Show when=yes!(x.bag)>
                             <svg aria-hidden="true" width=at!(bag_size) height=at!(bag_size) viewBox="0 0 40 40" style="position: absolute; right: -10%; bottom: 2%; display: block; overflow: visible" inner_html=include_str!("art/pet-isle-bag.svg") />

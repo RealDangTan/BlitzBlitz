@@ -31,12 +31,19 @@ impl Reminder {
         format!("{}@{}", self.id, self.at)
     }
 
-    /// Thẻ nhắc đã hiện rồi thì còn đáng giữ không: việc chưa xong, habit chưa đủ số lần tính tới giờ nhắc.
+    /// Thẻ nhắc đã hiện rồi thì còn đáng giữ không: chưa ai trả lời ở máy nào, việc chưa xong và chưa dời sang giờ khác,
+    /// habit chưa đủ số lần tính tới giờ nhắc.
     pub fn still_due(&self, data: &Data, clock: &Clock) -> bool {
+        let open = |heard: Option<Millis>| heard.is_none_or(|at| at < self.at);
         match self.what {
-            What::Task => data.tasks.get(&self.id).is_some_and(|t| data.is_shown(t)),
-            What::Habit => data.habits.get(&self.id).is_some_and(|h| habits::wants_reminder(data, h, clock, self.at)),
+            What::Task => data.tasks.get(&self.id).is_some_and(|t| data.is_shown(t) && open(t.heard) && !self.is_moved(data, clock, t)),
+            What::Habit => data.habits.get(&self.id).is_some_and(|h| open(h.heard) && habits::wants_reminder(data, h, clock, self.at)),
         }
+    }
+
+    /// Việc này sẽ nhắc lại vào một giờ muộn hơn, nên thẻ của giờ cũ không còn nghĩa. Đếm ngày thì năm nào cũng nhắc lại.
+    fn is_moved(&self, data: &Data, clock: &Clock, t: &Task) -> bool {
+        t.form != Form::Count && of_task(data, clock, t).is_some_and(|at| at > self.at)
     }
 }
 
@@ -122,6 +129,14 @@ pub fn between(data: &Data, clock: &Clock, from: Millis, to: Millis) -> Vec<Remi
         .values()
         .filter_map(|t| after(data, clock, t, from).filter(within).map(|at| Reminder { at, what: What::Task, id: t.id.clone() }))
         .collect();
+    // Giờ chọn khi bấm Báo lại thì nhắc đúng một lần, kể cả khi Habit đó vốn không nhắc theo giờ.
+    for h in data.habits.values() {
+        if let Some(at) = h.snoozed.filter(within)
+            && habits::wants_reminder(data, h, &Clock { now: at, ..*clock }, at)
+        {
+            out.push(Reminder { at, what: What::Habit, id: h.id.clone() });
+        }
+    }
     // Giờ nhắc Habit luôn tròn phút. Nhịp nền hỏi hai lần mỗi giây, nên chưa sang phút mới thì khỏi đọc các lần nhấn.
     let habits = if from.div_euclid(MINUTE_MS) < to.div_euclid(MINUTE_MS) { data.live_habits() } else { vec![] };
     // Thêm một ngày ở mỗi đầu, vì 1 giờ sáng thuộc ngày hôm trước.
@@ -135,7 +150,7 @@ pub fn between(data: &Data, clock: &Clock, from: Millis, to: Millis) -> Vec<Remi
             let at = clock.at(day, minute);
             let on = clock.day_of(at);
             let allowed = || nudges.as_ref().is_none_or(|n| n.allows(on));
-            if within(&at) && allowed() && habits::wants_reminder(data, h, &Clock { now: at, ..*clock }, at) {
+            if within(&at) && h.snoozed != Some(at) && allowed() && habits::wants_reminder(data, h, &Clock { now: at, ..*clock }, at) {
                 // Thẻ đã qua thì dữ liệu biết có hiện hay không, máy ngủ thì không hiện. Chỉ thẻ sắp tới mới phải đoán.
                 if at > clock.now
                     && let Some(n) = &mut nudges
@@ -164,11 +179,7 @@ pub fn is_silent(data: &Data, clock: &Clock, r: &Reminder) -> bool {
     let then = Clock { now: clock.now.max(r.at), ..*clock };
     let chosen = match r.what {
         What::Task => data.tasks.get(&r.id).is_some_and(|t| t.snoozed == Some(r.at)),
-        // Lời nhắc theo lịch rơi vào giờ im lặng luôn đúng một giờ của Cue, khác đi là người dùng bấm Báo lại.
-        What::Habit => {
-            let minute = Clock { now: r.at, ..*clock }.minute();
-            matches!(data.habits.get(&r.id).and_then(|h| h.cue.as_ref()), Some(Cue::Time(all)) if !all.contains(&minute))
-        }
+        What::Habit => data.habits.get(&r.id).is_some_and(|h| h.snoozed == Some(r.at)),
     };
     !chosen && is_quiet(data.prefs().hush, then.minute())
 }
@@ -314,7 +325,11 @@ mod tests {
         assert_eq!(of_task(&data, &c, &t), Some(at(23, 45).now));
         assert!(!is_silent(&data, &c, &Reminder { at: at(23, 45).now, what: What::Task, id: "t".into() }));
         let habit = |at| Reminder { at, what: What::Habit, id: "h".into() };
-        assert!(!is_silent(&hushed(water(0)), &c, &habit(at(23, 5).now)));
+        let mut data = hushed(water(0));
+        assert!(is_silent(&data, &c, &habit(at(23, 5).now)));
+        let h = Habit { snoozed: Some(at(23, 5).now), ..data.habits["h"].clone() };
+        data.put(h.into());
+        assert!(!is_silent(&data, &c, &habit(at(23, 5).now)));
     }
 
     #[test]
@@ -470,6 +485,32 @@ mod tests {
         let next = card(&data, &clock, &list[2..]).unwrap();
         assert_eq!((next.title.as_str(), next.line.as_str(), next.more, next.icon), ("Vẽ", "15:00, đến giờ rồi · Inbox", 0, None));
         assert_eq!(card(&data, &clock, &list[3..]), None);
+    }
+
+    #[test]
+    fn an_answer_on_one_device_ends_the_reminder_on_the_others() {
+        let c = at(15, 0);
+        let r = |what, id: &str| Reminder { at: c.now, what, id: id.into() };
+        let due = |t: Task| r(What::Task, "t").still_due(&with(t), &c);
+        assert!(due(task(15, 0)));
+        // Đóng thẻ, bấm Báo lại, hoặc dời việc sang giờ khác.
+        assert!(!due(Task { heard: Some(c.now), ..task(15, 0) }));
+        assert!(!due(Task { snoozed: Some(at(15, 10).now), ..task(15, 0) }));
+        assert!(!due(task(17, 0)));
+        // Lời nhắc sau lần trả lời đó thì vẫn hiện.
+        assert!(due(Task { heard: Some(at(14, 0).now), ..task(15, 0) }));
+        let year = count(Again::Year, "2020-12-23", Some(0));
+        assert!(due(year.clone()) && !due(Task { heard: Some(c.now), ..year }));
+
+        let mut data = water(0);
+        assert!(r(What::Habit, "h").still_due(&data, &c));
+        let h = Habit { heard: Some(c.now), snoozed: Some(at(15, 10).now + 23_000), ..data.habits["h"].clone() };
+        data.put(h.into());
+        assert!(!r(What::Habit, "h").still_due(&data, &c));
+        // Báo lại nhắc đúng giây đã chọn, kể cả khi hai nhịp nền nằm trong cùng một phút.
+        let again = at(15, 10).now + 23_000;
+        let found = fresh(&data, &Clock { now: again, ..c }, again - 500, again);
+        assert_eq!(found, [Reminder { at: again, what: What::Habit, id: "h".into() }]);
     }
 
     /// Uống nước 5 lần, nhắc lúc 14, 15, 17, 20 và 22 giờ, hôm nay đã uống `done` lần.

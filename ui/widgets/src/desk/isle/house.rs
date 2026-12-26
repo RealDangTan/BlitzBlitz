@@ -211,29 +211,6 @@ struct Den {
     hidden: StoredValue<Hidden, LocalStorage>,
 }
 
-/// Nhìn dáng là biết nó đang thèm gì.
-pub(super) fn mood_of(h: &House) -> &'static str {
-    match (h.whim, h.want()) {
-        _ if h.minded => "mung",
-        _ if h.asleep || h.evening => "buon-ngu",
-        (Some((_, w)), _) => w.mood,
-        (_, Some(FULL)) => "them-an",
-        (_, Some(FUN)) => "them-choi",
-        (_, Some(REST)) => "buon-ngu",
-        (_, Some(_)) => "lam",
-        _ => "idle",
-    }
-}
-
-pub(super) fn mess_of(h: &House) -> String {
-    let dirt = match notch(h.gauges[CLEAN]) {
-        0..=2 => "vun bun",
-        3 => "vun",
-        _ => "",
-    };
-    if h.leaves { format!("la {dirt}") } else { dirt.to_owned() }
-}
-
 fn chance(n: f64) -> bool {
     js_sys::Math::random() < n
 }
@@ -321,14 +298,14 @@ impl Den {
         if self.asleep() {
             return "ngu";
         }
-        self.house.with(mood_of)
+        self.house.with(House::mood)
     }
 
     fn mess(self) -> String {
         if self.foam.with(|f| f.len() > 18) {
             return String::new();
         }
-        self.house.with(mess_of)
+        self.house.with(House::mess)
     }
 
     fn sound(self) -> bool {

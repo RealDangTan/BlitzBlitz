@@ -6,7 +6,7 @@
 
 use blitz_core::t;
 use crate::home::Home;
-use crate::{Shell, lock};
+use crate::Shell;
 use blitz_core::act::Action;
 use blitz_core::remind::{self, Reminder, What};
 use blitz_core::time::DAY_MS;
@@ -102,20 +102,14 @@ fn shown(home: &Home) -> Result<Action, Oops> {
     Ok(Action::Many(past.map(|r| Action::Nudged { habit: r.id, at: r.at }).collect()))
 }
 
-/// Các lời nhắc sắp tới, cùng tên và câu trên thẻ. `again` là những habit được bấm "Báo lại".
-fn coming(home: &Home, again: &[Reminder]) -> Vec<(Reminder, String, String)> {
+/// Các lời nhắc sắp tới, cùng tên và câu trên thẻ.
+fn coming(home: &Home) -> Vec<(Reminder, String, String)> {
     let (data, clock) = (home.data(), home.clock());
     let title = |r: &Reminder| match r.what {
         What::Task => data.tasks.get(&r.id).map(|t| (t.title.clone(), remind::words(&clock, t, r.at))),
         What::Habit => data.habits.get(&r.id).map(|h| (h.name.clone(), t!("Tới giờ của habit này rồi.").into())),
     };
-    let mut all = remind::between(data, &clock, clock.now, clock.now + AHEAD);
-    for r in again {
-        if !all.contains(r) {
-            all.push(r.clone());
-        }
-    }
-    all.sort_by_key(|r| r.at);
+    let all = remind::between(data, &clock, clock.now, clock.now + AHEAD);
     all.into_iter().filter_map(|r| title(&r).map(|(t, body)| (r, t, body))).take(MOST).collect()
 }
 
@@ -140,7 +134,7 @@ fn bells(home: &mut Home, coming: Vec<(Reminder, String, String)>, seen: bool) -
 }
 
 fn give(shell: &Shell) -> Result<(), Box<dyn std::error::Error>> {
-    let coming = coming(&shell.home(), &lock(&shell.again));
+    let coming = coming(&shell.home());
     let bell = shell.app.notification();
     // Hỏi quyền đúng lúc có lời nhắc đầu tiên, không hỏi ngay khi mở app. Chưa có quyền thì không thông báo nào hiện được.
     let allowed = |state| state == PermissionState::Granted;
@@ -169,9 +163,26 @@ pub fn allow(shell: &Shell, asked: bool) -> Result<(), Oops> {
     Ok(())
 }
 
+/// Mở trang của Android để app chạy không giới hạn pin, xem `Keep.kt`.
+pub fn power(shell: &Shell) -> Result<(), Oops> {
+    let ring = shell.app.state::<Ring>();
+    ring.0.run_mobile_plugin::<IgnoredAny>("power", ()).map_err(|e| Oops(e.to_string()))?;
+    Ok(())
+}
+
+/// Mở một link bằng app khác của máy. Gọi được từ luồng chính của Android, nên không đợi trả lời.
+pub fn open_web(app: &tauri::AppHandle, address: &str) {
+    let (app, words) = (app.clone(), serde_json::json!({ "address": address }));
+    std::thread::spawn(move || {
+        if let Err(e) = app.state::<Ring>().0.run_mobile_plugin::<IgnoredAny>("openWeb", words) {
+            eprintln!("mở link: {e}");
+        }
+    });
+}
+
 /// Danh sách mới ngay sau khi tấm nhắc được trả lời lúc app đang mở, để bên hỏi giao luôn, khỏi đợi [`plan`].
 pub fn live(shell: &Shell, allowed: bool) -> Result<Bells, Oops> {
-    let coming = coming(&shell.home(), &lock(&shell.again));
+    let coming = coming(&shell.home());
     bells(&mut shell.home(), coming, allowed)
 }
 
@@ -183,7 +194,7 @@ pub fn cold(home: &mut Home, allowed: bool, lost: bool) -> Result<Option<Bells>,
     let clock = home.clock();
     let given: Vec<Reminder> = home.store.get(GIVEN)?.unwrap_or_default();
     let left: Vec<Reminder> = given.into_iter().filter(|r| r.at > clock.now).collect();
-    let coming = if allowed { coming(home, &home.snoozed_habits()) } else { Vec::new() };
+    let coming = if allowed { coming(home) } else { Vec::new() };
     if !lost && coming.iter().map(|(r, ..)| r).eq(&left) {
         return Ok(None);
     }

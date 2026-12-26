@@ -7,7 +7,7 @@
 //! - [`peer`]: nối đồng bộ với dữ liệu
 //! - chỉ trên máy tính: [`desk`] (lớp trong suốt trên desktop), [`tray`], [`keys`], [`music`] (app nghe nhạc của máy), [`brain`] (AI và giọng nói), [`door`]
 //!   (cửa MCP cho hệ thống khác gọi vào), [`vault`] (khóa API và mã truy cập)
-//! - chỉ trên Android: [`phone`] (lời nhắc đặt giờ trước), [`widget`] (widget ở màn hình chính và thẻ nhắc phủ màn hình)
+//! - chỉ trên Android: [`phone`] (lời nhắc đặt giờ trước), [`night`] (đồng bộ khi app đã đóng), [`widget`] (widget ở màn hình chính và thẻ nhắc phủ màn hình)
 
 mod commands;
 mod home;
@@ -33,6 +33,8 @@ mod tray;
 #[cfg(desktop)]
 mod vault;
 
+#[cfg(target_os = "android")]
+mod night;
 #[cfg(target_os = "android")]
 mod phone;
 #[cfg(mobile)]
@@ -78,8 +80,6 @@ pub struct Shell {
     pub imports: Mutex<HashMap<String, Import>>,
     /// Lời nhắc đang chờ người dùng trả lời.
     pub due: Mutex<Vec<Reminder>>,
-    /// Habit được bấm "Báo lại", chờ tới giờ nhắc lần nữa.
-    pub again: Mutex<Vec<Reminder>>,
     /// Nơi cần mở ngay khi cửa sổ chính sẵn sàng.
     pub go: Mutex<Option<Go>>,
     pub brain: brain::Brain,
@@ -186,12 +186,11 @@ fn start(app: &AppHandle) -> Result<Arc<Shell>, Box<dyn std::error::Error>> {
     // Widget có thể đang mở cùng dữ liệu này: đợi nó xong, và từ đây nó đi qua Shell.
     #[cfg(target_os = "android")]
     let mut live = lock(&widget::bridge::LIVE);
-    let home = Home::open(&places.data, &places.data.join("backups"))?;
-    // Android hay tắt app, nên những lần "Báo lại" còn đợi phải lấy lại từ dữ liệu.
     #[cfg(target_os = "android")]
-    let again = home.snoozed_habits();
-    #[cfg(not(target_os = "android"))]
-    let again = Vec::new();
+    if let Some(night) = live.night.take() {
+        night.stop();
+    }
+    let home = Home::open(&places.data, &places.data.join("backups"))?;
     let shell = Arc::new_cyclic(|me: &std::sync::Weak<Shell>| {
         let me = me.clone();
         let watcher = blitz_files::Watcher::new(move |id| {
@@ -210,7 +209,6 @@ fn start(app: &AppHandle) -> Result<Arc<Shell>, Box<dyn std::error::Error>> {
             watcher: Mutex::new(watcher.ok()),
             imports: Mutex::default(),
             due: Mutex::default(),
-            again: Mutex::new(again),
             go: Mutex::default(),
             #[cfg(desktop)]
             door: door::Doorway::default(),
@@ -222,7 +220,7 @@ fn start(app: &AppHandle) -> Result<Arc<Shell>, Box<dyn std::error::Error>> {
     });
     #[cfg(target_os = "android")]
     {
-        *live = Arc::downgrade(&shell);
+        live.shell = Arc::downgrade(&shell);
     }
     shell.watch();
     Ok(shell)
@@ -326,6 +324,7 @@ pub fn run() {
             commands::due_close,
             commands::habit_later,
             commands::ring_allow,
+            commands::power_allow,
         ])
         .setup(|app| {
             let shell = start(app.handle())?;

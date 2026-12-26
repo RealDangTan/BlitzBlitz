@@ -241,6 +241,7 @@ fn fast() -> Pace {
         soonest: ms(20),
         ping: ms(50),
         silent: ms(300),
+        probe: ms(80),
         stuck: ms(300),
         steady: ms(1_000),
     }
@@ -439,6 +440,32 @@ fn a_refusal_is_told_in_words_and_retried_only_on_schedule() {
     fake.look().close = None;
     run.retry();
     wait("người dùng bấm thử lại", || pc.settled());
+}
+
+#[test]
+fn asking_for_fresh_data_answers_after_a_reconnect_and_gives_up_when_offline() {
+    let fake = Fake::start();
+    let pc = Machine::new("pc");
+    let calm = Pace { ping: Duration::from_secs(60), silent: Duration::from_secs(60), steady: Duration::ZERO, ..fast() };
+    let run = Client::start_at(calm, fake.config(), pc.clone());
+    wait("nối", || pc.settled());
+    let long = Duration::from_secs(5);
+    assert!(run.fresh().recv_timeout(long).is_ok());
+    // Kết nối còn đó mà server im: nối lại ngay chứ không đợi hết hạn im lặng.
+    let visits = fake.look().visits;
+    fake.look().mute = true;
+    let asked = run.fresh();
+    std::thread::sleep(Duration::from_millis(400));
+    fake.look().mute = false;
+    assert!(asked.recv_timeout(long).is_ok());
+    assert!(fake.look().visits > visits);
+
+    let config = fake.config();
+    drop(fake);
+    let alone = Client::start_at(Pace { steady: Duration::from_secs(60), ..fast() }, config, Machine::new("phone"));
+    let begun = Instant::now();
+    assert!(alone.fresh().recv_timeout(long).is_err());
+    assert!(begun.elapsed() < long);
 }
 
 #[test]

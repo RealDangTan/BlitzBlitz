@@ -7,6 +7,8 @@ use crate::data::Data;
 use crate::id;
 use crate::isle::{GOODS, Good, ISLE};
 use crate::model::{Decor, Hue, Id};
+use crate::progress;
+use crate::rewards::{self, Gift};
 use crate::rules::{SALE_OFF, STALL_SIZE};
 use crate::time::Clock;
 use crate::vi;
@@ -56,6 +58,11 @@ pub fn good(kind: WidgetKind) -> Option<Good> {
     WIDGETS.iter().find(|w| w.0 == kind).map(|w| w.1)
 }
 
+/// Level tặng món này, xem [`rewards`]. `None` là không Level nào tặng.
+pub fn gift_level(code: &str) -> Option<i64> {
+    WIDGETS.iter().find(|w| w.1.code == code).and_then(|w| rewards::level_of(Gift::Widget(w.0)))
+}
+
 /// Màu thẻ của widget thứ `i`, khác màu của chính widget đó để hình nổi lên.
 fn card_hue(i: usize, kind: WidgetKind) -> Hue {
     const HUES: [Hue; 6] = [Hue::Yellow, Hue::Mint, Hue::Coral, Hue::Sky, Hue::Grape, Hue::Pink];
@@ -79,22 +86,37 @@ pub struct Ware {
     pub have: usize,
     /// Widget đang bật từ trước khi có Shop, nên khỏi mua.
     pub given: bool,
+    /// Level tặng món này, và đã tới Level đó chưa.
+    pub gift: Option<i64>,
+    pub gifted: bool,
 }
 
 impl Ware {
     /// Widget đã là của người dùng, không mua thêm được nữa.
     pub fn is_mine(&self) -> bool {
-        self.given || (self.widget.is_some() && self.have > 0)
+        self.given || self.gifted || (self.widget.is_some() && self.have > 0)
     }
 }
 
 /// Mọi món, widget trước rồi tới đồ cho đảo. `given` là [`Local::given`] của máy này.
 pub fn wares(data: &Data, clock: &Clock, given: &[WidgetKind]) -> Vec<Ware> {
-    let (stall, kept) = (stall(data, clock), kept(data));
+    let (stall, kept, level) = (stall(data, clock), kept(data), progress::level(data).level);
     let ware = |good: Good, widget: Option<WidgetKind>, hue: Hue| {
         let sale = stall.contains(&good.code);
         let price = if sale { good.price * (100 - SALE_OFF) / 100 } else { good.price };
-        Ware { good, widget, hue, price, sale, kept: sale && kept == Some(good.code), have: owned(data, good.code).count(), given: widget.is_some_and(|kind| given.contains(&kind)) }
+        let gift = gift_level(good.code);
+        Ware {
+            good,
+            widget,
+            hue,
+            price,
+            sale,
+            kept: sale && kept == Some(good.code),
+            have: owned(data, good.code).count(),
+            given: widget.is_some_and(|kind| given.contains(&kind)),
+            gift,
+            gifted: gift.is_some_and(|n| level >= n),
+        }
     };
     const ISLE_HUES: [Hue; 8] = [Hue::Yellow, Hue::Coral, Hue::Grape, Hue::Pink, Hue::Mint, Hue::Pink, Hue::Coral, Hue::Sky];
     let widgets = WIDGETS.iter().enumerate().map(|(i, (kind, good))| ware(*good, Some(*kind), card_hue(i, *kind)));
@@ -142,9 +164,10 @@ pub(crate) fn widget_id(code: &str) -> Id {
     id::derived(&["shop", code])
 }
 
-/// Người dùng bật được widget này chưa. Widget đang bật từ trước khi có Shop thì vẫn là của họ.
+/// Người dùng bật được widget này chưa. Widget đang bật từ trước khi có Shop thì vẫn là của họ, và có món thì một Level tặng.
 pub fn has_widget(data: &Data, local: &Local, kind: WidgetKind) -> bool {
-    good(kind).is_none_or(|good| local.given.contains(&kind) || owned(data, good.code).next().is_some())
+    let gifted = |code: &str| gift_level(code).is_some_and(|n| progress::level(data).level >= n);
+    good(kind).is_none_or(|good| local.given.contains(&kind) || owned(data, good.code).next().is_some() || gifted(good.code))
 }
 
 #[cfg(test)]

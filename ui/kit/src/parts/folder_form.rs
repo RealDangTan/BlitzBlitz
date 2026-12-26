@@ -1,6 +1,26 @@
 //! Từ FolderForm.dc.html của bản vẽ.
 use crate::prelude::*;
 
+/// Nút mang icon của một thư mục. Bấm là mở bảng icon.
+#[component]
+pub fn IconFold(
+    #[prop(into)] icon: Signal<String>,
+    #[prop(into, default = "mint".into())] hue: Signal<&'static str>, // ["yellow","sky","coral","grape","mint","pink"]
+    #[prop(into, optional)] open: Signal<bool>,
+    #[prop(into, default = 46.0.into())] tall: Signal<f64>,
+    #[prop(into, optional)] on_press: On,
+) -> impl IntoView {
+    let turn = calc(move || if open.get() { "rotate(180deg)" } else { "none" });
+    view! {
+        <button type="button" data-hue=at!(hue) aria-label=t!("Đổi icon") title=t!("Đổi icon") aria-expanded=at!(open) on:click=fire!(on_press) style=css!("flex: none; width: 60px; height: {}px; box-sizing: border-box; padding: 0 0 0 2px; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 14px; background: var(--paper); display: flex; align-items: center; justify-content: center; gap: 3px; cursor: pointer", tall)>
+            <Icon icon=icon size=24.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
+            <span style=css!("transform: {}", turn)>
+                <Icon icon="chevron-down" size=14.0 fill="none" stroke="var(--ink-2)" w=3.4 />
+            </span>
+        </button>
+    }
+}
+
 #[component]
 pub fn FolderForm(
     #[prop(into, optional)] title: Signal<String>,
@@ -26,7 +46,6 @@ pub fn FolderForm(
     picker: Option<ViewFn>,
 ) -> impl IntoView {
     let picker = StoredValue::new(picker);
-    let turn = calc(move || if icons.get() { "rotate(180deg)" } else { "none" });
     let gap = calc(move || if bare.get() { 16 } else { 10 });
     let skin = calc(move || {
         if bare.get() {
@@ -40,12 +59,7 @@ pub fn FolderForm(
             <div style=css!("width: 100%; box-sizing: border-box; background: var(--paper); {}; display: flex; flex-direction: column; gap: {}px", skin, gap)>
                 <div style="display: flex; gap: 8px">
                     <Show when=yes!(icon)>
-                        <button type="button" data-hue=at!(hue) aria-label=t!("Đổi icon") title=t!("Đổi icon") aria-expanded=at!(icons) on:click=fire!(on_icon) style="flex: none; width: 60px; height: 46px; box-sizing: border-box; padding: 0 0 0 2px; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 14px; background: var(--paper); display: flex; align-items: center; justify-content: center; gap: 3px; cursor: pointer">
-                            <Icon icon=icon size=24.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
-                            <span style=css!("transform: {}", turn)>
-                                <Icon icon="chevron-down" size=14.0 fill="none" stroke="var(--ink-2)" w=3.4 />
-                            </span>
-                        </button>
+                        <IconFold icon=icon hue=hue open=icons on_press=on_icon />
                     </Show>
                     <input aria-label=at!(hint) placeholder=at!(hint) node_ref=input_ref prop:value=txt!(title) on:input=fire!(on_text) on:keydown=fire!(on_key) style="flex: 1; min-width: 0; height: 46px; box-sizing: border-box; padding: 0 14px; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 14px; outline-color: var(--blue); background: var(--paper); color: var(--ink); font: 700 16px Nunito, sans-serif" />
                 </div>

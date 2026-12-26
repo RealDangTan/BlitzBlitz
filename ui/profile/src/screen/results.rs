@@ -5,6 +5,10 @@ use blitz_core::id::Ctx;
 use blitz_core::wire::Oops;
 use blitz_core::{Outcome, blocks, note};
 use wasm_bindgen::JsCast;
+use wasm_bindgen_futures::JsFuture;
+
+/// Bảng chọn ảnh cho một Result bày từng này ảnh có sẵn, cùng ô chọn từ máy là vừa hai hàng.
+const PICS: usize = 7;
 
 /// Một Result, sẵn để vẽ thành thẻ.
 #[derive(Clone, Debug, PartialEq)]
@@ -16,8 +20,11 @@ pub(super) struct Told {
     pub look: Look,
 }
 
-/// Hình của một Result: ảnh đầu tiên trong mô tả của việc đó, không có thì ảnh bìa của Project.
+/// Hình của một Result: ảnh người dùng chọn, không có thì ảnh đầu tiên trong mô tả của việc đó, không có thì ảnh bìa của Project.
 fn look_of_result(s: State, o: &Outcome) -> Look {
+    if !o.photo.is_empty() {
+        return look_at(&o.photo);
+    }
     let pic = s.app.with(|d| {
         let of = d.completions.get(o.completion.as_ref()?)?.of.clone();
         note::cover(&d.tasks.get(&of)?.note)
@@ -41,10 +48,10 @@ fn words(o: &Outcome) -> [&String; 4] {
     [&o.text, &o.did, &o.hard, &o.with]
 }
 
-/// Bản ghi `base` với chữ của `typed`.
+/// Bản ghi `base` với chữ và ảnh của `typed`.
 fn with_words(base: Outcome, typed: &Outcome) -> Outcome {
     let [text, did, hard, with] = words(typed).map(String::clone);
-    Outcome { text, did, hard, with, ..base }
+    Outcome { text, did, hard, with, photo: typed.photo.clone(), ..base }
 }
 
 impl State {
@@ -128,6 +135,36 @@ impl State {
         }
     }
 
+    /// Đổi ảnh của một Result. Cái đang gõ dở thì ảnh đi cùng chữ, nên Result mới được chọn ảnh trước khi viết câu nào.
+    fn put_photo(self, id: &str, photo: String) {
+        if let Some(typed) = self.typed.get_untracked().filter(|t| t.id == id) {
+            self.typed.set(Some(Outcome { photo, ..typed }));
+            self.save_typed();
+        } else if let Some(o) = self.saved_result(id) {
+            self.app.send(Action::Save(vec![Outcome { photo, ..o }.into()]));
+        }
+    }
+
+    fn upload_photo(self, id: Id, file: web_sys::File) {
+        spawn_local(async move {
+            match api::media_add(&file, &file.name()).await {
+                Ok(media) => self.put_photo(&id, format!("media:{media}")),
+                Err(e) => self.app.say(e.0),
+            }
+        });
+    }
+
+    /// Ảnh lấy từ một Project thì cất một bản vào app. File gốc chỉ có trên máy này, còn kết quả thì máy nào cũng xem được.
+    fn take_photo(self, id: Id, src: String) {
+        spawn_local(async move {
+            let photo = match src.strip_prefix("file:") {
+                Some(path) => copy_in(path).await.map_or(src.clone(), |media| format!("media:{media}")),
+                None => src,
+            };
+            self.put_photo(&id, photo);
+        });
+    }
+
     /// Đổi một điều về Result này, sau khi chữ đang gõ đã được ghi.
     fn change_result(self, id: Id, change: impl FnOnce(Outcome) -> Action + 'static) {
         let typed = self.keep_typed();
@@ -152,6 +189,18 @@ impl State {
             self.app.send_undoable(Action::Trash { kind: Kind::Outcome, id }, |_| t!("Đã xóa kết quả").into());
         }
     }
+}
+
+/// Chép một ảnh trong Linked folder vào kho của app. `path` là `<project>/<đường dẫn>`.
+async fn copy_in(path: &str) -> Option<Id> {
+    let reply = JsFuture::from(window().fetch_with_str(&bridge::url(&format!("file/{path}")))).await.ok()?;
+    let reply: web_sys::Response = reply.unchecked_into();
+    // Ảnh quá to thì chỉ về từng khúc (206), không ghép ở đây: cứ dùng ảnh gốc tại chỗ.
+    if reply.status() != 200 {
+        return None;
+    }
+    let body = JsFuture::from(reply.blob().ok()?).await.ok()?;
+    api::media_add(&body.unchecked_into::<web_sys::Blob>(), last_of(path)).await.ok()
 }
 
 /// Result đang xem, với chữ đang gõ dở. Trên máy tính, chưa chọn cái nào thì là cái đầu danh sách.
@@ -257,6 +306,15 @@ fn Detail(now: Memo<Option<Outcome>>) -> impl IntoView {
             }
         })
     });
+    let pics = Memo::new(move |_| {
+        let mut all = s.pictures(PICS);
+        let now = res.with(|r| r.photo.clone());
+        if !now.is_empty() && !all.iter().any(|p| p.src == now) {
+            all.insert(0, OwnPic { look: look_at(&now), title: t!("Ảnh đang dùng").into(), src: now });
+            all.truncate(PICS);
+        }
+        all
+    });
     let pin = calc(move || s.app.with(|d| blocks::on_main(d).iter().any(|o| res.with(|r| r.id == o.id))));
     let on_task = move |_: ev::MouseEvent| {
         let task = s.app.peek(|d| res.with_untracked(|r| r.completion.as_ref().and_then(|c| d.completions.get(c)).map(|c| c.of.clone())));
@@ -287,7 +345,7 @@ fn Detail(now: Memo<Option<Outcome>>) -> impl IntoView {
         s.typed.set(Some(o));
     };
     view! {
-        <ResultDetail phone=s.phone res=res from=from pin=pin on_text=on_text on_project=on_project on_task=on_task on_pin=on_pin on_cv=on_cv on_drop=move |_| s.drop_result(id())
+        <ResultDetail phone=s.phone res=res from=from pin=pin pics=pics on_photo=move |src: String| s.take_photo(id(), src) on_file=move |f| s.upload_photo(id(), f) on_text=on_text on_project=on_project on_task=on_task on_pin=on_pin on_cv=on_cv on_drop=move |_| s.drop_result(id())
             {..} on:focusout=move |_| s.save_typed() />
     }
 }

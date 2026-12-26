@@ -13,6 +13,9 @@ pub struct WinGroup {
 pub fn WinsView(
     #[prop(into)] groups: Signal<Vec<WinGroup>>,
     #[prop(into)] shelf: Signal<Vec<MedalLook>>,
+    /// Kệ có mấy chỗ.
+    #[prop(into)]
+    room: Signal<usize>,
     /// Cái đang xem. Điện thoại xem trong một tấm trượt, nên không vẽ ở đây.
     #[prop(into)]
     now: Signal<WinTold>,
@@ -31,7 +34,7 @@ pub fn WinsView(
             <div style=format!("width: 100%; box-sizing: border-box; padding: {pad}; color: var(--ink); font-family: Nunito, sans-serif")>
                 <div style="display: flex; align-items: stretch; gap: 20px">
                     <div style="flex: 1; min-width: 0">
-                        <WinShelf list=shelf swap=swap phone=phone on_press=on_shelf on_stop={on_stop} {..} style="height: 100%" />
+                        <WinShelf list=shelf room=room swap=swap phone=phone on_press=on_shelf on_stop={on_stop} {..} style="height: 100%" />
                     </div>
                     {(!phone).then(|| view! {
                         <section aria-label=t!("Thành tích đang xem") style="flex: none; width: 350px; box-sizing: border-box; padding: 20px 22px 22px; border: 2px solid var(--line); border-bottom-width: 7px; border-radius: 24px; background: var(--paper); display: flex; align-items: center">

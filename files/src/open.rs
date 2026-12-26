@@ -26,6 +26,11 @@ pub fn reveal(path: &Path) -> Result<()> {
     opener::reveal(path).map_err(|e| failed(path, e))
 }
 
+/// Mở một địa chỉ web, thư hay số điện thoại bằng app mặc định. Bên gọi phải chắc đó đúng là một địa chỉ như vậy.
+pub fn open_web(address: &str) -> Result<()> {
+    opener::open(address).map_err(|e| failed(Path::new(address), e))
+}
+
 fn runs(path: &Path) -> bool {
     // Windows bỏ dấu chấm và khoảng trắng ở cuối tên.
     let name = path.file_name().unwrap_or_default().to_string_lossy();

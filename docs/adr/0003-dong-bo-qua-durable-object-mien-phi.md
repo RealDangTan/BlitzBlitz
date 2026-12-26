@@ -30,3 +30,11 @@ Người dùng muốn sửa ở máy này thì máy kia thấy ngay, không cầ
 ## Đổi ngày 25/12/2026
 
 Board và Profile không còn mặc định được gửi lên. Luật nằm ở cuối [ADR 0002](0002-sqlite-moi-may-gop-theo-tung-o.md). Server không đổi: nó vẫn chỉ cất và chuyển gói đã khóa.
+
+## Đổi ngày 26/12/2026: lời nhắc cũng đồng bộ, và điện thoại nối cả khi app đã đóng
+
+Người dùng bấm Xong ở máy tính mà điện thoại vẫn hiện thông báo cũ, bấm lần nữa thì hai máy trái nhau. Có hai nguyên nhân: Android đóng app là đứt kết nối, và "đã trả lời lời nhắc này" chỉ nằm ở từng máy.
+
+- **Trả lời lời nhắc là dữ liệu.** `Task::heard` và `Habit::heard` nhớ lời nhắc tới lúc nào thì đã được trả lời; "Báo lại" của Habit nằm ở `Habit::snoozed`. Đóng, Báo lại hay Xong ở máy nào thì mọi máy cất thẻ. Trước khi ghi một lần bấm, máy xem lời nhắc đó còn hiệu lực không, nên bấm trên một thông báo cũ không ghi thêm gì.
+- **Android giữ kết nối bằng foreground service.** Đã xét: FCM (cần dự án Firebase và đổi server), kiểm tra theo nhịp (WorkManager nhanh nhất là 15 phút một lần), và kiểu `dataSync` (chỉ được chạy 6 giờ một ngày). Service kiểu `specialUse` không bị giới hạn đó, không cần gì ở server, đổi lại có một thông báo thường trực và tốn thêm ít pin. Người dùng tắt được.
+- Server không đổi.

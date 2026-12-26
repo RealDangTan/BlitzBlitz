@@ -285,7 +285,7 @@ impl Row {
             least,
             to: at,
             k,
-            scroll: mine.closest("[data-dock-list],aside").ok().flatten().map(|e| {
+            scroll: mine.closest("[data-dock-list],aside,[data-scroll]").ok().flatten().map(|e| {
                 let top = e.scroll_top();
                 (e, top)
             }),

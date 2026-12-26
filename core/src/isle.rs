@@ -17,7 +17,9 @@ use crate::data::Data;
 use crate::id;
 use crate::model::*;
 use crate::progress::{self, Level};
+use crate::rewards;
 use crate::rules::*;
+use crate::shop;
 use crate::time::{Clock, MINUTE_MS, Millis, Minute};
 use std::collections::BTreeSet;
 
@@ -40,6 +42,11 @@ pub(crate) fn plot_id(turn: usize) -> Id {
 /// Quả trứng nhặt được trong một chuyến.
 pub(crate) fn found_egg_id(trip: &str) -> Id {
     id::derived(&["egg", trip])
+}
+
+/// Quả trứng tặng ở một Level.
+fn gift_egg_id(level: i64) -> Id {
+    id::derived(&["egg", "level", &level.to_string()])
 }
 
 /// Lúc một việc trên đảo xong, `minutes` phút kể từ đầu phút này. Đồng hồ của giao diện chỉ nhảy khi sang phút mới, nên
@@ -105,7 +112,7 @@ pub struct Scene {
     pub coins: i64,
     /// Thú đã nở, con nở trước đứng trước.
     pub pets: Vec<Member>,
-    /// Trứng chưa vào ổ.
+    /// Trứng chưa vào ổ, kể cả trứng tặng ở những Level đã tới.
     pub eggs: Vec<Pet>,
     /// Trứng đang nằm trong ổ.
     pub nest: Option<Pet>,
@@ -189,7 +196,7 @@ pub fn scene(data: &Data, clock: &Clock) -> Option<Scene> {
         energy: energy.max(0),
         coins: coins.max(0),
         pets,
-        eggs: data.pets.values().filter(|p| p.hatches.is_none()).cloned().collect(),
+        eggs: data.pets.values().filter(|p| p.hatches.is_none()).cloned().chain(gift_eggs(data)).collect(),
         nest: data.pets.values().filter(|p| p.hatches.is_some_and(|at| at > now)).min_by_key(|p| p.hatches).cloned(),
         back: trip.as_ref().is_some_and(|t| t.back <= now),
         trip,
@@ -200,8 +207,16 @@ pub fn scene(data: &Data, clock: &Clock) -> Option<Scene> {
     })
 }
 
-/// Năng lượng và xu còn lại, tính lại từ đầu. Số âm là phần đã tiêu quá.
-fn purse(data: &Data, isle: &Isle) -> (i64, i64) {
+/// Trứng tặng ở những Level đã tới mà chưa vào ổ. Nó chỉ thành bản ghi lúc vào ổ, với id tính ra được, nên hai máy cùng ấp
+/// thì vẫn là một quả.
+fn gift_eggs(data: &Data) -> Vec<Pet> {
+    let eggs = rewards::eggs(progress::level(data).level).into_iter();
+    let fresh = eggs.map(|(level, sp)| Pet { id: gift_egg_id(level), sp: sp.into(), ..Pet::default() });
+    fresh.filter(|p| !data.pets.contains_key(&p.id)).collect()
+}
+
+/// XP có trước, và từ lúc mở đảo.
+fn earned(data: &Data, isle: &Isle) -> (i64, i64) {
     let (mut before, mut since) = (0, 0);
     for (c, xp, _) in progress::gains(data) {
         if c.created < isle.created {
@@ -210,14 +225,28 @@ fn purse(data: &Data, isle: &Isle) -> (i64, i64) {
             since += xp;
         }
     }
+    (before, since)
+}
+
+/// Level lúc mở đảo. Hộp xu chỉ tính những Level lên sau đó. `None` là chưa mở đảo.
+pub fn opening_level(data: &Data) -> Option<i64> {
+    data.isles.get(ISLE).map(|isle| Level::of(earned(data, isle).0).level)
+}
+
+/// Năng lượng và xu còn lại, tính lại từ đầu. Số âm là phần đã tiêu quá.
+fn purse(data: &Data, isle: &Isle) -> (i64, i64) {
+    let (before, since) = earned(data, isle);
     let eaten = data.meals.len() as i64;
     let hatched: i64 = data.pets.values().map(|p| p.cost).sum();
     let walked: i64 = data.trips.values().map(|t| t.cost).sum();
     let energy = GIFT_ENERGY + since / XP_PER_ENERGY - eaten - hatched - walked;
 
-    let boxes: i64 = (Level::of(before).level + 1..=Level::of(before + since).level).map(level_box).sum();
+    let level = Level::of(before + since).level;
+    let boxes: i64 = (Level::of(before).level + 1..=level).map(level_box).sum();
     let brought: i64 = data.trips.values().filter(|t| t.opened.is_some()).map(|t| t.coins + t.extra).sum();
-    let bought: i64 = data.decors.values().filter(|d| d.returned.is_none()).map(|d| d.paid).sum();
+    // Mua rồi mới tới Level tặng đúng món đó thì số xu đã trả tự về lại, nên mua sớm không bao giờ thiệt.
+    let gifted = |d: &Decor| shop::gift_level(&d.item).is_some_and(|n| level >= n);
+    let bought: i64 = data.decors.values().filter(|d| d.returned.is_none() && !gifted(d)).map(|d| d.paid).sum();
     let land: i64 = data.plots.values().map(|p| p.paid).sum();
     (energy, GIFT_COINS + boxes + brought - bought - land)
 }
@@ -255,11 +284,12 @@ fn stray_egg(data: &Data, trip: &str, chance: usize) -> Option<String> {
     let dry: i64 = past.iter().rev().take_while(|t| t.egg.is_none()).map(|t| t.cost).sum();
     // Trứng trong túi chưa mở cũng đã có chỗ.
     let carried: Vec<&str> = past.iter().filter(|t| t.opened.is_none()).filter_map(|t| t.egg.as_deref()).collect();
-    let full = data.pets.len() + carried.len() >= PETS_MOST;
+    let gifts = gift_eggs(data);
+    let full = data.pets.len() + gifts.len() + carried.len() >= PETS_MOST;
     if full || (dry < EGG_PITY && id::roll(&["stray", trip], 100) >= chance) {
         return None;
     }
-    let met = |code: &str| data.pets.values().any(|p| p.sp == code) || carried.contains(&code);
+    let met = |code: &str| data.pets.values().chain(&gifts).any(|p| p.sp == code) || carried.contains(&code);
     let fresh: Vec<&str> = SPECIES.iter().map(|s| s.code).filter(|code| !met(code)).collect();
     let from = if fresh.is_empty() { SPECIES.iter().map(|s| s.code).collect() } else { fresh };
     Some(from[id::roll(&["which egg", trip], from.len())].to_owned())

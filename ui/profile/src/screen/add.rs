@@ -1,6 +1,6 @@
 //! Thêm một Project: chọn thư mục có sẵn trên máy. Cũng là chỗ đổi tên, đổi màu và chọn lại thư mục của Project.
 use crate::prelude::*;
-use blitz_core::Project;
+use blitz_core::{Project, or_folder};
 use blitz_core::wire::{DirInfo, Oops, Root};
 
 /// Phần nền chỉ đọc được thư mục đã nối, nên thư mục đang xem thử được nối tạm dưới tên này. Rời đi là gỡ.
@@ -20,7 +20,7 @@ impl State {
         let Some(p) = self.app.peek(|d| d.projects.get(id).cloned()) else { return };
         let path = self.app.paths.with_untracked(|p| p.get(id).cloned()).unwrap_or_default();
         self.go(self.view.get_untracked(), None);
-        self.adding.set(Some(Adding { at: String::new(), pick: path.clone(), title: p.name, hue: p.hue, edit: Some(p.id) }));
+        self.adding.set(Some(Adding { pick: path.clone(), icon: p.icon().to_owned(), title: p.name, hue: p.hue, edit: Some(p.id), ..Adding::default() }));
         if !path.is_empty() {
             self.try_folder(path.clone());
         }
@@ -141,8 +141,8 @@ impl State {
             return self.app.say(why);
         }
         let last = self.app.peek(|d| d.live_projects().iter().map(|p| p.order).fold(0.0, f64::max));
-        let base = old.clone().unwrap_or(Project { icon: "folder".into(), order: last + 1.0, ..Project::default() });
-        let save = Action::Save(vec![Project { name: name.clone(), hue: a.hue, ..base }.into()]);
+        let base = old.clone().unwrap_or(Project { order: last + 1.0, ..Project::default() });
+        let save = Action::Save(vec![Project { name: name.clone(), icon: or_folder(&a.icon).to_owned(), hue: a.hue, ..base }.into()]);
         spawn_local(async move {
             let reply = match self.app.act(save).await {
                 Ok(r) => r,
@@ -187,6 +187,7 @@ struct Spot {
 struct Line {
     dir: DirInfo,
     note: String,
+    icon: String,
     hue: &'static str,
     on: bool,
     have: bool,
@@ -220,13 +221,22 @@ impl Picker {
             let Some(a) = s.adding.get() else { return vec![] };
             let Some(Ok(dirs)) = s.dirs.get() else { return vec![] };
             let clock = s.app.clock.get();
-            let taken: Vec<String> = s.app.paths.with(|p| s.app.with(|d| d.live_projects().iter().filter(|x| Some(&x.id) != a.edit.as_ref()).filter_map(|x| p.get(&x.id).cloned()).collect()));
+            let taken: Vec<(String, String, Hue)> = s.app.paths.with(|p| {
+                let look = |x: &&Project| Some((p.get(&x.id)?.clone(), x.icon().to_owned(), x.hue));
+                s.app.with(|d| d.live_projects().iter().filter(|x| Some(&x.id) != a.edit.as_ref()).filter_map(look).collect())
+            });
             dirs.into_iter()
                 .map(|dir| {
                     let on = !a.pick.is_empty() && same_path(&dir.path, &a.pick);
-                    let have = taken.iter().any(|p| same_path(p, &dir.path));
+                    let mine = taken.iter().find(|x| same_path(&x.0, &dir.path));
+                    let have = mine.is_some();
+                    let (icon, hue) = match mine {
+                        _ if on => (or_folder(&a.icon).to_owned(), a.hue.as_str()),
+                        Some((_, icon, hue)) => (icon.clone(), hue.as_str()),
+                        None => (or_folder("").to_owned(), "yellow"),
+                    };
                     let note = if have { t!("Đã có trong Profile").into() } else { dir_note(&dir, clock.day_of(dir.modified), clock.today()) };
-                    Line { note, hue: if on { a.hue.as_str() } else { "yellow" }, on, have, dir }
+                    Line { note, icon, hue, on, have, dir }
                 })
                 .collect()
         });
@@ -297,6 +307,22 @@ impl Picker {
 
     fn title(self) -> Signal<String> {
         self.get(|a| a.title.clone())
+    }
+
+    fn icon(self) -> Signal<String> {
+        self.get(|a| or_folder(&a.icon).to_owned())
+    }
+
+    fn icons(self) -> Signal<bool> {
+        self.get(|a| a.icons)
+    }
+
+    fn set_icon(self, icon: String) {
+        self.s.adding.update(|a| if let Some(a) = a { a.icon = icon });
+    }
+
+    fn flip_icons(self) {
+        self.s.adding.update(|a| if let Some(a) = a { a.icons = !a.icons });
     }
 
     fn hue(self) -> Signal<&'static str> {
@@ -376,7 +402,7 @@ fn Places(w: Picker) -> impl IntoView {
 #[component]
 fn OneDir(w: Picker, r: Signal<Line>) -> impl IntoView {
     view! {
-        <FolderPick title=calc(move || r.with(|r| r.dir.name.clone())) note=sig!(r.note) hue=sig!(r.hue) on=sig!(r.on) deep=calc(move || r.with(|r| r.dir.deep))
+        <FolderPick title=calc(move || r.with(|r| r.dir.name.clone())) note=sig!(r.note) icon=sig!(r.icon) hue=sig!(r.hue) on=sig!(r.on) deep=calc(move || r.with(|r| r.dir.deep))
             on_press=move |_| w.press(&r.get_untracked())
             on_enter=move |_| w.s.open_dir(r.with_untracked(|r| r.dir.path.clone()), false) />
     }
@@ -431,13 +457,30 @@ const NAME: &str = "width: 100%; height: 54px; box-sizing: border-box; padding: 
 #[component]
 fn NameInput(w: Picker) -> impl IntoView {
     let title = w.title();
-    let look = if w.s.phone { NAME.to_owned() } else { NAME.replace("width: 100%;", "flex: 1 1 240px; min-width: 0;") };
+    let look = NAME.replace("width: 100%;", "flex: 1; min-width: 0;");
     let on_key = move |e: ev::KeyboardEvent| {
         if e.key() == "Enter" && !crate::dom::typing(&e) {
             w.s.save_project();
         }
     };
-    view! { <input aria-label=t!("Tên hiện trong Profile") prop:value=txt!(title) on:input:target=move |e| w.set_title(e.target().value()) on:keydown=on_key style=look /> }
+    view! {
+        <div style=format!("flex: {}; min-width: 0; display: flex; gap: 8px", if w.s.phone { "none" } else { "1 1 300px" })>
+            <IconFold icon=w.icon() hue=w.hue() open=w.icons() tall=54.0 on_press=move |_| w.flip_icons() />
+            <input aria-label=t!("Tên hiện trong Profile") prop:value=txt!(title) on:input:target=move |e| w.set_title(e.target().value()) on:keydown=on_key style=look />
+        </div>
+    }
+}
+
+/// Bảng icon, mở ra ngay dưới ô tên và đứng thay chỗ của các ô xem trước.
+#[component]
+fn Icons(w: Picker) -> impl IntoView {
+    let on = w.icons();
+    let phone = w.s.phone;
+    view! {
+        <Show when=yes!(on)>
+            <IconPick icon=w.icon() hue=w.hue() phone=phone on_pick=move |i| w.set_icon(i) />
+        </Show>
+    }
 }
 
 #[component]
@@ -458,6 +501,8 @@ pub fn AddDesk() -> impl IntoView {
     let (up, path, has, picked, more, sum, heading) = (w.can_go_up(), w.path(), w.has(), w.picked(), w.more(), w.sum(), w.heading());
     let none = calc(move || !has.get());
     let tiles = calc(move || w.tiles.with(|t| t.0.clone()));
+    let icons = w.icons();
+    let grid = calc(move || if icons.get() { "none" } else { "grid" });
     // Cửa sổ hẹp thì chữ xuống dòng nhiều hơn: cho khung cao thêm và cuộn, để ảnh xem thử không bị bẹp.
     let tall = calc(move || if s.w.get() < 800.0 { 720 } else { 560 });
     let here = calc(move || if up.get() { t!("Chọn “{}”", last_of(&path.get())) } else { String::new() });
@@ -507,10 +552,11 @@ pub fn AddDesk() -> impl IntoView {
                                     <NameInput w=w />
                                     <ColorPick hue=w.hue() on_pick=move |h| w.set_hue(h) />
                                 </div>
+                                <Icons w=w />
                                 <div style="font-size: 16px; font-weight: 800; color: var(--ink-2)">
                                     <span>{txt!(sum)}</span>
                                 </div>
-                                <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px">
+                                <div style=css!("flex: 1; min-height: 0; display: {}; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px", grid)>
                                     <Each list=tiles key=|_, f| f.key.clone() let:f>
                                         <div style="min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px">
                                             <div style="flex: 1; min-height: 0; border-radius: 16px; overflow: hidden">
@@ -552,6 +598,8 @@ pub fn AddPage() -> impl IntoView {
     let on = calc(move || s.adding.with(Option::is_some));
     let (up, path, has, picked, more, sum) = (w.can_go_up(), w.path(), w.has(), w.picked(), w.more(), w.sum());
     let tiles = calc(move || w.tiles.with(|t| t.0.clone()));
+    let icons = w.icons();
+    let grid = calc(move || if icons.get() { "none" } else { "grid" });
     // Đóng tấm này lại để chọn thư mục khác. Đang sửa một Project thì đóng là thôi sửa.
     let drop = move |_: ev::MouseEvent| {
         if s.adding.with_untracked(|a| a.as_ref().is_some_and(|a| a.edit.is_some())) {
@@ -587,11 +635,12 @@ pub fn AddPage() -> impl IntoView {
                 <Sheet title="" label=w.title() on_close=drop>
                     <div style="display: flex; flex-direction: column; gap: 14px">
                         <NameInput w=w />
+                        <Icons w=w />
                         <ColorPick phone=true hue=w.hue() on_pick=move |h| w.set_hue(h) />
                         <div style="font-size: 15px; font-weight: 800; color: var(--ink-2)">
                             <span>{txt!(sum)}</span>
                         </div>
-                        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px">
+                        <div style=css!("display: {}; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px", grid)>
                             <Each list=tiles key=|_, f| f.key.clone() let:f>
                                 <div style="min-width: 0">
                                     <div style="height: 88px; border-radius: 16px; overflow: hidden">

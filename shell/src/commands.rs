@@ -5,8 +5,8 @@
 
 use blitz_core::t;
 use crate::{Import, Shell, lock};
-use blitz_core::act::{Action, Later};
-use blitz_core::remind::{Reminder, What};
+use blitz_core::act::{Action, Later, Refused};
+use blitz_core::remind::Reminder;
 use blitz_core::time::Millis;
 use blitz_core::wire::{Backup, ChatSaved, DirInfo, Done, Event, Local, Oops, Root, Snapshot, TextFile, Tree};
 use blitz_core::Id;
@@ -61,6 +61,10 @@ pub fn set_local(shell: Me<'_>, local: Local) -> Result<Vec<String>, Oops> {
     let old = shell.home().local.clone();
     shell.home().set_local(local.clone())?;
     shell.tell(Event::Local(Box::new(local.clone())));
+    #[cfg(target_os = "android")]
+    if old.nonstop != local.nonstop {
+        crate::phone::plan(&shell);
+    }
     #[cfg(desktop)]
     {
         if old.boot != local.boot {
@@ -389,35 +393,29 @@ pub fn due_close(shell: Me<'_>, id: Id) {
     answered(&shell, id);
 }
 
+/// Thẻ nhắc của việc này đã được trả lời hoặc đóng. Ghi vào dữ liệu để các máy khác cũng cất thẻ và thông báo của họ.
+/// Việc vừa xong, hay lời nhắc vừa được trả lời ở máy khác, thì dữ liệu đã nói đủ rồi.
 pub(crate) fn answered(shell: &Shell, id: Id) {
-    lock(&shell.due).retain(|r| r.id != id);
+    let old: Vec<Reminder> = lock(&shell.due).extract_if(.., |r| r.id == id).collect();
+    for r in old {
+        let open = {
+            let home = shell.home();
+            r.still_due(home.data(), &home.clock())
+        };
+        if open && let Err(e) = shell.change(|h| h.act(Action::Heard(r))) {
+            eprintln!("ghi lời nhắc đã trả lời: {}", e.0);
+        }
+    }
     shell.tell(Event::Answered(id));
 }
 
-/// "Báo lại" ở thẻ nhắc của một Habit. Trả về giờ sẽ nhắc. Trên PC, tắt app thì thôi: mai Habit lại tới giờ của nó.
+/// "Báo lại" ở thẻ nhắc của một Habit. Trả về giờ sẽ nhắc.
 #[tauri::command]
-pub fn habit_later(shell: Me<'_>, id: Id, to: Later) -> Millis {
-    later_habit(&shell, id, to)
-}
-
-pub(crate) fn later_habit(shell: &Shell, id: Id, to: Later) -> Millis {
-    let at = {
-        let home = shell.home();
-        to.at(&home.data().prefs(), &home.clock())
-    };
-    {
-        let mut again = lock(&shell.again);
-        again.retain(|r| r.id != id);
-        again.push(Reminder { at, what: What::Habit, id: id.clone() });
-    }
-    #[cfg(target_os = "android")]
-    if let Err(e) = shell.home().snooze_habit(&id, at) {
-        eprintln!("nhớ Báo lại: {}", e.0);
-    }
-    answered(shell, id);
-    #[cfg(target_os = "android")]
-    crate::phone::plan(shell);
-    at
+pub fn habit_later(shell: Me<'_>, id: Id, to: Later) -> Result<Millis, Oops> {
+    shell.change(|h| h.act(Action::Snooze { id: id.clone(), to }))?;
+    let at = shell.home().data().habits.get(&id).and_then(|h| h.snoozed);
+    answered(&shell, id);
+    at.ok_or_else(|| Refused::Missing.into())
 }
 
 /// "Cấp quyền" để thẻ nhắc phủ được màn hình Android. Nơi khác thì không có gì để xin.
@@ -425,6 +423,15 @@ pub(crate) fn later_habit(shell: &Shell, id: Id, to: Later) -> Millis {
 pub async fn ring_allow(shell: Me<'_>) -> Result<(), Oops> {
     #[cfg(target_os = "android")]
     crate::phone::allow(&shell, true)?;
+    let _ = shell;
+    Ok(())
+}
+
+/// "Mở cài đặt pin" để Android không cắt mạng của app khi máy nằm yên lâu.
+#[tauri::command]
+pub async fn power_allow(shell: Me<'_>) -> Result<(), Oops> {
+    #[cfg(target_os = "android")]
+    crate::phone::power(&shell)?;
     let _ = shell;
     Ok(())
 }

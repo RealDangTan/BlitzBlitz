@@ -42,8 +42,14 @@ pub fn ShopCard(
     let tag = calc(move || if mine.get() { t!("Đã có").to_owned() } else { w.with(|w| w.price).to_string() });
     let was = calc(move || w.with(|w| w.sale.then(|| w.good.price.to_string())));
     let count = calc(move || w.with(|w| if w.widget.is_none() && w.have > 0 { t!("Có {}", w.have) } else { String::new() }));
+    // Widget mà một Level phía trước sẽ tặng: nói ra để người dùng tự chọn mua luôn hay đợi.
+    let gift = calc(move || w.with(|w| w.gift.filter(|_| !w.is_mine())).map(|n| t!("Tặng ở Level {n}", n)).unwrap_or_default());
     let kept = calc(move || w.with(|w| w.kept));
-    let say = calc(move || if mine.get() { t!("{}, đã có", title.get()) } else { t!("{}, {} xu", title.get(), tag.get()) });
+    let say = calc(move || match (mine.get(), gift.get()) {
+        (true, _) => t!("{}, đã có", title.get()),
+        (_, gift) if gift.is_empty() => t!("{}, {} xu", title.get(), tag.get()),
+        (_, gift) => t!("{}, {} xu. {gift}", title.get(), tag.get(), gift),
+    });
     let (bg, ink) = (
         calc(move || match (mine.get(), rich.get()) {
             (true, _) => "#d6f7e6",
@@ -89,6 +95,13 @@ pub fn ShopCard(
                 <Show when=yes!(count)>
                     <span style="position: absolute; left: 8px; top: 8px; height: 28px; padding: 0 10px; border-radius: 9px; background: #23284a; display: flex; align-items: center; color: #ffffff; font: 800 14px/1 Nunito, sans-serif">
                         {txt!(count)}
+                    </span>
+                </Show>
+                <Show when=yes!(gift)>
+                    // Vắt ngang mép trên của thẻ, để không che hình.
+                    <span style="position: absolute; left: 50%; top: -15px; transform: translateX(-50%); height: 26px; padding: 0 10px 0 8px; border-radius: 999px; background: #23284a; display: flex; align-items: center; gap: 5px; color: #ffffff; font: 800 13px/1 Nunito, sans-serif; white-space: nowrap">
+                        <Icon icon="gift" size=15.0 fill="none" stroke="#ffd21f" w=2.6 />
+                        {txt!(gift)}
                     </span>
                 </Show>
                 <Show when=yes!(kept)>

@@ -166,7 +166,7 @@ pub async fn call(command: &str, args: Value) -> Result<Value, Oops> {
             }
             // Trình duyệt không biết người dùng có đang chạm máy không, cũng không thấy app nghe nhạc.
             "idle" => Ok(json!(0)),
-            "due_close" | "ring_allow" | "card" | "open_main" | "give_back" | "song" | "dial" | "drag_out" => Ok(Value::Null),
+            "due_close" | "ring_allow" | "power_allow" | "card" | "open_main" | "give_back" | "song" | "dial" | "drag_out" => Ok(Value::Null),
             _ => Err(Oops(t!("Chỗ này chỉ chạy trong app trên máy.").into())),
         }?;
         if f.keep && matches!(command, "act" | "undo") {

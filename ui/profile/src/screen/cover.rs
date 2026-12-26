@@ -1,6 +1,6 @@
 //! Ảnh bìa của Main: chọn mẫu có sẵn, đưa ảnh của mình lên, và kéo để chọn phần muốn thấy.
 use crate::prelude::*;
-use blitz_core::{Cover, Front};
+use blitz_core::{Cover, Front, progress};
 
 impl State {
     /// Ảnh bìa đang hiện, tính cả lúc đang kéo dở.
@@ -66,6 +66,7 @@ impl State {
 fn Pick() -> impl IntoView {
     let s = State::here();
     let look = s.cover();
+    let level = s.app.memo(|d, _| progress::level(d).level);
     let most = if s.phone { 5 } else { 3 };
     let pics = Memo::new(move |_| {
         let mut all = s.pictures(most);
@@ -79,7 +80,8 @@ fn Pick() -> impl IntoView {
         all
     });
     view! {
-        <BannerPick look=look pics=pics phone=s.phone on_pick=move |k| s.keep_cover(k) on_file=move |f| s.upload_cover(f) />
+        <BannerPick look=look pics=pics phone=s.phone level=level on_pick=move |k| s.keep_cover(k) on_file=move |f| s.upload_cover(f)
+            on_shut=move |(name, level): (&'static str, i64)| s.app.say(t!("“{}” là quà của Level {level}", name, level)) />
     }
 }
 

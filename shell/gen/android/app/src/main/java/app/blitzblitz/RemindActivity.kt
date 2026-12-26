@@ -120,8 +120,11 @@ class RemindActivity : AppCompatActivity() {
       .put("foot", (foot / density).toDouble())
       .put("picking", picking)
       .put("more", waiting.size - 1)
-    tap?.let { card.put("tap", it) }
-    return JSONObject().put("card", card)
+    val ask = JSONObject().put("card", card)
+    if (tap == null) return ask
+    card.put("tap", tap)
+    // Đợi một chút xem máy khác đã trả lời chưa. Lâu hơn thì tấm trông như bị treo.
+    return ask.put("fresh", 800)
   }
 
   /** Vẽ thẻ đầu hàng. Không còn thẻ nào thì đóng. */
@@ -226,7 +229,7 @@ class RemindActivity : AppCompatActivity() {
     @Volatile var showing = false
       private set
 
-    /** Lời nhắc này vừa được trả lời ở thông báo: gỡ khỏi hàng, kẻo trả lời lần nữa. */
+    /** Lời nhắc này vừa được trả lời ở thông báo hay ở máy khác: gỡ khỏi hàng, kẻo trả lời lần nữa. */
     fun answered(bell: JSONObject) {
       val card = alive ?: return
       card.runOnUiThread {

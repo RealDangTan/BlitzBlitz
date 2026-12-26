@@ -3,7 +3,8 @@
 use blitz_core::t;
 use blitz_core::time::days_between;
 use blitz_core::wire::{DirInfo, FileInfo, FileKind, Tree};
-use blitz_core::{Completion, Data, Day, Id, Millis, Project, fmt};
+use blitz_core::model::or_folder;
+use blitz_core::{Completion, Data, Day, FileMark, Hue, Id, Millis, Project, Record, fmt};
 use chrono::Datelike;
 use std::collections::BTreeMap;
 
@@ -20,6 +21,11 @@ pub struct Place {
 impl Place {
     pub fn root(project: impl Into<Id>) -> Place {
         Place { project: project.into(), sub: String::new() }
+    }
+
+    /// Tên của chỗ này trong [`Project::rows`] của Project chứa nó.
+    pub fn key(&self) -> &str {
+        if self.sub.is_empty() { &self.project } else { &self.sub }
     }
 }
 
@@ -260,6 +266,28 @@ pub fn dirs_in(tree: &Tree, sub: &str, kids: &[(Project, String)]) -> Vec<DirInf
     all
 }
 
+/// Các thư mục ngay trong một chỗ, cả Project con lẫn thư mục con, kèm tên. Đứng theo thứ tự người dùng đã xếp.
+pub fn nooks(d: &Data, paths: &Paths, tree: Option<&Tree>, at: &Place) -> Vec<(Place, String)> {
+    let kids = kids_of(d, paths, &at.project);
+    let own = kids.iter().filter(|(_, rel)| dir_of(rel) == at.sub).map(|(p, _)| (Place::root(p.id.clone()), p.name.clone()));
+    let dirs = tree.map(|t| dirs_in(t, &at.sub, &kids)).unwrap_or_default();
+    let dirs = dirs.into_iter().map(|x| (Place { project: at.project.clone(), sub: x.path }, x.name));
+    let mut all: Vec<_> = own.chain(dirs).collect();
+    if let Some(p) = d.projects.get(&at.project) {
+        all.sort_by_key(|(x, _)| seat(&p.rows, x.key()));
+    }
+    all
+}
+
+/// Chỗ chứa một thư mục. `None` là Project đứng ngay ở dock.
+pub fn up_of(d: &Data, paths: &Paths, at: &Place) -> Option<Place> {
+    if !at.sub.is_empty() {
+        return Some(Place { project: at.project.clone(), sub: dir_of(&at.sub).to_owned() });
+    }
+    let (project, rel) = parent_of(&at.project, paths, &d.live_projects())?;
+    Some(Place { project, sub: dir_of(&rel).to_owned() })
+}
+
 /// Số file trong một thư mục con, kể cả các thư mục bên trong nó.
 pub fn count_in(tree: &Tree, sub: &str) -> usize {
     if sub.is_empty() {
@@ -446,15 +474,78 @@ pub fn columns(heights: &[f64], n: usize, gap: f64) -> Vec<Vec<usize>> {
     cols.into_iter().map(|c| c.1).collect()
 }
 
-/// Id của dấu gắn lên một file, giống nhau ở mọi máy.
+/// Id của dấu gắn lên một file hay thư mục con, giống nhau ở mọi máy.
 pub fn mark_id(project: &str, path: &str) -> Id {
     format!("f-{project}-{}", blitz_core::id::derived(&[path]))
+}
+
+// ---- Icon, màu và thứ tự của thư mục
+
+/// Icon và màu của một Project hay một thư mục con. Thư mục chưa chọn màu thì theo màu của Project.
+pub fn dress_of(d: &Data, at: &Place) -> (String, Hue) {
+    let Some(p) = d.projects.get(&at.project) else { return (or_folder("").into(), Hue::Yellow) };
+    if at.sub.is_empty() {
+        return (p.icon().into(), p.hue);
+    }
+    let mark = d.file_marks.get(&mark_id(&p.id, &at.sub));
+    (or_folder(mark.map_or("", |m| m.icon.as_str())).into(), mark.and_then(|m| m.hue).unwrap_or(p.hue))
+}
+
+/// Bản ghi cần lưu để chỗ này mang icon hoặc màu mới. Thư mục trên máy không bị đụng tới.
+pub fn dressed(d: &Data, at: &Place, icon: Option<String>, hue: Option<Hue>) -> Option<Record> {
+    let p = d.projects.get(&at.project)?.clone();
+    if at.sub.is_empty() {
+        return Some(Project { icon: icon.unwrap_or(p.icon), hue: hue.unwrap_or(p.hue), ..p }.into());
+    }
+    let id = mark_id(&p.id, &at.sub);
+    let m = d.file_marks.get(&id).cloned().unwrap_or(FileMark { id, project: p.id, path: at.sub.clone(), ..FileMark::default() });
+    Some(FileMark { icon: icon.unwrap_or(m.icon), hue: hue.or(m.hue), ..m }.into())
+}
+
+/// Đứng thứ mấy theo [`Project::rows`]. Thứ chưa được xếp thì đứng sau.
+pub fn seat(rows: &[String], key: &str) -> usize {
+    rows.iter().position(|k| k == key).unwrap_or(usize::MAX)
+}
+
+/// Ghi thứ tự mới của vài dòng vào [`Project::rows`]. Dòng ở tầng khác giữ nguyên chỗ của nó.
+pub fn woven(rows: &[String], now: Vec<String>) -> Vec<String> {
+    let mine: std::collections::BTreeSet<String> = now.iter().cloned().collect();
+    let mut next = now.into_iter();
+    let mut all: Vec<String> = rows.iter().filter_map(|k| if mine.contains(k) { next.next() } else { Some(k.clone()) }).collect();
+    all.extend(next);
+    all
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use blitz_core::Effort;
+
+    #[test]
+    fn a_subfolder_follows_its_project_until_it_is_dressed() {
+        let mut d = Data::default();
+        d.put(Project { id: "a".into(), created: Some(1), name: "a".into(), hue: Hue::Coral, ..Project::default() }.into());
+        let at = Place { project: "a".into(), sub: "ảnh/bìa".into() };
+        assert_eq!(dress_of(&d, &at), ("folder".into(), Hue::Coral));
+
+        d.put(dressed(&d, &at, Some("star".into()), None).unwrap());
+        assert_eq!(dress_of(&d, &at), ("star".into(), Hue::Coral));
+        d.put(dressed(&d, &at, None, Some(Hue::Mint)).unwrap());
+        assert_eq!(dress_of(&d, &at), ("star".into(), Hue::Mint));
+        assert_eq!(dress_of(&d, &Place::root("a")), ("folder".into(), Hue::Coral));
+
+        d.put(dressed(&d, &Place::root("a"), Some("rocket".into()), Some(Hue::Sky)).unwrap());
+        assert_eq!(dress_of(&d, &Place::root("a")), ("rocket".into(), Hue::Sky));
+    }
+
+    #[test]
+    fn sorting_one_level_leaves_the_others_alone() {
+        let list = |s: &str| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>();
+        assert_eq!(woven(&list("a x b y"), list("b a")), list("b x a y"));
+        assert_eq!(woven(&list("x a"), list("c a b")), list("x c a b"));
+        assert_eq!(woven(&[], list("a b")), list("a b"));
+        assert_eq!((seat(&list("a b"), "b"), seat(&[], "b")), (1, usize::MAX));
+    }
 
     fn project(id: &str, order: f64) -> Project {
         Project { id: id.into(), created: Some(1), name: id.into(), order, ..Project::default() }

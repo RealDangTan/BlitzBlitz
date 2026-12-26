@@ -157,7 +157,10 @@ pub struct OpenMenu {
 pub struct Form {
     pub id: Option<Id>,
     pub title: String,
+    pub icon: String,
     pub hue: &'static str,
+    /// Bảng icon đang mở.
+    pub icons: bool,
 }
 
 /// Ảnh của một Project, đọc từ Linked folder trên máy này.

@@ -3,6 +3,7 @@ use super::arrange::{keep_fit, walls};
 use super::cover::CoverBox;
 use super::done::{DoneList, Memory};
 use super::gifts::Gifts;
+use super::levels;
 use super::menus::Anchor;
 use super::results::{Told, told};
 use super::wins::WinsBody;
@@ -206,21 +207,26 @@ fn OneBlock(b: Signal<Slot>, span: Signal<u8>) -> impl IntoView {
     let auto = blocks::is_auto(&id);
     let is_tiles = calc(move || b.with(|b| b.block.kind == BlockKind::Tiles));
     let tiles = hobbies(s, id.clone());
-    let (results, wins) = (id == RESULTS, id == WINS);
+    // Khối nào có trang riêng thì "Xem tất cả" mở trang đó.
+    let page = match id.as_str() {
+        LEVEL => Some(Area::Levels),
+        WINS => Some(Area::Wins),
+        RESULTS => Some(Area::Results),
+        _ => None,
+    };
     let told_any = s.app.memo(|d, _| !blocks::results(d).is_empty());
     let act = calc(move || {
-        let text = match results {
-            _ if wins => t!("Xem tất cả"),
-            true if told_any.get() => t!("Xem tất cả"),
-            false if is_tiles.get() && tiles.with(|t| t.iter().any(|t| t.habit.is_some())) => t!("Mở Habit"),
-            _ => "",
+        let text = match page {
+            Some(Area::Results) if !told_any.get() => "",
+            Some(_) => t!("Xem tất cả"),
+            None if is_tiles.get() && tiles.with(|t| t.iter().any(|t| t.habit.is_some())) => t!("Mở Habit"),
+            None => "",
         };
         text.to_owned()
     });
-    let on_act = move |_: ev::MouseEvent| match (results, wins) {
-        (true, _) => s.go_into(Area::Results, None),
-        (_, true) => s.go_into(Area::Wins, None),
-        _ => s.to_tab.call("habit"),
+    let on_act = move |_: ev::MouseEvent| match page {
+        Some(page) => s.go_into(page, None),
+        None => s.to_tab.call("habit"),
     };
     let on_edit = if auto {
         On::default()
@@ -291,6 +297,8 @@ fn LevelBody() -> impl IntoView {
     let n = calc(move || level.with(|l| l.level));
     let left = calc(move || level.with(|l| t!("Còn {} XP tới Level {}", l.need - l.into, l.level + 1)));
     let part = calc(move || level.with(|l| l.into as f64 * 100.0 / l.need.max(1) as f64));
+    let ahead = levels::ahead(s);
+    let gift = calc(move || ahead.with(|x| format!("Level {}: {}", x.level, x.names().join(", "))));
     view! {
         <div style="display: flex; align-items: center; gap: 16px">
             <span style="position: relative; flex: none; width: 74px; height: 74px; display: flex; align-items: center; justify-content: center">
@@ -311,6 +319,10 @@ fn LevelBody() -> impl IntoView {
                 <Meter label=left value=part hue="yellow" fill=true />
             </div>
         </div>
+        <p style="margin: 14px 0 0; padding: 9px 12px; border-radius: 13px; background: var(--tint); display: flex; align-items: center; gap: 9px; color: var(--tink); font: 800 15px/1.35 Nunito, sans-serif">
+            <Icon icon="gift" size=20.0 fill="none" stroke="var(--tink)" w=2.4 />
+            <span style="min-width: 0; overflow-wrap: anywhere">{txt!(gift)}</span>
+        </p>
     }
 }
 
@@ -365,7 +377,7 @@ fn ProjectsBody(span: Signal<u8>) -> impl IntoView {
         all.into_iter()
             .map(|p| ProjectTile {
                 note: p.closed.map_or_else(|| s.count_note(&p.id), |day| t!("Xong {}", month_of(day, s.app.clock.get().today()))),
-                icon: if p.icon.is_empty() { "folder".into() } else { p.icon },
+                icon: p.icon().to_owned(),
                 hue: p.hue.as_str(),
                 cover: s.cover_of(&Place::root(p.id.clone())),
                 title: p.name,

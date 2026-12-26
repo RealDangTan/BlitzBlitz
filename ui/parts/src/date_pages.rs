@@ -2,6 +2,7 @@
 use crate::calendar::*;
 use crate::month_pick::MonthPick;
 use crate::prelude::*;
+use crate::time_quick::TimeQuick;
 use crate::time_wheel::TimeWheel;
 use blitz_core::time::{Hours, weekday};
 use blitz_core::{Every, Plan, Remind, Repeat};
@@ -115,7 +116,7 @@ const LONG: [(&str, Minute); 3] = [(vi!("30 phút"), 30), (vi!("1 giờ"), 60), 
 const COLS: &str = "display: grid; grid-template-columns: repeat(auto-fill, minmax(max(132px, 30%), 1fr)); gap: 18px 16px; align-items: start";
 const COL: &str = "min-width: 0; display: flex; flex-direction: column; gap: 8px";
 
-/// Đọc từ trái sang: bắt đầu lúc mấy giờ, kéo dài bao lâu, kết thúc lúc mấy giờ. Bánh xe kết thúc chỉ hiện khi có giờ kết thúc.
+/// Đọc từ trái sang: bắt đầu lúc mấy giờ, chọn giờ đó bằng một cú bấm, kéo dài bao lâu, kết thúc lúc mấy giờ. Bánh xe kết thúc chỉ hiện khi có giờ kết thúc.
 #[component]
 pub fn TimePage(today: Signal<Day>, plan: Signal<Option<Plan>>, time: Signal<Option<Minute>>, until: Signal<Option<Minute>>, phone: Signal<bool>, on_time: On<Hours>, on_back: On<()>) -> impl IntoView {
     let hint = guess(plan.get_untracked(), today.get_untracked());
@@ -148,12 +149,14 @@ pub fn TimePage(today: Signal<Day>, plan: Signal<Option<Plan>>, time: Signal<Opt
                     <div style=CAP>{t!("Bắt đầu")}</div>
                     <TimeWheel label=t!("Giờ bắt đầu") value=start quiet=unset phone=phone focus=true on_pick=move |t| on_time.call((Some(t), None)) />
                 </div>
-                <Show when=yes!(unset)>
-                    <div style=COL>
-                        <div style=CAP>{t!("Chưa đặt giờ")}</div>
+                // Các nút nhanh đứng yên một chỗ dù đã có giờ hay chưa, để bấm liền tay. Thứ đổi theo giờ nằm bên dưới.
+                <div style=COL>
+                    <div style=CAP>{t!("Chọn nhanh")}</div>
+                    <TimeQuick value=start phone=phone on_pick=move |t| on_time.call((Some(t), None)) />
+                    <Show when=yes!(unset)>
                         <Button label=set_label icon="clock" on_press=set />
-                    </div>
-                </Show>
+                    </Show>
+                </div>
                 <Show when=yes!(spans)>
                     <div style=COL>
                         <div style=CAP>{t!("Kéo dài")}</div>

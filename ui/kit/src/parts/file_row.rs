@@ -6,6 +6,8 @@ pub fn FileRow(
     #[prop(into, default = "Poster cà phê".into())] title: Signal<String>,
     #[prop(into, default = "JPG".into())] ext: Signal<String>,
     #[prop(into, optional)] sub: Signal<String>,
+    /// Dòng là một thư mục thì có icon. Trống là không có.
+    #[prop(into, optional)] icon: Signal<String>,
     #[prop(into, optional)] selected: Signal<bool>,
     #[prop(into, optional)] menu_open: Signal<bool>,
     /// Đang ở trên cloud, để máy khác cũng thấy.
@@ -46,6 +48,9 @@ pub fn FileRow(
             <div data-hue=at!(hue) on:pointerenter=move |_| enter() on:pointerleave=move |_| leave() on:focusin=move |_| enter() on:focusout=move |e| if focus_left(&e) { leave() } on:contextmenu=fire!(on_menu) style="position: relative; width: 100%">
                 <Show when=yes!(off)>
                     <button type="button" on:click=fire!(on_press) style=css!("box-sizing: border-box; background: {}; border: 2px solid transparent; border-bottom: 4px solid transparent; border-radius: 14px; width: 100%; height: {}px; padding: 0 {}px 0 12px; display: flex; align-items: center; gap: 8px; color: var(--ink-2); font: 700 15px/1.35 Nunito, sans-serif; text-align: left; cursor: pointer", rest, tall, end)>
+                        <Show when=yes!(icon)>
+                            <Icon icon=icon size=20.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
+                        </Show>
                         <span style="flex: 1; min-width: 0">
                             <span style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">
                                 <span>{txt!(title)}</span>
@@ -68,6 +73,9 @@ pub fn FileRow(
                 </Show>
                 <Show when=yes!(selected)>
                     <button type="button" on:click=fire!(on_press) aria-current="true" style=css!("box-sizing: border-box; background: var(--tint); border: 2px solid var(--face); border-bottom: 4px solid var(--face); border-radius: 14px; width: 100%; height: {}px; padding: 0 {}px 0 12px; display: flex; align-items: center; gap: 8px; color: var(--ink); font: 800 15px/1.35 Nunito, sans-serif; text-align: left; cursor: pointer", tall, end)>
+                        <Show when=yes!(icon)>
+                            <Icon icon=icon size=20.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
+                        </Show>
                         <span style="flex: 1; min-width: 0">
                             <span style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">
                                 <span>{txt!(title)}</span>

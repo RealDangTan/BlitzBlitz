@@ -321,6 +321,11 @@ pub async fn ring_allow() -> Got<()> {
     call("ring_allow", json!({})).await
 }
 
+/// Mở trang của Android để app chạy không giới hạn pin. Máy tính không cần.
+pub async fn power_allow() -> Got<()> {
+    call("power_allow", json!({})).await
+}
+
 /// Báo lại một Habit. Trả về giờ sẽ nhắc. Lời nhắc đang hiện của nó coi như đã trả lời.
 pub async fn habit_later(id: &str, to: Later) -> Got<Millis> {
     call("habit_later", json!({ "id": id, "to": to })).await

@@ -11,6 +11,7 @@ use wasm_bindgen::JsCast;
 struct Row {
     id: Id,
     title: String,
+    icon: String,
     hue: &'static str,
     open: bool,
     cloud: bool,
@@ -26,7 +27,7 @@ pub fn BoardDock() -> impl IntoView {
         let finding = !q.trim().is_empty();
         b.folded.with(|folded| {
             b.app.with(|d| {
-                let row = |f: &BoardFolder| Row { id: f.id.clone(), title: f.name.clone(), hue: hue_of(f), open: finding || !folded.contains(&f.id), cloud: f.cloud, boards: listed(d, Some(&f.id), &q, by_name) };
+                let row = |f: &BoardFolder| Row { id: f.id.clone(), title: f.name.clone(), icon: f.icon().to_owned(), hue: hue_of(f), open: finding || !folded.contains(&f.id), cloud: f.cloud, boards: listed(d, Some(&f.id), &q, by_name) };
                 d.live_board_folders().into_iter().map(row).filter(|r| !finding || !r.boards.is_empty()).collect::<Vec<_>>()
             })
         })
@@ -182,7 +183,7 @@ fn folder_row(b: Bench, folders: Memo<Vec<Row>>, f: Signal<Row>) -> impl IntoVie
                     <FolderEditor />
                 </div>
             </Show>
-            <FolderGroup title=sig!(f.title) icon="folder" hue=sig!(f.hue) open=sig!(f.open) bare=editing selected=on over=over menu_open=menu_open cloud=sig!(f.cloud) phone=b.phone on_press=move |_| b.show_folder(&id()) on_fold=fold on_menu=menu on_more=menu>
+            <FolderGroup title=sig!(f.title) icon=sig!(f.icon) hue=sig!(f.hue) open=sig!(f.open) bare=editing selected=on over=over menu_open=menu_open cloud=sig!(f.cloud) phone=b.phone on_press=move |_| b.show_folder(&id()) on_fold=fold on_menu=menu on_more=menu>
                 <Each list=sig!(f.boards) key=|_, x| x.board.id.clone() let:x>
                     {board_row(b, folders, x, sig!(f.hue))}
                 </Each>
@@ -248,6 +249,10 @@ fn FolderEditor() -> impl IntoView {
     let b = Bench::here();
     let read = move |f: fn(&Form) -> String| calc(move || b.form.with(|x| x.as_ref().map(f).unwrap_or_default()));
     let hue = calc(move || b.form.with(|f| f.as_ref().map_or("mint", |f| f.hue)));
+    let icon = read(|f| f.icon.clone());
+    let icons = calc(move || b.form.with(|f| f.as_ref().is_some_and(|f| f.icons)));
+    let phone = b.phone;
+    let picker = ViewFn::from(move || view! { <IconPick icon=icon hue=hue phone=phone tall="280px" on_pick=move |i: String| b.form.update(|f| f.iter_mut().for_each(|f| f.icon = i.clone())) /> });
     let save = read(|f| if f.id.is_some() { t!("Lưu") } else { t!("Thêm") }.to_owned());
     let input = NodeRef::<html::Input>::new();
     focus_when_shown(input);
@@ -272,7 +277,8 @@ fn FolderEditor() -> impl IntoView {
         _ => {}
     };
     view! {
-        <FolderForm title=read(|f| f.title.clone()) hue=hue save=save input_ref=input
+        <FolderForm title=read(|f| f.title.clone()) hue=hue save=save input_ref=input icon=icon icons=icons picker=picker
+            on_icon=move |_| b.form.update(|f| f.iter_mut().for_each(|f| f.icons = !f.icons))
             on_text=move |t: String| b.form.update(|f| f.iter_mut().for_each(|f| f.title = t.clone()))
             on_hue=move |h: &'static str| b.form.update(|f| f.iter_mut().for_each(|f| f.hue = h))
             on_key=key on_save=move |_| b.save_form() on_cancel=move |_| b.form.set(None) />
@@ -302,7 +308,7 @@ mod tests {
     #[test]
     fn a_board_lands_under_the_line_above_it() {
         let found = |id: &str| Found { board: Board { id: id.into(), ..Board::default() }, words: String::new() };
-        let row = |id: &str, open, boards: &[&str]| Row { id: id.into(), title: String::new(), hue: "mint", open, cloud: false, boards: boards.iter().map(|x| found(x)).collect() };
+        let row = |id: &str, open, boards: &[&str]| Row { id: id.into(), title: String::new(), icon: String::new(), hue: "mint", open, cloud: false, boards: boards.iter().map(|x| found(x)).collect() };
         // Dock đang hiện: f, a, b, g (đang gập, có c), h, d.
         let rows = [row("f", true, &["a", "b"]), row("g", false, &["c"]), row("h", true, &["d"])];
         let at = |id: &str, to| seat_of(&rows, id, to).map(|(f, ids)| format!("{f} {}", ids.concat()));

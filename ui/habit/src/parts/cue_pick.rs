@@ -325,8 +325,9 @@ fn TimeSet(value: Memo<Times>, hue: Signal<&'static str>, hush: Signal<Option<(u
                 </Each>
             </div>
             <Show when=yes!(open)>
-                <div data-wheels>
+                <div data-wheels style="display: flex; flex-direction: column; gap: 10px">
                     <TimeWheel label=t!("Giờ nhắc") value=at phone=phone focus=true on_pick=On::from(move |m| put(&|t| t.open = Some(m))) />
+                    <TimeQuick value=at phone=phone on_pick=On::from(move |m| put(&|t| t.open = Some(m))) />
                 </div>
             </Show>
             <div style="display: flex; flex-wrap: wrap; gap: 6px">

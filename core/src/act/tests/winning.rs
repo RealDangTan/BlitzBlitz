@@ -26,11 +26,19 @@ impl App {
     }
 
     fn show(&mut self, win: &str, on: bool, instead: Option<&str>) -> Result<(), Refused> {
-        self.try_go(Action::Win(Winning::Show { win: win.into(), on, instead: instead.map(Into::into) })).map(|_| ())
+        self.show_in(3, win, on, instead)
+    }
+
+    fn show_in(&mut self, room: usize, win: &str, on: bool, instead: Option<&str>) -> Result<(), Refused> {
+        self.try_go(Action::Win(Winning::Show { win: win.into(), on, instead: instead.map(Into::into), room })).map(|_| ())
     }
 
     fn on_shelf(&self) -> Vec<&str> {
-        wins::shelf(self.data()).into_iter().map(|m| m.code).collect()
+        self.shelf_of(3)
+    }
+
+    fn shelf_of(&self, room: usize) -> Vec<&str> {
+        wins::shelf(self.data(), room).into_iter().map(|m| m.code).collect()
     }
 }
 
@@ -148,4 +156,21 @@ fn the_shelf_fills_itself_until_the_user_chooses() {
     assert_eq!(a.on_shelf(), ["habit-dau", "viec-dau"]);
     a.go(Action::Save(vec![win("project-1", 9)]));
     assert_eq!(a.on_shelf(), ["project-1", "habit-dau", "viec-dau"]);
+}
+
+#[test]
+fn a_wider_block_shows_more_wins_and_a_narrow_one_keeps_the_last_choice() {
+    assert_eq!([1, 2, 3].map(wins::room), [1, 5, 8]);
+    let mut a = app();
+    let win = |id: &str, day: u32| Win { id: id.into(), day: d(day), ..Win::default() }.into();
+    a.go(Action::Save(vec![win("viec-dau", 1), win("habit-dau", 2), win("gio-10", 3), win("ca-ngay", 4)]));
+    a.show_in(5, "gio-10", true, None).unwrap();
+    a.show_in(5, "ca-ngay", true, None).unwrap();
+    assert_eq!((a.shelf_of(1), a.shelf_of(5).len()), (vec!["ca-ngay"], 4));
+    // Khối chỉ còn một chỗ: cái vừa chọn phải đứng ở đó, dù trước kia đã chọn cái mới hơn.
+    assert_eq!(a.show_in(1, "viec-dau", true, None), Err(Refused::ShelfFull));
+    a.show_in(1, "viec-dau", true, Some("ca-ngay")).unwrap();
+    assert_eq!(a.shelf_of(1), ["viec-dau"]);
+    // Nới khối ra thì những cái kia trở lại, trừ cái đã nhường chỗ.
+    assert_eq!(a.shelf_of(5), ["gio-10", "habit-dau", "viec-dau"]);
 }

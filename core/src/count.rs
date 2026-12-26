@@ -46,10 +46,58 @@ pub enum CountLook {
     Frame,
     /// Phủ màu, có chấm bi.
     Dots,
+    /// Nền màu nhạt.
+    Soft,
+    /// Phủ màu, có sọc chéo.
+    Stripes,
+    /// Ô vuông như khăn trải bàn.
+    Check,
+    /// Chuyển từ nhạt sang đậm.
+    Fade,
+    /// Phủ màu, có đường chỉ khâu.
+    Stitch,
+    /// Giấy vở có dòng kẻ.
+    Lined,
+    /// Tờ lịch bóc, có hai lỗ ở đầu.
+    Calendar,
+    /// Cuống vé, hai bên khuyết tròn.
+    Ticket,
+    // Từ đây là quà lên Level, xem [`crate::rewards`].
+    /// Bóng như viên kẹo.
+    Candy,
+    /// Sóng ở chân thẻ.
+    Waves,
+    /// Bảng xanh viết phấn.
+    Chalk,
+    /// Trời đêm có sao.
+    Night,
+    /// Con số sáng đèn trên nền tối.
+    Neon,
+    /// Mạ vàng.
+    Gold,
 }
 
 impl CountLook {
-    pub const ALL: [CountLook; 4] = [CountLook::Plain, CountLook::Full, CountLook::Frame, CountLook::Dots];
+    pub const ALL: [CountLook; 18] = [
+        CountLook::Plain,
+        CountLook::Full,
+        CountLook::Frame,
+        CountLook::Dots,
+        CountLook::Soft,
+        CountLook::Stripes,
+        CountLook::Check,
+        CountLook::Fade,
+        CountLook::Stitch,
+        CountLook::Lined,
+        CountLook::Calendar,
+        CountLook::Ticket,
+        CountLook::Candy,
+        CountLook::Waves,
+        CountLook::Chalk,
+        CountLook::Night,
+        CountLook::Neon,
+        CountLook::Gold,
+    ];
 
     pub fn as_str(self) -> &'static str {
         match self {
@@ -57,6 +105,20 @@ impl CountLook {
             CountLook::Full => "full",
             CountLook::Frame => "frame",
             CountLook::Dots => "dots",
+            CountLook::Soft => "soft",
+            CountLook::Stripes => "stripes",
+            CountLook::Check => "check",
+            CountLook::Fade => "fade",
+            CountLook::Stitch => "stitch",
+            CountLook::Lined => "lined",
+            CountLook::Calendar => "calendar",
+            CountLook::Ticket => "ticket",
+            CountLook::Candy => "candy",
+            CountLook::Waves => "waves",
+            CountLook::Chalk => "chalk",
+            CountLook::Night => "night",
+            CountLook::Neon => "neon",
+            CountLook::Gold => "gold",
         }
     }
 
@@ -66,6 +128,20 @@ impl CountLook {
             CountLook::Full => t!("Phủ màu"),
             CountLook::Frame => t!("Khung"),
             CountLook::Dots => t!("Chấm bi"),
+            CountLook::Soft => t!("Màu nhạt"),
+            CountLook::Stripes => t!("Sọc chéo"),
+            CountLook::Check => t!("Ca rô"),
+            CountLook::Fade => t!("Chuyển màu"),
+            CountLook::Stitch => t!("Đường chỉ"),
+            CountLook::Lined => t!("Giấy vở"),
+            CountLook::Calendar => t!("Tờ lịch"),
+            CountLook::Ticket => t!("Cuống vé"),
+            CountLook::Candy => t!("Viên kẹo"),
+            CountLook::Waves => t!("Sóng biển"),
+            CountLook::Chalk => t!("Bảng phấn"),
+            CountLook::Night => t!("Trời đêm"),
+            CountLook::Neon => t!("Đèn neon"),
+            CountLook::Gold => t!("Mạ vàng"),
         }
     }
 }
@@ -443,7 +519,7 @@ mod tests {
 
     #[test]
     fn a_look_from_a_newer_app_does_not_lose_the_day() {
-        let c: Count = serde_json::from_value(json!({"day": "2024-07-24", "up": true, "look": "neon", "again": 7})).unwrap();
+        let c: Count = serde_json::from_value(json!({"day": "2024-07-24", "up": true, "look": "kieu-chua-co", "again": 7})).unwrap();
         assert_eq!(c, since("2024-07-24", CountUnits::Days));
         let whole = Count { look: CountLook::Frame, units: CountUnits::Weeks, ahead: Some(3), ..yearly("2024-02-29") };
         assert_eq!(serde_json::from_value::<Count>(serde_json::to_value(&whole).unwrap()).unwrap(), whole);

@@ -146,6 +146,10 @@ _Tránh_: điểm thưởng, **Coin**, **Energy**
 Bậc tính ra từ tổng **XP**.
 _Tránh_: rank, hạng
 
+**Level gift**:
+Món mở ra khi tới một **Level**: hộp **Coin**, một **Widget**, một **Wear**, một quả trứng, một kiểu thẻ đếm ngày hoặc một ảnh bìa. Tới Level nào thì có mọi món tới Level đó, không phải bấm nhận. Trên màn hình gọi là "Quà lên Level".
+_Tránh_: **Gift jar**, **Achievement**, phần thưởng
+
 **Gift jar**:
 Một món quà thật người dùng tự hứa cho mình, giá tính bằng giờ công sức. **XP** có thêm thì hũ đầy thêm, và nhận quà không làm mất **XP**. Trên màn hình gọi là "Hũ quà".
 _Tránh_: **Coin**, ví, phần thưởng (nói trống không)
@@ -201,11 +205,11 @@ Một trò **Pet** học được khi đủ **Bond**, bấm vào thì nó diễn
 _Tránh_: **Whim**, trò chơi, kỹ năng
 
 **Wear**:
-Một món **Pet** đeo được, mở bằng cách chăm chứ không mua bằng **Coin**. Trên màn hình gọi là "Đồ đeo".
+Một món **Pet** đeo được, mở bằng cách chăm hoặc là **Level gift**, chứ không mua bằng **Coin**. Trên màn hình gọi là "Đồ đeo".
 _Tránh_: **Decor**, skin, vật phẩm
 
 **Isle**:
-Hòn đảo nơi các **Pet** ở, và cũng là tên **Widget** chứa cả trò chơi. Trên màn hình gọi là "Đảo nhỏ".
+Hòn đảo nơi các **Pet** ở, và cũng là tên **Widget** chứa cả trò chơi; trên điện thoại nó mở ngay trong app. Trên màn hình gọi là "Đảo nhỏ".
 _Tránh_: map, garden, farm
 
 **Trip**:

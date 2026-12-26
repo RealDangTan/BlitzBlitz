@@ -32,11 +32,13 @@ pub mod progress;
 pub mod recap;
 pub mod remind;
 mod repeat;
+pub mod rewards;
 pub mod rules;
 pub mod samples;
 pub mod shop;
 pub mod time;
 pub mod today;
+pub mod web;
 pub mod wins;
 pub mod wire;
 

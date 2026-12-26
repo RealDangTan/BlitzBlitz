@@ -4,7 +4,7 @@ use crate::{Shell, commands, lock};
 use blitz_core::act::{Action, pomo_over};
 use blitz_core::remind::{self, Reminder, What};
 use blitz_core::time::{DAY_MS, HOUR_MS, Millis};
-use blitz_core::wire::Event;
+use blitz_core::wire::{Event, SyncState};
 use blitz_core::Day;
 use std::sync::Arc;
 use std::time::Duration;
@@ -15,6 +15,9 @@ const REMINDED: &str = "reminded";
 const LATE: Millis = 12 * HOUR_MS;
 /// Đồng hồ nhảy quá chừng này giữa hai nhịp nghĩa là máy vừa ngủ dậy.
 const SLEPT: Millis = 10_000;
+/// Vừa mở app hay vừa ngủ dậy thì đợi đồng bộ nhiều nhất chừng này rồi mới nhắc bù: lời nhắc đó có thể đã được trả lời
+/// trên máy khác.
+const CATCH_UP: Millis = 6_000;
 /// Kho ảnh nhỏ được chiếm tối đa.
 const THUMBS: u64 = 300_000_000;
 
@@ -36,6 +39,8 @@ struct Beat {
     reminded: Millis,
     saved: Millis,
     last: Millis,
+    /// Lúc mở app hoặc lúc máy vừa ngủ dậy.
+    woke: Millis,
     today: Day,
     /// Lần dọn dẹp gần nhất từ khi mở app.
     cleaned: Option<Millis>,
@@ -46,15 +51,16 @@ impl Beat {
         let home = shell.home();
         let clock = home.clock();
         let reminded = home.store.get(REMINDED).ok().flatten().unwrap_or(clock.now).clamp(clock.now - LATE, clock.now);
-        Beat { reminded, saved: 0, last: clock.now, today: clock.today(), cleaned: None }
+        Beat { reminded, saved: 0, last: clock.now, woke: clock.now, today: clock.today(), cleaned: None }
     }
 
     fn once(&mut self, shell: &Shell) {
         let clock = shell.home().clock();
-        if clock.now - self.last > SLEPT
-            && let Some(sync) = lock(&shell.sync).as_ref()
-        {
-            sync.retry();
+        if clock.now - self.last > SLEPT {
+            self.woke = clock.now;
+            if let Some(sync) = lock(&shell.sync).as_ref() {
+                sync.retry();
+            }
         }
         self.last = clock.now;
         if clock.today() != self.today {
@@ -62,11 +68,26 @@ impl Beat {
             let _ = shell.change(|h| h.act(Action::Roll));
             shell.tell(Event::NewDay);
         }
-        self.remind(shell, clock.now);
+        if !self.is_behind(shell, clock.now) {
+            self.remind(shell, clock.now);
+        }
         pomo(shell, clock.now);
         #[cfg(desktop)]
         crate::window::forget_hidden(shell);
         self.clean(shell, clock.now);
+    }
+
+    /// Có thể còn thiếu những gì máy khác làm lúc máy này tắt.
+    fn is_behind(&self, shell: &Shell, now: Millis) -> bool {
+        if !(0..CATCH_UP).contains(&(now - self.woke)) || lock(&shell.sync).is_none() {
+            return false;
+        }
+        match &*lock(&shell.sync_state) {
+            // Đã ghép máy mà còn `Off` là luồng đồng bộ chưa kịp chạy.
+            SyncState::Off | SyncState::Working => true,
+            SyncState::Synced(at) => *at < self.woke,
+            SyncState::Offline | SyncState::Failed(_) => false,
+        }
     }
 
     fn remind(&mut self, shell: &Shell, to: Millis) {
@@ -75,10 +96,7 @@ impl Beat {
         self.reminded = to;
         let found = {
             let home = shell.home();
-            let mut found = remind::fresh(home.data(), &home.clock(), from, to);
-            // Habit được bấm "Báo lại" thì nằm ở danh sách riêng, vì trong dữ liệu nó chỉ có giờ của mỗi ngày.
-            let again: Vec<Reminder> = lock(&shell.again).extract_if(.., |r| r.at <= to).collect();
-            found.extend(again.into_iter().filter(|r| r.still_due(home.data(), &home.clock())));
+            let found = remind::fresh(home.data(), &home.clock(), from, to);
             if !found.is_empty() || to - self.saved > 5 * 60_000 {
                 self.saved = to;
                 let _ = home.store.set(REMINDED, &to);

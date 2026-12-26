@@ -4,6 +4,8 @@
 //! trông như ngẫu nhiên (khẩu vị, món thèm, lúc làm nũng) đều bốc từ id của con thú, nên hai máy ra như nhau.
 
 use super::*;
+use crate::rewards::Gift;
+use crate::t;
 use crate::time::{DAY_MS, Day, HOUR_MS};
 use std::collections::{BTreeMap, HashSet};
 
@@ -116,6 +118,51 @@ impl House {
 
     pub fn treats_left(&self) -> usize {
         TREATS_A_DAY.saturating_sub(self.treats)
+    }
+
+    /// Một món của ngăn này mà nó chịu ăn ngay lúc này, món thèm được chọn trước. Cho nơi không có quầy để tự chọn, như
+    /// widget trên điện thoại.
+    pub fn dish(&self, course: Course, energy: i64) -> Option<&'static Food> {
+        let can = self.menu.iter().copied().filter(|f| f.course == course && self.taste(f, energy).eats());
+        can.max_by_key(|f| self.taste(f, energy) == Taste::Crave)
+    }
+
+    /// Nét mặt lúc không diễn gì: nhìn dáng là biết nó đang thèm gì. Tên ở mục 5.13 của docs/game-nuoi-thu.md.
+    pub fn mood(&self) -> &'static str {
+        match (self.whim, self.want()) {
+            _ if self.minded => "mung",
+            _ if self.asleep || self.evening => "buon-ngu",
+            (Some((_, w)), _) => w.mood,
+            (_, Some(FULL)) => "them-an",
+            (_, Some(FUN)) => "them-choi",
+            (_, Some(REST)) => "buon-ngu",
+            (_, Some(_)) => "lam",
+            _ => "idle",
+        }
+    }
+
+    /// Đang lấm gì, cách nhau bằng dấu cách.
+    pub fn mess(&self) -> String {
+        let dirt = match notch(self.gauges[CLEAN]) {
+            0..=2 => "vun bun",
+            3 => "vun",
+            _ => "",
+        };
+        if self.leaves { format!("la {dirt}") } else { dirt.to_owned() }
+    }
+
+    /// Nó đang thế nào, đứng ngay sau tên nó: "Mận thèm ăn".
+    pub fn how(&self) -> &'static str {
+        match self.want() {
+            _ if self.away => t!("đang đi xa"),
+            _ if self.asleep => t!("đang ngủ"),
+            _ if self.working => t!("đang ngồi làm cùng bạn"),
+            Some(FULL) => t!("thèm ăn"),
+            Some(FUN) => t!("muốn chơi"),
+            Some(CLEAN) => t!("đang lấm lem"),
+            Some(_) => t!("buồn ngủ"),
+            None => t!("đang ổn"),
+        }
     }
 }
 
@@ -359,10 +406,11 @@ fn live<'a>(data: &Data, clock: &'a Clock, work: &'a [(Millis, Millis)], homes: 
     life
 }
 
-/// Con đang ở nhà là con được mời gần nhất. Chưa mời con nào thì là con nở gần nhất.
+/// Con đang ở nhà là con được mời gần nhất. Chưa mời con nào thì là con nở gần nhất đã có tên: con chưa có tên còn đứng
+/// ngoài đảo đợi, để nó ở nhà thì căn nhà của con khác bị giấu mất.
 fn at_home<'a>(homes: &[(Millis, &str)], pets: &'a [Member]) -> Option<&'a Member> {
     let asked = homes.iter().rev().find_map(|(_, id)| pets.iter().find(|m| m.pet.id == *id));
-    asked.or_else(|| pets.last())
+    asked.or_else(|| pets.iter().rev().find(|m| !m.pet.name.is_empty())).or_else(|| pets.last())
 }
 
 pub(super) fn house(data: &Data, clock: &Clock, pets: &[Member]) -> Option<House> {
@@ -581,6 +629,7 @@ pub fn book(data: &Data, clock: &Clock) -> Book {
     let nights = of(CareAct::Sleep).map(|a| clock.day_of(a.at)).collect::<HashSet<_>>().len();
     let grown = scene.pets.iter().filter(|m| m.adult()).count();
     let opened = data.trips.values().filter(|t| t.opened.is_some()).count();
+    let level = progress::level(data).level as usize;
     let have = |need: Need| match need {
         Need::Foods(n) => (book.foods.len(), n),
         Need::Washes(n) => (count(CareAct::Wash), n),
@@ -594,6 +643,7 @@ pub fn book(data: &Data, clock: &Clock) -> Book {
         Need::Days(n) => (longest, n),
         Need::Trips(n) => (opened, n),
         Need::Grown(n) => (grown, n),
+        Need::Gift(code) => (level, rewards::level_of(Gift::Wear(code)).map_or(usize::MAX, |n| n as usize)),
     };
     let wears = WEARS.iter().map(|w| (w, have(w.need))).map(|(w, (now, goal))| (w, now.min(goal), goal)).collect();
     Book { wears, ..book }

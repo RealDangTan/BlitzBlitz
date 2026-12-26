@@ -60,9 +60,14 @@ impl State {
         self.trade(Play::Keep { item }, said, || {});
     }
 
-    /// Đưa đảo ra ngoài màn hình máy, kể cả khi nó đang thu nhỏ hay nép vào mép.
-    fn open_isle(self) {
+    /// Mở đảo: ngay trong app trên điện thoại và tablet; trên máy tính thì đưa ra ngoài màn hình, kể cả khi nó đang thu nhỏ
+    /// hay nép vào mép.
+    pub(super) fn open_isle(self, touch: bool) {
         self.shop_got.set(None);
+        if touch {
+            self.app.go.set(Some(Go::Isle));
+            return;
+        }
         self.app.set_local(|l| {
             l.change(WidgetKind::Isle, |w| {
                 w.turn_on();
@@ -72,7 +77,7 @@ impl State {
         self.app.say(t!("Đảo đang ở ngoài màn hình máy"));
     }
 
-    fn open_widgets(self) {
+    pub(super) fn open_widgets(self) {
         self.shop_got.set(None);
         self.app.go.set(Some(Go::Settings("widget".into())));
     }
@@ -117,7 +122,7 @@ fn groups(tab: &str, all: &[Ware], day_start: u8) -> Vec<Group> {
 #[component]
 pub(super) fn ShopPage() -> impl IntoView {
     let s = State::here();
-    let phone = s.phone;
+    let (phone, touch) = (s.phone, Frame::here().touch);
     let all = s.app.memo(move |d, clock| s.app.local.with(|l| shop::wares(d, clock, &l.given)));
     let coins = s.app.memo(|d, clock| isle::scene(d, clock).map(|x| x.coins));
     let now = Memo::new(move |_| all.with(|all| all.iter().find(|w| w.good.code == s.shop_pick.get()).copied().unwrap_or(all[0])));
@@ -141,7 +146,7 @@ pub(super) fn ShopPage() -> impl IntoView {
             <div data-scroll style="position: absolute; inset: 0; overflow: auto">
                 <ShopStall phone=phone now=now coins=coins mood=s.mood on_zet=move |_| s.react("wave")
                     on_buy=move |_| s.buy(at()) on_back=move |_| s.give_back(at()) on_keep=move |_| s.keep_good(at())
-                    on_set=move |_| s.open_widgets() on_isle=move |_| s.open_isle() />
+                    on_set=move |_| s.open_widgets() on_isle=move |_| s.open_isle(touch) />
                 <div style=format!("position: relative; padding: {pad}; box-sizing: border-box; background: linear-gradient(#17277a, #1b2f94 460px)")>
                     <div style=format!("position: sticky; top: 10px; z-index: 5; width: {sticky}; margin-bottom: {gap}px")>
                         <Segmented label=t!("Loại món") raised=true fill=phone>
@@ -221,18 +226,17 @@ impl State {
 #[component]
 fn Got(code: &'static str) -> impl IntoView {
     let s = State::here();
-    let phone = s.phone;
+    let (phone, touch) = (s.phone, Frame::here().touch);
     let (is_widget, name) = s.app.peek(|d| shop::ware(d, &s.app.now(), code)).map(|w| (w.widget.is_some(), t!(w.good.name))).unwrap_or_default();
     let (text, use_text) = match (is_widget, phone) {
         (true, false) => (t!("Bật trong Cài đặt là widget hiện ngoài màn hình."), t!("Mở Cài đặt")),
         (true, true) => (t!("Bật trong Cài đặt trên máy tính là widget hiện ngoài màn hình."), ""),
-        (false, false) => (t!("Lần tới mở đảo, món này đợi sẵn ở bến."), t!("Mở đảo")),
-        (false, true) => (t!("Lần tới mở đảo trên máy tính, món này đợi sẵn ở bến."), ""),
+        (false, _) => (t!("Lần tới mở đảo, món này đợi sẵn ở bến."), t!("Mở đảo")),
     };
     if phone {
         back_closes(move |()| s.shop_got.set(None));
     }
-    let on_use = move |_: ev::MouseEvent| if is_widget { s.open_widgets() } else { s.open_isle() };
+    let on_use = move |_: ev::MouseEvent| if is_widget { s.open_widgets() } else { s.open_isle(touch) };
     view! {
         <div style="position: absolute; inset: 0; z-index: 9; animation: bz-fade .16s ease">
             <ShopGot art=code title=name text=text use_text=use_text phone=phone on_done=move |_| s.shop_got.set(None)
@@ -246,7 +250,7 @@ mod tests {
     use super::*;
 
     fn ware(widget: Option<WidgetKind>, sale: bool, have: usize) -> Ware {
-        Ware { good: isle::GOODS[0], widget, hue: Hue::Sky, price: 30, sale, kept: false, have, given: false }
+        Ware { good: isle::GOODS[0], widget, hue: Hue::Sky, price: 30, sale, kept: false, have, given: false, gift: None, gifted: false }
     }
 
     #[test]

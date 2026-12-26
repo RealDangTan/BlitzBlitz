@@ -286,7 +286,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-ai"
-version = "0.4.1"
+version = "1.0.0"
 dependencies = [
  "blitz-core",
  "chrono",
@@ -302,7 +302,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-core"
-version = "0.4.1"
+version = "1.0.0"
 dependencies = [
  "chrono",
  "serde",
@@ -312,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-files"
-version = "0.4.1"
+version = "1.0.0"
 dependencies = [
  "blitz-core",
  "dirs 7.0.0",
@@ -329,7 +329,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-shell"
-version = "0.4.1"
+version = "1.0.0"
 dependencies = [
  "blitz-ai",
  "blitz-core",
@@ -356,7 +356,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-store"
-version = "0.4.1"
+version = "1.0.0"
 dependencies = [
  "blitz-core",
  "chrono",
@@ -370,7 +370,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-sync"
-version = "0.4.1"
+version = "1.0.0"
 dependencies = [
  "blitz-core",
  "chacha20poly1305",

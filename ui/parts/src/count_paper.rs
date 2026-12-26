@@ -18,7 +18,7 @@ pub struct CountFace {
     pub line: String,
     pub icon: String,
     #[serde(deserialize_with = "kit::view::word")]
-    pub look: Word, // ["plain","full","frame","dots"]
+    pub look: Word, // ["plain","full","frame","dots","soft","stripes","check","fade","stitch","lined","calendar","ticket","candy","waves","chalk","night","neon","gold"]
 }
 
 /// Icon của một đếm ngày ở những nơi phải có icon: đầu bảng chi tiết, dòng chữ, ô lịch. Chưa chọn thì là đồng hồ cát.
@@ -50,28 +50,146 @@ struct Part {
     unit: String,
 }
 
-/// Mặt giấy của từng kiểu: lớp ngoài, rồi tờ giấy bên trong khung. Kiểu không có khung thì lớp trong không vẽ gì.
-fn skin(look: Word, wide: bool) -> (String, &'static str) {
-    let pad = match (look, wide) {
-        ("frame", true) => "6px",
-        ("frame", false) => "14px 14px 17px",
-        (_, true) => "7px 12px 7px 10px",
-        (_, false) => "15px 12px 13px",
+/// Mặt giấy của một kiểu thẻ. Mọi màu chữ đều đủ đậm trên nền của nó.
+#[derive(Clone, Copy)]
+struct Skin {
+    /// Nền, màu viền, và những gì khác của lớp ngoài.
+    face: &'static str,
+    /// Tờ giấy bên trong khung. Trống là kiểu này không có khung.
+    sheet: &'static str,
+    pad: &'static str,
+    radius: u8,
+    ink: &'static str,
+    /// Chữ nhỏ: dòng ngày, tên thư mục, chuông.
+    quiet: &'static str,
+    number: &'static str,
+    /// Nền tròn sau icon, và màu trong icon.
+    badge: &'static str,
+    glyph: &'static str,
+}
+
+/// Hai lỗ của tờ lịch bóc, và dải màu ở đầu tờ.
+const TORN: &str = "background: radial-gradient(circle at 27% 9px, var(--paper) 0 4px, transparent 4.5px), radial-gradient(circle at 73% 9px, var(--paper) 0 4px, transparent 4.5px), linear-gradient(var(--face) 0 18px, var(--edge) 18px 21px, var(--paper) 21px); border-color: var(--line)";
+/// Khuyết tròn ở hai bên cuống vé. Khoét cả viền, nên dùng mặt nạ.
+const STUB: &str = "background: var(--face); border-color: var(--edge); mask: radial-gradient(circle 10px at 0 50%, transparent 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, transparent 96%, #000) right / 51% 100% no-repeat";
+const STUB_WIDE: &str = "background: var(--face); border-color: var(--edge); mask: radial-gradient(circle 7px at 0 50%, transparent 95%, #000) left / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 50%, transparent 95%, #000) right / 51% 100% no-repeat";
+const STARS: &str = "background: radial-gradient(circle at 11% 24%, #ffffff 0 1.3px, transparent 1.9px), radial-gradient(circle at 24% 72%, #ffffff 0 1px, transparent 1.6px), radial-gradient(circle at 38% 12%, #ffe9a6 0 1.4px, transparent 2px), radial-gradient(circle at 62% 86%, #ffffff 0 1.2px, transparent 1.8px), radial-gradient(circle at 78% 34%, #ffffff 0 1px, transparent 1.6px), radial-gradient(circle at 90% 74%, #ffe9a6 0 1.4px, transparent 2px), radial-gradient(circle at 93% 15%, #ffe9a6 0 7px, transparent 7.6px), linear-gradient(#171c46, #3b4088); border-color: #0f1233";
+
+/// Mỗi kiểu là một bộ nền và màu chữ. Chữ và chỗ đứng của chúng thì kiểu nào cũng như nhau.
+fn skin(look: Word, wide: bool) -> Skin {
+    // Phủ kín màu: mực của chính màu đó.
+    let full = Skin {
+        face: "background: var(--face); border-color: var(--edge)",
+        sheet: "",
+        pad: if wide { "7px 12px 7px 10px" } else { "15px 12px 13px" },
+        radius: if wide { 12 } else { 16 },
+        ink: "var(--hink)",
+        quiet: "var(--hink)",
+        number: "color: var(--hink)",
+        badge: "rgba(255, 255, 255, .55)",
+        glyph: "var(--face)",
     };
-    let (radius, rim) = if wide { (12, 3) } else { (16, 5) };
-    let face = match look {
-        "plain" => "background: var(--paper); border-color: var(--line)",
-        "dots" if wide => "background: radial-gradient(circle, rgba(255, 255, 255, .34) 0 4px, transparent 4.5px) 0 0 / 18px 18px, var(--face); border-color: var(--edge)",
-        "dots" => "background: radial-gradient(circle, rgba(255, 255, 255, .3) 0 8px, transparent 8.5px) 0 0 / 34px 34px, radial-gradient(circle, rgba(255, 255, 255, .3) 0 8px, transparent 8.5px) 17px 17px / 34px 34px, var(--face); border-color: var(--edge)",
-        _ => "background: var(--face); border-color: var(--edge)",
+    // Giấy: vàng trên giấy trắng thì con số phải pha với màu mực của chính màu đó.
+    let paper = Skin {
+        face: "background: var(--paper); border-color: var(--line)",
+        ink: "var(--ink)",
+        quiet: "var(--ink-3)",
+        number: "color: color-mix(in srgb, var(--edge) 60%, var(--tink))",
+        badge: "var(--face)",
+        glyph: "#ffffff",
+        ..full
     };
-    // Viền răng cưa như màn hình máy cũ: bốn bóng cứng lệch bốn phía chừa lại góc, hai bóng nữa là bóng đổ.
-    let sheet = match (look, wide) {
-        ("frame", false) => "margin: 0 4px 4px 0; padding: 10px 6px 9px; background: #fffbef; box-shadow: 0 -4px var(--hink), 0 4px var(--hink), -4px 0 var(--hink), 4px 0 var(--hink), 4px 8px var(--edge), 8px 4px var(--edge)",
-        ("frame", true) => "margin: 3px; padding: 3px 9px 3px 7px; background: #fffbef; box-shadow: 0 -3px var(--hink), 0 3px var(--hink), -3px 0 var(--hink), 3px 0 var(--hink)",
-        _ => "",
-    };
-    (format!("box-sizing: border-box; width: 100%; padding: {pad}; border-width: 2px 2px {rim}px; border-style: solid; border-radius: {radius}px; {face}"), sheet)
+    // Nền tối ở cả bản sáng lẫn bản tối của app.
+    let dark = Skin { ink: "#ffffff", quiet: "rgba(255, 255, 255, .82)", number: "color: #ffffff", badge: "var(--face)", glyph: "#ffffff", ..full };
+    match look {
+        "full" => full,
+        "dots" => Skin {
+            face: if wide {
+                "background: radial-gradient(circle, rgba(255, 255, 255, .34) 0 4px, transparent 4.5px) 0 0 / 18px 18px, var(--face); border-color: var(--edge)"
+            } else {
+                "background: radial-gradient(circle, rgba(255, 255, 255, .3) 0 8px, transparent 8.5px) 0 0 / 34px 34px, radial-gradient(circle, rgba(255, 255, 255, .3) 0 8px, transparent 8.5px) 17px 17px / 34px 34px, var(--face); border-color: var(--edge)"
+            },
+            number: "color: #ffffff; text-shadow: 2px 0 var(--hink), -2px 0 var(--hink), 0 2px var(--hink), 0 -2px var(--hink), 1.5px 1.5px var(--hink), -1.5px 1.5px var(--hink), 1.5px -1.5px var(--hink), -1.5px -1.5px var(--hink), 0 4px var(--hink)",
+            ..full
+        },
+        // Viền răng cưa như màn hình máy cũ: bốn bóng cứng lệch bốn phía chừa lại góc, hai bóng nữa là bóng đổ.
+        "frame" => Skin {
+            pad: if wide { "6px" } else { "14px 14px 17px" },
+            sheet: if wide {
+                "margin: 3px; padding: 3px 9px 3px 7px; background: #fffbef; box-shadow: 0 -3px var(--hink), 0 3px var(--hink), -3px 0 var(--hink), 3px 0 var(--hink)"
+            } else {
+                "margin: 0 4px 4px 0; padding: 10px 6px 9px; background: #fffbef; box-shadow: 0 -4px var(--hink), 0 4px var(--hink), -4px 0 var(--hink), 4px 0 var(--hink), 4px 8px var(--edge), 8px 4px var(--edge)"
+            },
+            ..full
+        },
+        "soft" => Skin { face: "background: var(--tint); border-color: var(--face)", ..paper },
+        "stripes" => Skin { face: "background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .28) 0 11px, transparent 11px 24px), var(--face); border-color: var(--edge)", ..full },
+        "check" => Skin {
+            face: "background: repeating-linear-gradient(rgba(255, 255, 255, .3) 0 13px, transparent 13px 26px), repeating-linear-gradient(90deg, rgba(255, 255, 255, .3) 0 13px, transparent 13px 26px), var(--face); border-color: var(--edge)",
+            ..full
+        },
+        "fade" => Skin { face: "background: linear-gradient(165deg, color-mix(in srgb, var(--face) 28%, #ffffff), var(--face) 78%); border-color: var(--edge)", ..full },
+        "stitch" => Skin {
+            pad: if wide { "4px" } else { "6px" },
+            sheet: if wide {
+                "padding: 1px 6px 1px 4px; border: 2px dashed rgba(255, 255, 255, .85); border-radius: 8px"
+            } else {
+                "padding: 9px 5px 7px; border: 2px dashed rgba(255, 255, 255, .85); border-radius: 11px"
+            },
+            ..full
+        },
+        "lined" => Skin {
+            face: "background: linear-gradient(90deg, transparent 21px, rgba(255, 107, 107, .5) 21px 23px, transparent 23px), repeating-linear-gradient(transparent 0 20px, color-mix(in srgb, var(--face) 42%, transparent) 20px 22px), var(--paper); border-color: var(--line)",
+            pad: if wide { "7px 12px 7px 30px" } else { "15px 12px 13px 30px" },
+            ..paper
+        },
+        "calendar" if wide => Skin { face: "background: linear-gradient(90deg, var(--face) 0 9px, var(--edge) 9px 11px, var(--paper) 11px); border-color: var(--line)", pad: "7px 12px 7px 20px", ..paper },
+        "calendar" => Skin { face: TORN, pad: "29px 12px 12px", ..paper },
+        "ticket" if wide => Skin { face: STUB_WIDE, pad: "7px 10px", sheet: "padding: 0 8px; border: dashed rgba(255, 255, 255, .8); border-width: 0 2px", ..full },
+        "ticket" => Skin { face: STUB, pad: "13px 14px 11px", sheet: "padding: 2px 8px; border: dashed rgba(255, 255, 255, .8); border-width: 0 2px", ..full },
+        "candy" => Skin {
+            face: "background: linear-gradient(rgba(255, 255, 255, .66), rgba(255, 255, 255, .16) 44%, transparent 45%), radial-gradient(90% 46% at 50% 104%, rgba(255, 255, 255, .5), transparent), var(--face); border-color: var(--edge)",
+            radius: if wide { 22 } else { 28 },
+            ..full
+        },
+        "waves" if wide => Skin {
+            face: "background: radial-gradient(circle at 9px 13px, rgba(255, 255, 255, .5) 0 9px, transparent 9.5px) 0 100% / 18px 9px repeat-x, var(--face); border-color: var(--edge)",
+            ..full
+        },
+        "waves" => Skin {
+            face: "background: radial-gradient(circle at 15px 21px, var(--edge) 0 14px, transparent 14.5px) 15px 100% / 30px 13px repeat-x, radial-gradient(circle at 15px 21px, rgba(255, 255, 255, .6) 0 14px, transparent 14.5px) 0 100% / 30px 21px repeat-x, var(--face); border-color: var(--edge)",
+            pad: "13px 12px 28px",
+            ..full
+        },
+        "chalk" => Skin {
+            face: "background: radial-gradient(70% 55% at 28% 24%, rgba(255, 255, 255, .13), transparent), radial-gradient(60% 40% at 78% 82%, rgba(255, 255, 255, .09), transparent), #2c5a4b; border-color: #a86f3a; box-shadow: inset 0 0 0 3px #c98e55",
+            number: "color: color-mix(in srgb, var(--face) 55%, #ffffff); text-shadow: 0 0 2px rgba(255, 255, 255, .45)",
+            ..dark
+        },
+        "night" => Skin { face: STARS, number: "color: color-mix(in srgb, var(--face) 38%, #ffffff)", ..dark },
+        "neon" => Skin {
+            face: "background: #15131f; border-color: var(--face); box-shadow: inset 0 0 20px color-mix(in srgb, var(--face) 46%, transparent)",
+            number: "color: #ffffff; text-shadow: 0 0 4px var(--face), 0 0 13px var(--face), 0 0 26px var(--face)",
+            ..dark
+        },
+        "gold" => Skin {
+            face: "background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, .7) 45% 51%, transparent 60%), linear-gradient(160deg, #ffeaa3, #f5c440 55%, #e0a52a); border-color: #a86f0c",
+            ink: "#4a3100",
+            quiet: "#4a3100",
+            number: "color: #4a3100; text-shadow: 0 1px 0 rgba(255, 255, 255, .7)",
+            ..full
+        },
+        // "plain", và kiểu mà bản app này chưa biết.
+        _ => paper,
+    }
+}
+
+impl Skin {
+    fn shell(self, wide: bool) -> String {
+        let Skin { face, pad, radius, .. } = self;
+        let rim = if wide { 3 } else { 5 };
+        format!("box-sizing: border-box; width: 100%; padding: {pad}; border-width: 2px 2px {rim}px; border-style: solid; border-radius: {radius}px; {face}")
+    }
 }
 
 /// Mảnh giấy màu của đúng ngày: chỗ đứng tính bằng phần trăm, độ nghiêng, màu, và có phải hình tròn không.
@@ -107,19 +225,13 @@ pub fn CountPaper(
     #[prop(optional)]
     keyed: bool,
 ) -> impl IntoView {
-    let look = calc(move || face.with(|f| f.look));
-    let plain = calc(move || matches!(look.get(), "plain" | ""));
-    let shell = calc(move || skin(look.get(), wide.get()).0);
-    let sheet = calc(move || skin(look.get(), wide.get()).1);
+    let skin = move || skin(face.with(|f| f.look), wide.get());
+    let shell = calc(move || skin().shell(wide.get()));
+    let sheet = calc(move || skin().sheet);
     let card = calc(move || !wide.get());
-    // Mọi màu chữ đều đủ đậm trên nền của nó: vàng trên giấy trắng thì phải pha với màu mực của chính màu đó.
-    let ink = calc(move || if plain.get() { "var(--ink)" } else { "var(--hink)" });
-    let quiet = calc(move || if plain.get() { "var(--ink-3)" } else { "var(--hink)" });
-    let number = calc(move || match look.get() {
-        "dots" => "color: #ffffff; text-shadow: 2px 0 var(--hink), -2px 0 var(--hink), 0 2px var(--hink), 0 -2px var(--hink), 1.5px 1.5px var(--hink), -1.5px 1.5px var(--hink), 1.5px -1.5px var(--hink), -1.5px -1.5px var(--hink), 0 4px var(--hink)",
-        "full" | "frame" => "color: var(--hink)",
-        _ => "color: color-mix(in srgb, var(--edge) 60%, var(--tink))",
-    });
+    let ink = calc(move || skin().ink);
+    let quiet = calc(move || skin().quiet);
+    let number = calc(move || skin().number);
     let parts = Memo::new(move |_| {
         face.with(|f| {
             if f.bare() {
@@ -147,11 +259,11 @@ pub fn CountPaper(
     let has_foot = calc(move || alarm.get() || !line.get().is_empty() || jubilee.get());
     let badge = calc(move || {
         let size = if wide.get() { 28 } else { 32 };
-        let look = if plain.get() { "background: var(--face)" } else { "background: rgba(255, 255, 255, .55)" };
-        format!("flex: none; width: {size}px; height: {size}px; border-radius: 50%; {look}; display: flex; align-items: center; justify-content: center")
+        let back = skin().badge;
+        format!("flex: none; width: {size}px; height: {size}px; border-radius: 50%; background: {back}; display: flex; align-items: center; justify-content: center")
     });
     let glyph = calc(move || if wide.get() { 17.0 } else { 20.0 });
-    let glyph_fill = calc(move || if plain.get() { "#ffffff" } else { "var(--face)" });
+    let glyph_fill = calc(move || skin().glyph);
     let icon = calc(move || face.with(|f| f.icon.clone()));
     let name = move || {
         let named = calc(move || title.with(|t| !t.is_empty()));
@@ -280,5 +392,19 @@ pub fn CountPaper(
                 </div>
             </div>
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use blitz_core::CountLook;
+
+    #[test]
+    fn every_look_has_a_face_of_its_own() {
+        for wide in [false, true] {
+            let all: std::collections::BTreeSet<String> = CountLook::ALL.iter().map(|l| skin(l.as_str(), wide)).map(|s| s.shell(wide) + s.sheet + s.number).collect();
+            assert_eq!(all.len(), CountLook::ALL.len(), "có hai kiểu thẻ trông y như nhau");
+        }
     }
 }

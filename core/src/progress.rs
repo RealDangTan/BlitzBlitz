@@ -18,12 +18,22 @@ pub struct Level {
 
 impl Level {
     pub fn of(xp: i64) -> Level {
-        let total = |n: i64| LEVEL_STEP * n * (n - 1);
         let mut level = 1;
-        while total(level + 1) <= xp {
+        while Level::starts_at(level + 1) <= xp {
             level += 1;
         }
-        Level { level, xp, into: xp - total(level), need: total(level + 1) - total(level) }
+        let from = Level::starts_at(level);
+        Level { level, xp, into: xp - from, need: Level::starts_at(level + 1) - from }
+    }
+
+    /// Tổng XP cần có để tới Level này.
+    pub fn starts_at(level: i64) -> i64 {
+        LEVEL_STEP * level * (level - 1)
+    }
+
+    /// Còn bao nhiêu XP nữa thì tới Level kia. Đã tới rồi thì là 0.
+    pub fn left_to(&self, level: i64) -> i64 {
+        (Level::starts_at(level) - self.xp).max(0)
     }
 }
 

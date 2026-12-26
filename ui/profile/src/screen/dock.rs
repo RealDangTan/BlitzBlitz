@@ -1,7 +1,7 @@
 //! Dock: tên và Avatar, Main, rồi các Project.
 use super::menus::Anchor;
 use crate::prelude::*;
-use blitz_core::Project;
+use blitz_core::{Project, or_folder};
 use std::sync::Arc;
 
 /// Một dòng dưới tên Project: Project con, thư mục con, hay một file.
@@ -10,6 +10,8 @@ struct Row {
     key: String,
     title: String,
     ext: String,
+    /// Chỉ thư mục có.
+    icon: String,
     hue: &'static str,
     on: bool,
     to: To,
@@ -57,7 +59,7 @@ fn sort_row(s: State, g: Signal<Group>, e: &ev::PointerEvent, key: String) {
     });
     sort_in(e, "[data-group]", "[data-row]", 0, move |to, seat| {
         let Some(p) = s.app.peek(|d| d.projects.get(&project).cloned()) else { return };
-        s.app.send_undoable(Action::Save(vec![Project { rows: moved_to(rows, &key, to), ..p }.into()]), move |_| {
+        s.app.send_undoable(Action::Save(vec![Project { rows: woven(&p.rows, moved_to(rows, &key, to)), ..p }.into()]), move |_| {
             drop(seat);
             t!("Đã dời “{}”", title)
         });
@@ -78,11 +80,13 @@ fn groups(s: State) -> Vec<Group> {
         let mut rows: Vec<Row> = vec![];
         for (kid, _) in &kids {
             let to = Place::root(kid.id.clone());
-            rows.push(Row { key: kid.id.clone(), title: kid.name.clone(), ext: String::new(), hue, on: at_files && place.project == kid.id, to: To::Place(to) });
+            rows.push(Row { key: kid.id.clone(), title: kid.name.clone(), ext: String::new(), icon: kid.icon().to_owned(), hue: kid.hue.as_str(), on: at_files && place.project == kid.id, to: To::Place(to) });
         }
         for dir in with_tree(s, &p.id, |t| dirs_in(t, "", &kids)).unwrap_or_default() {
             let on = at_files && place.project == p.id && (place.sub == dir.path || inside(&place.sub, &dir.path).is_some());
-            rows.push(Row { key: dir.path.clone(), title: dir.name, ext: String::new(), hue, on, to: To::Place(Place { project: p.id.clone(), sub: dir.path }) });
+            let to = Place { project: p.id.clone(), sub: dir.path.clone() };
+            let (icon, hue) = s.app.with(|d| dress_of(d, &to));
+            rows.push(Row { key: dir.path, title: dir.name, ext: String::new(), icon, hue: hue.as_str(), on, to: To::Place(to) });
         }
         let nested = !rows.is_empty();
         let here = at_files && place == root;
@@ -95,18 +99,18 @@ fn groups(s: State) -> Vec<Group> {
         let seen = here && peek.iter().any(|i| Some(&i.key) == file.as_ref());
         let left = items.len() - peek.len();
         for i in peek {
-            rows.push(Row { key: format!("file {}", i.key), title: i.title.clone(), ext: i.ext.clone(), hue, on: here && file.as_ref() == Some(&i.key), to: To::File(Arc::new(i)) });
+            rows.push(Row { key: format!("file {}", i.key), title: i.title.clone(), ext: i.ext.clone(), icon: String::new(), hue, on: here && file.as_ref() == Some(&i.key), to: To::File(Arc::new(i)) });
         }
         if left > 0 && !nested {
-            rows.push(Row { key: MORE.into(), title: t!("và {left} file nữa", left), ext: String::new(), hue, on: false, to: To::Place(root) });
+            rows.push(Row { key: MORE.into(), title: t!("và {left} file nữa", left), ext: String::new(), icon: String::new(), hue, on: false, to: To::Place(root) });
         }
         // Dòng đã được kéo xếp thì đứng theo thứ tự đó, dòng mới có thì đứng sau.
-        rows.sort_by_key(|r| (r.key == MORE, p.rows.iter().position(|k| *k == r.key).unwrap_or(usize::MAX)));
+        rows.sort_by_key(|r| (r.key == MORE, seat(&p.rows, &r.key)));
         let below = rows.iter().any(|r| r.on);
         Group {
             on: (here && !seen) || (at_files && place.project == p.id && !below && !seen),
             open: s.opened.with(|o| o.contains(&p.id)) && !rows.is_empty(),
-            icon: if p.icon.is_empty() { "folder".into() } else { p.icon.clone() },
+            icon: p.icon().to_owned(),
             id: p.id,
             title: p.name,
             hue,
@@ -128,6 +132,7 @@ pub fn ProfileDock() -> impl IntoView {
     // Đang chọn thư mục: cho thấy trước nó sẽ đứng ở đâu trong dock.
     let pending = calc(move || s.adding.with(|a| a.as_ref().is_some_and(|a| !a.pick.is_empty() && a.edit.is_none())));
     let pend_title = calc(move || s.adding.with(|a| a.as_ref().map(|a| a.title.clone()).unwrap_or_default()));
+    let pend_icon = calc(move || s.adding.with(|a| or_folder(a.as_ref().map_or("", |a| &a.icon)).to_owned()));
     let pend_hue = calc(move || s.adding.with(|a| a.as_ref().map_or("mint", |a| a.hue.as_str())));
     let pend = NodeRef::<html::Div>::new();
     Effect::new(move |_| {
@@ -152,7 +157,7 @@ pub fn ProfileDock() -> impl IntoView {
                 </Each>
                 <Show when=yes!(pending)>
                     <div node_ref=pend aria-label=t!("Project sắp thêm") style="margin-top: 6px; border-radius: 14px; outline: 3px dashed var(--ink-4); outline-offset: -2px">
-                        <DockItem title=pend_title icon="folder" hue=pend_hue count="" chevron="closed" />
+                        <DockItem title=pend_title icon=pend_icon hue=pend_hue count="" chevron="closed" />
                     </div>
                 </Show>
             </div>
@@ -178,28 +183,22 @@ fn OneGroup(g: Signal<Group>) -> impl IntoView {
         }
     };
     let fold = if s.phone { On::from(move |_: ev::MouseEvent| s.unfold(&id(), !g.with_untracked(|g| g.open))) } else { On::default() };
-    let has_rows = calc(move || g.with(|g| !g.rows.is_empty()));
-    let menu = move |e: ev::MouseEvent| s.project_menu(&id(), Anchor::mouse(&e));
+    let (phone, has_rows) = (s.phone, calc(move || g.with(|g| !g.rows.is_empty())));
+    let menu = move |e: ev::MouseEvent| s.project_menu(&id(), Anchor::event(&e));
     let group = move |fold: On| {
         view! {
-            <FolderGroup title=sig!(g.title) icon=sig!(g.icon) hue=sig!(g.hue) open=sig!(g.open) selected=sig!(g.on) on_press=press on_fold=fold on_menu=menu>
+            <FolderGroup title=sig!(g.title) icon=sig!(g.icon) hue=sig!(g.hue) open=sig!(g.open) selected=sig!(g.on) on_press=press on_fold=fold on_menu=menu on_more=menu phone=phone>
                 <Each list=sig!(g.rows) key=|_, r| r.key.clone() let:r>
                     <div data-row=move || r.with(|r| (r.key != MORE).then_some("")) on:pointerdown=move |e| sort_row(s, g, &e, r.with_untracked(|r| r.key.clone()))>
-                        <FileRow title=sig!(r.title) ext=sig!(r.ext) hue=sig!(r.hue) selected=sig!(r.on)
+                        <FileRow title=sig!(r.title) ext=sig!(r.ext) icon=sig!(r.icon) hue=sig!(r.hue) selected=sig!(r.on) phone=phone
                             on_press=move |_| match r.with_untracked(|r| r.to.clone()) {
                                 To::Place(place) => s.go_place(place),
                                 To::File(i) => s.open_item(&i),
                             }
-                            {..}
-                            on:contextmenu=move |e: ev::MouseEvent| {
-                                e.stop_propagation();
-                                match r.with_untracked(|r| r.to.clone()) {
-                                    To::File(i) => s.item_menu(&i, Anchor::mouse(&e)),
-                                    To::Place(p) if p.sub.is_empty() => s.project_menu(&p.project, Anchor::mouse(&e)),
-                                    To::Place(p) => s.dir_menu(p, Anchor::mouse(&e)),
-                                }
-                            }
-                        />
+                            on_menu=move |e: ev::MouseEvent| match r.with_untracked(|r| r.to.clone()) {
+                                To::File(i) => s.item_menu(&i, Anchor::event(&e)),
+                                To::Place(p) => s.place_menu(p, Anchor::event(&e)),
+                            } />
                     </div>
                 </Each>
             </FolderGroup>

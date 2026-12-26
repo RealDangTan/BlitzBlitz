@@ -1,4 +1,4 @@
-//! Mười hai widget, theo các mẫu W1 tới W12 của bản vẽ (`.tools/design/Wg*.dc.html`).
+//! Mười hai widget, theo các mẫu W1 tới W12 của bản vẽ (`.tools/design/Wg*.dc.html`). Cái thứ mười ba, nuôi thú, ở `pet.rs`.
 //!
 //! Mỗi hàm vẽ phần bên trong viền, góc trên trái là (0, 0), rộng `w` cao `h`. Trả về câu cho trình đọc màn hình.
 //! Màn hình chính chỉ nhận bấm, nên không có nhấn giữ, kéo hay gõ chữ; cần những thứ đó thì mở app.
@@ -40,6 +40,7 @@ pub fn face(look: &Look, kind: Kind, pen: &mut Pen, tile: Tile) -> String {
     let (hue, shade) = match kind {
         Kind::Zet | Kind::Profile => (Hue::Grape, Shade::Tint),
         Kind::Lot => (Hue::Yellow, Shade::Face),
+        Kind::Pet => (Hue::Sky, Shade::Tint),
         _ => (Hue::Sky, Shade::White),
     };
     let (fill, rim) = match shade {
@@ -63,21 +64,22 @@ pub fn face(look: &Look, kind: Kind, pen: &mut Pen, tile: Tile) -> String {
         Kind::Board => recent_board,
         Kind::Photo => photo,
         Kind::Count => count,
+        Kind::Pet => super::pet::face,
     };
     let say = draw(look, pen, w, h);
     pen.pop();
     say
 }
 
-fn baloo(at: Area, text: impl Into<String>, size: f32, line: f32, ink: Ink) -> Text {
+pub(super) fn baloo(at: Area, text: impl Into<String>, size: f32, line: f32, ink: Ink) -> Text {
     Text::new(at, text, Font::Baloo, size, line, ink)
 }
 
-fn nunito(at: Area, text: impl Into<String>, size: f32, line: f32, ink: Ink) -> Text {
+pub(super) fn nunito(at: Area, text: impl Into<String>, size: f32, line: f32, ink: Ink) -> Text {
     Text::new(at, text, Font::Nunito, size, line, ink)
 }
 
-fn open(go: Go) -> Tap {
+pub(super) fn open(go: Go) -> Tap {
     Tap::Open(Some(go))
 }
 

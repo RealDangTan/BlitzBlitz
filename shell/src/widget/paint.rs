@@ -139,6 +139,9 @@ pub enum Op {
     /// Nhớ cách vẽ đang dùng, xoay quanh một điểm (độ, x, y), dời gốc và phóng (x, y, mấy lần), rồi chỉ vẽ trong khung bo
     /// góc (trái, trên, rộng, cao, góc). `Pop` lấy lại cách vẽ cũ.
     Push { turn: [f32; 3], shift: [f32; 3], clip: Option<[f32; 5]> },
+    /// Như `Push`, cho hình lấy từ SVG: dời gốc (x, y), phóng riêng từng chiều, số âm là lật gương, rồi chỉ vẽ bên trong một
+    /// đường SVG.
+    Bend { shift: [f32; 2], scale: [f32; 2], clip: Option<String> },
     Pop,
     /// Hình chữ nhật bo góc.
     Block { at: Area, r: f32, fill: Ink },

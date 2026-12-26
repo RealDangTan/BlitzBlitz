@@ -54,8 +54,8 @@ pub const FEELS: u8 = 5;
 pub const RESULT_WAIT_SECS: i64 = 60;
 /// Số Result hiện trên Main cùng lúc.
 pub const RESULTS_ON_MAIN: usize = 3;
-/// Số thành tích khoe trên Main cùng lúc.
-pub const WINS_ON_MAIN: usize = 3;
+/// Khối Thành tích trên Main rộng một, hai hay ba cột thì khoe được nhiều nhất bấy nhiêu cái, để không cái nào bị cắt.
+pub const WINS_BY_WIDTH: [usize; 3] = [1, 5, 8];
 /// Hỏi lại "Có kết quả gì thêm không?" sau bấy nhiêu ngày.
 pub const ASK_AGAIN_DAYS: i64 = 21;
 /// Số câu app tự hỏi mỗi ngày.

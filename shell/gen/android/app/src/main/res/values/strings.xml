@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name" translatable="false">"BlitzBlitz"</string>
     <string name="main_activity_title" translatable="false">"BlitzBlitz"</string>
+    <string name="keep">Đang nối với các máy khác</string>
+    <string name="keep_about">Xong việc ở máy nào thì thông báo ở đây cũng đi. Tắt trong Cài đặt, trang Máy và sao lưu.</string>
     <string name="widget_zet">Zét nhắc việc</string>
     <string name="widget_zet_about">Zét nói việc kế tiếp của hôm nay. Xong thì bấm ngay tại chỗ.</string>
     <string name="widget_add">Thêm nhanh</string>
@@ -25,5 +27,7 @@
     <string name="widget_photo_about">Ảnh bạn đã đưa vào app. Bấm để xem ảnh khác.</string>
     <string name="widget_count">Đếm ngày</string>
     <string name="widget_count_about">Còn bao nhiêu ngày nữa. Bấm để xem ngày khác.</string>
+    <string name="widget_pet">Nuôi thú</string>
+    <string name="widget_pet_about">Cho ăn, vuốt ve, quét dọn và ru ngủ con thú của bạn ngay ngoài màn hình chính.</string>
     <string name="widget_habit_pick">Chọn habit cho widget này</string>
 </resources>

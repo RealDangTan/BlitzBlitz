@@ -6,6 +6,7 @@
 //!
 //! - [`serve`]: một lần Kotlin hỏi, gồm cả bấm và vẽ lại
 //! - [`faces`]: mười hai widget, theo các mẫu W1 tới W12 của bản vẽ
+//! - [`pet`]: nuôi thú; `svg` đọc hình con thú, dùng chung với widget Đảo nhỏ trên desktop
 //! - [`card`]: thẻ nhắc phủ cả màn hình khi tới giờ, dùng chung đường hỏi đáp và bộ vẽ
 //! - [`paint`]: nét vẽ, màu, icon
 //! - `bridge`: cửa nối với Kotlin, chỉ có trên Android
@@ -18,14 +19,21 @@ pub mod bridge;
 mod card;
 mod faces;
 mod paint;
+mod pet;
+mod svg;
 
 #[allow(dead_code)]
 #[path = "../../../ui/kit/src/parts/icons.rs"]
 mod icons;
 
+#[allow(dead_code)]
+#[path = "../../../ui/widgets/src/parts/ink.rs"]
+mod ink;
+
 use crate::Shell;
 use crate::home::Home;
-use blitz_core::act::{Action, Later};
+use blitz_core::act::{Action, Later, Play};
+use blitz_core::model::CareAct;
 use blitz_core::remind::Reminder;
 use blitz_core::time::add_days;
 use blitz_core::wire::{Done, Go, Oops};
@@ -53,6 +61,7 @@ pub enum Kind {
     Board,
     Photo,
     Count,
+    Pet,
 }
 
 impl Kind {
@@ -60,7 +69,7 @@ impl Kind {
     fn size(self) -> (f32, f32) {
         match self {
             Kind::Add => (380.0, 84.0),
-            Kind::Zet | Kind::Week | Kind::Matrix | Kind::Bubbles | Kind::Profile => (380.0, 184.0),
+            Kind::Zet | Kind::Week | Kind::Matrix | Kind::Bubbles | Kind::Profile | Kind::Pet => (380.0, 184.0),
             Kind::Next | Kind::Lot | Kind::Habit | Kind::Board | Kind::Photo | Kind::Count => (184.0, 184.0),
         }
     }
@@ -86,6 +95,8 @@ pub enum Tap {
     Zone(usize),
     /// Xem món này: đếm ngày, ảnh, hoặc việc vừa bốc.
     Show(Id),
+    /// Chăm con thú đang ở nhà. Trống là chỉ vuốt cho vui: nó vẫn thích, nhưng không ghi thêm gì.
+    Pet(Option<Play>),
     /// Mở các lựa chọn "Báo lại" trên thẻ nhắc. `RemindActivity.kt` tự lo, không về tới đây.
     Pick,
     /// "Báo lại" trên thẻ nhắc.
@@ -104,6 +115,8 @@ pub struct Stay {
     pub day: Option<(Day, Day)>,
     pub zone: usize,
     pub last: Option<Last>,
+    /// Lần chăm thú vừa rồi.
+    pub cared: Option<pet::Cared>,
 }
 
 /// Lần tick hoặc lần lưu vừa rồi.
@@ -144,6 +157,10 @@ pub struct Ask {
     pub card: Option<card::Ask>,
     /// Chữ và nút của thông báo cho một lời nhắc vừa tới.
     pub note: Option<Reminder>,
+    /// Những lời nhắc đang nằm ở khay thông báo.
+    pub posted: Vec<Reminder>,
+    /// Đợi nhận nốt thay đổi từ máy khác rồi mới trả lời, nhiều nhất chừng này mili giây.
+    pub fresh: u64,
     pub draw: Vec<Slot>,
 }
 
@@ -159,6 +176,10 @@ pub struct Reply {
     pub card: Option<Face>,
     /// Thông báo của lời nhắc được hỏi. Được hỏi mà trống thì không còn gì để nhắc.
     pub note: Option<card::Note>,
+    /// Những lời nhắc trong `Ask::posted` không còn gì để nhắc nữa: đã xong, đã dời hay đã trả lời, có thể ở máy khác.
+    pub over: Vec<Reminder>,
+    /// App đã đóng thì vẫn cần giữ đồng bộ, xem `Keep.kt`.
+    pub keep: bool,
     /// Lời nhắc cần đặt giờ lại, khi app không chạy để tự làm hoặc thẻ phủ màn hình vừa được trả lời.
     #[cfg(target_os = "android")]
     pub bells: Option<crate::phone::Bells>,
@@ -186,6 +207,9 @@ pub struct Face {
 pub enum House {
     /// App đang chạy: đi qua nó, để màn hình đang mở và đồng bộ đều biết.
     Live(Arc<Shell>),
+    /// App đã đóng nhưng máy vẫn đang giữ đồng bộ.
+    #[cfg(target_os = "android")]
+    Night(Arc<crate::night::Night>),
     /// App đã tắt: tự mở dữ liệu trong lần hỏi này.
     Cold(Box<RefCell<Home>>),
 }
@@ -194,6 +218,8 @@ impl House {
     fn with<T>(&self, f: impl FnOnce(&Home) -> T) -> T {
         match self {
             House::Live(shell) => f(&shell.home()),
+            #[cfg(target_os = "android")]
+            House::Night(night) => f(&crate::peer::Host::home(&**night)),
             House::Cold(home) => f(&home.borrow()),
         }
     }
@@ -201,6 +227,8 @@ impl House {
     fn change(&self, f: impl FnOnce(&mut Home) -> Result<Done, Oops>) -> Result<Done, Oops> {
         match self {
             House::Live(shell) => shell.change(f),
+            #[cfg(target_os = "android")]
+            House::Night(night) => night.change(f),
             House::Cold(home) => f(&mut home.borrow_mut()),
         }
     }
@@ -240,6 +268,7 @@ pub fn serve(house: &House, ask: Ask) -> Result<Reply, Oops> {
         let (data, clock) = (home.data(), home.clock());
         out.theme = data.prefs().theme.as_str();
         out.note = ask.note.and_then(|r| card::note(data, &clock, &r));
+        out.over = ask.posted.into_iter().filter(|r| !r.still_due(data, &clock)).collect();
         if ask.habits {
             out.habits = data.live_habits().into_iter().map(|h| (h.id.clone(), h.name.clone())).collect();
         }
@@ -289,6 +318,18 @@ fn hit(house: &House, id: i32, tap: Tap) -> Result<(), Oops> {
         Tap::Day(day) => stay.day = Some((day, clock.today())),
         Tap::Zone(zone) => stay.zone = zone,
         Tap::Show(item) => stay.item = Some(item),
+        Tap::Pet(play) => {
+            let what = match &play {
+                Some(Play::Care { act, .. }) => *act,
+                Some(_) => CareAct::Eat,
+                None => CareAct::Stroke,
+            };
+            let made = match play {
+                Some(play) => act(Action::Isle(play))?.reply.made,
+                None => vec![],
+            };
+            stay.cared = Some(pet::Cared { act: what, at: clock.now, id: made.into_iter().next_back().unwrap_or_default() });
+        }
     }
     house.keep(id, &stay)
 }

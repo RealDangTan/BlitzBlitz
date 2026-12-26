@@ -12,6 +12,7 @@ name = "profile"
 blitz-core.workspace = true
 kit.workspace = true
 parts.workspace = true
+widgets.workspace = true
 leptos.workspace = true
 serde.workspace = true
 serde_json.workspace = true

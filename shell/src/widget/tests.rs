@@ -1,9 +1,9 @@
 use super::*;
 use blitz_core::remind::{Reminder, What};
-use blitz_core::{Board, BoardFolder, BoardItem, Completion, Count, Did, Effort, Form, Habit, Hue, ItemKind, Media, Plan, Priority, Task};
+use blitz_core::{Board, BoardFolder, BoardItem, Completion, Count, Did, Effort, Form, Habit, Hue, Isle, ItemKind, Media, Pet, Plan, Priority, Task, isle};
 use paint::{Area, Ink};
 
-const ALL: [Kind; 12] = [
+const ALL: [Kind; 13] = [
     Kind::Zet,
     Kind::Add,
     Kind::Next,
@@ -16,11 +16,18 @@ const ALL: [Kind; 12] = [
     Kind::Board,
     Kind::Photo,
     Kind::Count,
+    Kind::Pet,
 ];
 
 /// 8 giờ sáng thứ Hai 28/12/2026 ở Việt Nam.
 fn clock() -> Clock {
     Clock::new(1_798_419_600_000, 420)
+}
+
+/// Một con đã nở được một giờ.
+fn turtle(name: &str) -> Pet {
+    let hatches = Some(clock().now - 60 * 60_000);
+    Pet { id: "t".into(), sp: isle::FIRST_EGGS[0].into(), name: name.into(), hatches, ..Pet::default() }
 }
 
 fn some_day() -> Data {
@@ -66,6 +73,8 @@ fn some_day() -> Data {
     data.put(item("i2", ItemKind::Shape, 260.0, 40.0, "Chọn giờ").into());
     data.put(BoardItem { from: Some("i1".into()), to: Some("i2".into()), ..item("i3", ItemKind::Arrow, 0.0, 0.0, "") }.into());
     data.put(item("i4", ItemKind::Text, 20.0, 190.0, "Luồng chính").into());
+    data.put(Isle { id: isle::ISLE.into(), created: Some(clock().now), ..Isle::default() }.into());
+    data.put(turtle("Mận").into());
     data.put(Media { id: "m".into(), name: "bien.jpg".into(), mime: "image/jpeg".into(), ..Media::default() }.into());
     data
 }
@@ -89,7 +98,7 @@ fn every_widget_draws_at_any_size_with_or_without_data() {
                 let mut deep = 0;
                 for op in &face.ops {
                     match op {
-                        Op::Push { .. } => deep += 1,
+                        Op::Push { .. } | Op::Bend { .. } => deep += 1,
                         Op::Pop => deep -= 1,
                         _ => {}
                     }
@@ -111,7 +120,7 @@ fn every_widget_draws_at_any_size_with_or_without_data() {
 #[test]
 fn a_tap_survives_the_trip_through_kotlin() {
     let day = clock().today();
-    let all = [Tap::Open(None), Tap::Open(Some(Go::QuickAdd)), Tap::Done("a".into()), Tap::Undo, Tap::Day(day), Tap::Zone(2)];
+    let all = [Tap::Open(None), Tap::Open(Some(Go::QuickAdd)), Tap::Done("a".into()), Tap::Undo, Tap::Day(day), Tap::Zone(2), Tap::Pet(None), Tap::Pet(Some(Play::Care { act: CareAct::Sweep, item: String::new(), n: 0 }))];
     for tap in all {
         let there = serde_json::to_string(&tap).unwrap();
         assert_eq!(serde_json::from_str::<Tap>(&there).unwrap(), tap);
@@ -155,6 +164,27 @@ fn a_chosen_day_is_forgotten_the_next_morning() {
 }
 
 #[test]
+fn the_pet_can_be_cared_for_without_opening_the_app() {
+    let mut data = some_day();
+    let plays = |data: &Data, stay: &Stay| taps(data, stay, Kind::Pet).into_iter().filter(|t| matches!(t, Tap::Pet(Some(_)))).collect::<Vec<_>>();
+    let feeds = |all: &[Tap]| all.iter().any(|t| matches!(t, Tap::Pet(Some(Play::Feed { pet, .. })) if pet == "t"));
+    assert!(feeds(&plays(&data, &Stay::default())));
+    assert!(taps(&data, &Stay::default(), Kind::Pet).contains(&Tap::Open(Some(Go::Isle))));
+    // Vừa được ăn thì nó khen, và phải vẽ lại khi nó thôi vui.
+    let stay = Stay { cared: Some(pet::Cared { act: CareAct::Eat, at: clock().now, id: Id::new() }), ..Stay::default() };
+    see(&data, &stay, |l| {
+        assert!(draw(l, Kind::Pet, (380.0, 184.0), 0.0).say.contains("Ngon quá"));
+        assert_eq!(l.next.get(), clock().now + LINGER);
+    });
+    // Chưa có tên hay chưa mở đảo thì phải vào app trước.
+    data.put(turtle("").into());
+    for data in [data, Data::default()] {
+        assert!(plays(&data, &Stay::default()).is_empty());
+        assert!(taps(&data, &Stay::default(), Kind::Pet).iter().all(|t| *t == Tap::Open(Some(Go::Isle))));
+    }
+}
+
+#[test]
 fn the_app_can_be_closed_when_a_widget_is_pressed() {
     let dir = std::env::temp_dir().join(format!("blitz-widget-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -177,13 +207,16 @@ fn the_app_can_be_closed_when_a_widget_is_pressed() {
 
     press(Tap::Zone(3));
     assert_eq!(house.stay(5).unwrap().zone, 3);
+    // Vuốt cho vui thì không ghi gì vào dữ liệu, chỉ widget này nhớ.
+    press(Tap::Pet(None));
+    assert_eq!(house.stay(5).unwrap().cared.map(|c| (c.act, c.id)), Some((CareAct::Stroke, Id::new())));
     serve(&house, Ask { gone: vec![5], ..Ask::default() }).unwrap();
     assert_eq!(house.stay(5).unwrap(), Stay::default());
     drop(house);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
-/// Xem cả mười hai widget trên PC, bản sáng và bản tối:
+/// Xem mọi widget trên PC, bản sáng và bản tối:
 /// `cargo test -p blitz-shell --lib widget::tests::gallery -- --ignored` rồi mở `.tools/tmp/widget.html`.
 #[test]
 #[ignore = "chỉ để xem bằng mắt"]
@@ -231,6 +264,11 @@ fn svg(face: &Face, dark: bool) -> String {
                 });
                 let ([a, cx, cy], [x, y, k]) = (turn, shift);
                 format!("<g transform='rotate({a} {cx} {cy}) translate({x} {y}) scale({k})'>{}", cut.unwrap_or("<g>".into()))
+            }
+            Op::Bend { shift: [x, y], scale: [a, b], clip } => {
+                let id = face.ops.as_ptr() as usize + n;
+                let cut = clip.as_ref().map(|d| format!("<clipPath id=c{id}><path d='{d}' /></clipPath><g clip-path='url(#c{id})'>"));
+                format!("<g transform='translate({x} {y}) scale({a} {b})'>{}", cut.unwrap_or("<g>".into()))
             }
             Op::Pop => "</g></g>".into(),
             Op::Block { at: [x, y, w, h], r, fill } => {

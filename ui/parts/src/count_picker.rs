@@ -4,8 +4,10 @@ use crate::date_pages::*;
 use crate::icon_book::BOOKS;
 use crate::month_pick::MonthPick;
 use crate::prelude::*;
+use crate::time_quick::TimeQuick;
 use crate::time_wheel::TimeWheel;
 use blitz_core::lunar::Lunar;
+use blitz_core::rewards;
 use blitz_core::rules::COUNT_AT;
 use blitz_core::time::clamp_day;
 use blitz_core::count::{Again, Count, CountLook, CountUnits, Preset, presets};
@@ -195,7 +197,19 @@ pub fn CountPicker(
     let rings = calc(move || ahead.get().is_some());
     let at = calc(move || time.get().unwrap_or(COUNT_AT));
     let icon = calc(move || count.with(|c| c.icon.clone()));
+    // Kiểu là quà lên Level mà chưa tới: Level sẽ mở nó. Vẽ riêng ngoài app thì không có dữ liệu, nên không khóa gì.
+    let app = use_context::<App>();
+    let shut = Memo::new(move |_| {
+        let Some(app) = app else { return vec![] };
+        app.with(|d| CountLook::ALL.into_iter().filter(|l| !rewards::has_look(d, *l)).filter_map(|l| Some((l, rewards::look_level(l)?))).collect::<Vec<_>>())
+    });
     let pick_look = move |look: CountLook| {
+        if let Some((_, level)) = shut.with_untracked(|s| s.iter().find(|x| x.0 == look).copied()) {
+            if let Some(app) = app {
+                app.say(t!("“{}” là quà của Level {level}", look.label(), level));
+            }
+            return;
+        }
         change(&|c| Count { look, ..c });
         back.call(());
     };
@@ -291,14 +305,23 @@ pub fn CountPicker(
                             {CountLook::ALL.map(|l| {
                                 let on = calc(move || count.with(|c| c.look == l));
                                 let ring = calc(move || if on.get() { "var(--blue)" } else { "transparent" });
+                                // Kiểu đang dùng thì không khóa, kể cả khi Level tụt vì bỏ tick một việc.
+                                let level = calc(move || shut.with(|s| s.iter().find(|x| x.0 == l).map(|x| x.1)).filter(|_| !on.get()).map(|n| format!("Level {n}")).unwrap_or_default());
+                                let dim = calc(move || if level.with(String::is_empty) { "" } else { "opacity: .55" });
                                 let sample = calc(move || CountFace { look: l.as_str(), ..face.get() });
                                 view! {
                                     <button type="button" role="radio" aria-checked=at!(on) on:click=move |_| pick_look(l) style="min-width: 0; padding: 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: stretch; gap: 7px; color: var(--ink); font: 800 15px/1.2 Nunito, sans-serif; cursor: pointer">
-                                        <span style=css!("display: block; padding: 3px; border: 3px solid {}; border-radius: 15px", ring)>
+                                        <span style=css!("position: relative; display: block; padding: 3px; border: 3px solid {}; border-radius: 15px", ring)>
                                             // Hình mẫu là chính tấm thẻ, thu nhỏ lại.
-                                            <span style="display: block; zoom: .62">
+                                            <span style=css!("display: block; zoom: .62; {}", dim)>
                                                 <CountPaper face=sample hue=hue />
                                             </span>
+                                            <Show when=yes!(level)>
+                                                <span style="position: absolute; right: 0; top: -5px; padding: 3px 8px 3px 6px; border-radius: 999px; background: var(--ink); display: inline-flex; align-items: center; gap: 4px; color: var(--paper); font: 800 12px/1.2 Nunito, sans-serif">
+                                                    <Icon icon="lock" size=12.0 fill="none" stroke="var(--paper)" w=3.0 />
+                                                    <span>{txt!(level)}</span>
+                                                </span>
+                                            </Show>
                                         </span>
                                         <span>{l.label()}</span>
                                     </button>
@@ -329,6 +352,7 @@ pub fn CountPicker(
                             <div data-wheels style="margin-top: 18px; max-width: 320px; display: flex; flex-direction: column; gap: 8px">
                                 <div style=CAP>{t!("Vào lúc")}</div>
                                 <TimeWheel label=t!("Giờ nhắc") value=at phone=phone on_pick=on_time />
+                                <TimeQuick value=at phone=phone on_pick=on_time />
                             </div>
                             <LoudSwitch on=loud phone=phone on_turn=on_loud />
                         </Show>

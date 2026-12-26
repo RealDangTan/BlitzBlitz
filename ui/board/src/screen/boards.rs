@@ -250,19 +250,31 @@ impl Bench {
         }
         self.form.set(None);
         if let Some(old) = form.id.as_ref().and_then(|id| self.app.peek(|d| d.board_folders.get(id).cloned())) {
-            self.act(Action::Save(vec![BoardFolder { name, hue, ..old }.into()]), |_, _| {});
+            self.act(Action::Save(vec![BoardFolder { name, icon: form.icon, hue, ..old }.into()]), |_, _| {});
             self.stay();
             return;
         }
         let order = self.app.peek(|d| after(&d.live_board_folders(), |f| f.order));
-        let new = BoardFolder { id: self.new_id(), name, hue, order, ..BoardFolder::default() };
+        let new = BoardFolder { id: self.new_id(), name, icon: form.icon, hue, order, ..BoardFolder::default() };
         let id = new.id.clone();
         self.act(Action::Save(vec![new.into()]), move |b, _| b.show_folder(&id));
     }
 
-    pub fn edit_folder(self, id: &str) {
-        let form = self.app.peek(|d| d.board_folders.get(id).map(|f| Form { id: Some(f.id.clone()), title: f.name.clone(), hue: hue_of(f) }));
+    /// Mở ô sửa một thư mục, có sẵn bảng icon khi `icons`.
+    pub fn edit_folder(self, id: &str, icons: bool) {
+        let form = self.app.peek(|d| d.board_folders.get(id).map(|f| Form { id: Some(f.id.clone()), title: f.name.clone(), icon: f.icon().to_owned(), hue: hue_of(f), icons }));
         self.form.set(form);
+        // Mở từ menu của lưới thì dock có thể đang ẩn.
+        if self.phone {
+            self.nav.set(true);
+        } else {
+            self.dock.set(true);
+        }
+    }
+
+    pub fn paint_folder(self, id: &str, hue: &str) {
+        let Some(f) = self.app.peek(|d| d.board_folders.get(id).cloned()) else { return };
+        self.act(Action::Save(vec![BoardFolder { hue: Hue::parse(hue).or(f.hue), ..f }.into()]), |_, _| {});
     }
 
     /// Xem mọi board của một thư mục.

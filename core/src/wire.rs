@@ -50,6 +50,8 @@ pub struct Local {
     /// thẻ nhắc chỉ hiện trong cửa sổ chính và chỉ còn tiếng, để lúc họp hay chia sẻ màn hình không ai thấy. Mỗi máy một
     /// kiểu, nên không nằm trong Prefs.
     pub popup: bool,
+    /// Trên Android: vẫn nối với các máy khác khi app đã đóng, để thông báo và widget không đứng lại ở lúc cũ.
+    pub nonstop: bool,
     /// Người dùng đã kéo thẻ nhắc đang hiện đi đâu: lời nhắc nào (id và giờ tới), và góc trên trái (px thật của màn hình).
     /// Lời nhắc khác thì vẫn nảy lên ở góc phải dưới. Lời nhắc này xong thì phần giao diện xóa đi.
     pub card_at: Option<(Id, Millis, (i32, i32))>,
@@ -99,6 +101,7 @@ impl Default for Local {
             boot: true,
             tray: true,
             popup: true,
+            nonstop: true,
             card_at: None,
             keys: Keys::default(),
             bar: Bar::default(),
@@ -1040,6 +1043,8 @@ pub enum Go {
     Settings(String),
     /// Mở Shop trong Profile, đứng sẵn ở món này.
     Shop(String),
+    /// Mở Đảo nhỏ ngay trong app. Chỉ có trên điện thoại và tablet: ở PC nó là một widget ngoài desktop.
+    Isle,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

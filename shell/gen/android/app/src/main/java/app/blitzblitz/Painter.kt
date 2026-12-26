@@ -33,6 +33,7 @@ class Painter(private val context: Context, private val theme: Int) {
     for (op in face.getJSONArray("ops").objects()) {
       when (op.getString("op")) {
         "push" -> push(canvas, op)
+        "bend" -> bend(canvas, op)
         "pop" -> canvas.restore()
         "block" -> {
           val r = op.float("r")
@@ -56,6 +57,15 @@ class Painter(private val context: Context, private val theme: Int) {
     op.optJSONArray("clip")?.floats()?.let { (left, top, wide, tall, r) ->
       canvas.clipPath(Path().apply { addRoundRect(RectF(left, top, left + wide, top + tall), r, r, Path.Direction.CW) })
     }
+  }
+
+  private fun bend(canvas: Canvas, op: JSONObject) {
+    val (x, y) = op.getJSONArray("shift").floats()
+    val (sx, sy) = op.getJSONArray("scale").floats()
+    canvas.save()
+    canvas.translate(x, y)
+    canvas.scale(sx, sy)
+    if (!op.isNull("clip")) shape(op.getString("clip"))?.let { canvas.clipPath(it) }
   }
 
   private fun path(canvas: Canvas, op: JSONObject) {

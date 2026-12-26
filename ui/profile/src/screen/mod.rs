@@ -9,6 +9,7 @@ mod file;
 mod form;
 mod gifts;
 mod grid;
+mod levels;
 mod main_page;
 mod me;
 mod menus;
@@ -44,14 +45,15 @@ pub fn ProfileScreen() -> impl IntoView {
     on_cleanup(move || s.leave());
     let idle = calc(move || s.adding.with(Option::is_none) || phone);
     let look = move |v: Area| calc(move || idle.get() && s.view.get() == v);
-    let (main, files, results, wins, shop) = (look(Area::Main), look(Area::Files), look(Area::Results), look(Area::Wins), look(Area::Shop));
+    let (main, files, shop) = (look(Area::Main), look(Area::Files), look(Area::Shop));
+    let (results, wins, levels) = (look(Area::Results), look(Area::Wins), look(Area::Levels));
     let grid = calc(move || files.get() && (phone || s.file.with(Option::is_none)));
     let desk = !phone;
     // Những thứ mà `keys` đóng bằng Esc. Phần đang viết lúc khép Project thì được lưu lại.
     let can_escape = move || {
         let some = [s.menu.with(Option::is_some), s.face.get(), s.adding.with(Option::is_some)];
         let more = [s.draft.with(Option::is_some), s.cover_open.get(), s.arrange.get(), s.myself.with(Option::is_some)];
-        let deep = [s.shop_got.with(Option::is_some), matches!(s.view.get(), Area::Results | Area::Wins)];
+        let deep = [s.shop_got.with(Option::is_some), matches!(s.view.get(), Area::Results | Area::Wins | Area::Levels)];
         some.contains(&true) || more.contains(&true) || deep.contains(&true) || s.file.with(Option::is_some) || s.closing.with(Option::is_some)
     };
     let can_add = calc(move || desk && s.touch && grid.get() && s.project(&s.place.with(|p| p.project.clone())).is_some());
@@ -74,6 +76,9 @@ pub fn ProfileScreen() -> impl IntoView {
                 </Show>
                 <Show when=yes!(wins)>
                     <wins::WinsPage />
+                </Show>
+                <Show when=yes!(levels)>
+                    <levels::LevelsPage />
                 </Show>
                 <Show when=yes!(shop)>
                     <shop::ShopPage />
@@ -179,6 +184,7 @@ fn Top() -> impl IntoView {
         Area::Main => "Main".into(),
         Area::Results => t!("Kết quả nổi bật").into(),
         Area::Wins => t!("Thành tích").into(),
+        Area::Levels => t!("Quà lên Level").into(),
         Area::Shop => "Shop".into(),
         Area::Files => name.with(|n| if n.is_empty() { "Profile".into() } else { n.clone() }),
     });
@@ -309,7 +315,7 @@ fn keys(s: State, e: ev::KeyboardEvent) {
             } else if let Some(area) = near(&e, "[data-result] textarea") {
                 // Đang gõ thì Esc mới chỉ là gõ xong. Chữ được cất lúc ô mất con trỏ.
                 let _ = area.unchecked_into::<web_sys::HtmlElement>().blur();
-            } else if matches!(s.view.get_untracked(), Area::Results | Area::Wins) {
+            } else if matches!(s.view.get_untracked(), Area::Results | Area::Wins | Area::Levels) {
                 s.go(Area::Main, None);
             }
         }
@@ -324,7 +330,7 @@ fn keys(s: State, e: ev::KeyboardEvent) {
 #[component]
 fn FloatMenu() -> impl IntoView {
     let s = State::here();
-    let on = calc(move || s.menu.with(Option::is_some));
+    let on = calc(move || s.menu.with(|m| m.as_ref().is_some_and(|m| m.icons.is_none())));
     let z = if s.phone { 61 } else { 40 };
     let label = calc(move || s.menu.with(|m| m.as_ref().map(|m| m.label.clone()).unwrap_or_default()));
     let items = calc(move || s.menu.with(|m| m.as_ref().map(|m| m.items.clone()).unwrap_or_default()));
@@ -336,5 +342,54 @@ fn FloatMenu() -> impl IntoView {
                 <Menu label=label items=items />
             </div>
         </Show>
+        <IconBox />
     }
+}
+
+/// Bảng "Đổi icon" của một Project hay thư mục con: nổi ngay chỗ vừa bấm trên máy tính, là một tấm ở đáy trên điện thoại.
+/// Chọn xong là đổi ngay, như Đổi màu.
+#[component]
+fn IconBox() -> impl IntoView {
+    let s = State::here();
+    let at = Memo::new(move |_| s.menu.with(|m| m.as_ref().and_then(|m| m.icons.clone())));
+    let on = calc(move || at.with(Option::is_some));
+    let look = Memo::new(move |_| at.with(|at| at.as_ref().map(|at| s.app.with(|d| dress_of(d, at)))).unwrap_or_default());
+    let (icon, hue) = (calc(move || look.get().0), calc(move || look.get().1.as_str()));
+    let close = move |_: ev::MouseEvent| s.menu.set(None);
+    let pick = move |icon: String| {
+        let at = at.get_untracked();
+        s.menu.set(None);
+        if let Some(at) = at {
+            s.dress(&at, Some(icon), None);
+        }
+    };
+    if s.phone {
+        return view! {
+            <Show when=yes!(on)>
+                <Sheet title=t!("Đổi icon") on_close=close>
+                    <IconPick phone=true icon=icon hue=hue tall="clamp(320px, 52vh, 420px)" on_pick=pick />
+                </Sheet>
+            </Show>
+        }
+        .into_any();
+    }
+    let esc = move |e: ev::KeyboardEvent| {
+        if e.key() == "Escape" {
+            e.stop_propagation();
+            s.menu.set(None);
+        }
+    };
+    let (w, high) = menus::ICONS;
+    let spot = move || s.menu.with(|m| m.as_ref().map(|m| format!("position: absolute; left: {}px; top: {}px; z-index: 41; width: {w}px; animation: bz-drop .16s ease", m.x, m.y)));
+    view! {
+        <Show when=yes!(on)>
+            <button type="button" data-cover tabindex="-1" aria-label=t!("Đóng bảng") on:click=close style="position: absolute; inset: 0; z-index: 40; width: 100%; padding: 0; border: 0; background: transparent; cursor: default" />
+            <div style=spot>
+                <div role="dialog" aria-label=t!("Đổi icon") on:keydown=esc style=format!("box-sizing: border-box; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 6px solid var(--line-2); border-radius: 20px; padding: 8px; height: {high}px")>
+                    <IconPick icon=icon hue=hue tall=format!("{}px", high - 24.0) on_pick=pick />
+                </div>
+            </div>
+        </Show>
+    }
+    .into_any()
 }

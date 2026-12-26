@@ -34,6 +34,11 @@ class MainActivity : TauriActivity() {
     Widgets.refresh(this)
   }
 
+  override fun onDestroy() {
+    Keep.closing(this)
+    super.onDestroy()
+  }
+
   private fun go(intent: Intent, ready: Boolean) {
     intent.getStringExtra(Widgets.GO)?.let { Core.go(it, ready) }
   }

@@ -1,6 +1,5 @@
 //! Nét mặt: mắt, miệng, dáng và nhịp. Dùng chung cho mọi loài.
-use super::super::ink::{Coat, INK, art, fill, line, oval};
-use super::BOOK;
+use super::{BOOK, Coat, INK, art, fill, line, oval};
 
 pub struct Face {
     pub name: &'static str,
@@ -122,6 +121,22 @@ pub fn glasses(code: &str, [a, b, y]: [f64; 3]) -> String {
             let strap = format!("M{} {y}H{}M{} {y}H{}", a - 26.0, a - 13.0, b + 13.0, b + 26.0);
             let lens = |x: f64| fill(&oval(x, y, 12.5, 11.0), "#9fe0ff99") + &line(&oval(x, y, 12.5, 11.0), "#ff6a4d", 4.0) + &shine(x, "#ffffff");
             line(&strap, "#c23a22", 5.0) + &lens(a) + &lens(b) + &line(&bridge(12.5, 0.0), "#ff6a4d", 4.0)
+        }
+        "kinh-tim" => {
+            let heart = |x: f64| {
+                let at = |dx: f64, dy: f64| format!("{} {}", x + dx, y + dy);
+                let right = [at(3.0, -12.0), at(13.0, -12.0), at(13.0, -4.0), at(13.0, 2.0), at(5.0, 7.0), at(0.0, 12.0)];
+                let left = [at(-5.0, 7.0), at(-13.0, 2.0), at(-13.0, -4.0), at(-13.0, -12.0), at(-3.0, -12.0), at(0.0, -5.0)];
+                format!("M{}C{}C{}Z", at(0.0, 12.0), left.join(" "), right.join(" "))
+            };
+            let lens = |x: f64| fill(&heart(x), "#ff8fc099") + &line(&heart(x), "#e0356f", 3.0) + &shine(x, "#ffffff");
+            lens(a) + &lens(b)
+        }
+        "kinh-pixel" => {
+            let bar = format!("M{} {}H{}V{}H{}Z", a - 16.0, y - 9.0, b + 16.0, y - 4.0, a - 16.0);
+            let lens = |x: f64| fill(&format!("M{} {}H{}V{}H{}V{}H{}V{}H{}Z", x - 11.0, y - 5.0, x + 11.0, y + 3.0, x + 7.0, y + 7.0, x - 7.0, y + 3.0, x - 11.0), INK);
+            let glint = |x: f64| fill(&format!("M{} {}h4v4h-4ZM{} {y}h4v4h-4Z", x - 8.0, y - 4.0, x - 4.0), "#ffffff");
+            fill(&bar, INK) + &lens(a) + &lens(b) + &glint(a) + &glint(b)
         }
         _ => String::new(),
     }

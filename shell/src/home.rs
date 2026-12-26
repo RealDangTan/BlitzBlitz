@@ -40,28 +40,6 @@ fn seed() -> Result<u64, Oops> {
     getrandom::u64().map_err(|e| Oops(t!("Máy không cấp được số ngẫu nhiên: {e}", e)))
 }
 
-/// Những Habit được bấm "Báo lại". Android hay tắt app, nên trên điện thoại danh sách này phải nằm cùng dữ liệu.
-#[cfg(any(target_os = "android", test))]
-const AGAIN: &str = "again";
-
-#[cfg(any(target_os = "android", test))]
-impl Home {
-    /// Những lần "Báo lại" còn đợi: chưa tới giờ, và tới giờ đó Habit vẫn còn cần nhắc.
-    pub fn snoozed_habits(&self) -> Vec<blitz_core::remind::Reminder> {
-        let clock = self.clock();
-        let all: Vec<blitz_core::remind::Reminder> = self.store.get(AGAIN).ok().flatten().unwrap_or_default();
-        all.into_iter().filter(|r| r.at > clock.now && r.still_due(self.data(), &Clock { now: r.at, ..clock })).collect()
-    }
-
-    /// Nhớ một lần "Báo lại", thay lần cũ của cùng Habit.
-    pub fn snooze_habit(&self, id: &str, at: blitz_core::Millis) -> Result<(), Oops> {
-        let mut all = self.snoozed_habits();
-        all.retain(|r| r.id != id);
-        all.push(blitz_core::remind::Reminder { at, what: blitz_core::remind::What::Habit, id: id.to_owned() });
-        Ok(self.store.set(AGAIN, &all)?)
-    }
-}
-
 impl Home {
     /// Mở dữ liệu trong `dir`. File hỏng thì cất sang bên và lấy lại từ bản sao lưu mới nhất trong `backups`.
     pub fn open(dir: &Path, backups: &Path) -> Result<Home, Oops> {

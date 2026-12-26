@@ -249,7 +249,6 @@ Bắt đầu	Start
 Giờ bắt đầu	Start time
 Kết thúc	End
 Giờ kết thúc	End time
-Chưa đặt giờ	No time yet
 Kéo dài	Lasts
 Không đặt	Not set
 Không	None
@@ -1195,7 +1194,6 @@ Không đọc được ảnh này. Bạn chọn ảnh khác nhé.	Couldn't read 
 Đóng bảng avatar	Close avatar picker
 Avatar của bạn	Your avatar
 Mở trong File Explorer	Open in File Explorer
-Đổi tên, màu, thư mục	Change name, color, folder
 Xong project	Finish project
 Mở lại project	Reopen project
 Gỡ khỏi Profile	Remove from Profile
@@ -3995,7 +3993,7 @@ ra {n} token	{n} tokens out
 {} giây tiếng	{} s of audio
 giá quy đổi {money}, gói tháng không bị trừ	{money} list price, not charged on your plan
 . Thành tích mới: {wins}	. New achievement: {wins}
-Kệ đã đủ {WINS_ON_MAIN} cái. Chọn một cái để thay nhé	The shelf already holds {WINS_ON_MAIN}. Pick one to swap out
+Kệ trên Main đã đủ. Chọn một cái để thay nhé	The shelf on Main is full. Pick one to swap out
 Thành tích	Achievements
 Còn bao nhiêu ngày nữa tới Tết, sinh nhật hay ngày nộp bài.	How many days left until Tet, a birthday, or a due date.
 Bảy ngày trên một hàng, bấm ngày nào thì xem việc ngày đó.	Seven days in a row. Click a day to see its tasks.
@@ -4131,7 +4129,6 @@ Món này của bạn rồi, bật lên là dùng.	This one is already yours. Tu
 {line} Bạn đang có {have} món.	{line} You have {have}.
 Mua thêm	Buy another
 Thêm {} xu nữa là có	{} more {0:coin|coins} to go
-Mở đảo trên máy tính là có những xu đầu tiên	Open the isle on your computer to get your first coins
 Đang giữ	On hold
 Tiệm của Zét	Zét's shop
 Mở đảo, có ngay {} xu	Open the isle and get {} coins
@@ -4177,7 +4174,6 @@ Bật trong Cài đặt là widget hiện ngoài màn hình.	Turn it on in Setti
 Bật trong Cài đặt trên máy tính là widget hiện ngoài màn hình.	Turn it on in Settings on your computer and the widget appears on your desktop.
 Lần tới mở đảo, món này đợi sẵn ở bến.	Next time you open the isle, it'll be waiting at the dock.
 Mở đảo	Open the isle
-Lần tới mở đảo trên máy tính, món này đợi sẵn ở bến.	Next time you open the isle on your computer, it'll be waiting at the dock.
 Bí mật	Secret
 Gợi ý: {}	Hint: {}
 Đạt ngày {}	Earned on {}
@@ -4189,7 +4185,8 @@ Bạn vừa tìm ra một thành tích bí mật: {name}	You just found a secret
 {} cái	{} in all
 Không có hạn, lúc nào tới cũng được	No deadline, whenever you get there is fine
 Giấu trong app, dùng rồi tự gặp	Hidden in the app. You'll run into them as you use it
-Chọn tối đa {} cái để khoe ở đây.	Pick up to {} to show here.
+Chọn một thành tích bạn thích để khoe ở đây.	Pick a favorite achievement to show here.
+Nới rộng khối Thành tích trên Main thì khoe được nhiều hơn.	Make the Achievements block on Main wider to show more.
 Xem trong Shop	See in Shop
 Xếp MYSELF.md	Arranging MYSELF.md
 Chưa biết làm gì?	Not sure what to do?
@@ -4736,3 +4733,85 @@ Kéo dây, bật đèn	Pull the cord to turn on the lamp
 Hôm nay {}/{}	{}/{} today
 Ít nhất: {}	At least: {}
 Xong {}/{} Sub-task	{}/{} {1:sub-task|sub-tasks} done
+Giữ kết nối khi đã đóng app	Stay connected when the app is closed
+Xong việc ở máy khác thì thông báo ở đây cũng đi. Android hiện một thông báo nhỏ không kêu khi đang nối	Finish a task on another device and its notification goes away here too. Android shows a small silent notification while connected
+Chỉ khớp với máy khác khi bạn mở app	Syncs with your other devices only while the app is open
+Chạy không giới hạn pin	Unrestricted battery use
+Cho phép	Allow
+Chưa cho thì máy để yên lâu Android sẽ cắt mạng, tới khi bạn mở màn hình mới khớp lại	Without this, Android cuts the network when the device sits idle, and syncing resumes when you turn the screen on
+Chọn nhanh	Quick pick
+Chọn giờ nhanh	Quick time buttons
+Bây giờ	Now
+Cộng thêm phút	Add minutes
+Cộng {} phút	Add {} minutes
+Màu nhạt	Soft
+Sọc chéo	Stripes
+Ca rô	Gingham
+Chuyển màu	Gradient
+Đường chỉ	Stitched
+Giấy vở	Notebook
+Tờ lịch	Calendar page
+Cuống vé	Ticket
+Viên kẹo	Candy
+Bảng phấn	Chalkboard
+Trời đêm	Night sky
+Đèn neon	Neon
+Mạ vàng	Gold
+“{}” là quà của Level {level}	“{}” is a Level {level} gift
+Có con vừa nở. Nó đang đợi một cái tên.	Someone just hatched and is waiting for a name.
+Mở đảo để nhận quả trứng đầu tiên.	Open the isle to get your first egg.
+Vào nhà	Visit
+Quét dọn	Sweep up
+Tắt đèn	Lights out
+Ngủ trưa	Nap time
+Ngon quá, nó ăn sạch bát.	Yum, the bowl is empty.
+Sạch rồi. Trên đảo sắp có hoa.	All clean. Flowers are on their way.
+Chúc ngủ ngon.	Sleep well.
+Nó thích lắm.	It loved that.
+đang đi thám hiểm, {} về	is out exploring, back at {}
+Zét đang trông nó giúp bạn	Zét is looking after it for you
+Chọn ảnh	Choose a photo
+Chọn ảnh cho kết quả này từ máy	Choose a photo for this result from your device
+Bỏ ảnh đã chọn	Remove the chosen photo
+Đưa ra sau	Move later
+Đổi tên, thư mục	Rename, change folder
+Ảnh đang dùng	Current photo
+. Lên Level {n}, nhận {gifts}	. You reached Level {n} and got {gifts}
+Rừng nấm	Mushroom woods
+Xứ kẹo	Candy land
+Đáy biển	Under the sea
+Ngân hà	Galaxy
+Đảo bay	Floating isles
+Widget {}	{} widget
+Thẻ đếm ngày {}	{} countdown card
+Ảnh bìa {}	{} cover
+Quà lên Level	Level-up gifts
+Mũ ếch	Frog hat
+Kính trái tim	Heart glasses
+Cà vạt	Necktie
+Mũ phù thủy	Witch hat
+Kính ô vuông	Pixel shades
+Tai nghe mèo	Cat headphones
+Áo choàng	Cape
+Sừng kỳ lân	Unicorn horn
+Tặng ở Level {n}	Free at Level {n}
+{}, {} xu. {gift}	{}, {} {1:coin|coins}. {gift}
+Quà Level {} của bạn, bật trên máy tính là dùng.	Your Level {} gift. Turn it on from your computer.
+Quà Level {} của bạn, bật lên là dùng.	Your Level {} gift. Turn it on to use it.
+{line} Lên Level {level} thì được tặng.	{line} You get it free at Level {level}.
+Mở một đếm ngày rồi vào Kiểu thẻ là thấy.	Open a countdown, then Card style, to use it.
+Ghé Shop	Visit the Shop
+Dùng cho đếm ngày	Use on a countdown
+Đã mở {} trên {} món	{} of {} gifts opened
+Thu các Level đã qua	Hide past Levels
+Xem {} Level đã qua	Show {} past {0:Level|Levels}
+Mở đảo rồi thì mỗi Level mới có thêm một hộp xu để tiêu ở Shop.	Open the isle and every new Level also brings a box of coins for the Shop.
+Con đường quà	Gift path
+Tới Level nào thì quà ở đó là của bạn luôn, không hết hạn.	Reach a Level and its gifts are yours to keep. They never expire.
+Đi tiếp thì Level nào cũng có hộp xu, càng lên càng to.	Keep going: every Level has a box of coins, and it keeps growing.
+Level của bạn	Your Level
+Quà sắp mở	Next gift
+Bạn đang ở đây	You are here
+Đã mở	Opened
+Còn {} XP	{} XP to go
+Level này chỉ có xu, mà xu thì tính từ lúc bạn mở đảo.	This Level only gives coins, and coins count from when you opened the isle.

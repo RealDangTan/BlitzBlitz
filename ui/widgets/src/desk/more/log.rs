@@ -33,8 +33,7 @@ struct Pick {
 }
 
 fn pick(p: &Project) -> Pick {
-    let icon = if p.icon.is_empty() { "folder" } else { p.icon.as_str() };
-    Pick { id: p.id.clone(), name: p.name.clone(), icon: icon.to_owned(), hue: p.hue.as_str() }
+    Pick { id: p.id.clone(), name: p.name.clone(), icon: p.icon().to_owned(), hue: p.hue.as_str() }
 }
 
 #[component]

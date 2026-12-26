@@ -12,7 +12,7 @@ struct Card {
     note: &'static str,
     left: usize,
     place: String,
-    icon: &'static str,
+    icon: String,
 }
 
 fn card(d: &Data, f: Found, finding: bool) -> Card {
@@ -27,8 +27,9 @@ fn card(d: &Data, f: Found, finding: bool) -> Card {
         _ if finding || !project.is_empty() => "",
         _ => t!("Chưa có task"),
     };
-    let place = if finding { d.board_folders.get(&b.folder).map(|f| f.name.clone()).unwrap_or_default() } else { project };
-    Card { board: b, note, left, place, icon: if finding { "folder" } else { "link" } }
+    let folder = d.board_folders.get(&b.folder).filter(|_| finding);
+    let (place, icon) = folder.map_or((project, "link".to_owned()), |f| (f.name.clone(), f.icon().to_owned()));
+    Card { board: b, note, left, place, icon }
 }
 
 #[component]
@@ -114,7 +115,7 @@ fn card_view(b: Bench, c: Signal<Card>) -> impl IntoView {
     let host = if b.phone { "height: 100%" } else { "" };
     view! {
         <div data-card=move || c.with(|c| c.board.id.clone()) draggable=can_drag(b) on:dragstart=move |e| grab(b, &id(), &e) on:dragend=move |_| let_go(b) style="min-width: 0">
-            <BoardCard title=calc(move || c.with(|c| name_of(&c.board))) note=note place=sig!(c.place) place_icon=calc(move || c.with(|c| c.icon.to_owned())) items=items fresh=is(b.newest) lifted=is(b.carry) cloud=sig!(c.board.cloud) phone=b.phone menu_open=menu_open on_open=open on_menu=move |e: ev::MouseEvent| b.board_menu(&id(), &format!("g:{}", id()), &e) {..} style=host />
+            <BoardCard title=calc(move || c.with(|c| name_of(&c.board))) note=note place=sig!(c.place) place_icon=calc(move || c.with(|c| c.icon.clone())) items=items fresh=is(b.newest) lifted=is(b.carry) cloud=sig!(c.board.cloud) phone=b.phone menu_open=menu_open on_open=open on_menu=move |e: ev::MouseEvent| b.board_menu(&id(), &format!("g:{}", id()), &e) {..} style=host />
         </div>
     }
 }
