@@ -1,7 +1,7 @@
 {
   "$schema": "../.tools/node/node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "BlitzBlitz",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "identifier": "app.blitzblitz",
   "build": { "frontendDist": "../ui/dist" },
   "app": {

@@ -3,20 +3,25 @@ package app.blitzblitz
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlarmManager
+import android.app.AppOpsManager
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
+import android.os.Process
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -32,10 +37,15 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONObject
 
 /**
- * Đặt giờ các lời nhắc và hiện thẻ khi tới giờ. Nhắc gì, lúc nào là do Rust tính (`phone.rs`).
+ * Đặt giờ các lời nhắc và hiện khi tới giờ. Nhắc gì, lúc nào, thông báo ghi gì và có nút nào là do Rust tính (`phone.rs`,
+ * `widget/card.rs`).
  *
- * Tấm nhắc ở đáy màn hình (`RemindActivity`) đi hai đường: máy đang khóa hay tắt màn hình thì nhờ thông báo toàn màn
- * hình; đang dùng app khác thì tự mở, được nhờ quyền "Hiển thị trên ứng dụng khác". Thiếu quyền đó thì chỉ có thông báo.
+ * Tới giờ thì luôn có thông báo, trả lời được bằng nút ngay trên đó. Tấm nhắc ở đáy màn hình (`RemindActivity`) chỉ đè lên
+ * khi không chen vào việc đang làm: máy đang khóa hay tắt màn hình, hoặc đang ở màn hình chính. Đang ở app khác, kể cả
+ * game, thì chỉ có thông báo.
+ *
+ * Máy khóa thì tấm đi theo thông báo toàn màn hình. Muốn tự mở ở màn hình chính thì cần hai quyền: "Hiển thị trên ứng dụng
+ * khác" để mở được, và "Truy cập dữ liệu sử dụng" để biết đang ở màn hình chính. Thiếu một trong hai thì chỉ có thông báo.
  * Tiếng và rung luôn đi theo thông báo, nên theo đúng chế độ chuông của máy.
  */
 object Reminders {
@@ -156,15 +166,93 @@ object Reminders {
     return PendingIntent.getActivity(context, tag(bell).hashCode(), intent, flags)
   }
 
+  /** Ba thứ Rust cần để biết đang nói tới lời nhắc nào. */
+  fun which(bell: JSONObject): JSONObject =
+    JSONObject().put("what", bell.getString("what")).put("id", bell.getString("id")).put("at", bell.getLong("at"))
+
+  /**
+   * Tới giờ. Đăng thông báo ngay bằng chữ đã giao từ trước, vì lỡ một lời nhắc là lỗi nặng nhất, rồi hỏi Rust chữ và nút
+   * của đúng lúc này để thay vào. Việc đã xong hay đã xóa thì gỡ luôn.
+   */
+  fun ring(receiver: BroadcastReceiver, context: Context, bell: JSONObject) {
+    val away = !context.getSystemService(PowerManager::class.java).isInteractive ||
+      context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+    post(context, bell, null, away)
+    if (bell.getBoolean("full") && Settings.canDrawOverlays(context) && (away || RemindActivity.showing || atHome(context))) {
+      try {
+        context.startActivity(cover(context, bell))
+      } catch (e: RuntimeException) {
+        Log.w(LOG, e)
+      }
+    }
+    val pending = receiver.goAsync()
+    Widgets.ask(context, JSONObject().put("note", which(bell))) { reply ->
+      try {
+        if (reply != null) {
+          val note = reply.optJSONObject("note")
+          if (note == null) clear(context, bell) else post(context, bell, note, away)
+        }
+      } finally {
+        pending.finish()
+      }
+    }
+  }
+
+  /** Một nút trên thông báo: làm như bấm đúng nút đó trên tấm nhắc. Không ghi được thì thông báo hiện lại. */
+  fun answer(receiver: BroadcastReceiver, context: Context, bell: JSONObject) {
+    val ask = JSONObject().put("card", which(bell).put("tap", bell.get("tap")))
+    // Gỡ ngay, để thấy đã bấm được và không bấm hai lần.
+    clear(context, bell)
+    RemindActivity.answered(bell)
+    val pending = receiver.goAsync()
+    Widgets.ask(context, ask) { reply ->
+      try {
+        if (reply == null) post(context, bell, null, false)
+      } finally {
+        pending.finish()
+      }
+    }
+  }
+
+  private fun button(context: Context, bell: JSONObject, n: Int, tap: Any): PendingIntent {
+    val intent = Intent(context, ReminderReceiver::class.java)
+      // Mỗi nút một action riêng, không thì Android coi là một và nút sau đè nút trước.
+      .setAction("app.blitzblitz.ANSWER/$n/${tag(bell)}")
+      .putExtra(BELL, JSONObject(bell.toString()).put("tap", tap).toString())
+    return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+  }
+
+  /**
+   * Thứ đang ở trước mặt có phải màn hình chính không. Android chỉ kể khi người dùng đã bật "Truy cập dữ liệu sử dụng" cho
+   * app; chưa bật thì danh sách trống, coi như đang ở app khác.
+   */
+  @SuppressLint("InlinedApi")
+  private fun atHome(context: Context): Boolean {
+    val ask = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+    val home = context.packageManager.resolveActivity(ask, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+    val now = System.currentTimeMillis()
+    val events = context.getSystemService(UsageStatsManager::class.java).queryEvents(now - AlarmManager.INTERVAL_DAY, now)
+      ?: return false
+    val event = UsageEvents.Event()
+    var front: String? = null
+    while (events.getNextEvent(event)) {
+      if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) front = event.packageName
+    }
+    return front != null && front == home
+  }
+
+  /** Đăng thông báo, hoặc thay chữ của thông báo đang có. `note` trống là chưa hỏi được Rust. */
   @SuppressLint("MissingPermission", "FullScreenIntentPolicy")
-  fun show(context: Context, bell: JSONObject) {
+  private fun post(context: Context, bell: JSONObject, note: JSONObject?, away: Boolean) {
     val full = bell.getBoolean("full")
     val page = tapped(context, bell)
     val silent = bell.optBoolean("silent")
     val card = NotificationCompat.Builder(context, channel(context, bell))
       .setSmallIcon(R.drawable.ic_bell)
-      .setContentTitle(bell.getString("title"))
-      .setContentText(bell.getString("body"))
+      .setContentTitle(note?.getString("title") ?: bell.getString("title"))
+      .setContentText(note?.getString("line") ?: bell.getString("body"))
+      // Lần thay chữ không được kêu thêm lần nữa.
+      .setOnlyAlertOnce(true)
       .setCategory(NotificationCompat.CATEGORY_REMINDER)
       .setPriority(NotificationCompat.PRIORITY_HIGH)
       // Từ Android 8 tiếng và rung là của kênh; hai dòng này cho Android 7.
@@ -173,20 +261,15 @@ object Reminders {
       .setAutoCancel(true)
       .setVisibility(if (full) NotificationCompat.VISIBILITY_PUBLIC else NotificationCompat.VISIBILITY_PRIVATE)
       .setContentIntent(page)
-    val over = full && Settings.canDrawOverlays(context)
-    // Đang cầm máy mà được phủ thì tấm nhắc tự mở bên dưới, không cần cờ toàn màn hình.
-    val away = !context.getSystemService(PowerManager::class.java).isInteractive ||
-      context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
-    if (full && (away || !over)) card.setFullScreenIntent(page, true)
-    val manager = NotificationManagerCompat.from(context)
-    if (manager.areNotificationsEnabled()) manager.notify(tag(bell), 0, card.build())
-    if (over) {
-      try {
-        context.startActivity(cover(context, bell))
-      } catch (e: RuntimeException) {
-        Log.w(LOG, e)
+    if (note != null) {
+      card.setStyle(NotificationCompat.BigTextStyle().bigText(note.getString("long")))
+      note.getJSONArray("acts").objects().forEachIndexed { n, act ->
+        card.addAction(0, act.getString("say"), button(context, bell, n, act.get("tap")))
       }
     }
+    if (full && away) card.setFullScreenIntent(page, true)
+    val manager = NotificationManagerCompat.from(context)
+    if (manager.areNotificationsEnabled()) manager.notify(tag(bell), 0, card.build())
   }
 
   fun clear(context: Context, bell: JSONObject) = NotificationManagerCompat.from(context).cancel(tag(bell), 0)
@@ -197,8 +280,14 @@ object Reminders {
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
       !context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent() ->
       Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT
+    !seesApps(context) -> Settings.ACTION_USAGE_ACCESS_SETTINGS
     else -> null
   }
+
+  /** Người dùng đã bật "Truy cập dữ liệu sử dụng" chưa, xem [atHome]. */
+  @Suppress("DEPRECATION")
+  private fun seesApps(context: Context) = context.getSystemService(AppOpsManager::class.java)
+    .checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
 
   /** Xem `phone::allow`. */
   fun allow(activity: Activity, words: JSONObject) {
@@ -209,13 +298,19 @@ object Reminders {
       try {
         activity.startActivity(Intent(page, Uri.fromParts("package", activity.packageName, null)))
       } catch (e: RuntimeException) {
-        Log.w(LOG, e)
+        // Vài máy không mở được trang quyền của riêng một app, phải mở cả danh sách.
+        try {
+          activity.startActivity(Intent(page))
+        } catch (again: RuntimeException) {
+          Log.w(LOG, again)
+        }
       }
     }
     if (asked) return open()
     val prefs = activity.getSharedPreferences("reminders", Context.MODE_PRIVATE)
-    if (prefs.getBoolean("asked", false) || activity.isFinishing || activity.isDestroyed) return
-    prefs.edit().putBoolean("asked", true).apply()
+    // Khóa mới từ khi cần thêm quyền xem đang mở app nào, để người đã trả lời lần trước được hỏi lại một lần.
+    if (prefs.getBoolean("asked.home", false) || activity.isFinishing || activity.isDestroyed) return
+    prefs.edit().putBoolean("asked.home", true).apply()
     MaterialAlertDialogBuilder(activity)
       .setTitle(words.getString("title"))
       .setMessage(words.getString("text"))
@@ -225,12 +320,12 @@ object Reminders {
   }
 }
 
-/** Android gọi vào đây khi tới giờ, kể cả khi app đã tắt. */
+/** Android gọi vào đây khi tới giờ và khi bấm nút trên thông báo, kể cả khi app đã tắt. */
 class ReminderReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
-    val bell = intent.getStringExtra(Reminders.BELL) ?: return
     try {
-      Reminders.show(context, JSONObject(bell))
+      val bell = JSONObject(intent.getStringExtra(Reminders.BELL) ?: return)
+      if (bell.has("tap")) Reminders.answer(this, context, bell) else Reminders.ring(this, context, bell)
     } catch (e: Exception) {
       Log.w("BlitzRemind", e)
     }

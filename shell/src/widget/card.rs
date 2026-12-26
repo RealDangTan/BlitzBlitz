@@ -1,13 +1,15 @@
-//! Tấm nhắc ở đáy màn hình điện thoại, hiện cả khi máy đang khóa. `RemindActivity.kt` hỏi vẽ rồi chuyển mỗi lần bấm
-//! về đây. Cùng các nút như thẻ nhắc trên PC: Xong, Báo lại, đóng, và bấm chữ thì mở app. Đơn vị là dp.
+//! Lời nhắc trên điện thoại: chữ và nút của thông báo, và tấm nhắc ở đáy màn hình. `Reminders.kt` và `RemindActivity.kt`
+//! hỏi rồi chuyển mỗi lần bấm về đây. Cùng các nút như thẻ nhắc trên PC: Xong, Báo lại, đóng, và bấm chữ thì mở app.
+//! Đơn vị của tấm nhắc là dp.
 
 use super::paint::{Font, Pen, Text, tone, var};
 use super::{Face, House, Tap};
 use blitz_core::act::{Action, Later};
-use blitz_core::remind::{self, Reminder, What};
+use blitz_core::note::{self as markdown, Mark};
+use blitz_core::remind::{self, Card, Reminder, What};
 use blitz_core::wire::Oops;
-use blitz_core::{Clock, Data, Hue, Id, Millis, t, vi};
-use serde::Deserialize;
+use blitz_core::{Clock, Data, Hue, Id, Millis, Task, fmt, habits, t, vi};
+use serde::{Deserialize, Serialize};
 
 /// Các lựa chọn của "Báo lại", như `reminder_card.rs`.
 const LATER: [(&str, Later); 4] =
@@ -16,6 +18,8 @@ const LATER: [(&str, Later); 4] =
 /// Tấm cao bằng chừng này của màn hình, và không thấp hơn chỗ đủ cho chữ và nút.
 const PART: f32 = 0.2;
 const LEAST: f32 = 164.0;
+/// Khoảng thở dưới hàng nút, để nút không chen vào phím điều hướng của Android.
+const AIR: f32 = 36.0;
 
 /// Một lần Kotlin hỏi về một thẻ.
 #[derive(Clone, Debug, Deserialize)]
@@ -81,10 +85,89 @@ fn answer(house: &House, r: Reminder, tap: Tap) -> Result<(), Oops> {
     Ok(())
 }
 
+/// Nút chính của một lời nhắc. Ghi chú và đếm ngày không tick xong được, nên là "Đã xem".
+fn main_act(card: &Card) -> (&'static str, Tap) {
+    match card.what {
+        _ if !card.tick => (t!("Đã xem"), Tap::Close),
+        What::Task => (t!("Xong"), Tap::Done(card.id.clone())),
+        What::Habit => (t!("Xong"), Tap::Press(card.id.clone())),
+    }
+}
+
+/// Thông báo trên thanh của một lời nhắc. Tính đúng lúc lời nhắc tới, nên con số nào cũng là của lúc đó.
+#[derive(Debug, Serialize)]
+pub struct Note {
+    pub title: String,
+    /// Dòng thấy khi thông báo đang gọn.
+    pub line: String,
+    /// Kéo thông báo ra thì thấy: dòng gọn, rồi những điều giúp bắt tay vào làm.
+    pub long: String,
+    /// Android cho tối đa ba nút.
+    pub acts: Vec<Act>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Act {
+    pub say: &'static str,
+    pub tap: Tap,
+}
+
+/// `None` là không còn gì để nhắc: việc đã xong hay đã xóa, hay Habit đã làm đủ.
+pub fn note(data: &Data, clock: &Clock, r: &Reminder) -> Option<Note> {
+    let card = remind::card(data, clock, std::slice::from_ref(r))?;
+    let today = clock.today();
+    let mut line = vec![card.line.clone()];
+    let mut more = Vec::new();
+    match card.what {
+        What::Task => more = about(data, clock, data.tasks.get(&card.id)?),
+        What::Habit => {
+            let habit = data.habits.get(&card.id)?;
+            if habit.per_day() > 1 {
+                line.push(t!("Hôm nay {}/{}", habits::times_on(data, &habit.id, today), habit.per_day()));
+            }
+            line.push(habits::streak(data, habit, today).text());
+            more.extend(habits::week(data, habit, today).map(habits::Week::text));
+            if !habit.least.is_empty() {
+                more.push(t!("Ít nhất: {}", habit.least));
+            }
+        }
+    }
+    line.retain(|part| !part.is_empty());
+    let line = line.join(" · ");
+    let long = std::iter::once(line.clone()).chain(more).collect::<Vec<_>>().join("\n");
+    let acts = [main_act(&card), (t!("10 phút"), Tap::Snooze(Later::Soon)), (t!("1 tiếng"), Tap::Snooze(Later::Hour))];
+    Some(Note { title: card.title, line, long, acts: acts.map(|(say, tap)| Act { say, tap }).into() })
+}
+
+/// Hạn, Sub-task còn lại, chỗ bắt đầu lại, và vài dòng đầu của mô tả.
+fn about(data: &Data, clock: &Clock, task: &Task) -> Vec<String> {
+    let mut out = Vec::new();
+    if let Some(day) = task.deadline {
+        out.push(t!("Hạn {}", fmt::day(day, clock.today())));
+    }
+    let mut subs: Vec<&Task> = data.subs(&task.id).collect();
+    if !subs.is_empty() {
+        subs.sort_by(|a, b| a.order.total_cmp(&b.order));
+        out.push(t!("Xong {}/{} Sub-task", subs.iter().filter(|s| s.is_done()).count(), subs.len()));
+        if let Some(next) = subs.iter().find(|s| s.is_open()) {
+            let title = &next.title;
+            out.push(t!("Tiếp theo: {title}", title));
+        }
+    }
+    if !task.next_from.is_empty() {
+        let words = &task.next_from;
+        out.push(t!("Bắt đầu từ: {words}", words));
+    }
+    // Dòng Sub-task đã kể ở trên rồi.
+    let body = markdown::peek(&task.note, usize::MAX).into_iter().filter(|p| !matches!(p.mark, Mark::Open | Mark::Done));
+    out.extend(body.take(3).map(|p| p.text));
+    out
+}
+
 /// Hình của riêng tấm trượt, rộng bằng màn hình `(w, h)` và chừa `foot` ở đáy.
 pub fn draw(data: &Data, clock: &Clock, r: &Reminder, (w, h): (f32, f32), foot: f32, picking: bool, more: usize) -> Option<Face> {
     let card = remind::card(data, clock, std::slice::from_ref(r))?;
-    let tall = (h * PART).max(LEAST + foot);
+    let tall = (h * PART).max(LEAST + AIR + foot);
     let wide = (w - 32.0).min(448.0);
     let x = (w - wide) / 2.0;
     let mut pen = Pen::default();
@@ -109,7 +192,7 @@ pub fn draw(data: &Data, clock: &Clock, r: &Reminder, (w, h): (f32, f32), foot: 
     pen.tap([x + wide - 32.0, 2.0, 44.0, 44.0], t!("Đóng, chưa đổi gì"), Tap::Close);
 
     // Nút đứng sát đáy, phần còn lại ở trên là của chữ.
-    let top = tall - foot - if picking { 114.0 } else { 62.0 };
+    let top = tall - foot - AIR - if picking { 114.0 } else { 62.0 };
     if !picking {
         let title = [x, 40.0, wide, top - 46.0];
         pen.text(Text::new(title, card.title.as_str(), Font::Baloo, 22.0, 26.0, var("--ink")).rows(2).middle());
@@ -124,12 +207,7 @@ pub fn draw(data: &Data, clock: &Clock, r: &Reminder, (w, h): (f32, f32), foot: 
             pen.button(at, Hue::Gray, "clock", t!(label), Tap::Snooze(to));
         }
     } else {
-        // Ghi chú và đếm ngày không tick xong được: nút chính là "Đã xem".
-        let (label, tap) = match card.what {
-            _ if !card.tick => (t!("Đã xem"), Tap::Close),
-            What::Task => (t!("Xong"), Tap::Done(card.id.clone())),
-            What::Habit => (t!("Xong"), Tap::Press(card.id.clone())),
-        };
+        let (label, tap) = main_act(&card);
         pen.button([x, top, half, 52.0], Hue::Mint, "check", label, tap);
         pen.button([right, top, half, 52.0], Hue::Gray, "clock", t!("Báo lại"), Tap::Pick);
     }
@@ -158,13 +236,21 @@ mod tests {
 
         let ask = |what, id: &str, tap| Ask { what, id: id.into(), at: now.now, tap, size: (412.0, 860.0), foot: 24.0, picking: false, more: 0 };
         let taps = |ask| serve(&house, ask).unwrap().map(|face| face.taps.into_iter().map(|t| t.tap).collect::<Vec<_>>());
-        // Tấm chỉ chiếm phần dưới màn hình.
-        assert!(serve(&house, ask(What::Task, &id, None)).unwrap().unwrap().h < 860.0 / 4.0);
+        // Tấm chỉ chiếm phần dưới màn hình, và nút nào cũng đứng cao hơn thanh điều hướng một khoảng.
+        let face = serve(&house, ask(What::Task, &id, None)).unwrap().unwrap();
+        assert!(face.h < 860.0 / 3.0);
+        assert!(face.taps.iter().all(|spot| spot.at[1] + spot.at[3] <= face.h - 24.0 - 32.0));
+
+        let note_of = |what, id: &str| house.with(|h| note(h.data(), &h.clock(), &Reminder { at: now.now, what, id: id.into() }));
+        let acts = |what, id: &str| note_of(what, id).map(|n| n.acts.into_iter().map(|a| a.tap).collect::<Vec<_>>());
+        assert_eq!(acts(What::Task, &id).unwrap(), [Tap::Done(id.clone()), Tap::Snooze(Later::Soon), Tap::Snooze(Later::Hour)]);
+        assert_eq!(acts(What::Habit, "h").unwrap()[0], Tap::Press("h".into()));
 
         let shown = taps(ask(What::Task, &id, None)).unwrap();
         assert!([Tap::Done(id.clone()), Tap::Pick, Tap::Close].iter().all(|t| shown.contains(t)));
         assert_eq!(taps(ask(What::Task, &id, Some(Tap::Done(id.clone())))), None);
         assert_eq!(taps(ask(What::Task, &id, None)), None);
+        assert_eq!(acts(What::Task, &id), None);
 
         assert!(taps(ask(What::Habit, "h", None)).unwrap().contains(&Tap::Press("h".into())));
         taps(ask(What::Habit, "h", Some(Tap::Snooze(Later::Soon))));

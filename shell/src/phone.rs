@@ -2,7 +2,7 @@
 //!
 //! Ở đây tính ra cả danh sách, còn `Reminders.kt` đặt giờ và hiện thẻ nhắc khi tới giờ. Mỗi lần giao là thay trọn lần
 //! trước. App đang mở thì [`plan`] giao qua plugin `ring`. App đã tắt mà widget hay thẻ nhắc vừa đổi dữ liệu thì [`cold`]
-//! tính ra, và `Widgets.kt` giao. Tấm nhắc ở đáy màn hình vẽ ở `widget/card.rs`.
+//! tính ra, và `Widgets.kt` giao. Chữ, nút của thông báo và tấm nhắc ở đáy màn hình nằm ở `widget/card.rs`.
 
 use blitz_core::t;
 use crate::home::Home;
@@ -154,13 +154,13 @@ fn give(shell: &Shell) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-/// Xin hai quyền để tấm nhắc hiện được trên app khác và trên màn hình khóa. App tự hỏi đúng một lần; `asked` là người dùng bấm "Cấp quyền" trong Cài
-/// đặt, khi đó mở thẳng trang của Android.
+/// Xin các quyền để tấm nhắc hiện được ở màn hình chính và trên màn hình khóa, xem `Reminders.kt`. App tự hỏi đúng một
+/// lần; `asked` là người dùng bấm "Cấp quyền" trong Cài đặt, khi đó mở thẳng trang của Android.
 pub fn allow(shell: &Shell, asked: bool) -> Result<(), Oops> {
     let words = serde_json::json!({
         "asked": asked,
-        "title": t!("Cho thẻ nhắc hiện trên app khác"),
-        "text": t!("Tới giờ, thẻ nhắc trượt lên từ đáy màn hình kể cả khi bạn đang dùng app khác. Android cần bạn bật quyền cho BlitzBlitz ở trang sắp mở."),
+        "title": t!("Cho thẻ nhắc hiện ở màn hình chính"),
+        "text": t!("Tới giờ, thẻ nhắc trượt lên khi máy đang khóa, tắt màn hình hay ở màn hình chính. Đang dùng app khác thì chỉ có thông báo. Android cần bạn bật quyền cho BlitzBlitz ở trang sắp mở."),
         "yes": t!("Mở cài đặt"),
         "no": t!("Để sau"),
     });

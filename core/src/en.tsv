@@ -3844,12 +3844,12 @@ Hệ thống đã bỏ	Removed system
 Đã gửi cho {}	Sent to {}
 Đã vẽ “{name}” lên Board	Drew “{name}” on Board
 Máy chưa nghe được tiếng Việt. Bạn tải gói nghe, hoặc bật nghe qua API trong Cài đặt nhé.	The app can't hear Vietnamese yet. Download the voice pack, or turn on listening through the API in Settings.
-Cho thẻ nhắc hiện trên app khác	Let reminder cards show over other apps
-Tới giờ, thẻ nhắc trượt lên từ đáy màn hình kể cả khi bạn đang dùng app khác. Android cần bạn bật quyền cho BlitzBlitz ở trang sắp mở.	When it's time, the reminder card slides up from the bottom even while you use another app. Android needs you to allow BlitzBlitz on the next page.
+Cho thẻ nhắc hiện ở màn hình chính	Let reminder cards show on your home screen
+Tới giờ, thẻ nhắc trượt lên khi máy đang khóa, tắt màn hình hay ở màn hình chính. Đang dùng app khác thì chỉ có thông báo. Android cần bạn bật quyền cho BlitzBlitz ở trang sắp mở.	When it's time, the reminder card slides up while your phone is locked, the screen is off or you're on the home screen. Inside another app you only get a notification. Android needs you to allow BlitzBlitz on the next page.
 Mở cài đặt	Open settings
 Cấp quyền	Allow
 Thẻ nhắc trượt lên từ đáy màn hình, kể cả khi máy đang tắt màn hình. Tắt đi thì chỉ còn thông báo thường	The reminder card slides up from the bottom, even when the screen is off. Turn this off to get a normal notification only
-Hiện cả khi đang dùng app khác	Show over other apps too
+Hiện cả ở màn hình chính	Show on the home screen too
 Đặt tên trước đã nhé	Give it a name first
 Main đã đủ {RESULTS_ON_MAIN} kết quả. Gỡ bớt một cái rồi bật lại nhé	Main already shows {RESULTS_ON_MAIN} results. Take one off, then try again
 Đồi xanh	Green hills
@@ -4733,3 +4733,6 @@ Quét đi	Sweep up
 Quả bóng, quăng cho nó chơi	Ball, throw it for your pet
 Kéo dây, tắt đèn	Pull the cord to turn off the lamp
 Kéo dây, bật đèn	Pull the cord to turn on the lamp
+Hôm nay {}/{}	{}/{} today
+Ít nhất: {}	At least: {}
+Xong {}/{} Sub-task	{}/{} {1:sub-task|sub-tasks} done

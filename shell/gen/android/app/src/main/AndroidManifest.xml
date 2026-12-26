@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Đồng bộ giữa các máy -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Giao lại lời nhắc sau khi máy khởi động lại -->
@@ -7,10 +8,20 @@
     <!-- Nhắc đúng phút. Android 12 dùng dòng đầu, Android 13 trở lên dùng dòng sau -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    <!-- Tấm nhắc ở đáy màn hình: dòng đầu cho lúc máy đang khóa hay tắt màn hình, dòng sau cho lúc đang dùng app khác -->
+    <!-- Tấm nhắc ở đáy màn hình: dòng đầu cho lúc máy đang khóa hay tắt màn hình, hai dòng sau cho lúc ở màn hình chính
+         (được tự mở, và được biết đang mở app nào để không đè lên app khác) -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Để biết app nào là màn hình chính -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
 
     <application
         android:icon="@mipmap/ic_launcher"

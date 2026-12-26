@@ -26,6 +26,7 @@ mod icons;
 use crate::Shell;
 use crate::home::Home;
 use blitz_core::act::{Action, Later};
+use blitz_core::remind::Reminder;
 use blitz_core::time::add_days;
 use blitz_core::wire::{Done, Go, Oops};
 use blitz_core::{Clock, Data, Day, Id, Millis};
@@ -141,6 +142,8 @@ pub struct Ask {
     pub lost: bool,
     /// Vẽ tấm nhắc ở đáy màn hình, hoặc trả lời nó.
     pub card: Option<card::Ask>,
+    /// Chữ và nút của thông báo cho một lời nhắc vừa tới.
+    pub note: Option<Reminder>,
     pub draw: Vec<Slot>,
 }
 
@@ -154,6 +157,8 @@ pub struct Reply {
     pub habits: Vec<(Id, String)>,
     /// Tấm nhắc ở đáy màn hình. Được hỏi mà trống thì không còn gì để hiện.
     pub card: Option<Face>,
+    /// Thông báo của lời nhắc được hỏi. Được hỏi mà trống thì không còn gì để nhắc.
+    pub note: Option<card::Note>,
     /// Lời nhắc cần đặt giờ lại, khi app không chạy để tự làm hoặc thẻ phủ màn hình vừa được trả lời.
     #[cfg(target_os = "android")]
     pub bells: Option<crate::phone::Bells>,
@@ -234,6 +239,7 @@ pub fn serve(house: &House, ask: Ask) -> Result<Reply, Oops> {
     house.with(|home| {
         let (data, clock) = (home.data(), home.clock());
         out.theme = data.prefs().theme.as_str();
+        out.note = ask.note.and_then(|r| card::note(data, &clock, &r));
         if ask.habits {
             out.habits = data.live_habits().into_iter().map(|h| (h.id.clone(), h.name.clone())).collect();
         }

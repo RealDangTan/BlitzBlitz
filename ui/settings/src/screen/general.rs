@@ -134,7 +134,7 @@ impl Ui {
         ask.push(Ctl::switch(t!("Hỏi kết quả"), p.ask_result.is_some(), toggle));
 
         let mut due = vec![card];
-        // Thẻ hiện trên app khác cần một quyền riêng của Android, nên có chỗ để mở lại trang cấp quyền đó.
+        // Thẻ tự hiện ở màn hình chính cần quyền riêng của Android, nên có chỗ để mở lại trang cấp quyền đó.
         if self.touch && p.card {
             let open = move |_: ev::MouseEvent| {
                 spawn_local(async move {
@@ -143,7 +143,7 @@ impl Ui {
                     }
                 });
             };
-            due.push(Line::new(t!("Hiện cả khi đang dùng app khác"), [Ctl::button(t!("Cấp quyền"), "soft", "", open)]));
+            due.push(Line::new(t!("Hiện cả ở màn hình chính"), [Ctl::button(t!("Cấp quyền"), "soft", "", open)]));
         }
         due.extend([
             Line::new(t!("Tiếng nhắc"), [self.pick(t!("Tiếng nhắc"), bells, p.bell, ring)]),

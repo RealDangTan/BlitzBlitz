@@ -22,8 +22,8 @@ import org.json.JSONObject
 
 /**
  * Tấm nhắc trượt lên từ đáy màn hình, hiện cả trên màn hình khóa. Cao bao nhiêu, vẽ gì, bấm đâu là do Rust tính
- * (`widget/card.rs`), vẽ bằng `Painter` như widget. Phía trên tấm vẫn thấy thứ đang mở; bấm vào đó là đóng, thông báo
- * vẫn còn. Nhiều lời nhắc tới cùng lúc thì xếp hàng, cái tới trước lên trước.
+ * (`widget/card.rs`), vẽ bằng `Painter` như widget. Phía trên tấm vẫn thấy rõ thứ đang mở, không phủ mờ; bấm vào đó là
+ * đóng, thông báo vẫn còn. Nhiều lời nhắc tới cùng lúc thì xếp hàng, cái tới trước lên trước.
  */
 class RemindActivity : AppCompatActivity() {
   private val waiting = mutableListOf<JSONObject>()
@@ -40,6 +40,7 @@ class RemindActivity : AppCompatActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    alive = this
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
       setShowWhenLocked(true)
       setTurnScreenOn(true)
@@ -60,7 +61,6 @@ class RemindActivity : AppCompatActivity() {
       addView(taps)
     }
     root = FrameLayout(this).apply {
-      setBackgroundColor(SHADE)
       setOnClickListener { finish() }
       addView(sheet, FrameLayout.LayoutParams(MATCH_PARENT, 0, Gravity.BOTTOM))
     }
@@ -79,6 +79,21 @@ class RemindActivity : AppCompatActivity() {
       if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) root.post { show() }
     }
     take(intent)
+  }
+
+  override fun onStart() {
+    super.onStart()
+    showing = true
+  }
+
+  override fun onStop() {
+    showing = false
+    super.onStop()
+  }
+
+  override fun onDestroy() {
+    if (alive === this) alive = null
+    super.onDestroy()
   }
 
   override fun onNewIntent(intent: Intent) {
@@ -100,10 +115,7 @@ class RemindActivity : AppCompatActivity() {
   private fun ask(bell: JSONObject, tap: Any?): JSONObject {
     val density = resources.displayMetrics.density
     val size = JSONArray().put((wide / density).toDouble()).put((root.height / density).toDouble())
-    val card = JSONObject()
-      .put("what", bell.getString("what"))
-      .put("id", bell.getString("id"))
-      .put("at", bell.getLong("at"))
+    val card = Reminders.which(bell)
       .put("size", size)
       .put("foot", (foot / density).toDouble())
       .put("picking", picking)
@@ -150,7 +162,7 @@ class RemindActivity : AppCompatActivity() {
       sheet.animate().translationY(0f).setDuration(220).start()
     }
     WindowCompat.getInsetsController(window, window.decorView).apply {
-      // Thanh trên nằm trên lớp mờ, thanh dưới nằm trên tấm.
+      // Thanh trên nằm trên hình nền hay màn hình chính nên để chữ trắng như hai nơi đó, thanh dưới nằm trên tấm.
       isAppearanceLightStatusBars = false
       isAppearanceLightNavigationBars = dark == 0
     }
@@ -206,8 +218,20 @@ class RemindActivity : AppCompatActivity() {
     if (!isFinishing && !isDestroyed) show()
   }
 
-  private companion object {
-    /** Lớp mờ phía trên tấm. */
-    const val SHADE = 0x59000000
+  companion object {
+    /** Tấm đang sống, nếu có. Chỉ có một, vì `singleInstance`. */
+    @Volatile private var alive: RemindActivity? = null
+
+    /** Tấm đang ở ngay trước mắt. */
+    @Volatile var showing = false
+      private set
+
+    /** Lời nhắc này vừa được trả lời ở thông báo: gỡ khỏi hàng, kẻo trả lời lần nữa. */
+    fun answered(bell: JSONObject) {
+      val card = alive ?: return
+      card.runOnUiThread {
+        card.waiting.firstOrNull { Reminders.tag(it) == Reminders.tag(bell) }?.let { card.done(it) }
+      }
+    }
   }
 }
