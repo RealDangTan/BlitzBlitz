@@ -56,8 +56,16 @@ async function add(title, more = {}) {
 async function came(at, title) { while (Date.now() < at - 1500) await wait(500); while (Date.now() < at + 25000) { if (note(title)) return ((Date.now() - at) / 1000).toFixed(1); await wait(700); } return null; }
 const home = () => sh('input keyevent KEYCODE_HOME');
 const buttons = (title) => { const s = note(title) ?? ''; return ['Xong', '10 phút', '1 tiếng'].filter((b) => s.includes(`"${b}"`)); };
+/** Số lần Android tắt app chỉ vì tiến trình của dịch vụ Google chết: trang web trong app mượn phông chữ của nó. Máy ảo mới mở hay bị một lần. */
+const google = () => (sh(`dumpsys activity exit-info ${APP}`).match(/depends on provider com\.google\.android\.gms/g) ?? []).length;
 /** PHAN là mẫu tên những phần cần chạy, bỏ trống thì chạy hết. */
-const part = async (name, f) => { if (process.env.PHAN && !new RegExp(process.env.PHAN).test(name)) return; console.log(`\n== ${name}`); try { await f(); } catch (e) { ok(name, false, String(e).slice(0, 400)); shot(`loi-${bad}`); } };
+const part = async (name, f) => { if (process.env.PHAN && !new RegExp(process.env.PHAN).test(name)) return; for (let lan = 1; ; lan++) {
+    console.log(`\n== ${name}${lan > 1 ? ', chạy lại' : ''}`); const cu = bad, g = google();
+    try { await f(); } catch (e) { ok(name, false, String(e).slice(0, 400)); shot(`loi-${bad}`); }
+    if (bad === cu || google() === g || lan === 3) return;
+    console.log(`MÁY ẢO: dịch vụ Google tự tắt và Android tắt app theo giữa phần này, nên ${bad - cu} chỗ hỏng ở trên không tính. Chạy lại cả phần.`); bad = cu;
+  }
+};
 
 console.log('máy:', sh('getprop ro.build.version.release').trim(), '| giờ máy ảo', sh('date').trim(), '| giờ ở đây', new Date().toString().slice(0, 33));
 sh('settings put global hide_error_dialogs 1'); // máy ảo chậm, hộp "isn't responding" của app khác che mất màn
@@ -237,6 +245,7 @@ await part('Back sau khi mở từ widget, và Back đóng tấm trước', asyn
 
 await part('Đổi icon app', async () => {
   await join(); await wait(1500); await greet(); const cua = () => sh(`cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER ${APP}`).split('\n').filter((l) => l.includes(APP + '/')).map((l) => l.trim());
+  if (!/MainActivity/.test(cua()[0])) { const l = (await call('open')).local; l.icon = ''; await call('set_local', { local: l }); await wait(800); home(); await wait(9000); await join(); }
   ok('lúc đầu có đúng một cửa vào', cua().length === 1 && /MainActivity/.test(cua()[0]), cua().join(' '));
   for (const [ma, ten] of [['dem', 'dem'], ['giay', 'giay'], ['', 'MainActivity']]) {
     const l = (await call('open')).local; l.icon = ma; await call('set_local', { local: l }); await wait(1000); ok(`chọn "${ma}": app còn mở`, front().includes(APP), front()); home(); for (let i = 0; i < 10 && !(cua().length === 1 && cua()[0].includes(ten)); i++) await wait(1000); await wait(1000);
