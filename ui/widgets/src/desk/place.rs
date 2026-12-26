@@ -312,6 +312,7 @@ pub fn wide(kind: WidgetKind, fold: bool) -> f64 {
         WidgetKind::Photo => (260.0, 260.0),
         WidgetKind::Week => (380.0, 220.0),
         WidgetKind::Dice => (250.0, 220.0),
+        WidgetKind::Isle => (super::isle::OUTER.0, 206.0),
         _ => (WIDE, WIDE),
     };
     if fold { small } else { open }
@@ -340,6 +341,7 @@ pub fn tall(kind: WidgetKind, fold: bool) -> f64 {
         WidgetKind::Month | WidgetKind::Weeks | WidgetKind::Photo => 390.0,
         WidgetKind::Close => 430.0,
         WidgetKind::Week => 340.0,
+        WidgetKind::Isle => super::isle::OUTER.1,
         _ => 0.0,
     }
 }

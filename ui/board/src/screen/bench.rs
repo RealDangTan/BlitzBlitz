@@ -385,27 +385,42 @@ impl Bench {
         self.end_writing();
         self.flush();
         self.let_go();
-        self.page.set(Page::Canvas);
-        self.naming.set(None);
-        self.menu.set(None);
-        if self.phone {
-            self.nav.set(false);
-            self.side.set(None);
-        } else {
-            self.shut_card();
-        }
-        self.board.set(id.to_owned());
-        self.fit.set(Fit::Home);
-        self.refit();
+        let (here, grid) = (self.is_open(id), self.page.get_untracked() == Page::Folder);
+        let id = id.to_owned();
+        let turn = move || {
+            self.page.set(Page::Canvas);
+            self.naming.set(None);
+            self.menu.set(None);
+            if self.phone {
+                self.nav.set(false);
+                self.side.set(None);
+            } else {
+                self.shut_card();
+            }
+            self.board.set(id);
+            self.fit.set(Fit::Home);
+            self.refit();
+        };
+        if here { turn() } else { scene(if grid { Way::In } else { Way::Swap }, turn) }
+    }
+
+    /// Board này đang hiện trên mặt vẽ.
+    fn is_open(self, id: &str) -> bool {
+        self.page.get_untracked() == Page::Canvas && self.board_id() == id
     }
 
     /// Mở một board và đưa món `show` vào giữa màn. Board không có món đó thì mở như thường.
     pub fn go_see(self, id: &str, show: &str) {
-        self.go(id);
-        if self.peek(show).is_some() {
-            self.fit.set(Fit::On(show.to_owned()));
-            self.refit();
-        }
+        let here = self.is_open(id);
+        let (id, show) = (id.to_owned(), show.to_owned());
+        let see = move || {
+            self.go(&id);
+            if self.peek(&show).is_some() {
+                self.fit.set(Fit::On(show));
+                self.refit();
+            }
+        };
+        if here { see() } else { scene(Way::Swap, see) }
     }
 
     pub fn open_side(self, side: Side) {
@@ -582,11 +597,13 @@ impl Bench {
 
     /// Thu gọn hoặc mở danh sách. Cửa sổ hẹp thì bảng bên phải nhường chỗ, để mặt vẽ và khay còn đủ rộng.
     pub fn fold_dock(self) {
-        let open = !self.dock.get_untracked();
-        if open && self.has_shelf() && self.size.with_untracked(|s| s.w) < 700.0 {
-            self.side.set(None);
-        }
-        self.dock.set(open);
+        scene(Way::Fold, move || {
+            let open = !self.dock.get_untracked();
+            if open && self.has_shelf() && self.size.with_untracked(|s| s.w) < 700.0 {
+                self.side.set(None);
+            }
+            self.dock.set(open);
+        });
     }
 }
 

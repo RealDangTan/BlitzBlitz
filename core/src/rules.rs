@@ -96,8 +96,13 @@ pub const GIFT_COINS: i64 = 40;
 /// Ấp một quả trứng tốn bấy nhiêu năng lượng, và nằm trong ổ bấy nhiêu phút.
 pub const NEST_ENERGY: i64 = 8;
 pub const NEST_MINUTES: i64 = 12 * 60;
-/// Con non ăn bấy nhiêu lần, mỗi lần một năng lượng, thì lớn.
+/// Con non ăn bấy nhiêu món ngon, mỗi món một năng lượng, thì thành con nhỡ, rồi thành con lớn. Mỗi ngày một con chỉ ăn
+/// được bấy nhiêu món ngon.
+pub const MEALS_TO_TEEN: usize = 2;
 pub const MEALS_TO_GROW: usize = 8;
+pub const TREATS_A_DAY: usize = 2;
+/// Trên đảo có nhiều nhất bấy nhiêu con, tính cả trứng.
+pub const PETS_MOST: usize = 12;
 /// Một đội có nhiều nhất bấy nhiêu con.
 pub const CREW_MOST: usize = 3;
 /// Mỗi con đúng sở trường thêm bấy nhiêu phần trăm xu. Cộng hết rồi mới làm tròn lên một lần.
@@ -106,6 +111,8 @@ pub const CREW_BONUS: i64 = 10;
 pub const CURIO_COINS: i64 = 8;
 /// Tiêu bấy nhiêu năng lượng ở Đồng Lá Non mà chưa gặp đồ lạ thì chuyến sau chắc chắn có.
 pub const MEADOW_PITY: i64 = 32;
+/// Tiêu bấy nhiêu năng lượng cho các chuyến đi mà chưa nhặt được trứng thì chuyến sau chắc chắn có.
+pub const EGG_PITY: i64 = 80;
 /// Số ô đất có sẵn, và giá các ô sau.
 pub const PLOTS_FREE: usize = 2;
 pub const PLOT_PRICES: [i64; 2] = [200, 300];
@@ -121,15 +128,65 @@ pub struct TripRule {
     pub coins: i64,
     /// Khả năng gặp đồ lạ, phần trăm.
     pub find: usize,
+    /// Khả năng nhặt được trứng, phần trăm.
+    pub egg: usize,
 }
 
 pub fn trip_rule(len: TripLen) -> TripRule {
     match len {
-        TripLen::Short => TripRule { minutes: 30, energy: 2, coins: 5, find: 10 },
-        TripLen::Medium => TripRule { minutes: 3 * 60, energy: 5, coins: 15, find: 30 },
-        TripLen::Long => TripRule { minutes: 8 * 60, energy: 8, coins: 26, find: 50 },
+        TripLen::Short => TripRule { minutes: 30, energy: 2, coins: 5, find: 10, egg: 2 },
+        TripLen::Medium => TripRule { minutes: 3 * 60, energy: 5, coins: 15, find: 30, egg: 8 },
+        TripLen::Long => TripRule { minutes: 8 * 60, energy: 8, coins: 26, find: 50, egg: 15 },
     }
 }
+
+// ---- Nhà của thú, theo mục 2 của docs/game-nuoi-thu.md. Mỗi thanh từ 0 tới 100, bốn nấc.
+
+/// Thanh nào cũng dừng ở nấc cuối, và Zét trông hộ thì nâng lên ba nấc.
+pub const GAUGE_LEAST: f64 = 25.0;
+pub const GAUGE_MINDED: f64 = 75.0;
+/// Còn từ đây trở xuống là bắt đầu thèm. No trên mức kia thì thôi không ăn món no nữa.
+pub const GAUGE_WANT: f64 = 50.0;
+pub const GAUGE_FULL: f64 = 90.0;
+/// Lúc vừa nở: no, vui, khỏe, sạch. Thấp vừa đủ để nó đòi lần lượt từng việc.
+pub const GAUGE_START: [f64; 4] = [40.0, 45.0, 90.0, 70.0];
+/// Mỗi giờ thức và mỗi giờ ngủ thì no, vui, khỏe, sạch đổi bấy nhiêu.
+pub const GAUGE_AWAKE: [f64; 4] = [-7.0, -4.0, -3.0, 0.0];
+pub const GAUGE_ASLEEP: [f64; 4] = [-2.0, 0.0, 12.0, 0.0];
+/// Một việc chăm đổi các thanh bấy nhiêu.
+pub const GAIN_FULL: [f64; 4] = [25.0, 0.0, 0.0, -4.0];
+pub const GAIN_SNACK: [f64; 4] = [5.0, 10.0, 0.0, -4.0];
+pub const GAIN_TREAT: [f64; 4] = [25.0, 15.0, 0.0, -4.0];
+pub const GAIN_PLAY: [f64; 4] = [0.0, 30.0, -6.0, -12.0];
+pub const GAIN_NAP: [f64; 4] = [0.0, 0.0, 40.0, 0.0];
+pub const GAIN_STROKE: [f64; 4] = [0.0, 15.0, 0.0, 0.0];
+pub const GAIN_WHIM: [f64; 4] = [0.0, 5.0, 0.0, 0.0];
+/// Thám hiểm về thì lấm thêm bấy nhiêu.
+pub const DIRT_TRIP: f64 = 40.0;
+/// Thú thức dậy, bắt đầu buồn ngủ, và tự ngủ lúc mấy phút trong ngày.
+pub const PET_WAKES: Minute = 7 * 60;
+pub const PET_YAWNS: Minute = 21 * 60;
+pub const PET_SLEEPS: Minute = 23 * 60;
+pub const NAP_MINUTES: i64 = 30;
+/// Không ai chăm bấy nhiêu giờ thì Zét trông hộ.
+pub const MINDED_AFTER: i64 = 24;
+/// Vuốt lâu tính nhiều nhất một lần trong bấy nhiêu phút.
+pub const STROKE_EVERY: i64 = 60;
+/// Cùng một món bấy nhiêu lần liền trong ngày thì ngán.
+pub const BORED_AFTER: usize = 3;
+/// Cứ bấy nhiêu món no thì có một đống phân, nhiều nhất bấy nhiêu đống.
+pub const MEALS_PER_POOP: usize = 3;
+pub const POOP_MOST: usize = 3;
+/// Một trên bấy nhiêu việc chăm ra một khoảnh khắc hiếm. Bấy nhiêu việc liền không gặp thì việc sau chắc chắn có.
+pub const MOMENT_ODDS: usize = 12;
+pub const MOMENT_PITY: usize = 20;
+/// Cứ từ chừng này tới chừng kia việc chăm thì nó làm nũng một lần.
+pub const WHIM_EVERY: (usize, usize) = (5, 8);
+/// Lúc còn nhỡ, mỗi kiểu chăm được đếm nhiều nhất bấy nhiêu mỗi ngày. Hơn kiểu đứng nhì bấy nhiêu thì ra dạng đó.
+pub const LEAN_A_DAY: usize = 3;
+pub const FORM_LEAD: usize = 3;
+/// Số ngày bên nhau để nghe được chuyện nhỏ thứ nhất, thứ hai, thứ ba của loài.
+pub const STORY_DAYS: [usize; 3] = [3, 10, 25];
 
 /// Xu trong Hộp Level khi vừa lên Level này.
 pub fn level_box(level: i64) -> i64 {

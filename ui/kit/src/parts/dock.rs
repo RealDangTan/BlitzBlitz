@@ -39,7 +39,7 @@ pub fn Dock(
                 }
             </Show>
             <Show when=yes!(here)>
-                <aside node_ref=list class=at!(safe) aria-label=at!(label) style=css!("{}; box-sizing: border-box; border-right: 2px solid var(--line); background: var(--dock); display: flex; flex-direction: column; gap: 14px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent", place)>
+                <aside data-dock node_ref=list class=at!(safe) aria-label=at!(label) style=css!("{}; box-sizing: border-box; border-right: 2px solid var(--line); background: var(--dock); display: flex; flex-direction: column; gap: 14px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent", place)>
                     {children.get_value()()}
                 </aside>
             </Show>

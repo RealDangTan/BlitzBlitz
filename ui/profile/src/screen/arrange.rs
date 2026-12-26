@@ -264,9 +264,9 @@ pub(super) fn Tray() -> impl IntoView {
     let none = calc(move || tray.with(Vec::is_empty));
     let over = s.over_tray;
     let at = if s.phone {
-        "left: -2px; right: -2px; bottom: 0; padding: 10px 16px 12px; border-bottom-width: 0; border-radius: 22px 22px 0 0; flex-direction: column; gap: 4px"
+        "left: -2px; right: -2px; bottom: 0; padding: 10px 16px 12px; border-bottom-width: 0; border-radius: 22px 22px 0 0; flex-direction: column; gap: 4px; animation: bz-up .22s ease"
     } else {
-        "left: 26px; right: 26px; bottom: 18px; min-height: 84px; padding: 9px 20px 12px; border-bottom-width: 7px; border-radius: 22px; align-items: center; gap: 20px"
+        "left: 26px; right: 26px; bottom: 18px; min-height: 84px; padding: 9px 20px 12px; border-bottom-width: 7px; border-radius: 22px; align-items: center; gap: 20px; animation: bz-rise .2s ease"
     };
     view! {
         <Show when=yes!(on)>

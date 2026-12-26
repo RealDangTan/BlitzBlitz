@@ -103,6 +103,49 @@ pub fn read(md: &str) -> Page {
     page
 }
 
+/// Nối hai bản viết theo khung, khi một file dài được xếp lại từng đoạn. Mục trùng tên thì gộp làm một. Chữ đứng trước đề
+/// mục đầu tiên của `more` là phần còn dở của mục trước đó, nên không mất chữ nào.
+pub fn join(md: &str, more: &str) -> String {
+    let mut name: Option<(&str, String)> = None;
+    let mut head: Vec<&str> = vec![];
+    let mut parts: Vec<(String, Vec<&str>)> = vec![];
+    let mut at: Option<usize> = None;
+    for piece in [md, more] {
+        let mut opening = true;
+        for line in piece.lines() {
+            let raw = line.trim().trim_start_matches('\u{feff}');
+            let words = raw.trim_start_matches('#');
+            let depth = raw.len() - words.len();
+            if !matches!(depth, 1 | 2) || !words.starts_with(char::is_whitespace) {
+                match at {
+                    Some(i) => parts[i].1.push(line),
+                    None => head.push(line),
+                }
+                continue;
+            }
+            let key = fold(&plain(words));
+            if depth == 1 && opening {
+                match &name {
+                    None => {
+                        name = Some((line, key));
+                        continue;
+                    }
+                    // AI viết lại tên ở đầu đoạn sau.
+                    Some((_, had)) if *had == key => continue,
+                    Some(_) => {}
+                }
+            }
+            opening = false;
+            at = parts.iter().position(|(had, _)| *had == key).or_else(|| {
+                parts.push((key, vec![line]));
+                Some(parts.len() - 1)
+            });
+        }
+    }
+    let all = name.into_iter().map(|(line, _)| line).chain(head).chain(parts.into_iter().flat_map(|(_, lines)| lines));
+    all.collect::<Vec<_>>().join("\n")
+}
+
 /// Hình của khối đoán từ cách viết.
 fn part(title: String, rows: Vec<Row>, mut stops: Vec<Stop>) -> Part {
     let text = rows.iter().map(|r| r.text.as_str()).collect::<Vec<_>>().join("\n");
@@ -300,5 +343,15 @@ mod tests {
         assert_eq!(stops[1].text, "ý một\nĐề mục sâu");
         assert_eq!(page.parts[1].text, "một câu\nmột ý\n#nhãn");
         assert!(read("chỉ có chữ").parts.is_empty());
+    }
+
+    #[test]
+    fn pieces_of_a_long_file_join_by_section() {
+        let first = "# An\n## Kinh nghiệm\n### Thợ gốm, Xưởng Nhỏ\n2024\n- Nặn bình";
+        let more = "# An\n- Nung lò\n## Sở thích\n- Gốm\n## kinh nghiệm\n- Tráng men";
+        let page = read(&join(first, more));
+        assert_eq!((page.name.as_str(), page.parts.len()), ("An", 2));
+        assert_eq!(page.parts[0].stops[0].text, "Nặn bình\nNung lò\nTráng men");
+        assert_eq!(page.parts[1].tiles, ["Gốm"]);
     }
 }

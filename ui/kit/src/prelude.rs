@@ -4,6 +4,7 @@ pub use crate::app::{App, Said};
 pub use crate::back::{back_closes, back_escapes, back_presses};
 pub use crate::bridge::{self, api};
 pub use crate::each::Each;
+pub use crate::motion::{Way, scene};
 pub use crate::on::{Drag, On};
 pub use crate::parts::*;
 pub use crate::screen::{Frame, Screen, my_face};

@@ -60,31 +60,39 @@ impl State {
         if self.skip.get_value() {
             return;
         }
-        batch(move || {
-            self.nav.set(false);
-            self.find.set(false);
-            self.noday.set(false);
-            self.held.set(None);
-            self.place.set(to);
-            self.q.set(String::new());
-            self.sel.set(None);
-            self.menu.set(None);
-            self.end_naming();
-            self.inline.set(None);
-            self.pop.set(Pop::Shut);
-            self.seat.set(None);
-        });
+        let here = self.place.with_untracked(|p| *p == to) && self.q.with_untracked(String::is_empty);
+        let turn = move || {
+            batch(move || {
+                self.nav.set(false);
+                self.find.set(false);
+                self.noday.set(false);
+                self.held.set(None);
+                self.place.set(to);
+                self.q.set(String::new());
+                self.sel.set(None);
+                self.menu.set(None);
+                self.end_naming();
+                self.inline.set(None);
+                self.pop.set(Pop::Shut);
+                self.seat.set(None);
+            });
+        };
+        if here { turn() } else { scene(Way::Swap, turn) }
     }
 
     /// Sang nơi đang chứa một việc rồi mở nó. Dùng khi widget, thẻ nhắc hay màn khác gọi tới.
     pub fn visit(self, id: &str) {
         let Some(place) = self.app.peek(|d| d.tasks.get(id).map(|t| place_of(d, t))) else { return };
-        if self.lanes.with_untracked(|all| !all.iter().any(|l| l.tasks.iter().any(|t| t.id == id))) {
-            self.go(place);
-        }
-        self.open(id);
+        let away = self.lanes.with_untracked(|all| !all.iter().any(|l| l.tasks.iter().any(|t| t.id == id)));
         let id = id.to_owned();
-        self.later("show", 90, move || self.reveal(&id));
+        let show = move || {
+            if away {
+                self.go(place);
+            }
+            self.open(id.clone());
+            self.later("show", 90, move || self.reveal(&id));
+        };
+        if away { scene(Way::Swap, show) } else { show() }
     }
 
     // ---- Tick

@@ -12,7 +12,6 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 const CHECK: Duration = Duration::from_secs(20);
-const THINK: Duration = Duration::from_secs(120);
 
 pub struct Api {
     set: ApiSet,
@@ -141,8 +140,9 @@ impl Api {
         Ok(all)
     }
 
-    /// Đổi một file WAV thành chữ, đúng như máy chủ nghe được. `lang` là mã hai chữ.
-    pub(crate) fn hear(&self, wav: &[u8], lang: &str, limit: Duration, stop: &Stop) -> Result<String, Oops> {
+    /// Đổi một file WAV thành chữ, đúng như máy chủ nghe được. Không gửi `language`: để model tự nhận, vì người dùng nói
+    /// lẫn nhiều tiếng trong một câu.
+    pub(crate) fn hear(&self, wav: &[u8], limit: Duration, stop: &Stop) -> Result<String, Oops> {
         let model = &self.set.ear.id;
         if model.is_empty() {
             return Err(self.no_model());
@@ -150,7 +150,7 @@ impl Api {
         // Dấu ngăn phải là chữ không thể gặp trong phần tiếng.
         let mark = format!("blitz-{}", blitz_core::id::derived(&[model, &wav.len().to_string()]));
         let mut body: Vec<u8> = vec![];
-        for (name, value) in [("model", model.as_str()), ("language", lang), ("response_format", "json")] {
+        for (name, value) in [("model", model.as_str()), ("response_format", "json")] {
             body.extend(format!("--{mark}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n").bytes());
         }
         body.extend(format!("--{mark}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"noi.wav\"\r\nContent-Type: audio/wav\r\n\r\n").bytes());
@@ -172,7 +172,7 @@ impl Api {
 }
 
 impl Brain for Api {
-    fn ask(&self, prompt: &str, shape: &Value, stop: &Stop) -> Result<Value, Oops> {
+    fn ask_within(&self, prompt: &str, shape: &Value, limit: Duration, stop: &Stop) -> Result<Value, Oops> {
         let model = &self.set.model.id;
         if model.is_empty() {
             return Err(self.no_model());
@@ -186,7 +186,7 @@ impl Brain for Api {
         });
         let ask = |body: &Value| {
             let since = Instant::now();
-            let got = self.call("/chat/completions", Some(("application/json", body.to_string().into_bytes())), THINK, stop);
+            let got = self.call("/chat/completions", Some(("application/json", body.to_string().into_bytes())), limit, stop);
             let answer = got.map(|got| self.read(&got));
             self.note(model, prompt, since, &answer);
             answer
@@ -312,13 +312,14 @@ mod tests {
     fn a_recording_is_sent_as_a_file() {
         let s = serve(&[(200, "", r#"{"text":" Mai gọi Linh ","usage":{"seconds":3,"cost":0.00002}}"#)]);
         let api = api(&s);
-        assert_eq!(api.hear(b"RIFFtieng", "vi", CHECK, &Stop::new()).unwrap(), " Mai gọi Linh ");
+        assert_eq!(api.hear(b"RIFFtieng", CHECK, &Stop::new()).unwrap(), " Mai gọi Linh ");
         assert!(api.spent() > 0.0);
         let heard = s.nth(0);
         assert!(heard.line.starts_with("POST /v1/audio/transcriptions ") && heard.head.contains("multipart/form-data; boundary=blitz-"));
-        for part in ["name=\"model\"\r\n\r\nnghe/mot", "name=\"language\"\r\n\r\nvi", "filename=\"noi.wav\"", "RIFFtieng"] {
+        for part in ["name=\"model\"\r\n\r\nnghe/mot", "filename=\"noi.wav\"", "RIFFtieng"] {
             assert!(heard.body.contains(part), "{part}");
         }
+        assert!(!heard.body.contains("name=\"language\""));
     }
 
     #[test]

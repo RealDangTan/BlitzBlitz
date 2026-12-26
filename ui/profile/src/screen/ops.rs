@@ -20,7 +20,7 @@ impl State {
         let place = place.unwrap_or_else(|| self.place.get_untracked());
         let moved = self.moves(view, &place);
         let back = if moved { vec![] } else { self.back.get_untracked() };
-        self.turn_to(view, place, back, 0);
+        self.turn_to(Way::Swap, view, place, back, 0);
     }
 
     pub fn go_place(self, place: Place) {
@@ -38,13 +38,13 @@ impl State {
             let scroll = self.scroller().map_or(0, |b| b.scroll_top());
             back.push(Back { view: self.view.get_untracked(), place: self.place.get_untracked(), scroll });
         }
-        self.turn_to(view, place, back, 0);
+        self.turn_to(Way::In, view, place, back, 0);
     }
 
     pub fn go_back(self) {
         let mut back = self.back.get_untracked();
         if let Some(b) = back.pop() {
-            self.turn_to(b.view, b.place, back, b.scroll);
+            self.turn_to(Way::Out, b.view, b.place, back, b.scroll);
         }
     }
 
@@ -52,27 +52,37 @@ impl State {
         self.view.get_untracked() != view || self.place.with_untracked(|p| p != place)
     }
 
-    fn turn_to(self, view: Area, place: Place, back: Vec<Back>, scroll: i32) {
+    /// Làm `change`, và khi nó đưa sang chỗ khác thì làm trong một cảnh chuyển. Mở thêm thứ gì ở chỗ mới thì gọi hàm
+    /// này bọc cả hai, để thứ đó không hiện ra khi còn ở chỗ cũ.
+    pub(super) fn turn(self, way: Way, view: Area, place: &Place, change: impl FnOnce() + 'static) {
+        if self.moves(view, place) { scene(way, change) } else { change() }
+    }
+
+    /// Những gì đang mở dở đóng lại ngay; chỉ việc đổi chỗ nằm trong cảnh chuyển.
+    fn turn_to(self, way: Way, view: Area, place: Place, back: Vec<Back>, scroll: i32) {
         let moved = self.moves(view, &place);
         self.leave();
-        batch(|| {
-            self.view.set(view);
-            self.place.set(place);
-            self.back.set(back);
-            self.nav.set(false);
-            if moved {
-                self.shown.set(STEP);
-                self.told.set(false);
-            }
-        });
-        if self.phone && moved {
-            request_animation_frame(move || {
-                if let Some(b) = self.scroller() {
-                    fit_blocks(&b);
-                    b.set_scroll_top(scroll);
+        let to = place.clone();
+        self.turn(way, view, &to, move || {
+            batch(|| {
+                self.view.set(view);
+                self.place.set(place);
+                self.back.set(back);
+                self.nav.set(false);
+                if moved {
+                    self.shown.set(STEP);
+                    self.told.set(false);
                 }
             });
-        }
+            if self.phone && moved {
+                request_animation_frame(move || {
+                    if let Some(b) = self.scroller() {
+                        fit_blocks(&b);
+                        b.set_scroll_top(scroll);
+                    }
+                });
+            }
+        });
     }
 
     /// Đóng mọi thứ đang mở dở trên chỗ này. Chữ đang gõ thì cất lại chứ không bỏ.
@@ -126,8 +136,12 @@ impl State {
             return self.open_out(i);
         }
         let dir = i.path().map(|p| dir_of(p).to_owned()).unwrap_or_default();
-        self.go_place(Place { project: i.project.clone(), sub: dir });
-        self.show_file(i.key.clone());
+        let (place, key) = (Place { project: i.project.clone(), sub: dir }, i.key.clone());
+        let to = place.clone();
+        self.turn(Way::In, Area::Files, &to, move || {
+            self.go_place(place);
+            self.show_file(key);
+        });
     }
 
     /// Đổi file đang xem.

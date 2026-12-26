@@ -252,10 +252,11 @@ impl Bench {
     /// Bước vừa đổi nằm ở board nào thì mở board đó ra cho thấy.
     fn show_board(self, id: &str) {
         self.let_go();
-        self.page.set(Page::Canvas);
         let there = self.app.peek(|d| d.boards.get(id).is_some_and(|b| b.trashed.is_none()));
         if self.board_id() != id && there {
             self.go(id);
+        } else {
+            self.page.set(Page::Canvas);
         }
         self.stay();
     }

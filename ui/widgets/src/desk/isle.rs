@@ -1,10 +1,15 @@
 //! Đảo nhỏ: trò nuôi thú, gọn trong một widget. Luật ở docs/game-nuoi-thu.md, phép tính ở `blitz_core::isle`.
 //!
-//! Từ PetGame.dc.html của bản vẽ, phần của bản 0.1. File này giữ khung và trạng thái, từng trang nằm trong `isle/`.
+//! Mở widget ra là vào nhà của thú (`isle/house.rs`), có nút ra đảo. File này giữ khung và trạng thái, từng trang nằm
+//! trong `isle/`.
 
 mod home;
+mod house;
+mod mini;
 mod shop;
 mod trip;
+
+pub use mini::HouseMini;
 
 use crate::prelude::*;
 use blitz_core::Decor;
@@ -27,7 +32,9 @@ const PANEL: &str = "flex: 1; padding: 0 4px; display: flex; flex-wrap: wrap; al
 /// Đang xem trang nào.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Where {
+    /// Nhà của con đang ở với bạn.
     #[default]
+    House,
     Isle,
     Trip,
     Bag,
@@ -67,7 +74,7 @@ impl Under {
             (Under::Baby | Under::Nest, true) => 80.0,
             (Under::Baby | Under::Nest, false) => 128.0,
             (Under::Adult, true) => 66.0,
-            (Under::Adult, false) => 116.0,
+            (Under::Adult, false) => 128.0,
             (Under::Edit, _) => 122.0,
         }
     }
@@ -103,7 +110,7 @@ impl Visit {
             app,
             wide,
             scene: app.memo(isle::scene),
-            page: RwSignal::new(Where::Isle),
+            page: RwSignal::new(Where::House),
             pick: RwSignal::new(Pick::Nothing),
             name: RwSignal::new(String::new()),
             edit: RwSignal::new(false),
@@ -134,8 +141,9 @@ impl Visit {
     fn at(self) -> Where {
         let page = self.page.get();
         let fits = self.see(|s| match page {
+            Where::House => s.resident().is_some_and(|m| !m.pet.name.is_empty()),
             Where::Isle => true,
-            Where::Trip => s.has_adult(),
+            Where::Trip => s.can_go(),
             Where::Bag => s.back,
             Where::Shop => s.sent,
         });
@@ -143,6 +151,10 @@ impl Visit {
     }
 
     fn go(self, page: Where) {
+        // Chưa có con nào lớn thì chỉ đi dạo được.
+        if page == Where::Trip && self.peek(|s| !s.pets.iter().any(|m| m.can_go(self.len.get()))) {
+            self.len.set(TripLen::Short);
+        }
         self.page.set(page);
         self.pick.set(Pick::Nothing);
         self.edit.set(false);
@@ -188,12 +200,19 @@ impl Visit {
         self.pick.set(Pick::Pet(m.pet.id.clone()));
     }
 
-    /// Ai đi chuyến tới: những con đã chọn mà còn đi được, chưa chọn ai thì ba con lớn đầu tiên.
+    /// Ai đi chuyến tới: những con đã chọn mà còn đi được, chưa chọn ai thì ba con đầu tiên. Con đang ở nhà được chọn sau
+    /// cùng, để nó ở lại với bạn.
     fn team(self) -> Vec<Id> {
-        let adults: Vec<Id> = self.see(|s| s.pets.iter().filter(|m| m.adult()).map(|m| m.pet.id.clone()).collect());
+        let len = self.len.get();
+        let able: Vec<Id> = self.see(|s| {
+            let home = |m: &&Member| s.house.as_ref().is_some_and(|h| h.pet == m.pet.id);
+            let mut able: Vec<&Member> = s.pets.iter().filter(|m| m.can_go(len)).collect();
+            able.sort_by_key(home);
+            able.into_iter().map(|m| m.pet.id.clone()).collect()
+        });
         let mut mine = self.crew.get().unwrap_or_default();
-        mine.retain(|id| adults.contains(id));
-        if mine.is_empty() { adults.into_iter().take(CREW_MOST).collect() } else { mine }
+        mine.retain(|id| able.contains(id));
+        if mine.is_empty() { able.into_iter().take(CREW_MOST).collect() } else { mine }
     }
 
     /// Thêm hoặc bớt một con cho chuyến tới. Đủ đội rồi thì con mới thế chỗ con chọn sớm nhất, và đội không bao giờ trống.
@@ -333,6 +352,12 @@ fn rough(minutes: i64) -> String {
     span(if minutes < 60 { minutes } else { (minutes + 30) / 60 * 60 })
 }
 
+/// Một con thú, đủ tuổi, dạng và đồ đang đeo.
+#[component]
+fn Buddy(#[prop(into)] m: Signal<Member>, #[prop(into, default = "idle".into())] mood: Signal<&'static str>, #[prop(into)] size: Signal<f64>, #[prop(into, optional)] flip: Signal<bool>) -> impl IntoView {
+    view! { <Pet sp=sig!(m.pet.sp) stage=calc(move || m.with(Member::stage)) form=sig!(m.pet.form) wear=sig!(m.pet.wear) mood=mood size=size flip=flip /> }
+}
+
 #[component]
 pub fn PetGame(
     /// Cỡ ghim ra desktop. Không thì là cỡ nằm trong thanh.
@@ -340,6 +365,7 @@ pub fn PetGame(
     wide: bool,
     #[prop(into, optional)] pinned: Signal<bool>,
     #[prop(into, optional)] on_pin: On,
+    #[prop(into, optional)] on_fold: On,
     #[prop(into, optional)] on_grab: On<ev::PointerEvent>,
 ) -> impl IntoView {
     let v = Visit::new(App::here(), wide);
@@ -359,18 +385,27 @@ pub fn PetGame(
     let tabs = Memo::new(move |_| {
         let naming = v.under() == Under::Name;
         let all = [
+            (Where::House, t!("Nhà"), "house", v.see(|s| s.resident().is_some_and(|m| !m.pet.name.is_empty()))),
             (Where::Isle, t!("Đảo"), "tree-palm", true),
-            (Where::Trip, t!("Thám hiểm"), "compass", !naming && v.see(Scene::has_adult)),
+            (Where::Trip, t!("Thám hiểm"), "compass", !naming && v.see(Scene::can_go)),
             (Where::Shop, t!("Cửa hàng"), "store", v.see(|s| s.sent)),
         ];
         all.into_iter().filter(|t| t.3).collect::<Vec<_>>()
     });
-    let has_tabs = calc(move || tabs.with(|t| t.len() > 1));
+    let inside = calc(move || at.get() == Where::House);
+    let outside = calc(move || at.get() != Where::House);
+    let has_tabs = calc(move || outside.get() && tabs.with(|t| t.len() > 1));
+    let title = calc(move || if inside.get() { t!("Nhà của {}", v.see(|s| s.resident().map(called).unwrap_or_default())) } else { t!("Đảo nhỏ").to_owned() });
+    let icon = calc(move || if inside.get() { "house" } else { "tree-palm" }.to_owned());
     let (dir, gap, font) = if wide { ("row", 7, 15.0) } else { ("column", 2, 12.5) };
     let w = v.w();
     view! {
-        <WidgetBox title=t!("Đảo nhỏ") icon="tree-palm" hue="mint" float=wide pinned=pinned on_pin=on_pin on_grab=on_grab>
+        <WidgetBox title=title icon=icon hue="mint" float=wide pinned=pinned on_pin=on_pin on_fold=on_fold on_grab=on_grab>
             <div style=format!("width: {w}px; color: var(--ink); font: 700 15px/1.35 Nunito, 'Segoe UI', sans-serif")>
+                <Show when=yes!(inside)>
+                    <house::Inside v=v />
+                </Show>
+                <Show when=yes!(outside)>
                 <div style=format!("position: relative; width: {w}px; height: {TALL}px; display: flex; flex-direction: column; gap: 8px")>
                     <Show when=on(Where::Isle)>
                         <home::Home v=v />
@@ -385,6 +420,7 @@ pub fn PetGame(
                         <shop::Shop v=v />
                     </Show>
                 </div>
+                </Show>
                 <Show when=yes!(has_tabs)>
                     <nav aria-label=t!("Trong đảo") data-hue="mint" style="margin-top: 8px; display: flex; gap: 4px">
                         <Each list=tabs key=|_, t| t.1 let:t>

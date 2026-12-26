@@ -34,7 +34,7 @@ use wasm_bindgen::prelude::Closure;
 const FLOOR: f64 = -2.0;
 
 /// Góc nóng nở ra; thẻ nhắc hiện lên; Zét nhảy từ dưới mép màn hình lên, và nhảy xuống để đi. Từ `pet-` trở đi là của Đảo
-/// nhỏ: thú thở, chớp mắt, vẫy đuôi, nhảy lên vui, trứng lắc, sóng, và các bảng hiện lên.
+/// nhỏ: thú thở, chớp mắt, vẫy đuôi, nhảy lên vui, trứng lắc, sóng, và các bảng hiện lên. `ph-` là đồ vật trong nhà của thú.
 const MOVES: &str = "@keyframes wg-corner{from{transform:scale(.25)}}\
 @keyframes wg-rise{from{transform:translateY(14px) scale(.96);opacity:0}}\
 @keyframes zet-in{0%{transform:translateY(var(--drop));animation-timing-function:cubic-bezier(.2,.7,.3,1)}62%{transform:translateY(-30px);animation-timing-function:ease-in}}\
@@ -44,6 +44,29 @@ const MOVES: &str = "@keyframes wg-corner{from{transform:scale(.25)}}\
 @keyframes pet-wag{50%{transform:rotate(7deg)}}\
 @keyframes pet-hop{0%,100%{transform:none}25%{transform:scale(1.1,.86)}55%{transform:translateY(-16px) scale(.95,1.06)}80%{transform:scale(1.07,.92)}}\
 @keyframes pet-egg{0%,72%,100%{transform:none}78%,90%{transform:rotate(-6deg)}84%,96%{transform:rotate(6deg)}}\
+@keyframes pet-doze{50%{transform:scale(1.05,.93)}}\
+@keyframes pet-nod{0%,60%,100%{transform:none}78%{transform:translateY(4px) rotate(-5deg)}86%{transform:translateY(-3px)}}\
+@keyframes pet-chew{50%{transform:scaleY(.62)}}\
+@keyframes pet-munch{50%{transform:scale(1.03,.965)}}\
+@keyframes pet-start{0%{transform:none}30%{transform:translateY(-13px) scale(.95,1.07)}65%{transform:scale(1.07,.92)}}\
+@keyframes pet-lean{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(-6deg) scale(1.02,.98)}}\
+@keyframes pet-thump{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-4deg) translateX(2.5px) scale(1.015,.985)}}\
+@keyframes pet-shake{0%,100%{transform:rotate(-5deg) scale(1.03,.97)}50%{transform:rotate(5deg) scale(.98,1.02)}}\
+@keyframes pet-dangle{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}\
+@keyframes pet-dance{0%,100%{transform:translateX(-5px) rotate(-6deg)}25%,75%{transform:translateY(-7px) scale(.98,1.03)}50%{transform:translateX(5px) rotate(6deg)}}\
+@keyframes pet-roll{0%{transform:none}12%{transform:scale(1.06,.92)}88%{transform:rotate(360deg) scale(1.04,.95)}100%{transform:rotate(360deg)}}\
+@keyframes pet-run{0%,100%{transform:rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}\
+@keyframes pet-arm{50%{transform:rotate(-28deg)}}\
+@keyframes ph-in{from{transform:translateY(10px);opacity:0}}\
+@keyframes ph-pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}}\
+@keyframes ph-rise{0%{transform:translateY(8px) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateY(-46px) scale(1);opacity:0}}\
+@keyframes ph-z{0%{transform:translate(0,10px) scale(.6);opacity:0}30%{opacity:1}100%{transform:translate(18px,-34px) scale(1.1);opacity:0}}\
+@keyframes ph-drop{from{transform:translateY(-14px);opacity:0}30%{opacity:1}to{transform:translateY(150px);opacity:0}}\
+@keyframes ph-nudge{0%,82%,100%{transform:none}87%,95%{transform:rotate(-9deg)}91%{transform:rotate(9deg)}}\
+@keyframes ph-dash{to{stroke-dashoffset:-26}}\
+@keyframes ph-show{0%,12%{transform:none;opacity:0}22%{opacity:1}70%{transform:translate(92px,-74px) rotate(-10deg);opacity:1}84%,100%{transform:translate(92px,-74px) scale(.7);opacity:0}}\
+@keyframes ph-bob{50%{transform:translateY(-4px)}}\
+@keyframes ph-swim{from{transform:translateX(-26px)}50%{transform:translateX(26px) rotate(4deg)}to{transform:translateX(-26px)}}\
 @keyframes isle-wave{50%{transform:translateX(9px)}}\
 @keyframes isle-in{from{transform:translateY(14px);opacity:0}}\
 @keyframes pg-in{from{transform:translateY(12px);opacity:0}}\

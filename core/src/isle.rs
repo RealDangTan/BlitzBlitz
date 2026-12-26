@@ -1,11 +1,16 @@
-//! Đảo nhỏ: trò nuôi thú. Luật ở docs/game-nuoi-thu.md, con số ở `rules.rs`, loài và món đồ ở `isle/pack.rs`.
+//! Đảo nhỏ: trò nuôi thú. Luật ở docs/game-nuoi-thu.md, con số ở `rules.rs`. Nội dung ở `isle/pack.rs` (loài, đồ lạ, đồ
+//! bán) và `isle/life.rs` (món ăn, trò chơi, khoảnh khắc...). Luật chăm con thú ở nhà nằm ở `isle/care.rs`.
 //!
-//! Dữ liệu chỉ giữ sự việc: [`Isle`], [`Pet`], [`Meal`], [`Trip`], [`Decor`], [`Plot`]. Còn bao nhiêu năng lượng và xu, con
-//! nào đã lớn, đội nào đang đi đều tính lại ở [`scene`], nên máy nào nhìn cũng ra cùng một hòn đảo. Làm gì trên đảo thì
-//! qua [`crate::act::Play`].
+//! Dữ liệu chỉ giữ sự việc: [`Isle`], [`Pet`], [`Meal`], [`Care`], [`Trip`], [`Decor`], [`Plot`]. Còn bao nhiêu năng lượng
+//! và xu, con nào đã lớn, đội nào đang đi, thú đang đói hay no đều tính lại ở [`scene`], nên máy nào nhìn cũng ra cùng
+//! một hòn đảo. Làm gì trên đảo thì qua [`crate::act::Play`].
 
+mod care;
+mod life;
 mod pack;
 
+pub use care::*;
+pub use life::*;
 pub use pack::*;
 
 use crate::data::Data;
@@ -13,7 +18,7 @@ use crate::id;
 use crate::model::*;
 use crate::progress::{self, Level};
 use crate::rules::*;
-use crate::time::{Clock, MINUTE_MS, Millis};
+use crate::time::{Clock, MINUTE_MS, Millis, Minute};
 use std::collections::BTreeSet;
 
 /// Id của bản ghi [`Isle`] duy nhất.
@@ -32,6 +37,11 @@ pub(crate) fn plot_id(turn: usize) -> Id {
     id::derived(&["plot", &turn.to_string()])
 }
 
+/// Quả trứng nhặt được trong một chuyến.
+pub(crate) fn found_egg_id(trip: &str) -> Id {
+    id::derived(&["egg", trip])
+}
+
 /// Lúc một việc trên đảo xong, `minutes` phút kể từ đầu phút này. Đồng hồ của giao diện chỉ nhảy khi sang phút mới, nên
 /// tính từ giữa phút thì quả trứng nở ngay vẫn phải đợi, và chuyến 30 phút lại hiện là 31.
 pub(crate) fn due(now: Millis, minutes: i64) -> Millis {
@@ -42,13 +52,48 @@ pub(crate) fn due(now: Millis, minutes: i64) -> Millis {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Member {
     pub pet: Pet,
-    /// Đã ăn mấy lần.
+    /// Đã ăn mấy món ngon, và trong đó hôm nay mấy món.
     pub meals: usize,
+    pub today: usize,
+    /// Số ngày bên nhau.
+    pub days: usize,
 }
 
 impl Member {
     pub fn adult(&self) -> bool {
         self.meals >= MEALS_TO_GROW
+    }
+
+    /// Đã qua tuổi bé mà chưa lớn.
+    pub fn teen(&self) -> bool {
+        (MEALS_TO_TEEN..MEALS_TO_GROW).contains(&self.meals)
+    }
+
+    /// Tuổi của nó, như tên trong bộ hình vẽ.
+    pub fn stage(&self) -> &'static str {
+        if self.adult() {
+            "adult"
+        } else if self.teen() {
+            "teen"
+        } else {
+            "baby"
+        }
+    }
+
+    /// Con nhỡ chỉ đi được chuyến ngắn nhất.
+    pub fn can_go(&self, len: TripLen) -> bool {
+        self.adult() || (self.teen() && len == TripLen::Short)
+    }
+
+    /// Hôm nay còn ăn được mấy món ngon.
+    pub fn treats_left(&self) -> usize {
+        TREATS_A_DAY.saturating_sub(self.today)
+    }
+
+    /// Các trò nó đã học được.
+    pub fn tricks(&self) -> impl Iterator<Item = &'static Trick> + use<> {
+        let days = self.days;
+        TRICKS.iter().filter(move |t| t.days <= days)
     }
 }
 
@@ -75,6 +120,10 @@ pub struct Scene {
     pub plots: usize,
     /// Đã cử đội đi lần nào chưa. Cửa hàng mở từ lúc đó.
     pub sent: bool,
+    /// Con đang ở nhà. `None` khi chưa con nào nở.
+    pub house: Option<House>,
+    /// Bấy nhiêu khóm hoa đang nở trên đảo, nhờ quét dọn trong hôm nay.
+    pub blooms: usize,
 }
 
 impl Scene {
@@ -82,8 +131,14 @@ impl Scene {
         self.pets.iter().find(|m| m.pet.id == id)
     }
 
-    pub fn has_adult(&self) -> bool {
-        self.pets.iter().any(Member::adult)
+    /// Có con nào đi được chuyến ngắn nhất chưa.
+    pub fn can_go(&self) -> bool {
+        self.pets.iter().any(|m| m.can_go(TripLen::Short))
+    }
+
+    /// Con đang ở nhà, cùng tuổi và số ngày bên nhau của nó.
+    pub fn resident(&self) -> Option<&Member> {
+        self.member(&self.house.as_ref()?.pet)
     }
 
     /// Giá của ô đất kế tiếp. `None` là đã mua hết.
@@ -100,12 +155,12 @@ impl Scene {
 
     /// Không còn gì đợi người chơi, chỉ còn ngắm và sắp đồ.
     pub fn calm(&self) -> bool {
-        let baby = self.pets.iter().any(|m| !m.adult());
+        let baby = self.pets.iter().any(|m| !m.adult() && m.treats_left() > 0);
         let waiting = self.back
             || self.pets.iter().any(|m| m.pet.name.is_empty())
             || (baby && self.energy > 0)
             || (self.nest.is_none() && !self.eggs.is_empty() && self.energy >= NEST_ENERGY)
-            || (self.trip.is_none() && self.has_adult() && self.energy >= trip_rule(TripLen::Short).energy);
+            || (self.trip.is_none() && self.can_go() && self.energy >= trip_rule(TripLen::Short).energy);
         !waiting
     }
 }
@@ -116,17 +171,21 @@ pub fn scene(data: &Data, clock: &Clock) -> Option<Scene> {
     let now = clock.now;
     let (energy, coins) = purse(data, isle);
     let hatched = |p: &Pet| p.hatches.is_some_and(|at| at <= now);
-    let mut pets: Vec<Member> = data
-        .pets
-        .values()
-        .filter(|p| hatched(p))
-        .map(|p| Member { pet: p.clone(), meals: data.meals.values().filter(|m| m.pet == p.id).count() })
-        .collect();
+    let bonds = bonds(data, clock);
+    let member = |p: &Pet| {
+        let meals = || data.meals.values().filter(|m| m.pet == p.id);
+        let today = meals().filter(|m| m.created.is_some_and(|at| clock.day_of(at) == clock.today())).count();
+        Member { meals: meals().count(), today, days: bonds.get(&p.id).copied().unwrap_or_default(), pet: p.clone() }
+    };
+    let mut pets: Vec<Member> = data.pets.values().filter(|p| hatched(p)).map(member).collect();
     pets.sort_by(|a, b| (a.pet.hatches, &a.pet.id).cmp(&(b.pet.hatches, &b.pet.id)));
     let trip = data.trips.values().filter(|t| t.opened.is_none()).min_by_key(|t| (t.back, &t.id)).cloned();
     let mut decor: Vec<Decor> = data.decors.values().filter(|d| d.returned.is_none() && good(&d.item).is_some()).cloned().collect();
     decor.sort_by(|a, b| (a.created, &a.id).cmp(&(b.created, &b.id)));
+    let house = house(data, clock, &pets);
     Some(Scene {
+        house,
+        blooms: blooms(data, clock),
         energy: energy.max(0),
         coins: coins.max(0),
         pets,
@@ -172,6 +231,7 @@ pub(crate) fn depart(data: &Data, scene: &Scene, id: Id, len: TripLen, crew: Vec
     let found = dry >= MEADOW_PITY || id::roll(&["find", &id], 100) < rule.find;
     let left: Vec<&Curio> = CURIOS.iter().filter(|c| past.iter().all(|t| t.curio.as_deref() != Some(c.code))).collect();
     let curio = (found && !left.is_empty()).then(|| left[id::roll(&["which", &id], left.len())].code.to_owned());
+    let egg = stray_egg(data, &id, rule.egg);
     Trip {
         created: Some(now),
         land: MEADOW.into(),
@@ -181,8 +241,26 @@ pub(crate) fn depart(data: &Data, scene: &Scene, id: Id, len: TripLen, crew: Vec
         coins: scene.pay(len, &crew),
         extra: if found && left.is_empty() { CURIO_COINS } else { 0 },
         curio,
+        egg,
         opened: None,
         crew,
         id,
     }
+}
+
+/// Quả trứng nhặt được trong chuyến này, nếu có. Loài chưa gặp ra trước. Đảo đủ chỗ rồi thì thôi.
+fn stray_egg(data: &Data, trip: &str, chance: usize) -> Option<String> {
+    let mut past: Vec<&Trip> = data.trips.values().collect();
+    past.sort_by_key(|t| (t.created, &t.id));
+    let dry: i64 = past.iter().rev().take_while(|t| t.egg.is_none()).map(|t| t.cost).sum();
+    // Trứng trong túi chưa mở cũng đã có chỗ.
+    let carried: Vec<&str> = past.iter().filter(|t| t.opened.is_none()).filter_map(|t| t.egg.as_deref()).collect();
+    let full = data.pets.len() + carried.len() >= PETS_MOST;
+    if full || (dry < EGG_PITY && id::roll(&["stray", trip], 100) >= chance) {
+        return None;
+    }
+    let met = |code: &str| data.pets.values().any(|p| p.sp == code) || carried.contains(&code);
+    let fresh: Vec<&str> = SPECIES.iter().map(|s| s.code).filter(|code| !met(code)).collect();
+    let from = if fresh.is_empty() { SPECIES.iter().map(|s| s.code).collect() } else { fresh };
+    Some(from[id::roll(&["which egg", trip], from.len())].to_owned())
 }

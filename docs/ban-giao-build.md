@@ -256,7 +256,7 @@ Có trong v0.2.0. Test bằng lệnh đã qua; mở, đóng, gửi câu, Lịch 
 **Dễ lỗi:**
 
 - Tên các ô token và giá của Codex, Claude Code trong `used()` (`ai/src/tool.rs`) viết theo hiểu biết, chưa so với bản đang cài. Ô nào trống thì so lại với dòng JSON công cụ in ra.
-- `AnimatedShow` bọc thêm một `div` quanh khung chat: coi góc Board và tấm trượt có lệch không.
+- Khung chat không còn dùng `AnimatedShow`. Đường ra của nó giờ do `motion.js` lo, xem mục "Chuyển động: đường ra và cảnh chuyển" ở dưới.
 
 ## Shop, Thành tích, MYSELF.md (26/12/2026)
 
@@ -302,7 +302,7 @@ Sửa:  core/src/{act,blocks,data,focus,glance,habits,isle,lib,model,rules,wire}
 
 *MYSELF.md*
 
-11. Dán chữ, thả file `.md` vào ô, chọn file. File quá 1 MB hay không phải chữ thì báo, không treo. Thả file lúc nào cũng không làm cửa sổ mở file đó. File gốc không đổi.
+11. Dán chữ, thả file `.md` vào ô, chọn file. File không phải chữ thì báo. Thả file lúc nào cũng không làm cửa sổ mở file đó. File gốc không đổi.
 12. "Để Zét xếp" với AI thật (tốn một lượt của gói, hỏi người dùng trước), "Dừng" giữa chừng, "Lấy lại chữ cũ", mất mạng. "Dùng AI khác": chép câu lệnh.
 13. "Đưa N khối vào trang": khối trùng đề mục thì thay, khối khác giữ nguyên, một lần Hoàn tác là về như cũ.
 14. Xuất ra: "Chép", và "Lưu thành file .md". Nút lưu dùng `<a download>`, **chưa chắc WebView2 cho phép**, thử trên app thật.
@@ -345,6 +345,105 @@ Chưa build, chưa chạy test. Sửa: `core/src/{time,model,habits,list}.rs`, `
 9. Task mới từ thanh Add, giọng nói và chat Zét: chip ghi "Inbox", việc nằm ở "Chưa có section". Thư mục khác cũng vậy. Chọn Section trong chip thì vào đúng Section đó. Ghi chú và ảnh mới cũng vào "Chưa có section".
 10. Nút + ở đầu "Chưa có section", cả Kanban và List, máy tính và điện thoại: mở ô gõ ngay trong nhóm, Enter thì việc nằm ở đó. Nhóm này không có nút ⋯. Các nhóm khác không phải Section (Hôm nay, Priority, tag) không có nút +.
 11. Kéo ô "Task mới" thả vào chỗ trống của bảng, và thả vào một thư mục trong All: việc vào "Chưa có section" của thư mục đó.
+
+## Nghe giọng nói: tự nhận tiếng (26/12/2026)
+
+Chưa build, chưa chạy test. Trước đây app báo cho model tiếng của giao diện, nên giao diện English mà nói tiếng Việt thì chữ ra tiếng Anh. Giờ không báo tiếng nào nữa. Sửa: `ai/src/api.rs` (bỏ `language`), `ai/src/voice.rs` (`-l auto`).
+
+**Kiểm bằng lệnh:** `bash .tools/check.sh ai`. Hai test đã đổi: `a_recording_is_sent_as_a_file`, `speech_becomes_clean_text`.
+
+**Thử với micro thật,** để giao diện **English**, rồi làm lại với Tiếng Việt. Kết quả hai lần phải như nhau. Nói ba câu:
+
+1. "Mai ba giờ chiều gọi cho Linh": ra tiếng Việt có dấu, không bị dịch.
+2. "Call Linh tomorrow at three": ra tiếng Anh.
+3. "Mai nhớ review cái pull request rồi deploy lên staging nhé": tiếng nào giữ tiếng đó.
+
+Thử ở cả thanh Add task và ô chat Zét, với gói nghe trên máy. Nghe qua API thì cần khóa thật và tốn chút tiền, hỏi người dùng trước; thử Qwen3-ASR, Whisper turbo và MAI-Transcribe 2.5, ghi lại chữ từng model ra và thời gian đợi.
+
+**Đã biết:** gói trên máy là Whisper small, chỉ đoán một tiếng cho mỗi đoạn, nên câu 3 có thể vẫn sai. Đó là giới hạn của model. Câu 1 hoặc 2 ra sai tiếng thì báo lại kèm tên model.
+
+## MYSELF.md: bỏ giới hạn độ dài (26/12/2026)
+
+Chưa build, chưa chạy test. Sửa: `ai/src/myself.rs` (chia đoạn 40.000 chữ, không hạn giờ), `ai/src/{tool,api}.rs` (`Brain::ask_within`; `ask` vẫn đợi 120 giây), `core/src/myself.rs` (`join`), `ui/profile/src/screen/myself.rs` (bỏ trần 1 MB), `core/src/en.tsv`.
+
+**Kiểm bằng lệnh,** mỗi lúc một lệnh: `node scripts/lang.mjs`; `bash .tools/check.sh core`, `ai`; `bash .tools/ui-check.sh profile`.
+
+**Bấm thử** (dùng AI thật, mỗi đoạn một lượt, hỏi người dùng trước):
+
+1. File khoảng 100.000 chữ: "Để Zét xếp" chạy hết, không báo "dài quá", mục trùng tên gộp làm một, đầu và cuối file đều còn.
+2. "Dừng" giữa chừng và mất mạng ở đoạn sau: chữ cũ còn nguyên.
+3. Chọn và thả file hơn 1 MB: chữ vào ô, app không treo.
+4. Một lượt xếp lâu hơn 2 phút không bị ngắt, trên từng đường đang dùng (Codex, Claude Code, API); "Dừng" vẫn ngắt ngay. Chat và soạn task vẫn dừng sau 2 phút.
+
+## Chuyển động: đường ra và cảnh chuyển (26/12/2026)
+
+Chưa build, chưa chạy test, chưa mở app lần nào. Người dùng góp ý: mở thì có hiệu ứng, còn đóng và đổi màn thì mất cái rụp. Cách làm nằm ở mục Chuyển động của [ui/README.md](../ui/README.md).
+
+```text
+Mới:  ui/app/assets/motion.js, ui/kit/src/motion.rs
+Sửa:  ui/app/assets/{index.html,app.css,bz.css}, ui/app/src/main.rs
+      ui/kit/src/{lib,prelude}.rs, ui/kit/src/parts/{dock,sheet}.rs
+      ui/parts/src/photo_viewer.rs
+      ui/tasks/src/screen/{ops,top}.rs, views/{calendar,chat}.rs, parts/{priority_map,year_heat,zet_chat}.rs
+      ui/board/src/screen/{bars,bench,boards,dock,history}.rs
+      ui/profile/src/screen/{ops,wins,project,add,arrange,file}.rs
+      ui/settings/src/state.rs, screen/{desk,mod,phone}.rs
+      ui/habit/src/parts/section_pill.rs
+      scripts/live-panel.js
+```
+
+**Kiểm bằng lệnh,** mỗi lúc một lệnh, theo thứ tự: `node --check ui/app/assets/motion.js`; `bash .tools/ui-check.sh kit`, `parts`, `tasks`, `board`, `habit`, `profile`, `settings`, `app`; rồi các bài `use-try`, `go-try`, `canvas-try`, `chat-try`, `tablet-try`.
+
+Đổi chỗ giờ chạy ở khung hình sau chứ không chạy ngay, nên bài thử nào đọc màn ngay sau cú bấm thì phải đợi. Vừa đóng xong, trang còn bản sao `.bz-leave` dưới 0,2 giây, nên bộ tìm theo chữ có thể thấy hai thẻ. Muốn tách lỗi chức năng khỏi hiệu ứng thì chạy thêm một lượt với `reducedMotion: 'reduce'`.
+
+**Bấm thử** trên bản nháp (bảng chỉnh có nút chạy chậm), cả máy tính và điện thoại:
+
+1. **Đóng hộp nổi.** Menu, bảng chọn ngày, chat Zét, bảng Lịch sử và Tracing trong chat, bảng chi tiết task, bảng ảnh của Board, hộp thoại Profile, câu báo, tấm trượt, danh sách bên trái của điện thoại: đều đi ra chứ không mất ngay. Không chớp, không nhảy chỗ, chỗ đang cuộn không về đầu.
+2. **Đóng rồi mở lại ngay, và đóng rồi bấm ngay thứ nằm dưới.** Không kẹt, bản sao không chặn cú bấm, con trỏ vào đúng ô.
+3. **Kéo tấm trượt.** Kéo quá 70px rồi thả: đi tiếp xuống từ ngón tay. Kéo ít hơn: trôi về chỗ cũ.
+4. **Đổi màn.** Rail trên máy tính trôi lên xuống, TabBar trôi trái phải, thanh đứng yên. Bấm nhanh ba bốn tab liền: dừng đúng màn bấm cuối.
+5. **Đổi chỗ trong màn.** Tasks: thư mục, kiểu xem, lịch trước, sau, Hôm nay, bấm một ngày, bấm một tháng. Profile: vào Project, mở Kết quả, mở Thành tích, nút quay lại (chỗ cuộn cũ còn đúng). Board: vào thư mục, mở board, thu danh sách bằng nút. Cài đặt: từng trang, và nút về trên điện thoại.
+6. **Việc làm liền sau khi đổi chỗ.** Board mới: con trỏ nằm ở ô tên. Xóa board đang mở. Hoàn tác một bước ở board khác. "Thêm kết quả" từ Main: ô gõ mở sẵn, không bị xóa. "Xong project" từ menu của project khác. Bấm thẻ nhắc hay widget mở đúng việc đang ở thư mục khác. Mở file từ danh sách bên trái.
+7. **Dòng việc.** Tick xong, thêm, xóa, Hoàn tác, gập nhóm: dòng khép lại và mở ra êm. Kéo thả việc và Section: không khựng, rơi đúng chỗ.
+8. **Xem ảnh trong mô tả.** Đóng bằng nút, Esc, bấm ra ngoài, nút Back: mờ dần, không chớp. Con trỏ về chỗ cũ. Bấm Esc một lần chỉ đóng ảnh, không đóng luôn bảng bên dưới.
+9. **Giảm chuyển động.** Bật trong Cài đặt, rồi bật trong Windows: mọi thứ đóng và đổi ngay, vẫn dùng được hết.
+10. **Lớp desktop.** Widget, menu của widget và thẻ nhắc: đóng êm, và chỗ vừa đóng cho chuột đi xuyên qua ngay.
+11. Bản tối, và một máy yếu hoặc điện thoại thật: đổi màn có giật không.
+
+**Dễ lỗi:**
+
+- Kiểu của tham số trong mấy hàm vừa tách ra (`home`, `span` ở `calendar.rs`, `turn` ở `settings/src/screen/desk.rs`): chưa qua trình biên dịch.
+- Màn có hai thẻ cùng `data-dock` hoặc cùng `nav[data-nav]` thì trình duyệt bỏ hiệu ứng của lần đổi đó. Việc đổi vẫn chạy.
+- WebView cũ trên Android không có View Transitions (cần Chromium 111): đổi màn sẽ không có hiệu ứng, nhưng vẫn đổi.
+- Cửa sổ bị che kín: đổi chỗ có thể trễ tối đa 0,3 giây.
+- Mở hay đóng bảng ảnh của Board thì danh sách bên trái vẫn ẩn hiện ngay, chưa có hiệu ứng.
+
+`same.mjs` chưa chạy cho `PriorityMap`, `YearHeat`, `SectionPill`, `PhotoViewer`, `Dock` và các màn Profile, Board.
+
+## Đảo nhỏ: nhà của thú, bản 0.2 và 0.3 gộp lại (26/12/2026)
+
+Widget Đảo nhỏ giờ mở ra là vào nhà của một con thú: bốn phòng, tự tay cho ăn, tắm, chơi, tắt đèn, vuốt. Kèm năm trò ngắn, cuốn sổ, trang con thú, tủ đồ đeo, sáu loài mới. Luật ở mục 2 của [game-nuoi-thu.md](game-nuoi-thu.md).
+
+**Đã kiểm lúc viết code:** clippy và test của `core`, `store`, `sync`, `ai`, `shell`, `widgets`, `settings`, clippy của `app`; dịch đủ; thao tác và hình trên bản demo, cỡ ghim và cỡ trong thanh, bản tối, tiếng Anh. **Chưa chạy trong app thật, chưa thử với dữ liệu thật.**
+
+**Kiểm bằng máy:** `node scripts/build.mjs ui --demo`, rồi `node .tools/pw/nha-try.mjs` (khoảng 40 giây). Thêm chữ `loai` thì chụp tám loài ở mọi dạng. Ảnh ra `.tools/tmp/nha-*.png`, xem xong thì xóa.
+
+**Thử trong app thật**, với `BLITZ_DATA` là bản chép của dữ liệu thật:
+
+1. **Dữ liệu bản 0.1 còn nguyên.** Thú, xu, năng lượng, đồ trên đảo, chuyến đang đi không đổi. Con đã lớn vẫn lớn, dạng Gốc. Con nở gần nhất đang ở trong nhà.
+2. **Bếp.** Kéo món vào miệng, bấm món, dùng phím. Món ngon trừ đúng 1 năng lượng, một con mỗi ngày nhiều nhất 2. Món nó chê thì không mất năng lượng.
+3. **Phòng chơi.** Quăng bóng: có lúc dừng, và vòng Vui đầy lên. Chơi thử cả năm trò, kỷ lục hiện trong sổ.
+4. **Tắm.** Chà ra bọt, xả sạch bọt thì vòng Sạch đầy.
+5. **Ngủ.** Sau 21 giờ tắt đèn là nó ngủ. Ban ngày còn tỉnh thì nó tự bật lại.
+6. **Chạm.** Vuốt lâu, gãi, chọc bốn cái liền, nhấc lên. Kéo cả widget bằng thanh tiêu đề vẫn được, và kéo đồ ăn không làm widget chạy theo.
+7. **Ra đảo.** Căn nhà nhỏ, thú đi lại, "Mời vào nhà", thám hiểm, mở túi.
+8. **Pomodoro.** Đang trong lượt làm thì nó đeo kính ngồi làm cùng, các vòng đứng yên. Tick xong một Task thì nó nhảy mừng.
+9. **Thu nhỏ, ghim, nép mép.** Thẻ thu nhỏ có mặt nó thò lên trên, không bị cắt.
+10. **Tiếng.** Tắt "Có tiếng" của widget này trong Cài đặt thì im hẳn.
+11. **Độ nhẹ.** Để widget mở 10 phút không đụng tới, xem CPU và GPU trong Task Manager. Đo trên bản demo, luồng chính bận 0,2% ở trong nhà, 4,8% ngoài đảo, 0,1% khi thu nhỏ (`node .tools/pw/nha-try.mjs nhe`); phần GPU chưa đo.
+12. **Hai máy.** Chăm trên máy này, máy kia đồng bộ xong thì bốn vòng và cuốn sổ giống nhau. Điện thoại chưa có widget này; bản Android cũ gặp loại bản ghi mới (`care`) phải bỏ qua, không lỗi.
+
+**Dễ lỗi:** con trỏ và kéo thả trên lớp desktop của Windows khi màn hình phóng 125% hoặc 150%; widget cao hơn trước (525 khi ghim) nên có thể tràn ở màn hình thấp.
 
 ## Trước khi kết thúc
 

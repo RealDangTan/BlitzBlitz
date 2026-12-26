@@ -20,7 +20,7 @@ fn small(name: &str, p: &Props) -> Option<AnyView> {
             <EdgeTab edge=w("edge") hue=w("hue") icon=t("icon") text=t("text") ring=f("ring") value=n("value") lit=f("lit") say=t("say") on_press=p.on("onPress") />
         }
         .into_any(),
-        "EnergyTag" => view! { <EnergyTag n=t("text").parse::<i64>().unwrap_or_default() bare=f("bare") /> }.into_any(),
+        "EnergyTag" => view! { <EnergyTag n={t("text").parse::<i64>().unwrap_or_default()} bare=f("bare") /> }.into_any(),
         "HabitDot" => view! {
             <HabitDot title=t("title") icon=t("icon") hue=w("hue") done=f("done") times=n("times") goal=n("goal") burst=t("burst") on_hold=p.on("onHold") on_press=p.on("onPress") phone=f("phone") />
         }

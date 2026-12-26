@@ -277,7 +277,7 @@ pub fn YearHeat(
                         </div>
                     </Show>
                     <Show when=yes!(hot)>
-                        <div role="status" style=css!("position: absolute; left: {}px; top: {}px; transform: translate(-50%, {}); z-index: 4; width: max-content; max-width: 236px; box-sizing: border-box; padding: 9px 14px 10px; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 5px solid var(--line-2); border-radius: 14px; pointer-events: {}; cursor: pointer", tip_x, tip_y, tip_up, tip_hit)>
+                        <div role="status" style=css!("position: absolute; left: {}px; top: {}px; transform: translate(-50%, {}); z-index: 4; width: max-content; max-width: 236px; box-sizing: border-box; padding: 9px 14px 10px; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 5px solid var(--line-2); border-radius: 14px; pointer-events: {}; cursor: pointer; animation: bz-fade .14s ease", tip_x, tip_y, tip_up, tip_hit)>
                             <Show when=yes!(phone)>
                                 <button type="button" data-cover data-open aria-label=move || t!("Xem {}", tip_day.get()) style="position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer" />
                                 <span aria-hidden="true" style="float: right; margin: 9px -5px 0 10px">

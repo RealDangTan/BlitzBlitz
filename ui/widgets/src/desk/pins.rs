@@ -1,6 +1,6 @@
 //! Widget và ghi chú đã ghim ra desktop.
 
-use super::isle::PetGame;
+use super::isle::{HouseMini, PetGame};
 use super::place::{self, Tools};
 use super::pomo::{Host, Panel, PomoPanel};
 use super::rows::note_height;
@@ -173,6 +173,13 @@ pub fn Pins() -> impl IntoView {
     let (has_today, has_habit, has_pomo) =
         (calc(move || today.with(Option::is_some)), calc(move || habit.with(Option::is_some)), calc(move || pomo.with(Option::is_some)));
     let has_isle = calc(move || isle.with(Option::is_some));
+    let isle_small = Memo::new(move |_| s.widget(WidgetKind::Isle).fold);
+    let isle_big = calc(move || !isle_small.get());
+    // Thu nhỏ hay mở ra thì vùng nhận chuột phải đo lại.
+    Effect::new(move |_| {
+        isle_small.track();
+        untrack(|| s.redraw());
+    });
     let isle_tag = calc(|| Tag { icon: "tree-palm", hue: "mint", say: t!("Đảo nhỏ").into(), ..Tag::default() });
     view! {
         <Show when=yes!(has_today)>
@@ -197,7 +204,12 @@ pub fn Pins() -> impl IntoView {
         </Show>
         <Show when=yes!(has_isle)>
             <Holder thing=Thing::Widget(WidgetKind::Isle) seat=isle tag=isle_tag>
-                <PetGame wide=true on_pin=off(WidgetKind::Isle) on_grab=grab(WidgetKind::Isle) />
+                <Show when=yes!(isle_small)>
+                    <HouseMini on_press=move |_: ev::MouseEvent| s.fold(WidgetKind::Isle, false) on_grab=grab(WidgetKind::Isle) />
+                </Show>
+                <Show when=yes!(isle_big)>
+                    <PetGame wide=true on_pin=off(WidgetKind::Isle) on_fold=move |_: ev::MouseEvent| s.fold(WidgetKind::Isle, true) on_grab=grab(WidgetKind::Isle) />
+                </Show>
             </Holder>
         </Show>
     }

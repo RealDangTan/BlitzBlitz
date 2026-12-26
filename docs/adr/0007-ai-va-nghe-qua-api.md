@@ -9,6 +9,7 @@ Luật miễn phí của dự án vẫn còn. Ngày 25/12/2026 người dùng ch
 - Một đường gọi chung cho mọi máy chủ có API kiểu OpenAI: OpenRouter, Groq, Ollama hay LM Studio trên máy. Đổi máy chủ là đổi địa chỉ, không thêm code.
 - Trả lời: chọn sẵn `openrouter/free`, là model miễn phí. Model tính tiền hoặc không rõ giá thì hiện nhãn và giá ngay cạnh tên.
 - Nghe: chọn sẵn `qwen/qwen3-asr-1.7b`, khoảng 0,027 đô la một giờ nói. Mặc định vẫn là nghe bằng gói trên máy.
+- Không báo trước cho model là người dùng nói tiếng nào, cả qua API lẫn gói trên máy. Trước 26/12/2026 app lấy theo ngôn ngữ giao diện, nên để giao diện tiếng Anh mà nói tiếng Việt thì chữ ra tiếng Anh. Người dùng hay nói lẫn Việt và Anh trong một câu, nên cũng không có ô chọn tiếng.
 - Cài đặt hiện số tiền đã trả trong tháng, theo số máy chủ báo lại sau mỗi lần gọi.
 
 ## Vì sao chọn model nghe đó

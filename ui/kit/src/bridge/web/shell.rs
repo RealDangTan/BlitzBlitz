@@ -6,6 +6,7 @@
 
 use super::{Fake, clock, json_of, say, search, with};
 use blitz_core::act::{self, pomo_over};
+use blitz_core::data::Record;
 use blitz_core::wire::{DeskInfo, Event, Local, Oops};
 use leptos::prelude::set_interval;
 use serde_json::Value;
@@ -19,6 +20,13 @@ fn session() -> Option<web_sys::Storage> {
 
 fn asks(what: &str) -> bool {
     search().split(['?', '&']).any(|part| part == what)
+}
+
+/// Bản ghi mà bài thử gieo thêm, như một hòn đảo đã nuôi nhiều ngày:
+/// `sessionStorage['blitz-more'] = '[{"kind":"isle","body":{"id":"isle"}}]'`.
+pub fn more() -> Vec<Record> {
+    let saved = session().and_then(|s| s.get_item("blitz-more").ok()?);
+    saved.and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default()
 }
 
 /// Từ đây đồng hồ của phần nền giả theo giờ thật. Gọi một lần, ngay sau khi nạp dữ liệu mẫu.

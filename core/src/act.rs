@@ -301,6 +301,8 @@ pub enum Refused {
     NoEnergy,
     #[error("{}", t!("Chưa đủ xu. Giá để nguyên cho bạn."))]
     NoCoins,
+    #[error("{}", t!("Nó lắc đầu. Để lúc khác nhé."))]
+    NotNow,
     /// Nơi gọi đang nhìn một hòn đảo cũ: ổ vừa có trứng, đội vừa đi mất.
     #[error("{}", t!("Đảo vừa đổi khác rồi, bạn xem lại nhé"))]
     IsleMoved,

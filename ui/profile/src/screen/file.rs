@@ -201,7 +201,7 @@ pub fn FileDesk() -> impl IntoView {
     let place_say = w.get(|v| if v.item.path().is_some() { t!("Hiện trong File Explorer") } else { t!("Mở") });
     view! {
         <Show when=yes!(on)>
-            <section aria-label=t!("Xem file") style="position: absolute; inset: 0; display: flex; flex-direction: column">
+            <section aria-label=t!("Xem file") style="position: absolute; inset: 0; display: flex; flex-direction: column; animation: bz-rise .2s ease">
                 <header style="flex: none; min-height: 86px; box-sizing: border-box; padding: 12px 16px 12px 26px; border-bottom: 2px solid var(--line); background: var(--paper); display: flex; align-items: center; gap: 10px">
                     <div style="flex: 1; min-width: 0">
                         <div style="display: flex; align-items: center; gap: 12px">

@@ -51,7 +51,7 @@
       const t = a.effect.getTiming(), frames = a.effect.getKeyframes();
       if (typeof t.duration !== 'number' || !t.duration) return;
       const ease = t.easing !== 'linear' ? t.easing : frames[0]?.easing ?? 'linear';
-      const name = a.animationName ?? `đổi ${a.transitionProperty}`;
+      const name = a.animationName ?? (a.id || `đổi ${a.transitionProperty}`);
       const key = `${name}|${Math.round(t.duration)}|${ease}`;
       const one = { key, name, frames, ms: Math.round(t.duration), wait: Math.round(t.delay), ease, timing: t, el, where: label(el) };
       seen.delete(key); seen.set(key, one);

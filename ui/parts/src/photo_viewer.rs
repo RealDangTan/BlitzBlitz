@@ -44,11 +44,20 @@ pub fn PhotoViewer(
             let _ = d.focus();
         }
     });
-    // `close` của trình duyệt trả con trỏ về chỗ cũ, rồi mới báo `on:close`.
+    // Khung chỉ báo đóng một lần, dù do nút ở đây hay do trình duyệt tự đóng.
+    let told = StoredValue::new(false);
+    let tell = move || {
+        if told.try_update_value(|t| std::mem::replace(t, true)) == Some(false) {
+            on_close.call(());
+        }
+    };
+    // `close` của trình duyệt trả con trỏ về chỗ cũ. `on:close` thì tới trễ một nhịp, đợi nó là khung chớp mất rồi mới
+    // chạy đường ra, nên báo luôn ở đây.
     let shut = move || {
         if let Some(d) = dialog.get_untracked() {
             d.close();
         }
+        tell();
     };
     back_closes(move |()| shut());
 
@@ -154,9 +163,10 @@ pub fn PhotoViewer(
         zoom_at(to, middle(e.client_x().into(), e.client_y().into()));
     };
     let keys = move |e: ev::KeyboardEvent| {
-        // Phím nào cũng dừng ở đây, để trang và màn bên dưới không làm gì theo. Esc thì trình duyệt tự đóng khung.
+        // Phím nào cũng dừng ở đây, để trang và màn bên dưới không làm gì theo.
         e.stop_propagation();
         match e.key().as_str() {
+            "Escape" => shut(),
             "+" | "=" => zoom_by(STEP),
             "-" => zoom_by(1.0 / STEP),
             "0" => set(Camera::default()),
@@ -192,7 +202,7 @@ pub fn PhotoViewer(
             node_ref=dialog
             tabindex="-1"
             aria-label=t!("Xem ảnh")
-            on:close=move |_| on_close.call(())
+            on:close=move |_| tell()
             on:keydown=keys
             on:click=|e: ev::MouseEvent| e.stop_propagation()
             on:pointerdown=|e: ev::PointerEvent| e.stop_propagation()
@@ -200,7 +210,7 @@ pub fn PhotoViewer(
             on:paste=|e: ev::ClipboardEvent| e.stop_propagation()
             on:dragover=ignore_drag
             on:drop=ignore_drag
-            style="position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; outline: 0; box-sizing: border-box; overflow: hidden; color-scheme: dark; background: var(--dock); color: var(--ink); cursor: default; user-select: none; -webkit-user-select: none; font: 700 15px/1.35 Nunito, sans-serif"
+            style="position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; outline: 0; box-sizing: border-box; overflow: hidden; color-scheme: dark; background: var(--dock); color: var(--ink); cursor: default; user-select: none; -webkit-user-select: none; font: 700 15px/1.35 Nunito, sans-serif; animation: bz-fade .18s ease"
         >
             <div style="height: 100%; box-sizing: border-box; padding: var(--safe-top, env(safe-area-inset-top, 0px)) 0 var(--safe-bottom, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column">
                 <div style="flex: none; min-height: 66px; box-sizing: border-box; padding: 8px 10px 8px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px">

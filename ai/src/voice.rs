@@ -179,7 +179,8 @@ impl Pack {
         // Đứng trong thư mục của gói để model là tên ASCII, và đưa tiếng qua stdin: whisper-cli đọc sai đường dẫn
         // có dấu, mà tên người dùng Windows thì hay có dấu.
         cmd.current_dir(&self.dir)
-            .args(["-m", MODEL_FILE, "-l", lang(), "-t", &(cores / 2).clamp(2, 8).to_string()])
+            // Không lấy theo ngôn ngữ giao diện: ép sai tiếng thì whisper viết ra tiếng đó thay vì tiếng người dùng nói.
+            .args(["-m", MODEL_FILE, "-l", "auto", "-t", &(cores / 2).clamp(2, 8).to_string()])
             .args(["-np", "-nt", "-sns"])
             // Đọc từ stdin thì whisper-cli chỉ in ra khi được yêu cầu rõ một dạng kết quả.
             .args(["-otxt", "-of", "-", "-f", "-"]);
@@ -210,11 +211,7 @@ pub fn hear(api: &Api, wav: &[u8], stop: &Stop) -> Result<(String, f64), Oops> {
     }
     let seconds = heard.map_or(0.0, |h| h.seconds);
     let limit = Duration::from_secs(60) + Duration::from_secs_f64(seconds.min(600.0));
-    Ok((clean(&api.hear(wav, lang(), limit, stop)?), seconds))
-}
-
-fn lang() -> &'static str {
-    if blitz_core::lang::english() { "en" } else { "vi" }
+    Ok((clean(&api.hear(wav, limit, stop)?), seconds))
 }
 
 fn size(file: &Path) -> u64 {
@@ -437,7 +434,7 @@ mod tests {
         fs::write(&file, wav(1.0, 0.3)).unwrap();
         assert_eq!(p.transcribe(&file, &Stop::new()).unwrap(), "Mai ba giờ chiều gọi cho Linh.");
         let args = fs::read_to_string(p.dir.join("args.txt")).unwrap();
-        assert!(args.contains("-m ggml-small.bin -l vi -t "), "{args}");
+        assert!(args.contains("-m ggml-small.bin -l auto -t "), "{args}");
         assert!(args.contains("-otxt -of - -f -"), "{args}");
     }
 

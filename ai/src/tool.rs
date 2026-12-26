@@ -20,7 +20,13 @@ use std::{env, fs, thread};
 
 /// Một AI trả lời được theo mẫu JSON: [`Tool`], [`crate::Api`], và bản giả trong test.
 pub trait Brain: Send + Sync {
-    fn ask(&self, prompt: &str, shape: &Value, stop: &Stop) -> Result<Value, Oops>;
+    /// Đợi câu trả lời không quá `limit`.
+    fn ask_within(&self, prompt: &str, shape: &Value, limit: Duration, stop: &Stop) -> Result<Value, Oops>;
+
+    /// Câu hỏi thường: đợi tối đa [`THINK`], để AI treo thì app không đợi mãi.
+    fn ask(&self, prompt: &str, shape: &Value, stop: &Stop) -> Result<Value, Oops> {
+        self.ask_within(prompt, shape, THINK, stop)
+    }
 }
 
 /// AI trả lời qua một công cụ trên máy này.
@@ -35,6 +41,9 @@ pub struct Tool {
 
 const CHECK: Duration = Duration::from_secs(20);
 const THINK: Duration = Duration::from_secs(120);
+/// Cho việc dài không đoán trước được, như xếp cả một file: coi như không có hạn, chỉ nút Dừng mới ngắt. Không dùng
+/// [`Duration::MAX`] vì cộng nó vào giờ hiện tại thì tràn số.
+pub(crate) const NO_LIMIT: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 
 impl Tool {
     pub fn new(kind: AiTool, dir: impl Into<PathBuf>) -> Self {
@@ -46,7 +55,8 @@ impl Tool {
     }
 
     /// `off` là những khả năng cần tắt, xem [`idle_features`].
-    fn ask_with(&self, exe: &Path, off: &[&str], prompt: &str, shape: &Value, stop: &Stop, trace: &mut Trace) -> Result<Value, Oops> {
+    #[allow(clippy::too_many_arguments)]
+    fn ask_with(&self, exe: &Path, off: &[&str], prompt: &str, shape: &Value, limit: Duration, stop: &Stop, trace: &mut Trace) -> Result<Value, Oops> {
         let desk = self.dir.join("trong");
         fs::create_dir_all(&desk).map_err(|_| unwritable())?;
         let mut cmd = command(exe);
@@ -67,7 +77,7 @@ impl Tool {
                 cmd.args(["--permission-mode", "dontAsk", "--json-schema", &shape.to_string()]);
             }
         }
-        let ran = run(cmd, prompt.as_bytes().to_vec(), THINK, stop).map_err(|b| broke(self.kind, b))?;
+        let ran = run(cmd, prompt.as_bytes().to_vec(), limit, stop).map_err(|b| broke(self.kind, b))?;
         used(self.kind, &ran.out, trace);
         let answer = match self.kind {
             AiTool::Codex => codex_answer(&ran.out),
@@ -86,7 +96,7 @@ impl Tool {
         }
     }
 
-    fn ready_then_ask(&self, prompt: &str, shape: &Value, stop: &Stop, trace: &mut Trace) -> Result<Value, Oops> {
+    fn ready_then_ask(&self, prompt: &str, shape: &Value, limit: Duration, stop: &Stop, trace: &mut Trace) -> Result<Value, Oops> {
         let exe = find(self.kind).ok_or_else(|| refused(self.kind, AiLogin::Missing))?;
         // Hỏi lại trước mỗi lần chạy: người dùng có thể vừa đổi sang API key, và khi đó mỗi câu là mất tiền.
         let (login, off) = thread::scope(|s| {
@@ -95,7 +105,7 @@ impl Tool {
         });
         match login {
             _ if stop.is_on() => Err(broke(self.kind, Broke::Stopped)),
-            AiLogin::In => self.ask_with(&exe, &off, prompt, shape, stop, trace),
+            AiLogin::In => self.ask_with(&exe, &off, prompt, shape, limit, stop, trace),
             other => Err(refused(self.kind, other)),
         }
     }
@@ -112,10 +122,10 @@ impl Tool {
 }
 
 impl Brain for Tool {
-    fn ask(&self, prompt: &str, shape: &Value, stop: &Stop) -> Result<Value, Oops> {
+    fn ask_within(&self, prompt: &str, shape: &Value, limit: Duration, stop: &Stop) -> Result<Value, Oops> {
         let since = Instant::now();
         let mut trace = Trace { tool: names(self.kind).1.into(), prompt: prompt.into(), ..Trace::default() };
-        let out = self.ready_then_ask(prompt, shape, stop, &mut trace);
+        let out = self.ready_then_ask(prompt, shape, limit, stop, &mut trace);
         trace.ms = u64::try_from(since.elapsed().as_millis()).unwrap_or(u64::MAX);
         if let Err(why) = &out
             && trace.error.is_empty()
@@ -405,6 +415,7 @@ pub(crate) mod fake {
     pub struct Fake {
         answers: Mutex<Vec<Result<Value, Oops>>>,
         asked: Mutex<String>,
+        limit: Mutex<Duration>,
     }
 
     impl Fake {
@@ -413,21 +424,27 @@ pub(crate) mod fake {
         }
 
         pub fn each(answers: Vec<Value>) -> Self {
-            Self { answers: Mutex::new(answers.into_iter().rev().map(Ok).collect()), asked: Mutex::default() }
+            Self { answers: Mutex::new(answers.into_iter().rev().map(Ok).collect()), asked: Mutex::default(), limit: Mutex::default() }
         }
 
         pub fn fails(why: &str) -> Self {
-            Self { answers: Mutex::new(vec![Err(Oops(why.into()))]), asked: Mutex::default() }
+            Self { answers: Mutex::new(vec![Err(Oops(why.into()))]), asked: Mutex::default(), limit: Mutex::default() }
         }
 
         pub fn asked(&self) -> String {
             self.asked.lock().unwrap().clone()
         }
+
+        /// Lần cuối được cho đợi bao lâu.
+        pub fn limit(&self) -> Duration {
+            *self.limit.lock().unwrap()
+        }
     }
 
     impl Brain for Fake {
-        fn ask(&self, prompt: &str, _: &Value, _: &Stop) -> Result<Value, Oops> {
+        fn ask_within(&self, prompt: &str, _: &Value, limit: Duration, _: &Stop) -> Result<Value, Oops> {
             *self.asked.lock().unwrap() = prompt.to_owned();
+            *self.limit.lock().unwrap() = limit;
             let mut left = self.answers.lock().unwrap();
             if left.len() > 1 { left.pop().unwrap() } else { left[0].clone() }
         }
@@ -558,7 +575,7 @@ không phải JSON
 
         let tool = Tool::new(AiTool::Codex, &dir);
         let off = idle_features(AiTool::Codex, &exe, &Stop::new());
-        let got = tool.ask_with(&exe, &off, "Chào \"bạn\" & %PATH%\n", &json!({"type": "object"}), &Stop::new(), &mut Trace::default());
+        let got = tool.ask_with(&exe, &off, "Chào \"bạn\" & %PATH%\n", &json!({"type": "object"}), THINK, &Stop::new(), &mut Trace::default());
         assert_eq!(got, Ok(json!({"say": "xin chào"})));
         let args = fs::read_to_string(dir.join("args.txt")).unwrap();
         assert!(args.contains("--disable shell_tool") && !args.contains("--disable apps"), "{args}");

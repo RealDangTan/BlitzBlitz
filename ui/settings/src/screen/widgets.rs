@@ -227,7 +227,7 @@ impl Ui {
                 Some(switch(t!("Nói khi tới giờ nhắc"), o.talk, |o| o.talk = !o.talk)),
                 (!self.phone).then(|| switch(t!("Đi dạo khi đứng trên taskbar"), o.walk, |o| o.walk = !o.walk)),
             ],
-            WidgetKind::Isle => vec![top()],
+            WidgetKind::Isle => vec![Some(switch(t!("Có tiếng"), o.sound, |o| o.sound = !o.sound)), top()],
             WidgetKind::Game => vec![
                 Some(switch(t!("Chỉ mở trong giờ nghỉ"), o.rest_only, |o| o.rest_only = !o.rest_only).note(t!("Theo giờ nghỉ của Pomodoro"))),
                 Some(switch(t!("Có tiếng"), o.sound, |o| o.sound = !o.sound)),

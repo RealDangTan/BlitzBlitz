@@ -7,8 +7,6 @@ use blitz_core::{BlockKind, Hue};
 use wasm_bindgen_futures::JsFuture;
 use web_sys::File;
 
-/// File viết về một người không dài tới mức này, nên quá là chọn nhầm file.
-const BIGGEST: f64 = 1_000_000.0;
 const FILE: &str = "MYSELF-blitzblitz.md";
 
 impl State {
@@ -43,9 +41,6 @@ impl State {
         let name = file.name().to_lowercase();
         if ![".md", ".markdown", ".txt"].iter().any(|end| name.ends_with(end)) {
             return self.change_myself(|m| m.oops = t!("Mình chỉ đọc được file .md và .txt.").into());
-        }
-        if file.size() > BIGGEST {
-            return self.change_myself(|m| m.oops = t!("File này to quá. Bạn xem lại có chọn nhầm không nhé.").into());
         }
         spawn_local(async move {
             let text = JsFuture::from(file.text()).await.ok().and_then(|t| t.as_string());

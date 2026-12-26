@@ -33,7 +33,7 @@ fn names_of(crew: &[Member]) -> String {
 fn Crew(#[prop(into)] crew: Signal<Vec<Member>>, size: f64) -> impl IntoView {
     view! {
         <Each list=crew key=|_, m| m.pet.id.clone() let:m>
-            <Pet sp=sig!(m.pet.sp) mood="happy" size=size />
+            <Buddy m=m mood="happy" size=size />
         </Each>
     }
 }
@@ -103,9 +103,12 @@ fn Ready(v: Visit) -> impl IntoView {
     let team = Memo::new(move |_| v.team());
     let rule = calc(move || trip_rule(v.len.get()));
     let lack = Memo::new(move |_| rule.get().energy - v.see(|s| s.energy));
-    let can = calc(move || lack.get() <= 0);
+    let nobody = calc(move || team.with(Vec::is_empty));
+    let can = calc(move || lack.get() <= 0 && !nobody.get());
     let line = calc(move || {
-        if can.get() {
+        if nobody.get() {
+            t!("Con đang nhỡ chỉ đi Dạo được thôi.").to_owned()
+        } else if can.get() {
             t!("Cử {} con đi, về sau {}.", team.with(Vec::len), span(rule.get().minutes))
         } else {
             t!("Còn thiếu {} năng lượng. Lúc nào đi cũng được.", lack.get())
@@ -127,16 +130,20 @@ fn Ready(v: Visit) -> impl IntoView {
         <div role="group" aria-label=t!("Ai đi, chọn một tới ba con") style="flex: none; display: flex; gap: 6px">
             <Each list=pets key=|_, m| m.pet.id.clone() let:m>
                 {
-                let adult = calc(move || m.with(Member::adult));
+                let able = calc(move || m.with(|m| m.can_go(v.len.get())));
+                let small = calc(move || m.with(|m| !m.can_go(TripLen::Short)));
                 let on = calc(move || team.with(|t| m.with(|m| t.contains(&m.pet.id))));
-                let name = calc(move || if adult.get() { m.with(called) } else { t!("Còn nhỏ").to_owned() });
-                let say = calc(move || if adult.get() { m.with(called) } else { t!("{}, còn nhỏ", m.with(called)) });
-                let stage = calc(move || if adult.get() { "adult" } else { "baby" });
-                let look = calc(move || format!("{}; opacity: {}", picked(on.get()), if adult.get() { "1" } else { ".6" }));
+                let name = calc(move || if small.get() { t!("Còn nhỏ").to_owned() } else { m.with(called) });
+                let say = calc(move || match (able.get(), small.get()) {
+                    (true, _) => m.with(called),
+                    (_, true) => t!("{}, còn nhỏ", m.with(called)),
+                    _ => t!("{}, chỉ đi dạo được", m.with(called)),
+                });
+                let look = calc(move || format!("{}; opacity: {}", picked(on.get()), if able.get() { "1" } else { ".6" }));
                 view! {
-                <button type="button" aria-pressed=at!(on) aria-label=at!(say) disabled=move || !adult.get() on:click=move |_| v.toggle(m.with_untracked(|m| m.pet.id.clone()))
+                <button type="button" aria-pressed=at!(on) aria-label=at!(say) disabled=move || !able.get() on:click=move |_| v.toggle(m.with_untracked(|m| m.pet.id.clone()))
                     style=move || format!("width: {w}px; height: {h}px; box-sizing: border-box; padding: 2px 0 4px; border-radius: 14px; {}; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font: 800 13px/1.2 Nunito, sans-serif; color: var(--ink); cursor: pointer", look.get())>
-                    <Pet sp=sig!(m.pet.sp) stage=stage size=size />
+                    <Buddy m=m size=size />
                     <span style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{txt!(name)}</span>
                 </button>
                 }
@@ -214,8 +221,11 @@ pub(super) fn Bag(v: Visit) -> impl IntoView {
         (None, extra) => t!("Đồ lạ ở đây bạn có đủ rồi, nên túi thêm {} xu.", extra),
     });
     let coins = calc(move || trip.with(|t| format!("+{}", t.coins + t.extra)));
+    // Nhặt được trứng thì quả trứng đứng cạnh đội, và trong thẻ có thêm một dòng.
+    let egg = calc(move || trip.with(|t| t.egg.clone().unwrap_or_default()));
+    let egg_line = calc(move || t!("Kèm một quả trứng {}!", egg.with(|sp| kind_name(sp))));
     let take = move |_| v.play(Play::Open { trip: trip.with_untracked(|t| t.id.clone()) }, move || v.go(Where::Isle));
-    let (size, art) = if v.wide { (112.0, 92.0) } else { (92.0, 78.0) };
+    let (size, art) = if v.wide { (104.0, 92.0) } else { (80.0, 78.0) };
     view! {
         <section aria-label=t!("Mở túi") style="flex: 1; box-sizing: border-box; padding: 14px 14px 12px; border-radius: 16px; background: var(--sun); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
             <div>
@@ -224,6 +234,9 @@ pub(super) fn Bag(v: Visit) -> impl IntoView {
             </div>
             <div style="flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 4px">
                 <Crew crew=crew size=size />
+                <Show when=yes!(egg)>
+                    <span style="flex: none; animation: pg-pop .34s ease .2s both"><Pet sp=egg stage="egg" size=60.0 /></span>
+                </Show>
             </div>
             <div data-hue="yellow" style="width: 100%; box-sizing: border-box; padding: 10px 14px 12px; border: 2px solid var(--edge); border-bottom-width: 6px; border-radius: 18px; background: var(--paper); display: flex; align-items: center; gap: 14px; text-align: left; animation: pg-pop .34s ease both">
                 <Show when=yes!(code)>
@@ -232,6 +245,9 @@ pub(super) fn Bag(v: Visit) -> impl IntoView {
                 <div style="flex: 1; min-width: 0">
                     <p style="margin: 0; font: 800 17px/1.25 'Baloo 2', Nunito, sans-serif">{txt!(name)}</p>
                     <p style=format!("margin: 1px 0 8px; {SMALL}")>{txt!(story)}</p>
+                    <Show when=yes!(egg)>
+                        <p style="margin: 0 0 8px; font: 800 14px/1.35 Nunito, sans-serif">{txt!(egg_line)}</p>
+                    </Show>
                     <CoinTag text=coins />
                 </div>
             </div>

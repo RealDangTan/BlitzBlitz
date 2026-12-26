@@ -1,5 +1,6 @@
 //! Từ Sheet.dc.html của bản vẽ.
 use crate::prelude::*;
+use serde_json::json;
 use wasm_bindgen::JsCast;
 
 #[component]
@@ -27,15 +28,25 @@ pub fn Sheet(
         let zoom = sheet.get_bounding_client_rect().width() / f64::from(sheet.offset_width());
         let zoom = if zoom.is_finite() && zoom > 0.0 { zoom } else { 1.0 };
         let pulled = move |e: &ev::PointerEvent| (f64::from(e.client_y()) - from) / zoom;
-        let moving = sheet.clone();
+        let (moving, back) = (sheet.clone(), sheet.clone());
         Drag::start(
             move |e| {
                 let _ = moving.style().set_property("transform", &format!("translateY({}px)", pulled(&e).max(0.0)));
             },
             move |e| {
-                let _ = sheet.style().remove_property("transform");
-                if pulled(&e) > 70.0 {
+                let by = pulled(&e).max(0.0);
+                let settle = move || {
+                    let _ = sheet.style().remove_property("transform");
+                };
+                if by > 70.0 {
+                    // Đóng trước rồi mới bỏ chỗ đang kéo, để tấm đi tiếp xuống từ ngón tay chứ không giật về.
                     on_close.call(e.into());
+                    request_animation_frame(settle);
+                } else {
+                    settle();
+                    if by > 0.0 && !calm_motion() {
+                        animate(&back, json!([{ "transform": format!("translateY({by}px)") }, { "transform": "none" }]), json!({ "duration": 180, "easing": "ease" }));
+                    }
                 }
             },
         );

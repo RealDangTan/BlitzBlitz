@@ -467,7 +467,7 @@ pub fn AddDesk() -> impl IntoView {
     };
     view! {
         <Show when=yes!(on)>
-            <section aria-label=at!(heading) style="position: absolute; inset: 0; box-sizing: border-box; padding: 26px 30px 26px; display: flex; flex-direction: column; gap: 18px; overflow: auto">
+            <section aria-label=at!(heading) style="position: absolute; inset: 0; box-sizing: border-box; padding: 26px 30px 26px; display: flex; flex-direction: column; gap: 18px; overflow: auto; background: var(--page); animation: bz-rise .2s ease">
                 <h2 style="margin: 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 32px; line-height: 1.15">
                     {txt!(heading)}
                 </h2>

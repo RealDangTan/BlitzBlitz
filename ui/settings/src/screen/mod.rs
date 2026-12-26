@@ -100,7 +100,7 @@ pub fn SettingsScreen() -> impl IntoView {
     // Nơi khác nhờ mở một trang, như "Đăng nhập AI" trong khung chat với Zét.
     Effect::new(move |_| {
         if let Some(Go::Settings(page)) = app.go.get() {
-            st.open(Tab::parse(&page));
+            st.open(Way::Swap, Tab::parse(&page));
             app.go.set(None);
         }
     });

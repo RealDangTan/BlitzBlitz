@@ -85,6 +85,32 @@ pub fn bump() {
     play(OscillatorType::Triangle, 0.3, &[(170.0, 0.0, 0.12)]);
 }
 
+/// Con thú nhai.
+pub fn munch() {
+    play(OscillatorType::Triangle, 0.16, &[(240.0, 0.0, 0.06), (190.0, 0.18, 0.06), (250.0, 0.36, 0.06), (180.0, 0.54, 0.06)]);
+}
+
+/// Con thú rù rù khi được vuốt.
+pub fn purr() {
+    play(OscillatorType::Triangle, 0.2, &[(92.0, 0.0, 0.16), (84.0, 0.14, 0.16), (92.0, 0.28, 0.16), (84.0, 0.42, 0.2)]);
+}
+
+/// Chọc nó, hay giật dây đèn.
+pub fn pop() {
+    play(OscillatorType::Sine, 0.12, &[(660.0, 0.0, 0.05)]);
+}
+
+/// Con vịt cao su.
+pub fn quack() {
+    play(OscillatorType::Sawtooth, 0.07, &[(430.0, 0.0, 0.09), (330.0, 0.08, 0.12)]);
+}
+
+/// Bốn nốt của trò Nhớ tiếng: đồ, mi, son, đô.
+pub fn sing(note: usize) {
+    const PITCH: [f32; 4] = [523.25, 659.25, 783.99, 1046.5];
+    play(OscillatorType::Sine, 0.16, &[(PITCH[note % PITCH.len()], 0.0, 0.34)]);
+}
+
 fn play(kind: OscillatorType, loud: f32, notes: &[Note]) {
     // Máy không có loa thì thôi, hình vẫn còn đó.
     let _ = try_play(kind, loud, notes);

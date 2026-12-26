@@ -234,14 +234,18 @@ fn LookItems(shown: Memo<Option<Look>>) -> impl IntoView {
 }
 
 fn to_look(s: State, look: Look) {
-    batch(|| {
-        s.look.set(look);
-        s.q.set(String::new());
-        s.end_naming();
-        s.inline.set(None);
-        s.held.set(None);
-        s.noday.set(false);
-    });
+    let here = s.look.get_untracked() == look;
+    let turn = move || {
+        batch(|| {
+            s.look.set(look);
+            s.q.set(String::new());
+            s.end_naming();
+            s.inline.set(None);
+            s.held.set(None);
+            s.noday.set(false);
+        });
+    };
+    if here { turn() } else { scene(Way::Swap, turn) }
 }
 
 fn flip_bare(s: State) {

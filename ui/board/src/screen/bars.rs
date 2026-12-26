@@ -249,7 +249,7 @@ pub fn Bars() -> impl IntoView {
     provide_context(Kit { one, many, one_wide, many_wide });
     view! {
         <Show when=yes!(desk_name)>
-            <div data-ui="" style=move || format!("position: absolute; left: {}px; top: 96px; z-index: 4", if narrow.get() { 10 } else { 32 })>
+            <div data-ui="" style=move || format!("position: absolute; left: {}px; top: 96px; z-index: 4; {RISE}", if narrow.get() { 10 } else { 32 })>
                 {move || view! { <PlaceBar tall=narrow.get() /> }}
             </div>
         </Show>
@@ -370,7 +370,7 @@ pub fn PhoneBars() -> impl IntoView {
     view! {
         <div style="position: absolute; left: 10px; right: 10px; bottom: 94px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none">
             <Show when=yes!(view_tools)>
-                <div data-ui="" style="align-self: flex-end; display: flex; gap: 8px; pointer-events: auto">
+                <div data-ui="" style="align-self: flex-end; display: flex; gap: 8px; pointer-events: auto; animation: bz-fade .16s ease">
                     <ViewTools />
                 </div>
             </Show>
@@ -391,7 +391,7 @@ pub fn PhoneBars() -> impl IntoView {
             </Show>
         </div>
         <Show when=yes!(naming)>
-            <div data-ui="" style="position: absolute; left: 10px; right: 10px; top: 12px; z-index: 6; display: flex; flex-direction: column; gap: 8px">
+            <div data-ui="" style="position: absolute; left: 10px; right: 10px; top: 12px; z-index: 6; display: flex; flex-direction: column; gap: 8px; animation: bz-drop .18s ease">
                 {back_closes(move |()| b.end_naming())}
                 <NameField />
                 <PlaceBar tall=true />

@@ -75,6 +75,7 @@ fn seed() {
         if bridge::web::search().contains("lang=en") {
             all.extend(demo::stored([blitz_core::Prefs { created: Some(1), lang: Lang::En, ..Default::default() }.into()]));
         }
+        all.extend(demo::stored(bridge::web::shell::more()));
         bridge::web::seed(demo::clock(), all, local, demo::profile::paths(phone));
         bridge::web::disk::put(disk.roots, disk.dirs, disk.files, disk.skipped);
         bridge::web::shell::run();
@@ -152,10 +153,26 @@ fn Main(touch: bool) -> impl IntoView {
     });
 
     let known = app.memo(|d, _| d.me().onboarded.is_some());
+    // Màn cần có lúc này, và màn đang hiện: giữa hai cái là một cảnh chuyển. Chuỗi trống là màn chào.
     // Bấm lại đúng tab đang mở thì không dựng lại màn, kẻo chữ đang gõ mất con trỏ.
-    let shown = Memo::new(move |_| tab.get());
+    let want = Memo::new(move |_| if known.get() { tab.get() } else { "" });
+    let shown = RwSignal::new(want.get_untracked());
+    Effect::new(move |_| {
+        let (from, to) = (shown.get_untracked(), want.get());
+        if from == to {
+            return;
+        }
+        scene(way(from, to, layout.get_untracked()), move || {
+            // Bấm hai tab liền nhau thì cảnh nào chạy cũng lấy màn mới nhất.
+            let to = want.get_untracked();
+            if shown.get_untracked() != to {
+                shown.set(to);
+            }
+        });
+    });
     move || {
-        if !known.get() {
+        let now = shown.get();
+        if now.is_empty() {
             // Màn chào tự đổi bố cục, kẻo xoay máy là mất cái tên đang gõ.
             return view! { <settings::OnboardScreen layout=layout /> }.into_any();
         }
@@ -164,7 +181,7 @@ fn Main(touch: bool) -> impl IntoView {
         provide_context(tasks.turned(phone));
         provide_context(habit.turned(phone));
         provide_context(profile.turned(phone));
-        let screen = match shown.get() {
+        let screen = match now {
             "profile" => view! { <profile::ProfileScreen /> }.into_any(),
             "board" => view! { <board::BoardScreen corner=zet_corner /> }.into_any(),
             "habit" => view! { <habit::HabitScreen /> }.into_any(),
@@ -172,9 +189,21 @@ fn Main(touch: bool) -> impl IntoView {
             _ => view! { <tasks::TasksScreen /> }.into_any(),
         };
         // Màn Tasks tự hiện thẻ nhắc cạnh Zét của nó.
-        let screen = if shown.get() == "tasks" { screen } else { (screen, view! { <tasks::DueCorner /> }).into_any() };
+        let screen = if now == "tasks" { screen } else { (screen, view! { <tasks::DueCorner /> }).into_any() };
         // Hai kiểu khác nhau, để xoay máy là dựng màn mới hẳn chứ không vá bố cục này thành bố cục kia.
         if phone { screen } else { (screen, ()).into_any() }
+    }
+}
+
+/// Màn mới tới từ phía nào, theo thứ tự trong Rail (trên xuống) và TabBar (trái sang phải).
+fn way(from: &str, to: &str, phone: bool) -> Way {
+    let at = |tab: &str| ["tasks", "habit", "board", "profile", "settings"].iter().position(|t| *t == tab);
+    let (Some(a), Some(b)) = (at(from), at(to)) else { return Way::Swap };
+    match (phone, a < b) {
+        (true, true) => Way::In,
+        (true, false) => Way::Out,
+        (false, true) => Way::Below,
+        (false, false) => Way::Above,
     }
 }
 

@@ -11,15 +11,12 @@ use blitz_core::fmt::fold;
 use blitz_core::list::Place;
 use blitz_core::wire::{Go, Link, LinkCall, Plan as Answer, Turn};
 use kit::bridge::{api, is_native};
-use std::time::Duration;
 
 const HINTS: [&str; 4] = [vi!("Hôm nay làm gì trước?"), vi!("Dời việc hôm nay sang mai"), vi!("Thêm việc: gọi cho Linh chiều mai"), vi!("Tuần này có gì nặng?")];
 /// Trên màn Board, nơi Zét biết vẽ sơ đồ.
 const DRAW_HINTS: [&str; 2] = [vi!("Vẽ user flow đăng nhập"), vi!("Vẽ quy trình duyệt bài viết")];
 /// Tin chào không nằm trong lịch sử, chỉ hiện khi chưa nói gì.
 pub(super) const HELLO: u32 = 0;
-/// Khung chat đóng thì lặn xuống chừng này rồi mới gỡ. Khớp với `.bz-leave` trong bz.css.
-const LEAVE: Duration = Duration::from_millis(180);
 /// Mỗi tin hiện chừng này việc rồi mới tới "Xem thêm".
 const SHOWN: usize = 4;
 
@@ -42,7 +39,7 @@ pub fn open_chat(s: State) {
 
 /// Đóng khung chat và trả con trỏ về Zét.
 pub fn close_chat(s: State) {
-    // Tắt micro ngay, không đợi khung chạy xong đường ra.
+    // Khung đóng thì micro cũng tắt.
     if !s.chat_mic.get_untracked().is_empty() {
         close_voice(s);
     }
@@ -423,13 +420,13 @@ pub fn ChatPop() -> impl IntoView {
     // Màn hẹp thì câu báo nằm ngay dưới khung chat, nên khung nhường chỗ.
     let low = calc(move || if s.app.said.with(Option::is_some) && s.w.get() < 1040.0 { 164 } else { 102 });
     view! {
-        <AnimatedShow when=on hide_class="bz-leave" hide_delay=LEAVE>
+        <Show when=yes!(on)>
             <div style=css!("position: absolute; right: 16px; top: 12px; bottom: {}px; z-index: 7; width: 380px; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none", low)>
-                <div data-leave style="height: 100%; max-height: 520px; pointer-events: auto; transform-origin: 90% 100%; animation: bz-rise .22s ease">
+                <div style="height: 100%; max-height: 520px; pointer-events: auto; transform-origin: 90% 100%; animation: bz-rise .22s ease">
                     <Chat />
                 </div>
             </div>
-        </AnimatedShow>
+        </Show>
     }
 }
 
@@ -460,13 +457,13 @@ pub fn BoardZet(#[prop(into)] lift: Signal<f64>) -> impl IntoView {
                 <Zet size=60.0 mood=mood />
             </button>
         </Show>
-        <AnimatedShow when=on hide_class="bz-leave" hide_delay=LEAVE>
+        <Show when=yes!(on)>
             <div style=css!("position: absolute; right: 16px; top: 84px; bottom: {}px; z-index: 7; width: 380px; max-width: calc(100% - 32px); display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none", low)>
-                <div data-leave style="height: 100%; max-height: 520px; pointer-events: auto; transform-origin: 90% 100%; animation: bz-rise .22s ease">
+                <div style="height: 100%; max-height: 520px; pointer-events: auto; transform-origin: 90% 100%; animation: bz-rise .22s ease">
                     <Chat />
                 </div>
             </div>
-        </AnimatedShow>
+        </Show>
     }
 }
 
@@ -475,10 +472,10 @@ pub fn ChatSheet() -> impl IntoView {
     let s = State::here();
     let on = Memo::new(move |_| s.phone && chat_on(s) && s.sel.with(Option::is_none));
     view! {
-        <AnimatedShow when=on hide_class="bz-leave" hide_delay=LEAVE>
+        <Show when=yes!(on)>
             <Sheet title="" label=t!("Hỏi Zét") tall="min(620px, calc(100% - var(--kb, 0px) - 46px))" pad="0" on_close=move |_| close_chat(s)>
                 <Chat />
             </Sheet>
-        </AnimatedShow>
+        </Show>
     }
 }

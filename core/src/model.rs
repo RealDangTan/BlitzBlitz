@@ -1366,15 +1366,65 @@ pub struct Pet {
     pub hatches: Option<Millis>,
     /// Năng lượng đã trả để ấp.
     pub cost: i64,
+    /// Dạng lúc lớn, xem [`crate::isle::FORMS`]. Chốt một lần khi nó lớn. Trống là dạng Gốc, hoặc chưa lớn.
+    pub form: String,
+    /// Mã các món đang đeo, xem [`crate::isle::WEARS`]. Mỗi chỗ trên người nhiều nhất một món.
+    pub wear: Vec<String>,
 }
 
-/// Một lần cho ăn. Id tính từ con thú và số thứ tự của bữa, nên hai máy cùng cho ăn một bữa thì chỉ là một.
+/// Một món ngon đã ăn, trả bằng một năng lượng. Id tính từ con thú và số thứ tự của bữa, nên hai máy cùng cho ăn một bữa
+/// thì chỉ là một.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Meal {
     pub id: Id,
     pub created: Option<Millis>,
     pub pet: Id,
+    /// Mã món, xem [`crate::isle::FOODS`]. Bữa có từ bản 0.1 thì trống.
+    pub food: String,
+    /// Khoảnh khắc hiếm gặp trong bữa này, xem [`crate::isle::MOMENTS`].
+    pub rare: Option<String>,
+}
+
+/// Một việc người dùng làm với con thú ở nhà.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CareAct {
+    /// Mời vào nhà. Con được mời gần nhất là con đang ở nhà.
+    #[default]
+    Home,
+    /// Ăn một món miễn phí. Món ngon thì ghi thành [`Meal`].
+    Eat,
+    /// Nhè ra món nó chê. Chỉ để nhớ là đã biết, không tính là một việc chăm.
+    Spit,
+    /// Chơi xong một lượt. `item` là mã trò, `n` là điểm.
+    Play,
+    /// Tắm. `n` là sạch thêm bao nhiêu.
+    Wash,
+    /// Tắt đèn buổi tối.
+    Sleep,
+    /// Tắt đèn cho ngủ trưa.
+    Nap,
+    /// Vuốt lâu.
+    Stroke,
+    /// Quét một đống phân.
+    Sweep,
+    /// Bấm vào lúc nó làm nũng. `item` là mã trò nũng, `n` là lần nũng thứ mấy.
+    Whim,
+}
+
+/// Một việc chăm. Bốn thanh, dạng lúc lớn và số ngày bên nhau đều tính lại từ các dòng này, xem `core/src/isle/care.rs`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Care {
+    pub id: Id,
+    pub created: Option<Millis>,
+    pub pet: Id,
+    pub act: CareAct,
+    pub item: String,
+    pub n: i64,
+    /// Khoảnh khắc hiếm gặp trong việc này, chốt ngay lúc ghi.
+    pub rare: Option<String>,
 }
 
 /// Độ dài của một chuyến thám hiểm.
@@ -1408,6 +1458,8 @@ pub struct Trip {
     /// Xu thay cho đồ lạ, khi vùng đó đã đủ món.
     pub extra: i64,
     pub curio: Option<String>,
+    /// Mã loài của quả trứng nhặt được. Mở túi thì quả trứng ra đảo.
+    pub egg: Option<String>,
     /// Lúc mở túi. Chưa mở thì xu và đồ lạ chưa tính.
     pub opened: Option<Millis>,
 }

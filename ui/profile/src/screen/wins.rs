@@ -41,10 +41,13 @@ impl State {
 
     /// Mở trang Thành tích, đứng sẵn ở một cái.
     fn open_win(self, id: Id) {
-        if !self.skip.get_value() {
+        if self.skip.get_value() {
+            return;
+        }
+        self.turn(Way::In, Area::Wins, &self.place.get_untracked(), move || {
             self.go_into(Area::Wins, None);
             self.win.set(Some(id));
-        }
+        });
     }
 
     fn show_win(self, id: Id, on: bool, instead: Option<Id>) {

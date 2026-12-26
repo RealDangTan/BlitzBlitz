@@ -25,6 +25,7 @@ pub fn Desk(u: Ui, cards: Memo<Vec<Card>>) -> impl IntoView {
     let can_reset = calc(move || u.can_reset());
     let can_pair = calc(move || page.get() == Some(Tab::Devices) && st.panel.get() != Some(Panel::Pair));
     let keep = On::from(move |_| st.ask.set(None));
+    let turn = move |to: Tab| if page.get_untracked() == Some(to) { st.close_all() } else { st.open(Way::Swap, Some(to)) };
     view! {
         <Dock label=t!("Cài đặt")>
             <h1 style="margin: 0; padding: 0 6px; font-size: 26px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15">
@@ -32,7 +33,7 @@ pub fn Desk(u: Ui, cards: Memo<Vec<Card>>) -> impl IntoView {
             </h1>
             <div style="display: flex; flex-direction: column; gap: 4px">
                 <Each list=pages key=|i, _| i let:g>
-                    <DockItem icon=calc(move || g.with(|g| g.icon.to_owned())) title=calc(move || g.with(|g| g.title.to_owned())) hue=sig!(g.hue) count=sig!(g.count) selected=sig!(g.on) on_press=On::from(move |_| st.open(Some(g.with_untracked(|g| g.tab)))) />
+                    <DockItem icon=calc(move || g.with(|g| g.icon.to_owned())) title=calc(move || g.with(|g| g.title.to_owned())) hue=sig!(g.hue) count=sig!(g.count) selected=sig!(g.on) on_press=On::from(move |_| turn(g.with_untracked(|g| g.tab))) />
                 </Each>
             </div>
         </Dock>

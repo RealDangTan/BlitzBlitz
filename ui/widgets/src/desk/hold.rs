@@ -1,6 +1,5 @@
 //! Ghim, kéo và ghi chú dán.
 
-use super::isle;
 use super::place::{self, Haul, Stage};
 use super::state::{Carry, State, Thing, pinned_name, point, widget};
 use super::tuck::Seat;
@@ -40,7 +39,6 @@ impl State {
     pub(super) fn wide(self, thing: &Thing) -> f64 {
         match thing {
             Thing::Note(id) => self.note_size(id).map_or(place::NOTE, |(wide, _)| wide),
-            Thing::Widget(WidgetKind::Isle) => isle::OUTER.0,
             Thing::Widget(kind) => place::wide_now(&self.widget(*kind)),
         }
     }
@@ -72,7 +70,6 @@ impl State {
             let here = w.on && w.desk && self.is_low(&thing) == stage.low && stage.owns(w.at);
             let tall = match kind {
                 WidgetKind::Pomo => self.pomo_tall(),
-                WidgetKind::Isle => isle::OUTER.1,
                 _ => place::tall(kind, w.fold),
             };
             here.then(|| self.seat(&thing, place::home(kind, rows), w.at, tall))

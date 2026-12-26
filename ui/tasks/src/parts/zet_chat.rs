@@ -380,7 +380,7 @@ pub fn ZetChat(
                 </div>
                 </div>
                 <Show when=yes!(paneled)>
-                    <div style=css!("flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--dash) transparent; padding-bottom: {}", low)>
+                    <div style=css!("flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--dash) transparent; background: var(--paper); animation: bz-fade .16s ease; padding-bottom: {}", low)>
                         {move || panel_body.with_value(ViewFn::run)}
                     </div>
                 </Show>

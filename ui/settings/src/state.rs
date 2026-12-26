@@ -221,8 +221,9 @@ impl State {
         self.panel.set(None);
     }
 
-    pub fn open(self, page: Option<Tab>) {
+    /// Sang trang khác. `way` là trang mới tới từ phía nào.
+    pub fn open(self, way: Way, page: Option<Tab>) {
         self.close_all();
-        self.page.set(page);
+        scene(way, move || self.page.set(page));
     }
 }

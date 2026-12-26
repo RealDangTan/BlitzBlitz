@@ -6,34 +6,34 @@ use crate::shop::{self, Ware};
 use crate::wire::{Local, WidgetKind};
 
 impl App {
-    fn play(&mut self, play: Play) -> Reply {
+    pub(super) fn play(&mut self, play: Play) -> Reply {
         self.go(Action::Isle(play)).1
     }
 
-    fn no(&mut self, play: Play) -> Refused {
+    pub(super) fn no(&mut self, play: Play) -> Refused {
         self.try_go(Action::Isle(play)).expect_err("việc này phải bị từ chối")
     }
 
-    fn isle(&self) -> Scene {
+    pub(super) fn isle(&self) -> Scene {
         isle::scene(self.data(), &self.clock).expect("đảo đã mở")
     }
 
-    fn money(&self) -> (i64, i64) {
+    pub(super) fn money(&self) -> (i64, i64) {
         let s = self.isle();
         (s.energy, s.coins)
     }
 
-    fn done(&mut self, effort: Effort) -> Id {
+    pub(super) fn done(&mut self, effort: Effort) -> Id {
         let id = self.add(Draft { effort: Some(effort), ..named("Việc") });
         self.go(Action::Done { id: id.clone(), on: None });
         id
     }
 
-    /// Cho một con ăn tới lớn.
-    fn raise(&mut self, pet: &str) {
-        for _ in 0..MEALS_TO_GROW {
-            self.play(Play::Feed { pet: pet.into() });
-        }
+    /// Ghi thẳng tám món ngon, vì cho ăn thật thì mất bốn ngày.
+    pub(super) fn raise(&mut self, pet: &str) {
+        let created = Some(self.clock.now);
+        let meal = |n| Meal { id: isle::meal_id(pet, n), created, pet: pet.into(), ..Meal::default() }.into();
+        self.go(Action::Save((0..MEALS_TO_GROW).map(meal).collect()));
     }
 
     /// Ghi thẳng một chuyến đã xong, để dựng sẵn tình huống.
@@ -50,16 +50,16 @@ impl App {
     }
 }
 
-fn turtle() -> Id {
+pub(super) fn turtle() -> Id {
     isle::egg_id("rua-reu")
 }
 
-fn hare() -> Id {
+pub(super) fn hare() -> Id {
     isle::egg_id("tho-la")
 }
 
 /// Đảo vừa mở, chọn Rùa Rêu.
-fn opened() -> App {
+pub(super) fn opened() -> App {
     let mut a = app();
     a.play(Play::Start { sp: "rua-reu".into() });
     a
@@ -152,20 +152,6 @@ fn unticking_never_shows_less_than_nothing_and_the_debt_is_paid_first() {
     assert_eq!(a.money().0, 0);
     a.done(Effort::Hour);
     assert_eq!(a.money().0, 3);
-}
-
-#[test]
-fn a_baby_grows_after_eight_meals_and_then_stops_eating() {
-    let mut a = opened();
-    let crew = vec![turtle()];
-    for n in 0..8 {
-        assert!(!a.isle().has_adult(), "{n}");
-        assert_eq!(a.no(Play::Send { len: TripLen::Short, crew: crew.clone() }), Refused::IsleMoved);
-        a.play(Play::Feed { pet: turtle() });
-    }
-    assert!(a.isle().has_adult());
-    assert_eq!(a.no(Play::Feed { pet: turtle() }), Refused::IsleMoved);
-    assert_eq!(a.money().0, 12);
 }
 
 #[test]
@@ -311,12 +297,12 @@ fn a_refused_play_writes_nothing() {
     let before = a.data().clone();
     a.no(Play::Buy { item: "cay-tao".into() });
     a.no(Play::Buy { item: "không có".into() });
-    a.no(Play::Feed { pet: hare() });
+    a.no(Play::Feed { pet: hare(), food: "banh-mat".into() });
     a.no(Play::Send { len: TripLen::Long, crew: vec![turtle()] });
     assert_eq!(*a.data(), before);
     // Chưa mở đảo thì chưa làm được gì.
     let mut b = app();
-    assert_eq!(b.no(Play::Feed { pet: turtle() }), Refused::Missing);
+    assert_eq!(b.no(Play::Feed { pet: turtle(), food: "banh-mat".into() }), Refused::Missing);
 }
 
 #[test]
@@ -344,8 +330,9 @@ fn two_devices_playing_offline_keep_both_and_agree() {
     let first = a.go(Action::Isle(Play::Start { sp: "rua-reu".into() })).0;
     b.ledger.merge(b.clock.now, first.changes);
     // Cùng cho ăn một bữa, và mỗi máy mua một bụi cỏ với cùng số xu.
-    let mut from_a = a.go(Action::Isle(Play::Feed { pet: turtle() })).0.changes;
-    let mut from_b = b.go(Action::Isle(Play::Feed { pet: turtle() })).0.changes;
+    let treat = a.good_treat();
+    let mut from_a = a.go(Action::Isle(Play::Feed { pet: turtle(), food: treat.into() })).0.changes;
+    let mut from_b = b.go(Action::Isle(Play::Feed { pet: turtle(), food: treat.into() })).0.changes;
     from_a.extend(a.go(Action::Isle(Play::Buy { item: "bui-co".into() })).0.changes);
     from_b.extend(b.go(Action::Isle(Play::Buy { item: "bui-co".into() })).0.changes);
     a.ledger.merge(a.clock.now, from_b);

@@ -38,7 +38,7 @@ pub fn SectionPill(
                 </Show>
                 <Show when=yes!(editing)>
                     <input data-section-name aria-label=t!("Tên section") placeholder=t!("Tên section") node_ref=input_ref prop:value=txt!(title) on:input=fire!(on_text) on:keydown=fire!(on_key) style=css!("display: block; width: {}px; height: 40px; padding: 0 14px; box-sizing: border-box; background: var(--paper); border: 2px solid var(--blue); border-bottom: 5px solid var(--blue); border-radius: 14px; outline: 0; text-align: center; color: var(--tink); font-size: 17px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15", wide) />
-                    <div style=css!("position: absolute; z-index: 1; left: 50%; top: 48px; width: max-content; margin-left: {}px; transform: translateX(-50%); box-sizing: border-box; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 5px solid var(--line-2); border-radius: 16px; padding: 10px 10px 8px; display: flex; align-items: center; gap: 6px", nudge)>
+                    <div style=css!("position: absolute; z-index: 1; left: 50%; top: 48px; width: max-content; margin-left: {}px; transform: translateX(-50%); box-sizing: border-box; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 5px solid var(--line-2); border-radius: 16px; padding: 10px 10px 8px; display: flex; align-items: center; gap: 6px; animation: bz-fade .16s ease", nudge)>
                         <ColorPick hue=hue on_pick=on_hue phone=phone />
                         <Show when=yes!(can_drop)>
                             <IconButton icon="trash-2" label=t!("Bỏ section trống này") kind="plain" size=hit glyph=19.0 on_press=on_drop />

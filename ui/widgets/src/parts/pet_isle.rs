@@ -6,7 +6,16 @@ use crate::prelude::*;
 use wasm_bindgen::JsCast;
 
 /// Các ô đất để đặt đồ: tâm, bề ngang và bề dọc, phần trăm. Có mấy ô thì hiện mấy ô đầu.
-const LOTS: [[f64; 4]; 4] = [[30.0, 73.0, 32.0, 21.0], [69.0, 71.0, 32.0, 21.0], [50.0, 43.0, 26.0, 15.0], [50.0, 83.0, 26.0, 13.0]];
+const LOTS: [[f64; 4]; 4] = [[30.0, 73.0, 32.0, 21.0], [69.0, 71.0, 32.0, 21.0], [50.0, 63.0, 24.0, 14.0], [50.0, 83.0, 26.0, 13.0]];
+
+/// Chỗ mọc hoa sau khi quét dọn, khóm nở trước đứng trước.
+const BLOOMS: [(f64, f64); 8] = [(37.0, 81.0), (61.0, 60.0), (83.0, 66.0), (15.0, 62.0), (57.0, 77.0), (72.0, 86.0), (27.0, 58.0), (45.0, 73.0)];
+const PETALS: [&str; 4] = ["#ff9cc7", "#ffd21f", "#ffffff", "#b99cff"];
+
+/// Căn nhà nhỏ: tường, mái, rồi khung cửa.
+const HUT: &str = r##"<ellipse cx="66" cy="120" rx="58" ry="8" fill="#2fb873"/><path d="M92 14h16v32H92Z" fill="#c96a45"/><path d="M89 10h22v9H89Z" fill="#e07f5c"/><path d="M18 58H114V112Q114 120 106 120H26Q18 120 18 112Z" fill="#e5b98a"/><path d="M18 58H114V108Q114 116 106 116H26Q18 116 18 108Z" fill="#fff0d6"/><path d="M4 66Q2 60 8 54L56 14Q66 6 76 14L124 54Q130 60 128 66Q124 72 114 68H18Q8 72 4 66Z" fill="#c23a4a"/><path d="M4 60Q2 54 8 48L56 8Q66 0 76 8L124 48Q130 54 128 60Q124 66 114 62H18Q8 66 4 60Z" fill="#ff6f7d"/><path d="M24 44L58 16" stroke="#ffb3ba" stroke-width="6" stroke-linecap="round"/><path d="M40 116V92Q40 70 66 70T92 92V116Z" fill="#8a5a2b"/><path d="M46 116V93Q46 76 66 76T86 93V116Z" fill="#5d3a1a"/>"##;
+/// Cánh cửa, đóng lại khi nó đi xa.
+const HUT_DOOR: &str = r##"<path d="M46 116V93Q46 76 66 76T86 93V116Z" fill="#eda066"/><path d="M59 84l14-1l1 13l-14 1Z" fill="#fffbe8"/><circle cx="79" cy="101" r="2.600" fill="#8a5a2b"/>"##;
 
 /// Sóng: chỗ, bề ngang và lệch nhịp mấy giây.
 const WAVES: [(f64, f64, f64, f64); 4] = [(3.0, 30.0, 22.0, 0.0), (86.0, 27.0, 30.0, -2.0), (1.5, 92.0, 34.0, -3.0), (78.0, 96.0, 26.0, -1.0)];
@@ -20,14 +29,31 @@ pub struct Folk {
     pub id: Id,
     pub name: String,
     pub sp: String,
-    pub baby: bool,
+    pub stage: &'static str,
+    pub form: String,
+    pub wear: Vec<String>,
     /// Chân đứng ở đâu, phần trăm.
     pub at: (f64, f64),
     pub flip: bool,
+    /// Đang đi sang chỗ mới.
+    pub walk: bool,
     /// Vừa đi xa về, còn đeo túi.
     pub bag: bool,
     /// Đang được chọn: to lên và vui.
     pub picked: bool,
+}
+
+/// Con đang ở trong căn nhà nhỏ.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Hut {
+    pub name: String,
+    pub sp: String,
+    pub stage: &'static str,
+    pub form: String,
+    pub wear: Vec<String>,
+    pub mood: &'static str,
+    /// Đi xa, hoặc mới về tới cổng và chưa vào nhà. Cửa đóng.
+    pub away: bool,
 }
 
 /// Một món đồ đang đứng trên đảo.
@@ -54,6 +80,12 @@ pub fn PetIsle(
     #[prop(into, default = 372.0.into())] h: Signal<f64>,
     #[prop(into, optional)] folk: Signal<Vec<Folk>>,
     #[prop(into, optional)] items: Signal<Vec<Placed>>,
+    /// Căn nhà nhỏ. Chưa con nào vào ở thì chưa có nhà.
+    #[prop(into, optional)]
+    hut: Signal<Option<Hut>>,
+    /// Bấy nhiêu khóm hoa đang nở.
+    #[prop(into, optional)]
+    blooms: Signal<usize>,
     /// Mấy ô đất.
     #[prop(into, default = 2usize.into())]
     plots: Signal<usize>,
@@ -85,6 +117,7 @@ pub fn PetIsle(
     on_drop: On<()>,
     #[prop(into, optional)] on_gate: On,
     #[prop(into, optional)] on_nest: On,
+    #[prop(into, optional)] on_hut: On,
     #[prop(into, optional)] on_zet: On,
     /// Nằm trên mặt đảo: năng lượng, xu, nút.
     #[prop(optional)]
@@ -165,6 +198,18 @@ pub fn PetIsle(
         (_, true) => t!("Ổ ấp").to_owned(),
         _ => t!("Ổ ấp, đang trống").to_owned(),
     });
+    let has_hut = calc(move || hut.with(Option::is_some));
+    let host = Memo::new(move |_| hut.get().unwrap_or_default());
+    let hut_say = calc(move || host.with(|h| if h.away { t!("Nhà của {}, giờ đang vắng", h.name) } else { t!("Về nhà với {}", h.name) }));
+    // Đang sắp đồ thì căn nhà mờ đi, để lấy được món đứng khuất sau nó.
+    let hut_look = calc(move || {
+        let more = if edit.get() { "pointer-events: none; opacity: .45" } else { "cursor: pointer" };
+        format!("transform: translate(-50%, -100%) scale({:.2}); {more}", k.get())
+    });
+    let (in_door, shut) = (calc(move || host.with(|h| !h.away)), calc(move || host.with(|h| h.away)));
+    let door_at = calc(move || if host.with(|h| h.stage == "adult") { "left: -17px; top: -28px" } else { "left: -13px; top: -22px" });
+    let door_size = calc(move || if host.with(|h| h.stage == "adult") { 74.0 } else { 66.0 });
+    let flowers = calc(move || (0..blooms.get().min(BLOOMS.len())).collect::<Vec<_>>());
     let zet_size = calc(move || (66.0 * k.get() + 6.0).round());
     let pier = calc(move || zet_size.get() + 18.0);
     let say_y = calc(move || zet_size.get() + 32.0);
@@ -181,6 +226,40 @@ pub fn PetIsle(
                 <Each list=lots key=|i, _| i let:look>
                     <span aria-hidden="true" style=css!("{}", look) />
                 </Each>
+                <Each list=flowers key=|_, i| *i let:i>
+                    {
+                    let i = i.get_untracked();
+                    let ((x, y), color) = (BLOOMS[i], PETALS[i % PETALS.len()]);
+                    view! {
+                    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30" style=format!("position: absolute; left: {x}%; top: {y}%; z-index: {y:.0}; transform: translate(-50%, -100%); display: block; overflow: visible; pointer-events: none")>
+                        <path d="M15 29V15M15 25q-6 0-7-5M15 23q6 0 7-5" fill="none" stroke="#2fb873" stroke-width="3" stroke-linecap="round" />
+                        <g fill=color>
+                            <circle cx="15" cy="5" r="4.4" />
+                            <circle cx="20" cy="9" r="4.4" />
+                            <circle cx="18" cy="14.500" r="4.4" />
+                            <circle cx="12" cy="14.500" r="4.4" />
+                            <circle cx="10" cy="9" r="4.4" />
+                        </g>
+                        <circle cx="15" cy="10" r="3.6" fill="#ff9a3d" />
+                    </svg>
+                    }
+                    }
+                </Each>
+                <Show when=yes!(has_hut)>
+                    <button type="button" on:click=fire!(on_hut) aria-label=at!(hut_say) title=at!(hut_say) style=css!("position: absolute; left: 50%; top: 53%; z-index: 45; width: 132px; height: 128px; padding: 0; border: 0; background: transparent; transform-origin: 50% 100%; {}", hut_look)>
+                        <svg aria-hidden="true" width="132" height="128" viewBox="0 0 132 128" style="position: absolute; left: 0; top: 0; display: block" inner_html=HUT />
+                        <Show when=yes!(in_door)>
+                            <span aria-hidden="true" style="position: absolute; left: 46px; top: 76px; width: 40px; height: 40px; overflow: hidden; border-radius: 20px 20px 0 0; display: block">
+                                <span style=css!("position: absolute; {}; display: block", door_at)>
+                                    <Pet sp=sig!(host.sp) stage=sig!(host.stage) form=sig!(host.form) wear=sig!(host.wear) mood=sig!(host.mood) size=door_size />
+                                </span>
+                            </span>
+                        </Show>
+                        <Show when=yes!(shut)>
+                            <svg aria-hidden="true" width="132" height="128" viewBox="0 0 132 128" style="position: absolute; left: 0; top: 0; display: block" inner_html=HUT_DOOR />
+                        </Show>
+                    </button>
+                </Show>
                 <Show when=yes!(open)>
                     <button type="button" on:click=fire!(on_gate) aria-label=at!(gate_say) style="position: absolute; left: 21%; top: 50%; z-index: 40; transform: translate(-50%, -100%); padding: 0; border: 0; background: transparent; cursor: pointer">
                         <svg aria-hidden="true" width=at!(gate_w) height=at!(gate_h) viewBox="0 0 90 84" style="display: block; overflow: visible" inner_html=include_str!("art/pet-isle-gate.svg") />
@@ -251,17 +330,23 @@ pub fn PetIsle(
                 <Each list=folk key=|_, x| x.id.clone() let:x>
                     {
                     let size = calc(move || {
-                        let (base, big): (f64, f64) = x.with(|x| (if x.baby { 90.0 } else { 112.0 }, if x.picked { 1.25 } else { 1.0 }));
+                        let (base, big): (f64, f64) = x.with(|x| (if x.stage == "adult" { 112.0 } else { 90.0 }, if x.picked { 1.25 } else { 1.0 }));
                         (base * big * k.get()).round()
                     });
                     let bag_size = calc(move || (size.get() * 0.4).round());
                     let look = calc(move || {
                         let more = if edit.get() { "pointer-events: none; opacity: .55" } else { "cursor: pointer" };
-                        format!("{}; {more}", x.with(|x| spot(x.at)))
+                        let walk = if x.with(|x| x.walk) { "transition: left 2.4s ease-in-out, top 2.4s ease-in-out" } else { "" };
+                        format!("{}; {more}; {walk}", x.with(|x| spot(x.at)))
                     });
+                    let mood = calc(move || x.with(|x| match () {
+                        () if x.walk => "chay",
+                        () if x.picked => "happy",
+                        () => "idle",
+                    }));
                     view! {
                     <button type="button" on:click=move |_| on_pet.call(x.with_untracked(|x| x.id.clone())) aria-label=at!(x.name) style=css!("{}", look)>
-                        <Pet sp=sig!(x.sp) stage=calc(move || x.with(|x| if x.baby { "baby" } else { "adult" })) mood=calc(move || x.with(|x| if x.picked { "happy" } else { "idle" })) flip=sig!(x.flip) size=size />
+                        <Pet sp=sig!(x.sp) stage=sig!(x.stage) form=sig!(x.form) wear=sig!(x.wear) mood=mood flip=sig!(x.flip) size=size />
                         <Show when=yes!(x.bag)>
                             <svg aria-hidden="true" width=at!(bag_size) height=at!(bag_size) viewBox="0 0 40 40" style="position: absolute; right: -10%; bottom: 2%; display: block; overflow: visible" inner_html=include_str!("art/pet-isle-bag.svg") />
                         </Show>

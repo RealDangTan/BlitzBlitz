@@ -119,9 +119,12 @@ impl Bench {
 
     /// Mở board rồi đặt con trỏ vào ô tên.
     pub fn name_board(self, id: &str) {
-        self.go(id);
-        self.tool.set(Tool::Select);
-        self.naming.set(self.peek_board().map(|b| b.name));
+        let id = id.to_owned();
+        scene(Way::Swap, move || {
+            self.go(&id);
+            self.tool.set(Tool::Select);
+            self.naming.set(self.peek_board().map(|b| b.name));
+        });
     }
 
     /// Ghi tên đang gõ. Chờ một chút sau chữ cuối, để cả tên là một bước hoàn tác.
@@ -213,8 +216,10 @@ impl Bench {
         self.act(Action::Trash { kind: Kind::Board, id: id.to_owned() }, move |b, reply| {
             if let Some(next) = next.filter(|_| open) {
                 let page = b.page.get_untracked();
-                b.go(&next);
-                b.page.set(page);
+                scene(Way::Swap, move || {
+                    b.go(&next);
+                    b.page.set(page);
+                });
             }
             b.say_undo(text, reply);
         });
@@ -265,19 +270,25 @@ impl Bench {
         self.end_naming();
         self.flush();
         self.let_go();
-        self.nav.set(false);
-        self.menu.set(None);
-        if self.side.with_untracked(Option::is_some) {
-            self.side.set(None);
-            self.dock.set(true);
-        }
-        self.q.set(String::new());
-        self.folded.update(|f| {
-            f.remove(id);
-        });
-        self.folder.set(id.to_owned());
-        self.page.set(Page::Folder);
-        self.stay();
+        let grid = self.page.get_untracked() == Page::Folder;
+        let here = grid && self.folder.with_untracked(|f| f == id);
+        let id = id.to_owned();
+        let turn = move || {
+            self.nav.set(false);
+            self.menu.set(None);
+            if self.side.with_untracked(Option::is_some) {
+                self.side.set(None);
+                self.dock.set(true);
+            }
+            self.q.set(String::new());
+            self.folded.update(|f| {
+                f.remove(&id);
+            });
+            self.folder.set(id);
+            self.page.set(Page::Folder);
+            self.stay();
+        };
+        if here { turn() } else { scene(if grid { Way::Swap } else { Way::Out }, turn) }
     }
 }
 

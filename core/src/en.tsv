@@ -1829,6 +1829,8 @@ Không chép được file này.	Couldn't copy this file.
 Không chép được {name}	Couldn't copy {name}
 Chú thích	Legend
 Chú thích@ảnh	Caption
+Bếp@phòng	Kitchen
+Khỏe@thú	Rested
 Lịch@habit	Schedule
 Ngày@lịch	Day
 Thôi@làm	Drop
@@ -2013,7 +2015,6 @@ Cổng đi thám hiểm	Gate to explore
 Về sau {}	Back in {}
 Nở sau {}	Hatches in {}
 Có {} trứng	{} {0:egg|eggs}
-Thú lớn mới đi xa được.	Only grown pets can travel.
 Sắp đồ	Arrange
 Chọn trứng	Pick an egg
 Hai quả trứng trôi vào bờ	Two eggs washed ashore
@@ -2026,7 +2027,6 @@ Còn nhỏ	Too little
 Ăn {n} trên {all} lần là lớn	{n} of {all} meals to grow up
 Hết năng lượng. Khi nào có thì cho ăn tiếp.	Out of energy. Feed it again whenever you have more.
 Cho ăn	Feed
-Đi thám hiểm	Explore
 Nằm trong ổ {} thì nở.	Hatches after {} in the nest.
 Cần {} năng lượng để ấp. Trứng đợi bao lâu cũng được.	Hatching takes {} energy. The egg can wait as long as you like.
 Đặt vào ổ	Put in nest
@@ -4083,7 +4083,6 @@ Board cũng biết giữ bí mật.	Boards can keep secrets too.
 Mở app đúng mùng 1 Tết	Open the app on the first day of the Lunar New Year
 Có một ngày trong năm app hơi khác.	One day a year, the app is a little different.
 Dán chữ hoặc chọn file trước đã nhé	Paste some text or choose a file first
-File này dài quá. Bạn chia ra rồi đưa từng phần nhé.	This file is too long. Try splitting it and adding one part at a time.
 Mình chưa xếp được file này. Bạn thử lại, hoặc tự viết theo mẫu nhé.	I couldn't arrange this file. Try again, or write it yourself using the template.
 Mình gửi kèm file viết về bản thân mình. Hãy viết lại nội dung đó theo đúng khung bên dưới, để app BlitzBlitz đọc được.\n\nLuật:\n- Chỉ dùng điều có trong file. Không đoán, không thêm. Thiếu thì bỏ dòng đó.\n- Giữ ngôn ngữ của file.\n- Trả về đúng một khối mã Markdown, không giải thích gì thêm.\n\nKhung:\n# Tên của mình\nMột câu giới thiệu ngắn\n- Email: địa chỉ email\n- Web: trang web\n\n## Giới thiệu\nMột tới ba câu.\n\n## Kinh nghiệm\n### Vị trí, Nơi làm\n6/2026 tới nay\n- Một việc đã làm được, dưới 20 chữ\n\n## Kỹ năng\n- Tên nhóm: mục 1, mục 2, mục 3\n\n## Ngôn ngữ\n- Tên: trình độ\n\n## Sở thích\n- Mỗi dòng một sở thích, tối đa 3 chữ\n\nFile có phần nào khung chưa có thì thêm một đề mục ## mới, viết theo một trong các kiểu trên.	I'm attaching a file about myself. Please rewrite it to fit the template below exactly, so the BlitzBlitz app can read it.\n\nRules:\n- Only use what is in the file. Don't guess or add anything. If something is missing, leave that line out.\n- Keep the language of the file.\n- Reply with a single Markdown code block and no explanation.\n\nTemplate:\n# My name\nOne short line about me\n- Email: email address\n- Web: website\n\n## About\nOne to three sentences.\n\n## Experience\n### Role, Workplace\n6/2026 to now\n- One thing I got done, under 20 words\n\n## Skills\n- Group name: item 1, item 2, item 3\n\n## Languages\n- Name: level\n\n## Hobbies\n- One hobby per line, 3 words at most\n\nIf the file has a part the template doesn't cover, add a new ## heading written in one of the styles above.
 # Tên của bạn\nMột câu về bạn\n## Kinh nghiệm\n### Vị trí, Nơi làm\n…	# Your name\nOne line about you\n## Experience\n### Role, Workplace\n…
@@ -4151,7 +4150,6 @@ Xem {title}	See {title}
 Chưa đưa khối nào vào trang	No blocks were added to the page
 Mở lại	Reopen
 Mình chỉ đọc được file .md và .txt.	I can only read .md and .txt files.
-File này to quá. Bạn xem lại có chọn nhầm không nhé.	This file is too big. Please check that it's the right one.
 Không đọc được file này. Bạn thử chọn lại nhé.	Couldn't read this file. Try choosing it again.
 Đã đưa {all} khối vào trang, {fresh} khối mới	Added {all} {all:block|blocks} to the page, {fresh} new
 Đã đưa {all} khối vào trang	Added {all} {all:block|blocks} to the page
@@ -4201,3 +4199,537 @@ chưa có việc nào	no tasks yet
 từ nay tới cuối tuần	from now to the end of the week
 Ảnh bạn đã thêm vào Habit, Task hay Profile. Bấm vào để đổi tấm khác.	Photos you added to a Habit, a Task or your Profile. Click to see another one.
 Widget ngoài màn hình máy	Widgets for your desktop
+Nó lắc đầu. Để lúc khác nhé.	It shakes its head. Maybe later.
+Cơm nắm	Rice ball
+Dính một hạt trên mũi, nó để dành.	One grain sticks to its nose. It saves that for later.
+Khoai nướng	Roast sweet potato
+Vừa thổi vừa ăn, vừa kêu nóng.	Blows on it, eats it, complains that it's hot.
+Lá non	Young leaves
+Nhai rau ráu, nghe như đi trên lá khô.	Crunches like someone walking on dry leaves.
+Cắn một miếng, vụn bay khắp bếp.	One bite, and there are crumbs all over the kitchen.
+Phở	Pho
+Hút một sợi dài mãi không hết.	Slurps one noodle that never seems to end.
+Xôi gấc	Red sticky rice
+Miệng đỏ như vừa tô son.	Its mouth goes red, like fresh lipstick.
+Ngô luộc	Boiled corn
+Gặm thẳng hàng như máy đánh chữ.	Chews in straight rows like a typewriter.
+Trứng ốp	Fried egg
+Ăn hết lòng trắng, ngắm lòng đỏ một lúc.	Finishes the white, then admires the yolk for a while.
+Bánh chưng	Banh chung
+Bóc lá xong thì trên người toàn nếp.	By the time it's unwrapped, there's rice everywhere.
+Gỏi cuốn	Fresh spring roll
+Cầm như ống nhòm, nhìn bạn rồi mới ăn.	Holds it like a telescope, looks at you, then eats it.
+Hạt rang	Roasted nuts
+Tung lên rồi đớp. Trượt một hạt, coi như không có.	Tosses and catches them. Drops one and pretends it didn't.
+Quả mọng	Berries
+Miệng tím tới tận mang tai.	Its mouth is purple all the way to its ears.
+Kẹo mầm	Sprout candy
+Kéo sợi dài, rồi vướng luôn vào sợi kẹo.	Pulls it into a long string, then gets tangled in it.
+Một hạt nổ muộn, nó nhảy dựng lên.	One kernel pops late, and it jumps.
+Vặn đôi ra, liếm phần kem trước.	Twists it open and licks the cream first.
+Bóc vỏ rất khéo, rồi suýt trượt vì cái vỏ.	Peels it very neatly, then almost slips on the peel.
+Dâu tây	Strawberry
+Nhổ cái cuống ra như nhổ neo.	Pulls the stem out like raising an anchor.
+Táo đỏ	Red apple
+Cắn một miếng, soi mình vào phần còn bóng.	Takes a bite, then checks its reflection in the shiny part.
+Kẹo bông	Cotton candy
+Tan trước khi nó kịp nhai, nên nó nhai không khí.	It melts before it can chew, so it chews the air.
+Bánh gạo	Rice cracker
+Rộp một tiếng, nó tưởng ai gõ cửa.	One loud crunch, and it thinks someone's at the door.
+Bánh mật	Honey cake
+Nhắm tịt mắt, không cho ai nói gì.	Shuts its eyes tight. Nobody may speak.
+Nấm nướng	Grilled mushrooms
+Rưng rưng vì ngon.	So good that its eyes water.
+Dưa mát	Watermelon
+Phun hạt, đếm xem được mấy hạt.	Spits out the seeds and counts them.
+Chè đậu	Sweet bean soup
+Húp sạch rồi úp bát lên đầu.	Drinks it all up, then wears the bowl as a hat.
+Súp bí	Pumpkin soup
+Quanh miệng có bộ râu màu cam.	Now it has an orange beard.
+Kem tuyết	Snow ice cream
+Buốt đầu, nhăn mặt, rồi ăn tiếp.	Brain freeze. It makes a face, then keeps eating.
+Bánh flan	Flan
+Chọc nhẹ cho nó rung, cười, rồi mới ăn.	Pokes it to make it wobble, laughs, then eats it.
+Bánh trung thu	Mooncake
+Tìm lòng đỏ như tìm kho báu.	Looks for the yolk like it's buried treasure.
+Trà sữa	Bubble tea
+Hút trúng ba viên một lúc, hai má phồng lên.	Sucks up three pearls at once. Both cheeks puff out.
+Bánh kem	Birthday cake
+Thổi nến trước, dù không có cây nến nào.	Blows out the candles first, even though there aren't any.
+Ném bóng	Ball toss
+Quăng bóng đi, nó chạy theo đội đầu.	Throw the ball and it runs to head it.
+lần đội trúng	headers
+Hứng quả	Fruit catch
+Đưa chuột qua lại, nó chạy theo hứng quả rơi.	Move your mouse and it runs to catch falling fruit.
+quả	fruit
+Nhảy mây	Cloud hop
+Nó tự nhún, bạn lái trái phải để lên thật cao.	It bounces by itself. Steer left and right to climb high.
+đám mây	clouds
+Đoán bên	Which side
+Nó sắp nhìn sang đâu? Nhìn kỹ thì có dấu hiệu.	Which way will it look? Watch closely, there's a hint.
+lần đúng	correct
+Tráo vỏ ốc	Shell shuffle
+Nó trốn dưới một vỏ ốc. Nhìn theo cái vỏ đó.	It hides under a shell. Keep your eyes on that one.
+lượt tìm ra	rounds found
+Nhớ tiếng	Tune memory
+Nó hát vài nốt, bạn bấm lại đúng thứ tự.	It sings a few notes. Play them back in order.
+nốt	notes
+Hắt hơi	Achoo
+Nó hắt hơi. Miếng ăn bay lên, rồi rơi trúng miệng.	It sneezes. The bite flies up and lands right in its mouth.
+Phần của bạn	Your share
+Nó bẻ đôi miếng bánh, đẩy một nửa về phía bạn.	It breaks the cake in two and pushes half towards you.
+Ngủ gục	Out cold
+Đang nhai thì nó ngủ luôn, mặt úp vào bát.	Falls asleep while chewing, face down in the bowl.
+Bong bóng	Bubble
+Nó ợ ra một cái bong bóng, rồi ngồi nhìn theo mãi.	It burps out a bubble and watches it drift for ages.
+Cái mũ mới	New hat
+Nó úp bát lên đầu và tin đó là mũ.	It puts the bowl on its head and believes it's a hat.
+Của để dành	Saved for later
+Nó giấu một miếng sau lưng. Quay lại thì kiến đã khiêng đi.	It hides a bite behind its back. By the time it turns around, ants have carried it off.
+Nhai có nhịp	Chewing to the beat
+Nó nhai đúng nhịp một bài hát mà chỉ nó nghe thấy.	It chews in time to a song only it can hear.
+Hạt tiêu	Pepper
+Nó cắn trúng một hạt tiêu. Cả mặt nóng bừng.	It bites into a peppercorn. Its whole face turns hot.
+Khách không mời	Uninvited guest
+Một con chim đậu xuống, xin đúng một hạt rồi bay.	A bird lands, asks for exactly one grain, and flies away.
+Soi vào thìa	In the spoon
+Nó thấy mặt mình trong cái thìa, lộn ngược. Nó cúi đầu chào.	It sees its face upside down in the spoon. It bows politely.
+Bóng ở đâu?	Where's the ball?
+Quả bóng kẹt trên đầu, mà nó đi tìm khắp nơi.	The ball is stuck on its head while it searches everywhere.
+Cố ý đấy	Totally on purpose
+Nó vấp, lộn một vòng, rồi đứng dậy như đã tập từ trước.	It trips, does a full roll, and stands up as if rehearsed.
+Gần giống bóng	Close enough
+Nó tha về một chiếc giày, đặt xuống rất tự hào.	It brings back a shoe and puts it down, very proud.
+Bóng đẻ bóng	Ball had a baby
+Bóng nảy lên một quả, rơi xuống hai quả. Chính nó cũng không hiểu.	One ball bounces up, two come down. Even it can't explain.
+Đừng thở	Don't breathe
+Một con bướm đậu lên mũi. Nó nín thở tới khi bướm bay.	A butterfly lands on its nose. It holds its breath until it leaves.
+Về nhì	Second place
+Nó chạy thi với cái bóng của mình, và về nhì.	It races its own shadow and comes second.
+Ăn mừng	Victory lap
+Chưa ghi bàn nào mà nó đã chạy một vòng ăn mừng.	No goals yet, but it's already running a victory lap.
+Chóng mặt	Dizzy
+Nó đuổi theo cái đuôi năm vòng, rồi cả căn phòng quay tiếp.	It chases its tail five times. The room keeps spinning.
+Trốn tìm một mình	Solo hide-and-seek
+Nó tự trốn, tự đi tìm, rồi mừng rỡ khi tìm ra mình.	It hides, goes looking, and is thrilled to find itself.
+Cụ già	Old and wise
+Bọt dính thành bộ râu. Nó vuốt râu, gật gù.	The foam makes a beard. It strokes it and nods slowly.
+Vịt lạ	Strange duck
+Một con vịt lạ bơi ngang bồn tắm, không nói gì.	An unfamiliar duck floats past in the tub and says nothing.
+Kiểu tóc mới	New hairdo
+Bọt dựng đứng trên đầu. Nó đòi để nguyên vậy đi ngủ.	The foam stands straight up. It wants to sleep like this.
+Ca sĩ phòng tắm	Bathroom singer
+Nó hát một bài, chỉ có một chữ, từ đầu tới cuối.	It sings a whole song that has only one word.
+Cầu vồng nhỏ	Little rainbow
+Nước bắn lên thành một cái cầu vồng vừa đúng cỡ của nó.	The spray makes a rainbow exactly its size.
+Đức vua	Your Majesty
+Nó quấn khăn tắm quanh vai và đi lại rất chậm.	It wraps the towel around its shoulders and walks very slowly.
+Bắn trả	Return fire
+Nó phồng má, rồi phun nước về phía bạn. Trúng cái đèn.	It puffs its cheeks and spits water at you. It hits the lamp.
+Ra khơi	Setting sail
+Nó thả miếng xà phòng xuống nước và vẫy tay chào con tàu.	It launches the soap and waves goodbye to the ship.
+Nói mơ	Sleep talking
+Nó nói mơ tên một món ăn, rồi nhai trong lúc ngủ.	It mumbles the name of a dish, then chews in its sleep.
+Nó mộng du một vòng quanh phòng, rồi về đúng chỗ cũ.	It sleepwalks once around the room and returns to its exact spot.
+Bong bóng mũi	Nose bubble
+Một cái bong bóng phồng lên ở mũi, xẹp xuống, rồi lại phồng lên.	A bubble grows at its nose, shrinks, then grows again.
+Chạy trong mơ	Dream runner
+Bốn chân nó đạp đạp. Chắc trong mơ nó đang thắng.	All four feet are paddling. It must be winning in there.
+Sao rơi	Shooting star
+Có sao rơi ngoài cửa sổ. Nó ước một điều, và nhìn sang bếp.	A star falls outside. It makes a wish and looks at the kitchen.
+Ôm gối	Pillow hug
+Nó ôm cái gối chặt tới mức cái gối thành hình số tám.	It hugs the pillow so tight that the pillow is now a figure eight.
+Hát ru ngược	Backwards lullaby
+Nó hát ru bạn. Hát được nửa câu thì nó ngủ trước.	It sings you a lullaby and falls asleep halfway through a line.
+Đếm cừu	Counting sheep
+Nó đếm cừu tới ba. Con thứ tư quay lại nhìn nó.	It counts three sheep. The fourth one turns and looks at it.
+Ngủ trên tay	Asleep in your hand
+Đang được vuốt thì nó ngủ luôn.	It falls asleep in the middle of being petted.
+Tới lượt bạn	Your turn
+Nó giơ chân lên, vuốt lại con trỏ chuột.	It lifts a paw and pets your cursor back.
+Một chiếc lá	A leaf
+Nó đi lấy một chiếc lá, đặt xuống trước mặt bạn.	It goes to fetch a leaf and puts it down in front of you.
+Cái bụng	The belly
+Nó lăn ngửa ra, chìa bụng, và đợi.	It rolls over, shows its belly, and waits.
+Rù rù	Purr
+Nó rù rù to tới mức cái cốc trên bàn cũng rung.	It purrs so loudly that the cup on the table shakes.
+Khoan đã	Not yet
+Bạn định thôi thì nó níu lại. Thêm một chút nữa thôi.	You're about to stop, but it holds on. Just a little more.
+Nở hoa	In bloom
+Một bông hoa bé xíu mọc lên trên đầu nó, rồi ngượng nên cụp lại.	A tiny flower grows on its head. It gets shy and folds it away.
+Nhìn nhau	Eye to eye
+Nó nhìn bạn rất lâu. Không có gì cả, nó chỉ thích nhìn vậy thôi.	It looks at you for a long time. No reason, it just likes to.
+Tích điện	Static
+Vuốt nhiều quá, lông nó dựng lên. Chạm mũi thì nghe tách một cái.	Too much petting. Its fur stands up, and its nose goes zap.
+Nó khoe một viên sỏi rất bình thường.	It shows off a very ordinary pebble.
+Nó cất đi như của quý.	It puts it away like a treasure.
+Nó nấp, nhưng thò cái đuôi ra.	It's hiding, but its tail is sticking out.
+Nó ùa ra, tưởng bạn không thấy.	It bursts out, sure that you never saw it.
+Nó nhìn bạn không chớp mắt. Hình như là thi.	It stares at you without blinking. This may be a contest.
+Nó chớp trước, thua, đòi chơi lại.	It blinks first, loses, and demands a rematch.
+Nó đang nhai cái dây đèn.	It's chewing on the lamp cord.
+Nó làm như chưa có gì xảy ra.	It acts as if nothing happened.
+Nó đuổi theo một hạt bụi.	It's chasing a speck of dust.
+Bắt được rồi! Mở tay ra thì không có gì.	Got it! It opens its paw. There's nothing there.
+Nó đội cái xô lên đầu rồi không ra được.	It put the bucket on its head and can't get out.
+Bạn nhấc xô ra. Nó cảm ơn bằng cách đội lại.	You lift the bucket off. It thanks you by putting it back on.
+Nó xếp đồ ăn thành hàng rồi đếm.	It lines up its food and counts it.
+Đếm thiếu một. Nó nhìn bạn.	One is missing. It looks at you.
+Nó làm mặt xấu với cái gương.	It's making faces at the mirror.
+Trong gương có thêm bạn. Nó giật mình.	Now you're in the mirror too. It jumps.
+Nó đứng yên giả làm tượng.	It stands perfectly still, pretending to be a statue.
+Tượng phì cười.	The statue bursts out laughing.
+Nó dúi cho bạn một mẩu giấy vẽ nguệch ngoạc.	It slips you a scribbled piece of paper.
+Trong tranh có hai người. Người to hơn là bạn.	There are two people in the drawing. The bigger one is you.
+Nó nâng một quả tạ làm bằng hai quả táo.	It's lifting a dumbbell made from two apples.
+Nâng xong thì nó ăn luôn quả tạ.	Workout done. It eats the dumbbell.
+Nó chui vào cái hộp giấy và tuyên bố đây là nhà mới.	It climbs into a cardboard box and declares it its new home.
+Hộp bục đáy. Nó dọn về nhà cũ.	The bottom fell out. It moves back to the old house.
+Nó vỗ hai chân, hình như đang học bay.	It's flapping its front paws. It seems to be learning to fly.
+Bay được đúng một gang tay. Kỷ lục mới.	It got a whole hand off the ground. A new record.
+Nó canh cửa bếp, không cho ai vào.	It's guarding the kitchen door. No one gets in.
+Nó xem giấy tờ của bạn rồi cho qua.	It checks your papers and lets you through.
+Nó trồng một hạt bắp rang và ngồi đợi.	It planted a piece of popcorn and is waiting.
+Nó dặn bạn đừng nói to, cây đang ngủ.	It asks you to keep your voice down. The plant is asleep.
+Nó áp vỏ ốc vào tai, nghe rất chăm chú.	It holds a shell to its ear and listens hard.
+Nó nói lại với bạn: biển hỏi thăm bạn.	It passes on the message: the sea says hi.
+Nó gõ thìa vào mọi thứ để tìm nốt hay nhất.	It taps everything with a spoon to find the best note.
+Nốt hay nhất là cái bụng của nó.	The best note is its own belly.
+Nó giơ cái bát không lên. Nó không đói, chỉ thử thôi.	It holds up an empty bowl. It isn't hungry, just checking.
+Nó úp bát xuống, coi như chưa hỏi.	It turns the bowl over, as if it never asked.
+Nó đang cười một mình.	It's laughing by itself.
+Nó kể lại chuyện đó. Bạn không hiểu, nhưng nó cười thêm lần nữa.	It tells you the joke. You don't get it, but it laughs again.
+Nó lườm con trỏ chuột.	It's glaring at your cursor.
+Nó quyết định làm bạn với con chuột.	It decides to be friends with the mouse.
+Nhớ tên	Knows its name
+Gọi tên thì nó quay lại nhìn bạn.	Call its name and it turns to look at you.
+Đập tay	High five
+Nó giơ chân lên, đợi con trỏ của bạn.	It lifts a paw and waits for your cursor.
+Vẫy chào	Wave hello
+Chào cả hai tay, vì chào một tay thì ngã.	It waves with both paws. With one, it falls over.
+Lăn tròn	Roll over
+Lăn một vòng, đứng dậy đúng chỗ cũ.	It rolls once and stands up exactly where it started.
+Giữ thăng bằng	Balance
+Đặt gì lên đầu nó cũng giữ được, trong ba giây.	Whatever you put on its head stays there, for three seconds.
+Giả vờ ngủ	Play asleep
+Ngáy rất to, và hé một mắt xem bạn có tin không.	It snores loudly, with one eye open to see if you believe it.
+Ảo thuật	Magic trick
+Nó làm một viên kẹo biến mất. Kẹo vào bụng nó.	It makes a candy disappear. Into its belly.
+Điệu nhảy riêng	Signature dance
+Nó tự nghĩ ra điệu này, và không ai được sửa.	It made this dance up, and nobody may change it.
+Bắt chước bạn	Copycat
+Nó đeo kính, nhìn màn hình, thở dài. Giống lắm.	It puts on glasses, looks at a screen and sighs. Very accurate.
+Mang bóng tới	Fetch
+Nó đặt quả bóng trước mặt bạn rồi lùi lại hai bước.	It puts the ball in front of you and takes two steps back.
+Nó để dành giấy vụn cả tháng cho đúng lúc này.	It saved up scraps of paper for a whole month just for this.
+Vẽ chân dung bạn	Your portrait
+Bạn có hai mắt, một nụ cười, và rất nhiều tay.	You have two eyes, one smile, and a great many hands.
+Nó ngắm một hạt bụi trong nắng.	It's watching a speck of dust in the sunlight.
+Nó vươn vai một cái thật dài.	It has a very long stretch.
+Nó gãi đúng chỗ ngứa.	It scratches exactly the right spot.
+Nó ngân nga một bài không có lời.	It hums a tune with no words.
+Một con bướm bay qua. Nó gật đầu chào.	A butterfly flies past. It nods hello.
+Nó đếm ngón chân. Vẫn đủ.	It counts its toes. All still there.
+Nó thổi một cái bong bóng rồi đợi xem nó có vỡ không.	It blows a bubble and waits to see if it'll pop.
+Nó quên mất mình định làm gì.	It forgot what it was about to do.
+Nó tìm được một chiếc lá và không biết để đâu.	It found a leaf and doesn't know where to put it.
+Nó ngã nhẹ một cái, không vì lý do gì.	It falls over gently, for no reason.
+Nó soi từng góc phòng bằng cái kính lúp.	It inspects every corner with a magnifying glass.
+Nó dí mũi vào con trỏ chuột xem có mùi gì.	It puts its nose to your cursor to see what it smells like.
+Nó thử xem tường có rỗng không. Không rỗng. Đau.	It knocks to check if the wall is hollow. It isn't. Ouch.
+Nó nhìn vào chỗ không có gì và thấy một cái bánh.	It stares at nothing and sees a cake.
+Nó lau cái bát lần thứ ba, bằng lưỡi.	It wipes its bowl for the third time, with its tongue.
+Nó tìm thấy vụn bánh từ hôm qua. Vẫn ngon.	It found crumbs from yesterday. Still good.
+Nó chạy tại chỗ cho đỡ cuồng chân.	It runs on the spot to use up some energy.
+Nó vừa phá kỷ lục chạy từ đây tới đây.	It just broke the record for running from here to here.
+Nó đổi chỗ đứng bốn lần rồi quay lại chỗ đầu.	It changed spots four times, then went back to the first.
+Nó giấu một thứ gì đó sau lưng.	It's hiding something behind its back.
+Nó vừa thử bấm một cái nút. Không ai thấy đâu.	It just tried pressing a button. Nobody saw.
+Nó giẫm vào vũng nước để nghe tiếng bì bõm.	It stomps in a puddle to hear the splash.
+Nó thấy đám mây giống một con thú khác, đang nhìn nó.	It sees a cloud that looks like another pet, looking back.
+Nó đang nghĩ xem ban ngày sao đi đâu.	It wonders where stars go in the daytime.
+Nó mơ mà mắt vẫn mở.	It's dreaming with its eyes open.
+Có tiếng động. Là tiếng của chính nó.	There was a noise. It was its own.
+Nó thò ra nhìn xem bạn còn đó không. Còn.	It peeks out to see if you're still there. You are.
+Nó đứng sát cái gối cho yên tâm.	It stands close to the pillow, just to be safe.
+Cái gì cũng phải ngửi thử một lần.	Everything must be sniffed at least once.
+Ham ăn	Foodie
+Nghe tiếng mở nắp nồi từ phòng bên.	Hears a pot lid open from the next room.
+Nhanh chân	Quick feet
+Tới nơi rồi mới nhớ ra mình đi đâu.	Gets there first, then remembers where it was going.
+Nghịch	Playful
+Yên lặng quá lâu là có chuyện.	If it's been quiet for too long, something's up.
+Mơ màng	Dreamy
+Ở đây, nhưng cũng đang ở chỗ khác.	It's here, but also somewhere else.
+Nhát	Shy
+Dũng cảm nhất khi có bạn ở cạnh.	Bravest when you're around.
+đỉnh đầu	top of the head
+hai má	both cheeks
+dưới cằm	under the chin
+cái bụng	the belly
+Gốc	Classic
+Mỗi thứ một chút, và rất hài lòng với điều đó.	A little of everything, and very happy about it.
+Ú	Chubby
+Đi lạch bạch, ngồi đâu lún đó.	Waddles, and sinks into whatever it sits on.
+Lanh	Swift
+Chạy thay vì đi, ngủ mà chân vẫn đạp.	Runs instead of walking, and kicks in its sleep.
+Êm	Mellow
+Hay dựa vào thứ gì đó, ngáp lây sang bạn.	Likes to lean on things, and its yawns are contagious.
+Ở bên nhau ngày đầu tiên	Spend your first day together
+Mũ đầu bếp	Chef's hat
+Cho nếm 12 món khác nhau	Let it try 12 different foods
+Mũ lá	Leaf hat
+Mở 3 túi thám hiểm	Open 3 expedition bags
+Băng đô	Headband
+Chơi mỗi trò một ván	Play every game once
+Kính bơi	Swim goggles
+Tắm 10 lần	Give 10 baths
+Mũ ngủ	Nightcap
+Tự tay tắt đèn 7 tối	Turn off the lamp yourself on 7 evenings
+Nơ chấm bi	Polka dot bow
+Vuốt lâu 10 lần	Give 10 long petting sessions
+Vòng hoa	Flower crown
+Quét 8 đống phân, hoa mọc lên từ đó	Sweep up 8 poops. The flowers grew from them
+Chuông cổ	Collar bell
+Hưởng ứng 6 lần nó làm nũng	Join in 6 times when it's up to something
+Mũ phi hành	Space helmet
+Nhảy qua 25 đám mây trong một ván	Hop on 25 clouds in one round
+Kính râm	Sunglasses
+Hứng 30 quả trong một ván	Catch 30 fruit in one round
+Kính một mắt	Monocle
+Đoán đúng cả 5 lần	Guess all 5 right
+Kính tròn	Round glasses
+Dán 8 khoảnh khắc vào sổ	Put 8 moments in the book
+Khăn len	Wool scarf
+Ở bên một con đủ 10 ngày	Spend 10 days with one pet
+Mũ sinh nhật	Birthday hat
+Nuôi con đầu tiên tới lớn	Raise your first pet to adulthood
+Nuôi lớn 4 con	Raise 4 pets to adulthood
+Ở bên một con đủ 25 ngày	Spend 25 days with one pet
+Vòng sao	Halo of stars
+Dán 30 khoảnh khắc vào sổ	Put 30 moments in the book
+Bông hoa trên mai	The flower on its shell
+Một sáng, rêu trên mai Rùa Rêu nở một bông hoa. Cả đảo đều thấy, trừ nó. Con nào đi ngang cũng khen hôm nay trông nó tươi thế. Nó về nhà soi nước mãi, không hiểu mình vừa đổi kiểu cười hay sao.	One morning, a flower opened in the moss on Moss Turtle's shell. The whole island saw it, except the turtle. Everyone who walked by said how fresh it looked today. It went home and studied its reflection for ages, wondering if it was smiling differently.
+Đi tới gốc cây	The walk to the tree
+Bên kia đảo có một gốc cây rất đẹp. Rùa Rêu dậy sớm, đi cả ngày để tới đó. Tới nơi thì trời tối, chẳng thấy gì. Nó ngồi xuống, bảo rằng đi đường vui lắm, mai nó kể.	There's a beautiful tree on the far side of the island. Moss Turtle got up early and walked all day to see it. By the time it arrived it was dark, and there was nothing to see. It sat down and said the walk was lovely, and it would tell you about it tomorrow.
+Hai con rùa	Two turtles
+Ở gốc cây có một con rùa khác. Hóa ra con đó cũng đi từ bên kia đảo sang, vì nghe nói bên này đẹp. Hai con ngồi cạnh nhau cả đêm. Sáng ra, mỗi con đi về nhà của con kia, để xem cho biết.	At the tree there was another turtle. It had walked over from the far side too, because it heard this side was beautiful. They sat together all night. In the morning each one walked home to the other's house, just to see.
+Bên tai đổi màu	The ear that changed color
+Mùa thu, một bên tai của Thỏ Lá ngả vàng. Nó không nói với ai, chỉ đứng nghiêng cho mọi người thấy bên còn xanh. Đứng nghiêng ba ngày thì mỏi cổ. Mỏi cổ thì phải ngả vào ai đó.	In autumn, one of Leaf Bunny's ears turned yellow. It told no one. It just stood sideways, so that everyone saw the green one. After three days its neck was sore. And with a sore neck, you have to lean on somebody.
+Giấu tai	Hiding the ears
+Thỏ Lá lấy khăn buộc hai tai lại vì sợ rụng. Gió thổi, nó ôm đầu chạy. Mưa rơi, nó ôm đầu chạy. Tối đến nó mới nhớ ra là cả ngày chưa nghe thấy tiếng chim nào.	Leaf Bunny tied a scarf around its ears so they wouldn't fall off. When the wind blew, it held its head and ran. When it rained, it held its head and ran. That night it realized it hadn't heard a single bird all day.
+Tai không rụng	The ears stay on
+Nó tháo khăn ra. Hai tai vàng rực, vẫn dính rất chắc, và nghe được cả tiếng kiến đi. Mùa xuân tai xanh lại. Từ đó cứ tới thu là nó đi khoe, bên nào vàng trước thì khoe bên đó trước.	It took the scarf off. Both ears were bright yellow, firmly attached, and could hear ants walking. In spring they turned green again. Now every autumn it goes around showing them off, starting with whichever ear turns first.
+Con cú sợ tối	The owl who feared the dark
+Cú Đèn sợ bóng tối. Chuyện này hơi khó nói, vì nó là cú. Đêm nào nó cũng bảo mình thức để canh. Thật ra nó đợi trời sáng rồi mới dám ngủ.	Lantern Owl is afraid of the dark. It's a little awkward to say, being an owl. Every night it claims it's staying up to keep watch. Really it waits for sunrise before it dares to sleep.
+Bật bụng sáng	Turning on the belly
+Một đêm buồn ngủ quá, nó bật cái bụng sáng lên cho đỡ sợ. Ánh sáng vàng, vừa đủ thấy đường về. Mấy con khác lần theo tới, nằm quanh nó, ngủ hết. Nó đếm từng con rồi cũng ngủ theo.	One night it was so sleepy that it lit its belly just to feel braver. A yellow light, enough to see the way home. The others followed it, lay down all around, and fell asleep. It counted every one of them, then slept too.
+Đêm bụng tắt	The night the light went out
+Có đêm cái bụng không chịu sáng. Cú Đèn ngồi im, không dám gọi ai. Rồi một ngọn nến tới, một con đom đóm tới, một cái đèn lồng rách tới. Hóa ra ai cũng để dành sẵn một chút sáng cho nó.	One night the belly wouldn't light up. Lantern Owl sat very still and didn't dare call anyone. Then a candle came, then a firefly, then a torn paper lantern. It turned out everyone had been saving a bit of light for it.
+Đồ biến mất	Things go missing
+Trên đảo cứ mất đồ. Một chiếc thìa, một cái cúc, nửa cây bút chì. Cáo Tro đi điều tra rất hăng, hỏi từng con một. Nó ghi hết vào sổ, bằng nửa cây bút chì.	Things kept vanishing on the island. A spoon, a button, half a pencil. Ash Fox investigated with great energy and questioned everyone. It wrote it all down in a notebook, with half a pencil.
+Cái kho	The stash
+Người ta tìm ra kho của Cáo Tro dưới gốc cây. Mọi món đều ở đó, lau sạch, xếp thẳng hàng, cách nhau đúng một ngón chân. Không ai giận nổi. Có con còn xin gửi thêm đồ vào cho gọn.	They found Ash Fox's stash under a tree. Everything was there, wiped clean, in a straight row, exactly one toe apart. No one could be angry. Someone even asked if it could store a few more things.
+Những cái nhãn	The labels
+Món nào cũng có một mảnh giấy buộc vào. Trên giấy là tên một con, và một ngày. Nó định tặng lại đúng hôm sinh nhật, vì nó tin mất rồi mà có lại thì vui gấp đôi. Của bạn là cây bút chì.	Every item had a slip of paper tied to it, with a name and a date. It planned to give each one back on that birthday, because getting back what you thought was lost is twice the joy. Yours is the pencil.
+Tàng hình	Invisible
+Tắc Kè Hoa đứng giữa sân, nhắm mắt. Nó tin là nhắm mắt thì không ai thấy mình. Nó đứng rất lâu, mặt nghiêm. Trên đầu nó có một con chim đang ngủ.	Rainbow Gecko stood in the middle of the yard with its eyes shut. It believes that if its eyes are shut, no one can see it. It stood there very long, very serious. On its head, a bird was sleeping.
+Không ai thấy	Nobody sees it
+Mọi con đi vòng qua nó, vừa đi vừa hỏi to: Tắc Kè Hoa đâu rồi nhỉ? Có con còn thở dài, bảo thiếu nó thì chán lắm. Nó đứng im, nhưng cái đuôi thì cuộn lại vì vui.	Everyone walked around it, asking loudly: where could Rainbow Gecko be? Some even sighed that it's no fun without it. It stayed perfectly still, but its tail curled up with joy.
+Nó biết từ đầu	It knew all along
+Một hôm bạn hỏi nhỏ, nó mở một mắt ra. Nó biết thừa là ai cũng thấy. Nhưng đứng đó một lúc là nghe được bao nhiêu câu người ta nhớ mình. Nó nhắm mắt lại: chơi tiếp đi.	One day you asked it quietly, and it opened one eye. Of course it knows that everyone can see it. But if you stand there for a while, you get to hear how much people miss you. It shut its eyes again: keep playing.
+Mất viên sỏi	The lost pebble
+Rái Cá Sóng đánh rơi viên sỏi yêu thích. Nó lặn cả buổi chiều, mang lên bảy cái vỏ ốc và một chiếc dép. Tối đó nó ôm hai tay không mà ngủ. Trông trống lắm.	Wave Otter dropped its favorite pebble. It dived all afternoon and brought up seven shells and one sandal. That night it slept with its arms wrapped around nothing. They looked very empty.
+Không viên nào đúng	None of them right
+Sáng hôm sau, trước cửa nhà nó có một hàng sỏi. Viên tròn, viên dẹt, viên giống củ khoai. Nó nhấc từng viên lên, áp vào má, rồi lắc đầu. Lần nào nó cũng nói cảm ơn trước khi lắc.	The next morning there was a row of pebbles at its door. A round one, a flat one, one like a potato. It picked up each one, held it to its cheek, then shook its head. And each time it said thank you before shaking.
+Rất nhiều viên	So many pebbles
+Nó không tìm lại được viên cũ. Nhưng nó cũng không trả lại viên nào. Giờ mỗi ngày nó ôm một viên khác, và gọi đúng tên con đã mang tới. Hôm nay là viên giống củ khoai, viên của bạn.	It never found the old one. But it didn't give back any of the others. Now it hugs a different one each day and calls it by the name of whoever brought it. Today it's the one like a potato. That one's yours.
+Bay lên	Floating up
+Mèo Mây vui quá nên bay lên. Lúc đầu cách đất một gang, rồi tới ngang cửa sổ. Nó nhìn xuống, thấy mọi con bé như hạt đậu, càng buồn cười, càng lên cao.	Cloud Cat was so happy that it floated. First a hand above the ground, then as high as the window. It looked down and saw everyone as small as beans, which was even funnier, so it went even higher.
+Chuyện buồn	Sad stories
+Muốn Mèo Mây hạ xuống thì phải kể chuyện buồn. Cả đảo họp lại, nghĩ mãi. Cáo Tro kể chuyện mất thìa, ai cũng cười, nó lên thêm một mét. Thỏ Lá mới nói được chữ ngày xưa thì đã nấc.	To bring Cloud Cat down, you have to tell it a sad story. The whole island met and thought hard. Ash Fox told the one about the lost spoon. Everyone laughed, and it rose another meter. Leaf Bunny got as far as once upon a time and started to sob.
+Sợi dây	The string
+Không ai nỡ kể nữa. Họ buộc vào chân nó một sợi dây mềm, thay phiên nhau cầm. Mèo Mây ngủ trên trời, ấm, và không trôi đi đâu cả. Từ đó hôm nào vui quá, nó tự mang dây tới cho bạn.	No one had the heart to tell another. So they tied a soft string to its foot and took turns holding it. Cloud Cat sleeps in the sky, warm, and never drifts away. Now on very happy days, it brings you the string itself.
+Chỗ cao nhất	The highest spot
+Dê Sương luôn đứng ở chỗ cao nhất. Đảo có tảng đá, nó đứng trên tảng đá. Đặt cái ghế lên tảng đá, nó đứng trên cái ghế. Không ai thấy nó trèo lên lúc nào.	Mist Goat always stands on the highest spot. If there's a rock on the island, it's on the rock. Put a chair on the rock, and it's on the chair. No one has ever seen it climb up.
+Không chịu nói	It won't say
+Hỏi vì sao thì nó nói để ngắm cảnh. Nhưng nó quay lưng ra biển. Hỏi nữa thì nó nói trên này mát. Râu nó đọng sương thành giọt, rơi tí tách như đếm.	Ask it why, and it says for the view. But it has its back to the sea. Ask again, and it says it's cooler up here. The mist gathers in its beard and drips, one drop at a time, like counting.
+Người canh	The lookout
+Một đêm sương dày, có con lạc đường và nghe tiếng tí tách từ trên cao. Cứ đi theo tiếng đó thì về tới nhà. Hóa ra đêm nào Dê Sương cũng đếm: đủ rồi thì nó mới ngủ, vẫn đứng.	One foggy night, someone lost their way and heard dripping from high up. They followed the sound and got home. It turns out Mist Goat counts everyone each night. Only when all are in does it sleep, still standing.
+Mai phồng như cái bánh bao.	Its shell puffs up like a steamed bun.
+Con rùa đầu tiên chạy thắng chính cái bóng của nó.	The first turtle ever to outrun its own shadow.
+Rêu trên mai nở hoa kín.	The moss on its shell is in full bloom.
+Hai má lúc nào cũng còn để dành.	Always has something saved in both cheeks.
+Buộc hai tai ra sau cho khỏi vướng.	Ties its ears back so they don't get in the way.
+Tai rũ xuống như hai tấm chăn.	Its ears droop like two blankets.
+Cú Đèn	Lantern Owl
+Tròn vo, bụng sáng như đèn ngủ.	Perfectly round, with a belly like a night light.
+Tròn tới mức lăn nhanh hơn bay.	So round that rolling is faster than flying.
+Bay vòng quanh phòng, quên mất là mình đang ở trong nhà.	Flies laps around the room and forgets it's indoors.
+Bụng sáng dịu, đọc sách cạnh nó được.	Its belly glows softly. You can read next to it.
+Cáo Tro	Ash Fox
+Chân lấm tro, thích giấu đồ.	Sooty paws, and loves hiding things.
+Giấu đồ ăn vào bụng, chỗ không ai tìm.	Hides food in its belly, where no one will look.
+Vừa thấy đó đã ở bên kia, và cái thìa cũng vậy.	It was just here, and now it's over there. So is the spoon.
+Lấy đuôi làm gối, cho bạn mượn một nửa.	Uses its tail as a pillow and lends you half.
+Tắc Kè Hoa	Rainbow Gecko
+Nghĩ là mình đang tàng hình.	Thinks it's invisible.
+Tàng hình được, trừ cái bụng.	Invisible, except for the belly.
+Đổi chỗ nhanh hơn đổi màu.	Changes places faster than it changes color.
+Nằm đâu thì thành màu của chỗ đó, kể cả tay bạn.	Turns the color of whatever it lies on, even your hand.
+Rái Cá Sóng	Wave Otter
+Luôn ôm một viên sỏi yêu thích.	Always hugging its favorite pebble.
+Nổi rất tốt, không cần bơi.	Floats very well. No need to swim.
+Trượt từ cửa bếp tới phòng tắm trong một hơi.	Slides from the kitchen to the bathroom in one go.
+Nằm ngửa, đặt viên sỏi lên bụng, kể chuyện cho nó nghe.	Lies on its back with the pebble on its belly and tells it stories.
+Mèo Mây	Cloud Cat
+Mềm tới mức hơi bay lên khi vui.	So soft that it floats a little when it's happy.
+Một đám mây đã ăn no.	A cloud that has eaten well.
+Mây trước cơn gió.	A cloud just ahead of the wind.
+Chạm vào thì như không chạm vào gì, nhưng ấm.	Like touching nothing at all, only warm.
+Dê Sương	Mist Goat
+Râu đọng sương, đứng chỗ nào cũng vững.	Mist in its beard, and steady wherever it stands.
+Đứng trên cái ghế, cái ghế xin nghỉ.	It stood on a chair, and the chair asked for a day off.
+Nhảy lên nóc tủ để lấy đà nhảy xuống.	Jumps onto the wardrobe to get a run-up for jumping down.
+Râu dài thêm, sương trên râu rơi chậm lại.	Longer beard, slower drops.
+Nhà	Home
+Nhà của {}	{}'s home
+Nhà của {}, giờ đang vắng	{}'s home, empty right now
+Về nhà với {}	Go home to {}
+Đợi nó cao thêm chút rồi đi.	Let it grow a bit taller first.
+Mời vào nhà	Invite in
+Hôm nay ăn đủ món ngon rồi.	It's had enough treats for today.
+{}, dạng {}	{}, {} form
+Hai đứa vừa thi nhìn nhau, xem ai chớp mắt trước.	We had a staring contest to see who'd blink first.
+Hai đứa xây một cái lều bằng gối. Lều sập rồi, vui lắm.	We built a pillow fort. It fell down. Great fun.
+Mình dạy nó đếm tới mười. Nó dừng ở bốn vì thích số bốn.	I taught it to count to ten. It stopped at four because it likes four.
+Nó nấu cho mình một món. Mình chưa hỏi món gì.	It cooked something for me. I haven't asked what it is.
+Hai đứa chơi trốn tìm. Nó trốn sau cái đèn ngủ, đang bật.	We played hide-and-seek. It hid behind the night lamp, which was on.
+Hai đứa đặt tên cho từng đám mây. Có một đám tên là Tủ Lạnh.	We named all the clouds. One of them is called Fridge.
+Nó thổi bong bóng, mình canh cho bong bóng khỏi vỡ.	It blew bubbles, and I made sure they didn't pop.
+Hai đứa mở tiệc trà. Khách mời là quả bóng.	We had a tea party. Our guest was the ball.
+Mình đọc truyện cho nó nghe. Nó ngủ trước cả câu đầu.	I read it a story. It was asleep before the first sentence ended.
+Hai đứa thi đứng im. Chưa phân thắng bại.	We had a standing-still contest. No winner yet.
+No	Full
+Vui	Happy
+Tắm	Bath
+Sạch	Clean
+Ngủ	Sleep
+{}. {} {} trên 4	{}. {} {} out of 4
+Ra đảo, có chuyện mới	Go to the island, there's news
+Ra đảo	Island
+Các phòng	Rooms
+Vuốt ve {}	Pet {}
+Chào Zét và {}	Say hi to Zét and {}
+Thèm {}	Craving {}
+Muốn chơi	Wants to play
+Buồn ngủ	Sleepy
+Muốn tắm	Wants a bath
+Trang của {}. Đã ăn {} trên {} món ngon	{}'s page. {} of {} treats eaten
+Trang của {}	{}'s page
+Cuốn sổ	The book
+{} đi Đồng Lá Non. {} về nha!	{} is at Fresh Leaf Meadow. Back at {}!
+{} về tới cổng rồi, đang đợi bạn!	{} is at the gate, waiting for you!
+Mời {} vào	Invite {} in
+Ra đón nó	Go meet it
+đang đi xa	is away
+đang ngủ	is asleep
+đang ngồi làm cùng bạn	is working alongside you
+thèm ăn	is hungry
+muốn chơi	wants to play
+đang lấm lem	is a bit grubby
+buồn ngủ	is sleepy
+đang ổn	is doing fine
+{} {}, bấm để mở ra	{} {}, click to open
+Con đang nhỡ chỉ đi Dạo được thôi.	Teens can only go for a Stroll.
+{}, chỉ đi dạo được	{}, can only go for a stroll
+Kèm một quả trứng {}!	And a {} egg!
+còn bé	baby
+đang nhỡ	teen
+dạng {}	{} form
+Bên nhau {} ngày	{} days together
+Đang lớn đều. Bạn hay làm gì với nó nhất thì nó nghiêng về phía đó.	Growing nicely. Whatever you do with it most is the way it'll lean.
+Đang nghiêng về dạng {}.	Leaning towards the {} form.
+Chưa biết	Not known yet
+Chưa biết, vuốt thử xem	Not known yet, try petting it
+Ngày thứ {}	Day {}
+{}, {now}/{goal}	{}, {now}/{goal}
+Đang đeo	Wearing
+Bấm để đeo	Click to wear
+Món ruột	Favorite food
+Món chê	Won't eat
+Chỗ thích được gãi: 	Likes to be scratched: 
+Trò nó biết	Tricks it knows
+Tủ đồ	Wardrobe
+Khoảnh khắc	Moments
+Trò nũng	Antics
+Chuyện	Stories
+Kỷ lục	Records
+Có thể gặp lúc cho ăn	May happen while eating
+Có thể gặp lúc chơi	May happen while playing
+Có thể gặp lúc tắm	May happen in the bath
+Có thể gặp lúc ru ngủ	May happen at bedtime
+Có thể gặp lúc vuốt ve	May happen while petting
+Có thể gặp bất cứ lúc nào	May happen anytime
+Trong sổ có	In the book
+Chưa nếm	Not tried yet
+Bấm vào nó lúc nó giở trò	Click it while it's up to something
+Bên nhau {} ngày thì nghe được	Unlocks after {} days together
+{} {}, của {}	{} {}, by {}
+Chưa chơi lần nào	Not played yet
+Về phòng	Back to the room
+Kỷ lục: {} {}	Best: {} {}
+Trò chơi	Games
+Kỷ lục mới!	New record!
+Xong một ván	Round over
+Được {} {}.	You got {} {}.
+Hứng quả, đưa chuột qua lại hoặc dùng phím mũi tên	Fruit catch, move the mouse or use the arrow keys
+Nhảy mây, lái trái phải bằng chuột hoặc phím mũi tên	Cloud hop, steer with the mouse or the arrow keys
+Nó sắp nhảy sang bên nào?	Which way will it jump?
+Nhìn mắt nó. Cái liếc cuối cùng là thật.	Watch its eyes. The last glance is the real one.
+Phải	Right
+Trái	Left
+Nó đang ở dưới vỏ nào?	Which shell is it under?
+Nhìn theo cái vỏ có nó.	Keep your eyes on its shell.
+Vỏ ốc thứ {}	Shell {}
+Nốt cam	Orange note
+Nốt vàng	Yellow note
+Nốt xanh lá	Green note
+Nốt xanh trời	Blue note
+Tới bạn: nốt {} trên {}	Your turn: note {} of {}
+Nghe nó hát, nhớ thứ tự.	Listen to it sing and remember the order.
+{name} chê {dish}. Cất lại đĩa vậy.	{name} won't touch the {dish}. Back on the shelf, then.
+{name} no căng rồi. Đồ vặt thì vẫn còn chỗ.	{name} is stuffed. There's still room for snacks, though.
+Ăn mãi một món, nó ngán rồi.	Always the same dish. It's had enough of that one.
+Hôm nay ăn đủ món ngon rồi. Mai lại có.	It's had enough treats for today. More tomorrow.
+Món ngon cần 1 năng lượng.	Treats cost 1 energy.
+{name} lớn rồi! Dạng {}	{name} is all grown up! {} form
+{name} cao thêm rồi!	{name} has grown taller!
+Từ giờ, cách bạn chăm sẽ quyết định nó lớn thành dạng nào.	From now on, how you care for it decides which form it grows into.
+Đúng món nó đang thèm!	Just what it was craving!
+{} là món ruột của nó!	{} is its favorite!
+{name} ngủ ngon nha.	Good night, {name}.
+{name} chợp mắt nửa tiếng.	{name} is taking a half-hour nap.
+Nó còn tỉnh lắm, tự bật đèn lên rồi.	It's wide awake and turned the lamp back on.
+Món no	Meals
+Món no, miễn phí, ăn cho no	Meals, free, to fill it up
+Đồ vặt	Snacks
+Đồ vặt, miễn phí, ăn cho vui	Snacks, free, just for fun
+Món ngon	Treats
+Món ngon, 1 năng lượng, ăn để lớn	Treats, 1 energy, to help it grow
+{name}, món ruột của nó	{name}, its favorite
+{name}, nó đang thèm	{name}, it's craving this
+Cho ăn {name}	Feed it {name}
+Ngăn đồ ăn	Food shelf
+Con vịt nói: cạp.	The duck says: quack.
+Con vịt cao su	Rubber duck
+Xà phòng, chà lên người nó	Soap, rub it on your pet
+Vòi sen, xả cho sạch bọt	Shower, rinse off the foam
+Đội trúng {} lần!	Headed it {} times!
+Thành phân bón rồi. Ngoài đảo có khóm hoa vừa nở.	Turned into fertilizer. A patch of flowers just bloomed on the island.
+Khung ảnh, mở cuốn sổ	Picture frame, opens the book
+Quét đi, thành phân bón cho cây trên đảo	Sweep up, it becomes fertilizer for the island's plants
+Quét đi	Sweep up
+Quả bóng, quăng cho nó chơi	Ball, throw it for your pet
+Kéo dây, tắt đèn	Pull the cord to turn off the lamp
+Kéo dây, bật đèn	Pull the cord to turn on the lamp

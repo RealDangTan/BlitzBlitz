@@ -34,13 +34,16 @@ impl State {
     pub fn start_closing(self, id: &str) {
         self.save_closing();
         let Some((p, work)) = self.app.peek(|d| Some((d.projects.get(id)?.clone(), work_of(d, id)))) else { return };
-        self.go_place(Place::root(id));
-        let did = if p.did.is_empty() { did_text(&work, self.today()) } else { p.did };
-        self.closing.set(Some(Closing { project: p.id, did, outcome: p.outcome, hard: p.hard, with: p.with }));
-        self.told.set(false);
-        if let Some(area) = self.main.get_untracked().and_then(|m| m.query_selector("[data-scroll]").ok().flatten()) {
-            area.set_scroll_top(0);
-        }
+        let place = Place::root(id);
+        self.turn(Way::Swap, Area::Files, &place.clone(), move || {
+            self.go_place(place);
+            let did = if p.did.is_empty() { did_text(&work, self.today()) } else { p.did };
+            self.closing.set(Some(Closing { project: p.id, did, outcome: p.outcome, hard: p.hard, with: p.with }));
+            self.told.set(false);
+            if let Some(area) = self.main.get_untracked().and_then(|m| m.query_selector("[data-scroll]").ok().flatten()) {
+                area.set_scroll_top(0);
+            }
+        });
     }
 
     /// Cất những dòng đang viết mà chưa khép Project.

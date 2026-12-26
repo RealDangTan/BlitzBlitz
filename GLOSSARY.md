@@ -188,6 +188,22 @@ _Tránh_: loài, gen, cấp, tiến hóa
 Số ngày người dùng đã chăm một **Pet**, không cần liên tục và không bao giờ giảm. Trên màn hình gọi là "ngày bên nhau".
 _Tránh_: **Streak**, điểm thân, **Level**
 
+**Moment**:
+Một cảnh hiếm thỉnh thoảng gặp lúc chăm **Pet**, gặp rồi thì dán vào sổ và xem lại được. Trên màn hình gọi là "Khoảnh khắc".
+_Tránh_: thành tích, sự kiện
+
+**Whim**:
+Một trò **Pet** tự bày ra khi không thiếu gì, để bạn bấm vào hoặc lờ đi. Trên màn hình gọi là "Trò nũng".
+_Tránh_: nhắc nhở, nhiệm vụ, đòi hỏi
+
+**Trick**:
+Một trò **Pet** học được khi đủ **Bond**, bấm vào thì nó diễn. Trên màn hình gọi là "Trò nó biết".
+_Tránh_: **Whim**, trò chơi, kỹ năng
+
+**Wear**:
+Một món **Pet** đeo được, mở bằng cách chăm chứ không mua bằng **Coin**. Trên màn hình gọi là "Đồ đeo".
+_Tránh_: **Decor**, skin, vật phẩm
+
 **Isle**:
 Hòn đảo nơi các **Pet** ở, và cũng là tên **Widget** chứa cả trò chơi. Trên màn hình gọi là "Đảo nhỏ".
 _Tránh_: map, garden, farm

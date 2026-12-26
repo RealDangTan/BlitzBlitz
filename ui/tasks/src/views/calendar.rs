@@ -54,8 +54,10 @@ fn write_on(s: State, day: Day, time: Option<Option<Minute>>) {
 /// Xem riêng một ngày.
 fn see_day(s: State, day: Day) {
     if !s.skip.get_value() {
-        s.day.set(Some(day).filter(|d| *d != s.today()));
-        s.span.set(Span::Day);
+        scene(Way::In, move || {
+            s.day.set(Some(day).filter(|d| *d != s.today()));
+            s.span.set(Span::Day);
+        });
     }
 }
 
@@ -88,10 +90,17 @@ pub fn CalendarTop() -> impl IntoView {
 fn Nav() -> impl IntoView {
     let s = State::here();
     let (now, at) = (today(s), at(s));
-    let go = move |k: i32| move |_| s.day.set(step(s.span.get_untracked(), at.get_untracked(), now.get_untracked(), k));
+    let toward = |later: bool| if later { Way::In } else { Way::Out };
+    let go = move |k: i32| move |_| scene(toward(k > 0), move || s.day.set(step(s.span.get_untracked(), at.get_untracked(), now.get_untracked(), k)));
+    let home = move |_| scene(toward(now.get_untracked() > at.get_untracked()), move || s.day.set(None));
+    let span = move |k: Span| {
+        if s.span.get_untracked() != k {
+            scene(Way::Swap, move || s.span.set(k));
+        }
+    };
     view! {
         <CalendarNav span=s.span title=calc(move || title(s.span.get(), at.get(), now.get(), fit::short_nav(s))) off=calc(move || is_off(s.span.get(), at.get(), now.get())) phone=calc(move || fit::short_nav(s))
-            on_span=move |k: Span| s.span.set(k) on_prev=go(-1) on_next=go(1) on_today=move |_| s.day.set(None) />
+            on_span=span on_prev=go(-1) on_next=go(1) on_today=home />
     }
 }
 
@@ -213,8 +222,10 @@ fn Year(lines: Signal<Vec<CalLine>>) -> impl IntoView {
     let side = calc(move || !s.phone && fit::calendar_side(s.w.get()));
     let fit = Memo::new(move |_| if s.phone { (2, 0.0) } else { year_fit(s.w.get()) });
     let see_month = move |month: Day| {
-        s.day.set(month_at(month, s.today()));
-        s.span.set(Span::Month);
+        scene(Way::In, move || {
+            s.day.set(month_at(month, s.today()));
+            s.span.set(Span::Month);
+        });
     };
     view! {
         <YearHeat year=year today=now log=log side=side cols=calc(move || fit.get().0) least=calc(move || fit.get().1) phone=s.phone

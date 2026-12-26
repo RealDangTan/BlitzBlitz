@@ -1,13 +1,18 @@
-//! Nội dung của Đảo nhỏ, bản 0.1: loài, đồ lạ và đồ trong cửa hàng. Chép từ mục 5 của docs/game-nuoi-thu.md.
+//! Nội dung ngoài đảo: loài, đồ lạ và đồ trong cửa hàng. Chép từ mục 5 của docs/game-nuoi-thu.md. Nội dung trong nhà của
+//! thú nằm ở `life.rs`.
 //!
 //! Mã là thứ được cất trong dữ liệu, nên không đổi mã đã phát hành. Thêm một loài hay một món là thêm một dòng ở đây và
 //! hình vẽ của nó bên `ui/widgets`, không đụng tới luật.
 
 use crate::vi;
 
-/// Vùng thám hiểm duy nhất của bản 0.1.
+/// Vùng thám hiểm duy nhất đã mở.
 pub const MEADOW: &str = "dong-la-non";
 pub const MEADOW_NAME: &str = vi!("Đồng Lá Non");
+/// Ba vùng chưa mở. Trứng của các loài ở đó thỉnh thoảng lạc tới Đồng Lá Non.
+const LANTERN: &str = "rung-den-long";
+const TIDE: &str = "bai-thuy-trieu";
+const CLOUD: &str = "dinh-may-ngu";
 
 /// Tên và lời kể là câu tiếng Việt, nơi dùng gọi `t!(x.name)`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,15 +24,30 @@ pub struct Species {
     pub home: &'static str,
     /// Tên gợi ý lúc nó vừa nở. Tên riêng nên không dịch.
     pub nick: &'static str,
+    /// Lời kể riêng cho ba dạng Ú, Lanh, Êm, theo thứ tự trong [`super::FORMS`] sau dạng Gốc.
+    pub forms: [&'static str; 3],
 }
 
-pub const SPECIES: [Species; 2] = [
+impl Species {
+    /// Lời kể khi nó đã lớn thành dạng này. Dạng Gốc thì là lời kể của loài.
+    pub fn form_line(&self, form: &str) -> &'static str {
+        let at = super::FORMS.iter().position(|f| f.code == form).unwrap_or(0);
+        at.checked_sub(1).map_or(self.line, |i| self.forms[i])
+    }
+}
+
+pub const SPECIES: [Species; 8] = [
     Species {
         code: "rua-reu",
         name: vi!("Rùa Rêu"),
         line: vi!("Mai phủ rêu, đi chậm, hay ngủ gật."),
         home: MEADOW,
         nick: "Mận",
+        forms: [
+            vi!("Mai phồng như cái bánh bao."),
+            vi!("Con rùa đầu tiên chạy thắng chính cái bóng của nó."),
+            vi!("Rêu trên mai nở hoa kín."),
+        ],
     },
     Species {
         code: "tho-la",
@@ -35,10 +55,63 @@ pub const SPECIES: [Species; 2] = [
         line: vi!("Tai như hai chiếc lá, nghe gì cũng vểnh lên."),
         home: MEADOW,
         nick: "Bông",
+        forms: [
+            vi!("Hai má lúc nào cũng còn để dành."),
+            vi!("Buộc hai tai ra sau cho khỏi vướng."),
+            vi!("Tai rũ xuống như hai tấm chăn."),
+        ],
+    },
+    Species {
+        code: "cu-den",
+        name: vi!("Cú Đèn"),
+        line: vi!("Tròn vo, bụng sáng như đèn ngủ."),
+        home: LANTERN,
+        nick: "Nến",
+        forms: [vi!("Tròn tới mức lăn nhanh hơn bay."), vi!("Bay vòng quanh phòng, quên mất là mình đang ở trong nhà."), vi!("Bụng sáng dịu, đọc sách cạnh nó được.")],
+    },
+    Species {
+        code: "cao-tro",
+        name: vi!("Cáo Tro"),
+        line: vi!("Chân lấm tro, thích giấu đồ."),
+        home: LANTERN,
+        nick: "Tro",
+        forms: [vi!("Giấu đồ ăn vào bụng, chỗ không ai tìm."), vi!("Vừa thấy đó đã ở bên kia, và cái thìa cũng vậy."), vi!("Lấy đuôi làm gối, cho bạn mượn một nửa.")],
+    },
+    Species {
+        code: "tac-ke-hoa",
+        name: vi!("Tắc Kè Hoa"),
+        line: vi!("Nghĩ là mình đang tàng hình."),
+        home: LANTERN,
+        nick: "Màu",
+        forms: [vi!("Tàng hình được, trừ cái bụng."), vi!("Đổi chỗ nhanh hơn đổi màu."), vi!("Nằm đâu thì thành màu của chỗ đó, kể cả tay bạn.")],
+    },
+    Species {
+        code: "rai-ca-song",
+        name: vi!("Rái Cá Sóng"),
+        line: vi!("Luôn ôm một viên sỏi yêu thích."),
+        home: TIDE,
+        nick: "Sóng",
+        forms: [vi!("Nổi rất tốt, không cần bơi."), vi!("Trượt từ cửa bếp tới phòng tắm trong một hơi."), vi!("Nằm ngửa, đặt viên sỏi lên bụng, kể chuyện cho nó nghe.")],
+    },
+    Species {
+        code: "meo-may",
+        name: vi!("Mèo Mây"),
+        line: vi!("Mềm tới mức hơi bay lên khi vui."),
+        home: CLOUD,
+        nick: "Bồng",
+        forms: [vi!("Một đám mây đã ăn no."), vi!("Mây trước cơn gió."), vi!("Chạm vào thì như không chạm vào gì, nhưng ấm.")],
+    },
+    Species {
+        code: "de-suong",
+        name: vi!("Dê Sương"),
+        line: vi!("Râu đọng sương, đứng chỗ nào cũng vững."),
+        home: CLOUD,
+        nick: "Sương",
+        forms: [vi!("Đứng trên cái ghế, cái ghế xin nghỉ."), vi!("Nhảy lên nóc tủ để lấy đà nhảy xuống."), vi!("Râu dài thêm, sương trên râu rơi chậm lại.")],
     },
 ];
 
-/// Hai quả trứng trôi vào bờ lúc mở đảo.
+/// Hai quả trứng trôi vào bờ lúc mở đảo. Các loài còn lại thì nhặt được trứng lúc đi thám hiểm.
 pub const FIRST_EGGS: [&str; 2] = ["rua-reu", "tho-la"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

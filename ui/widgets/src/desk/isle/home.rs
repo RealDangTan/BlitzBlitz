@@ -1,40 +1,129 @@
 //! Trang đảo: hòn đảo, và phần nằm dưới nó đổi theo thứ đang chọn.
 
 use super::*;
+use blitz_core::isle::{Course, FOODS};
 use blitz_core::rules::{MEALS_TO_GROW, NEST_ENERGY, NEST_MINUTES, PLOTS_FREE};
+use std::collections::HashMap;
+use std::time::Duration;
 
-/// Chỗ đứng của từng con, theo thứ tự nở.
-const SPOTS: [(f64, f64); 6] = [(43.0, 64.0), (64.0, 66.0), (33.0, 84.0), (55.0, 87.0), (74.0, 82.0), (22.0, 72.0)];
+/// Những chỗ thú đứng chơi, chừa cửa căn nhà nhỏ. Mỗi con một chỗ, lâu lâu lại rủ nhau đổi chỗ.
+const SPOTS: [(f64, f64); 11] =
+    [(66.0, 68.0), (34.0, 70.0), (55.0, 86.0), (22.0, 80.0), (77.0, 80.0), (44.0, 79.0), (32.0, 90.0), (16.0, 68.0), (67.0, 90.0), (86.0, 70.0), (56.0, 74.0)];
+/// Cứ bấy nhiêu mili giây thì có một con đi sang chỗ khác, và đi mất bao lâu.
+const STROLL: u64 = 6500;
+const WALK: u64 = 2500;
+
+/// Một con đang đứng ở chỗ thứ mấy, quay mặt về bên trái không, có đang đi không.
+#[derive(Clone, Copy, Default, PartialEq)]
+struct Stand {
+    spot: usize,
+    left: bool,
+    walk: bool,
+}
+
+type Stands = RwSignal<HashMap<Id, Stand>>;
+
+/// Chỗ của từng con. Con chưa có chỗ thì lấy chỗ trống đầu tiên, hết chỗ thì đứng chung.
+fn seats(ids: &[Id], stands: &HashMap<Id, Stand>) -> Vec<Stand> {
+    let mut taken: Vec<usize> = ids.iter().filter_map(|id| stands.get(id)).map(|s| s.spot).collect();
+    let find = |(i, id): (usize, &Id)| {
+        stands.get(id).copied().unwrap_or_else(|| {
+            let spot = (0..SPOTS.len()).find(|n| !taken.contains(n)).unwrap_or(i % SPOTS.len());
+            taken.push(spot);
+            Stand { spot, left: i % 2 == 1, walk: false }
+        })
+    };
+    ids.iter().enumerate().map(find).collect()
+}
 
 const KIND: &str = "font: 700 15px/1.2 Nunito, sans-serif; color: var(--ink-2)";
 const LINE: &str = "margin: 3px 0 0; font: 700 14px/1.35 Nunito, sans-serif; color: var(--ink-2)";
 const HINT: &str = "font: 700 15px/1.35 Nunito, sans-serif; color: var(--ink-2)";
 
+/// Con này đang ở trong căn nhà nhỏ. Con chưa có tên thì còn đứng ngoài đợi được đặt tên.
+fn indoors(s: &Scene, m: &Member) -> bool {
+    !m.pet.name.is_empty() && s.house.as_ref().is_some_and(|h| h.pet == m.pet.id)
+}
+
+fn crew_of(s: &Scene) -> &[Id] {
+    s.trip.as_ref().map_or(&[], |t| &t.crew)
+}
+
+/// Những con đang đi chơi quanh đảo, không kể đội thám hiểm và con ở nhà.
+fn free(s: &Scene) -> Vec<Id> {
+    s.pets.iter().filter(|m| !indoors(s, m) && !crew_of(s).contains(&m.pet.id)).map(|m| m.pet.id.clone()).collect()
+}
+
 /// Những con đang ở đảo. Đội vừa về thì đứng cạnh cổng và còn đeo túi.
-fn folk(v: Visit) -> Vec<Folk> {
+fn folk(v: Visit, stands: Stands) -> Vec<Folk> {
     let picked = v.who().map(|m| m.pet.id);
     let step = if v.wide { 15.0 } else { 22.0 };
     v.see(|s| {
-        let crew: &[Id] = s.trip.as_ref().map_or(&[], |t| &t.crew);
-        let one = |(i, m): (usize, &Member)| {
-            let seat = crew.iter().position(|id| *id == m.pet.id);
-            let at = match seat {
-                Some(_) if !s.back => return None,
-                Some(n) => (14.0 + n as f64 * step, 63.0 + n as f64 * 5.0),
-                None => SPOTS[i % SPOTS.len()],
+        let ids = free(s);
+        let places = stands.with(|all| seats(&ids, all));
+        let one = |m: &Member| {
+            let seat = crew_of(s).iter().position(|id| *id == m.pet.id);
+            let stand = ids.iter().position(|id| *id == m.pet.id).map(|i| places[i]);
+            let at = match (seat, stand) {
+                (Some(n), _) if s.back => (14.0 + n as f64 * step, 63.0 + n as f64 * 5.0),
+                (None, Some(stand)) => SPOTS[stand.spot],
+                _ => return None,
             };
             Some(Folk {
                 id: m.pet.id.clone(),
                 name: called(m),
                 sp: m.pet.sp.clone(),
-                baby: !m.adult(),
+                stage: m.stage(),
+                form: m.pet.form.clone(),
+                wear: m.pet.wear.clone(),
                 at,
-                flip: seat.is_none() && i % 2 == 1,
+                flip: stand.is_some_and(|s| s.left),
+                walk: stand.is_some_and(|s| s.walk),
                 bag: seat.is_some(),
                 picked: picked.as_ref() == Some(&m.pet.id),
             })
         };
-        s.pets.iter().enumerate().filter_map(one).collect()
+        s.pets.iter().filter_map(one).collect()
+    })
+}
+
+/// Lâu lâu một con đi sang chỗ trống khác. Con đang được chọn thì đứng yên.
+fn stroll(v: Visit, stands: Stands) {
+    if calm_motion() || v.edit.get_untracked() {
+        return;
+    }
+    let picked = untrack(|| v.who()).map(|m| m.pet.id);
+    let ids = v.peek(free);
+    let now = stands.with_untracked(|all| seats(&ids, all));
+    let any = |n: usize| ((js_sys::Math::random() * n as f64) as usize).min(n.saturating_sub(1));
+    let open: Vec<usize> = (0..SPOTS.len()).filter(|n| now.iter().all(|s| s.spot != *n)).collect();
+    let who = any(ids.len());
+    let (Some(id), Some(to)) = (ids.get(who).filter(|id| picked.as_ref() != Some(*id)).cloned(), open.get(any(open.len())).copied()) else { return };
+    let left = SPOTS[to].0 < SPOTS[now[who].spot].0;
+    stands.update(|all| {
+        all.retain(|id, _| ids.contains(id));
+        // Ghi luôn chỗ của các con khác, để con này rời đi thì không ai bị xếp lại.
+        ids.iter().zip(&now).for_each(|(id, s)| _ = all.insert(id.clone(), Stand { walk: false, ..*s }));
+        all.insert(id.clone(), Stand { spot: to, left, walk: true });
+    });
+    let stop = move || {
+        stands.try_update(|all| all.values_mut().for_each(|s| s.walk = false));
+    };
+    set_timeout(stop, Duration::from_millis(WALK));
+}
+
+fn hut(v: Visit) -> Option<Hut> {
+    v.see(|s| {
+        let (m, h) = (s.resident().filter(|m| indoors(s, m))?, s.house.as_ref()?);
+        Some(Hut {
+            name: called(m),
+            sp: m.pet.sp.clone(),
+            stage: m.stage(),
+            form: m.pet.form.clone(),
+            wear: m.pet.wear.clone(),
+            mood: if h.asleep { "ngu" } else { house::mood_of(h) },
+            away: h.away,
+        })
     })
 }
 
@@ -100,6 +189,11 @@ pub(super) fn Home(v: Visit) -> impl IntoView {
     let zet = calc(move || matches!(under.get(), Under::First | Under::Nothing | Under::Edit));
     let say = Memo::new(move |_| zet_says(v, under.get()).to_owned());
 
+    let stands: Stands = RwSignal::default();
+    if let Ok(run) = set_interval_with_handle(move || stroll(v, stands), Duration::from_millis(STROLL)) {
+        on_cleanup(move || run.clear());
+    }
+
     let on_pet = move |id: Id| {
         let m = v.peek(|s| s.member(&id).cloned());
         let packed = v.peek(|s| s.back && s.trip.as_ref().is_some_and(|t| t.crew.contains(&id)));
@@ -120,12 +214,12 @@ pub(super) fn Home(v: Visit) -> impl IntoView {
         if edit.get_untracked() {
             return;
         }
-        match v.peek(|s| (s.back, s.has_adult())) {
+        match v.peek(|s| (s.back, s.can_go())) {
             (true, _) => v.go(Where::Bag),
             (_, true) => v.go(Where::Trip),
             _ => {
                 v.go(Where::Isle);
-                v.say.set(t!("Thú lớn mới đi xa được."));
+                v.say.set(t!("Đợi nó cao thêm chút rồi đi."));
             }
         }
     };
@@ -143,7 +237,8 @@ pub(super) fn Home(v: Visit) -> impl IntoView {
     let coins = Memo::new(move |_| v.see(|s| s.coins).to_string());
     let can_edit = calc(move || under.get() == Under::Nothing && v.see(|s| !s.decor.is_empty()));
     view! {
-        <PetIsle w=v.w() h=h folk=Memo::new(move |_| folk(v)) items=Memo::new(move |_| items(v))
+        <PetIsle w=v.w() h=h folk=Memo::new(move |_| folk(v, stands)) items=Memo::new(move |_| items(v))
+            hut=Memo::new(move |_| hut(v)) blooms=calc(move || v.see(|s| s.blooms)) on_hut=move |_| v.go(Where::House)
             plots=calc(move || v.scene.with(|s| s.as_ref().map_or(PLOTS_FREE, |s| s.plots))) edit=edit held=v.held open=open
             gate_say=gate_say gate_tag=gate_tag nest_tag=nest_tag
             egg=calc(move || v.see(|s| s.nest.as_ref().map(|p| p.sp.clone()).unwrap_or_default()))
@@ -228,7 +323,13 @@ fn Naming(v: Visit) -> impl IntoView {
     let save = move || {
         let name = v.name.get_untracked().trim().to_owned();
         if let Some(m) = untrack(|| v.who()).filter(|_| !name.is_empty()) {
-            v.run(Action::Save(vec![blitz_core::Pet { name, ..m.pet }.into()]), || {});
+            let id = m.pet.id.clone();
+            v.run(Action::Save(vec![blitz_core::Pet { name, ..m.pet }.into()]), move || {
+                // Con đang ở nhà thì vào nhà với nó luôn.
+                if v.peek(|s| s.house.as_ref().is_some_and(|h| h.pet == id)) {
+                    v.go(Where::House);
+                }
+            });
         }
     };
     let key = move |e: ev::KeyboardEvent| {
@@ -249,21 +350,39 @@ fn Naming(v: Visit) -> impl IntoView {
     }
 }
 
+/// Mời con đang được chọn vào nhà. Con đang ở nhà thì ra đảo chơi.
+#[component]
+fn AskIn(v: Visit, who: Memo<Member>) -> impl IntoView {
+    let ask = move |_| v.play(Play::Invite { pet: who.with_untracked(|m| m.pet.id.clone()) }, move || v.go(Where::House));
+    view! { <Button label=t!("Mời vào nhà") kind="color" hue="mint" on_press=ask /> }
+}
+
+/// Con chưa lớn đang ở ngoài đảo. Cho ăn món ngon ở đây cũng lớn, thành dạng Gốc.
 #[component]
 fn Baby(v: Visit) -> impl IntoView {
     let who = Memo::new(move |_| v.who().unwrap_or_default());
     let name = calc(move || who.with(called));
     let kind = calc(move || t!("{}, còn nhỏ", who.with(|m| kind_name(&m.pet.sp))));
-    let can = Memo::new(move |_| v.see(|s| s.energy > 0));
+    let left = calc(move || who.with(Member::treats_left));
+    let can = Memo::new(move |_| v.see(|s| s.energy > 0) && left.get() > 0);
     let line = calc(move || {
         let (n, all) = (who.with(|m| m.meals), MEALS_TO_GROW);
-        if can.get() { t!("Ăn {n} trên {all} lần là lớn", n, all) } else { t!("Hết năng lượng. Khi nào có thì cho ăn tiếp.").to_owned() }
+        match () {
+            () if left.get() == 0 => t!("Hôm nay ăn đủ món ngon rồi.").to_owned(),
+            () if can.get() => t!("Ăn {n} trên {all} lần là lớn", n, all),
+            () => t!("Hết năng lượng. Khi nào có thì cho ăn tiếp.").to_owned(),
+        }
     });
     let bites = calc(move || {
         let n = who.with(|m| m.meals);
         (0..MEALS_TO_GROW).map(|i| i < n).collect::<Vec<_>>()
     });
-    let feed = move |_| v.play(Play::Feed { pet: who.with_untracked(|m| m.pet.id.clone()) }, || {});
+    // Mỗi lần một món ngon khác, theo số món nó đã ăn.
+    let feed = move |_| {
+        let (pet, n) = who.with_untracked(|m| (m.pet.id.clone(), m.meals));
+        let treats: Vec<_> = FOODS.iter().filter(|f| f.course == Course::Treat).collect();
+        v.play(Play::Feed { pet, food: treats[n % treats.len()].code.to_owned() }, || {});
+    };
     view! {
         <section aria-label=at!(name) style=PANEL>
             <div style="min-width: 0">
@@ -282,12 +401,13 @@ fn Baby(v: Visit) -> impl IntoView {
                 </div>
                 <p role="status" style="margin: 5px 0 0; font: 700 14px/1.3 Nunito, sans-serif; color: var(--ink-2)">{txt!(line)}</p>
             </div>
-            <Show when=yes!(can)>
-                <div style="display: flex; align-items: center; gap: 10px">
-                    <Button label=t!("Cho ăn") kind="color" hue="mint" on_press=feed />
+            <div style="display: flex; align-items: center; gap: 8px">
+                <AskIn v=v who=who />
+                <Show when=yes!(can)>
+                    <Button label=t!("Cho ăn") kind="soft" on_press=feed />
                     <EnergyTag n=1i64 bare=true />
-                </div>
-            </Show>
+                </Show>
+            </div>
         </section>
     }
 }
@@ -296,7 +416,7 @@ fn Baby(v: Visit) -> impl IntoView {
 fn Adult(v: Visit) -> impl IntoView {
     let who = Memo::new(move |_| v.who().unwrap_or_default());
     let name = calc(move || who.with(called));
-    let kind = calc(move || who.with(|m| kind_name(&m.pet.sp)));
+    let kind = calc(move || t!("{}, dạng {}", who.with(|m| kind_name(&m.pet.sp)), who.with(|m| t!(isle::form(&m.pet.form).name))));
     let line = calc(move || who.with(|m| isle::species(&m.pet.sp).map_or("", |s| t!(s.line))));
     view! {
         <section aria-label=at!(name) style=PANEL>
@@ -306,9 +426,12 @@ fn Adult(v: Visit) -> impl IntoView {
                     " "
                     <span style=KIND>{txt!(kind)}</span>
                 </h4>
-                <p style=LINE>{txt!(line)}</p>
+                {v.wide.then(|| view! { <p style=LINE>{txt!(line)}</p> })}
             </div>
-            <Button label=t!("Đi thám hiểm") kind="color" hue="mint" icon="compass" on_press=move |_| v.go(Where::Trip) />
+            <div style="display: flex; align-items: center; gap: 8px">
+                <AskIn v=v who=who />
+                <Button label=t!("Thám hiểm") kind="soft" on_press=move |_| v.go(Where::Trip) />
+            </div>
         </section>
     }
 }

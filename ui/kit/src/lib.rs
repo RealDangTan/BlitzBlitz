@@ -8,6 +8,7 @@ pub mod bridge;
 pub mod demo;
 pub mod each;
 pub mod geo;
+pub mod motion;
 pub mod on;
 pub mod parts;
 pub mod prelude;

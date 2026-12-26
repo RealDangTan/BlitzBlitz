@@ -431,7 +431,7 @@ pub fn PriorityMap(
                         <Show when=yes!(fresh)>
                             <span aria-hidden="true" style=css!("position: absolute; z-index: 7; width: 28px; height: 28px; margin: -14px 0 0 -14px; box-sizing: border-box; border-radius: 50%; background: var(--press); border: 3px dashed var(--blue); pointer-events: none; left: {}px; top: {}px", aim_px.x, aim_px.y) />
                         </Show>
-                        <div aria-live="polite" style=css!("position: absolute; z-index: 8; height: 40px; box-sizing: border-box; padding: 0 12px; background: var(--paper); border: 2px solid var(--line-2); border-bottom-width: 5px; border-radius: 13px; display: flex; align-items: center; gap: 12px; white-space: nowrap; pointer-events: none; {}", aim_tag)>
+                        <div aria-live="polite" style=css!("position: absolute; z-index: 8; height: 40px; box-sizing: border-box; padding: 0 12px; background: var(--paper); border: 2px solid var(--line-2); border-bottom-width: 5px; border-radius: 13px; display: flex; align-items: center; gap: 12px; white-space: nowrap; pointer-events: none; animation: bz-fade .14s ease; {}", aim_tag)>
                             <PriorityFlag priority=calc(move || aim_mark.get().0.as_str()) />
                             <EffortTag effort=calc(move || aim_mark.get().1.label()) />
                         </div>
@@ -444,7 +444,7 @@ pub fn PriorityMap(
                         </span>
                     </Show>
                     <Show when=move || tip_task.with(Option::is_some) || tip_pack.with(Option::is_some)>
-                        <div role="tooltip" style=css!("position: absolute; z-index: 9; width: 264px; box-sizing: border-box; padding: 11px 14px 12px; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 5px solid var(--line-2); border-radius: 16px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; {}", tip_spot)>
+                        <div role="tooltip" style=css!("position: absolute; z-index: 9; width: 264px; box-sizing: border-box; padding: 11px 14px 12px; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 5px solid var(--line-2); border-radius: 16px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; animation: bz-fade .14s ease; {}", tip_spot)>
                             <Show when=yes!(tip_task)>
                                 <span style="font-size: 16px; line-height: 1.3; font-weight: 800; color: var(--ink); text-wrap: pretty; overflow-wrap: anywhere">
                                     <span>{txt!(one.title)}</span>

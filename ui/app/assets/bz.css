@@ -88,6 +88,10 @@ label[data-caption] :is(input,textarea):focus{outline:3px solid var(--blue)!impo
 @keyframes bz-sink{to{transform:translateY(14px) scale(.96);opacity:0}}
 @keyframes bz-down{to{transform:translateY(100%)}}
 @keyframes bz-fade-out{to{opacity:0}}
+@keyframes bz-lift{to{transform:translateY(-14px) scale(.96);opacity:0}}
+@keyframes bz-page-out{to{transform:translateX(56px);opacity:0}}
+@keyframes bz-nav-out{to{transform:translateX(-90px);opacity:0}}
+@keyframes bz-slide-out{to{transform:translateX(48px);opacity:0}}
 @keyframes bz-bar{50%{transform:scaleY(.25)}}
 [data-mood]{transform-origin:50% 100%}
 [data-mood="jump-a"]{animation:bz-jump-a .72s ease}
@@ -97,13 +101,8 @@ label[data-caption] :is(input,textarea):focus{outline:3px solid var(--blue)!impo
 /* đang đợi AI: Zét nhảy lò cò, lắc người, vẫy tay */
 [data-mood="dance"]{animation:bz-dance 1.7s ease-in-out infinite}
 [data-mood="dance"] [data-hand="r"]{animation:bz-wave .85s ease infinite}
-/* khung đang đóng: chạy đường ra rồi mới gỡ, trong lúc đó không nhận bấm */
-.bz-leave *{pointer-events:none!important}
-@media (prefers-reduced-motion: no-preference){
-  .bz-leave [data-leave]{animation:bz-sink .18s ease forwards!important}
-  .bz-leave [data-cover]{animation:bz-fade-out .18s ease forwards!important}
-  .bz-leave .sheet{animation:bz-down .18s ease forwards!important}
-}
+/* bản sao của khối vừa đóng, do motion.js đặt: chỉ chạy đường ra, không nhận bấm */
+.bz-leave,.bz-leave *,.bz-leave ::before,.bz-leave ::after{pointer-events:none!important;animation:none!important;transition:none!important}
 /* Shop trong Profile: sân khấu, thẻ đang chọn và màn mừng vừa mua */
 @keyframes shop-rays{to{rotate:360deg}}
 @keyframes shop-float{0%,100%{translate:0 0}50%{translate:0 -9px}}

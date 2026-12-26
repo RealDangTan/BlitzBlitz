@@ -11,6 +11,27 @@ html[data-desk],html[data-desk] body{background:transparent;overflow:hidden}
 [data-screen] nav[data-nav]{min-height:0!important}
 /* Giảm chuyển động, chọn trong Cài đặt. Máy đặt giảm chuyển động thì bz.css đã lo */
 html[data-calm] *{animation:none!important;transition:none!important}
+/* Đổi màn hay đổi trang con: `scene` trong kit chụp cảnh cũ rồi cho cảnh mới vào thay. `data-way` là hướng đi, motion.js đặt.
+   Thanh màn và danh sách bên trái đứng yên, chỉ phần đang đổi mới trôi. Đổi cả màn thì danh sách đi cùng màn */
+:root[data-way]{--turn-x:0px;--turn-y:0px}
+:root[data-way="below"]{--turn-y:36px}
+:root[data-way="above"]{--turn-y:-36px}
+:root[data-way="in"]{--turn-x:48px}
+:root[data-way="out"]{--turn-x:-48px}
+:root[data-way="swap"]{--turn-y:12px}
+:root[data-way] nav[data-nav]{view-transition-name:rail}
+:root:is([data-way="in"],[data-way="out"],[data-way="swap"],[data-way="fold"]) [data-dock]{view-transition-name:dock}
+::view-transition{pointer-events:none;background:var(--page)}
+::view-transition-old(root){animation:turn-out .11s ease-in both}
+::view-transition-new(root){animation:turn-in .24s cubic-bezier(.2,.8,.2,1) both}
+::view-transition-group(rail),::view-transition-group(dock){animation:none}
+::view-transition-old(rail),::view-transition-new(rail),::view-transition-old(dock),::view-transition-new(dock){animation-duration:.18s}
+::view-transition-old(dock):only-child{animation:dock-out .18s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(dock):only-child{animation:dock-in .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes turn-out{to{opacity:0;transform:translate(calc(var(--turn-x)*-.4),calc(var(--turn-y)*-.4))}}
+@keyframes turn-in{from{opacity:0;transform:translate(var(--turn-x),var(--turn-y))}}
+@keyframes dock-out{to{opacity:0;transform:translateX(-100%)}}
+@keyframes dock-in{from{opacity:0;transform:translateX(-100%)}}
 /* Kéo tay trên điện thoại không được kéo cả trang hay bật menu của trình duyệt */
 html[data-touch] body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 /* Chụm hai ngón hay chạm đúp không được phóng cả app. `manipulation` hay `pan-y` ở bên trong chỉ thu hẹp thêm chứ

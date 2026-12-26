@@ -1,7 +1,7 @@
 //! Chơi trên Đảo nhỏ. Cách tính nằm ở `isle.rs`, ở đây chỉ xem có làm được không rồi ghi lại.
 
 use super::*;
-use crate::isle::{self, Member, Scene};
+use crate::isle::{self, Course, House, Scene, Taste};
 use crate::shop;
 
 /// Một việc làm trên đảo. Đặt tên cho thú và dời món đồ không có luật gì, nên dùng [`Action::Save`].
@@ -12,7 +12,14 @@ pub enum Play {
     Start { sp: String },
     /// Đặt một quả trứng vào ổ.
     Nest { pet: Id },
-    Feed { pet: Id },
+    /// Đưa một món tới miệng con thú, xem [`House::taste`]. Con ở ngoài đảo thì chỉ nhận món ngon.
+    Feed { pet: Id, food: String },
+    /// Một việc chăm khác với con đang ở nhà.
+    Care { act: CareAct, item: String, n: i64 },
+    /// Mời một con vào nhà.
+    Invite { pet: Id },
+    /// Đeo một món trong tủ, hoặc cởi ra nếu đang đeo.
+    Wear { pet: Id, item: String },
     /// Cử một đội tới Đồng Lá Non.
     Send { len: TripLen, crew: Vec<Id> },
     /// Mở túi của đội đã về.
@@ -40,16 +47,35 @@ impl Run<'_> {
                 self.put(egg);
                 Ok(())
             }
-            Play::Feed { pet } => {
+            Play::Feed { pet, food } => self.feed(pet, food),
+            Play::Care { act, item, n } => self.care(act, item, n),
+            Play::Invite { pet } => {
                 let scene = self.isle()?;
-                let m = scene.member(&pet).filter(|m| !m.adult()).ok_or(Refused::IsleMoved)?;
-                spend_energy(&scene, 1)?;
-                self.put(Meal { id: isle::meal_id(&pet, m.meals), created: Some(now), pet });
+                scene.member(&pet).ok_or(Refused::IsleMoved)?;
+                if scene.house.is_some_and(|h| h.pet != pet) {
+                    let id = self.made();
+                    self.put(Care { id, created: Some(now), pet, act: CareAct::Home, ..Care::default() });
+                }
+                Ok(())
+            }
+            Play::Wear { pet, item } => {
+                let mut p = self.data().pets.get(&pet).cloned().ok_or(Refused::Missing)?;
+                let new = isle::wear_of(&item).ok_or(Refused::Missing)?;
+                if p.wear.contains(&item) {
+                    p.wear.retain(|w| *w != item);
+                } else {
+                    if !isle::book(self.data(), &self.ctx.clock).has_wear(&item) {
+                        return Err(Refused::Missing);
+                    }
+                    p.wear.retain(|w| isle::wear_of(w).is_some_and(|w| w.slot != new.slot));
+                    p.wear.push(item);
+                }
+                self.put(p);
                 Ok(())
             }
             Play::Send { len, crew } => {
                 let scene = self.isle()?;
-                let ready = |id: &Id| scene.member(id).is_some_and(Member::adult);
+                let ready = |id: &Id| scene.member(id).is_some_and(|m| m.can_go(len));
                 let one_each = crew.iter().collect::<BTreeSet<_>>().len() == crew.len();
                 if scene.trip.is_some() || !(1..=CREW_MOST).contains(&crew.len()) || !one_each || !crew.iter().all(ready) {
                     return Err(Refused::IsleMoved);
@@ -67,6 +93,9 @@ impl Run<'_> {
                 }
                 // Bấm hai lần liền thì lần sau không làm gì.
                 if t.opened.is_none() {
+                    if let Some(sp) = t.egg.clone() {
+                        self.put(Pet { id: isle::found_egg_id(&t.id), created: Some(now), sp, ..Pet::default() });
+                    }
                     self.put(Trip { opened: Some(now), ..t });
                 }
                 Ok(())
@@ -108,6 +137,63 @@ impl Run<'_> {
         }
     }
 
+    /// Nó chịu ăn thì mới ghi. Món nó chê thì chỉ ghi lần đầu, để từ đó sổ biết.
+    fn feed(&mut self, pet: Id, code: String) -> Result<(), Refused> {
+        let (now, scene) = (self.now(), self.isle()?);
+        let m = scene.member(&pet).ok_or(Refused::IsleMoved)?;
+        let food = isle::food_of(&code).ok_or(Refused::Missing)?;
+        let treat = food.course == Course::Treat;
+        match scene.house.as_ref().filter(|h| h.pet == pet) {
+            Some(h) if h.away => return Err(Refused::IsleMoved),
+            Some(h) => match h.taste(food, scene.energy) {
+                Taste::Hates => return self.spit(pet),
+                Taste::NoEnergy => return Err(Refused::NoEnergy),
+                taste if !taste.eats() => return Err(Refused::NotNow),
+                _ => {}
+            },
+            // Con non ngoài đảo cũng lớn được, để nuôi nhiều con mà không phải chăm từng con.
+            None if !treat || m.adult() => return Err(Refused::IsleMoved),
+            None if m.treats_left() == 0 => return Err(Refused::NotNow),
+            None => spend_energy(&scene, 1)?,
+        }
+        if !treat {
+            let id = self.made();
+            let rare = isle::rare(self.data(), CareAct::Eat, &id);
+            self.put(Care { id, created: Some(now), pet, act: CareAct::Eat, item: code, n: 0, rare });
+            return Ok(());
+        }
+        let id = isle::meal_id(&pet, m.meals);
+        let (grows, was) = (m.meals + 1 == MEALS_TO_GROW, m.pet.clone());
+        // Chỉ con ở nhà mới diễn cho người dùng xem, nên con ngoài đảo không lấy mất cảnh nào.
+        let watched = scene.house.as_ref().is_some_and(|h| h.pet == pet);
+        let rare = if watched { isle::rare(self.data(), CareAct::Eat, &id) } else { None };
+        self.reply.made.push(id.clone());
+        self.put(Meal { id, created: Some(now), pet: pet.clone(), food: code, rare });
+        if grows {
+            let form = isle::grown_form(self.data(), &self.ctx.clock, &pet);
+            self.put(Pet { form, ..was });
+        }
+        Ok(())
+    }
+
+    fn spit(&mut self, pet: Id) -> Result<(), Refused> {
+        let known = self.data().cares.values().any(|c| c.act == CareAct::Spit && c.pet == pet);
+        if !known {
+            let (id, created) = (self.made(), Some(self.now()));
+            self.put(Care { id, created, pet, act: CareAct::Spit, ..Care::default() });
+        }
+        Ok(())
+    }
+
+    fn care(&mut self, act: CareAct, item: String, n: i64) -> Result<(), Refused> {
+        let house = self.isle()?.house.filter(|h| !h.away).ok_or(Refused::IsleMoved)?;
+        let (item, n) = allowed(&house, act, item, n)?;
+        let id = self.made();
+        let rare = isle::rare(self.data(), act, &id);
+        self.put(Care { id, created: Some(self.now()), pet: house.pet, act, item, n, rare });
+        Ok(())
+    }
+
     fn isle(&self) -> Result<Scene, Refused> {
         isle::scene(self.data(), &self.ctx.clock).ok_or(Refused::Missing)
     }
@@ -127,8 +213,26 @@ impl Run<'_> {
             let hatches = (code == sp).then(|| isle::due(now, 0));
             self.put(Pet { id: isle::egg_id(code), created, sp: code.into(), hatches, ..Pet::default() });
         }
+        let home = Care { id: id::derived(&["home", isle::ISLE]), created, pet: isle::egg_id(sp), act: CareAct::Home, ..Care::default() };
+        self.put(home);
         Ok(())
     }
+}
+
+/// Lúc này làm việc chăm đó được không, và ghi lại món gì, bao nhiêu.
+fn allowed(house: &House, act: CareAct, item: String, n: i64) -> Result<(String, i64), Refused> {
+    let ok = match act {
+        CareAct::Play => return if isle::game(&item).is_some() { Ok((item, n.max(0))) } else { Err(Refused::Missing) },
+        CareAct::Whim => return house.whim.filter(|(_, w)| w.code == item).map(|(turn, _)| (item, turn)).ok_or(Refused::NotNow),
+        CareAct::Wash => return Ok((String::new(), n.clamp(0, 100))),
+        CareAct::Sleep => house.evening && !house.tucked,
+        CareAct::Nap => !house.evening && !house.asleep && house.naps(),
+        CareAct::Stroke => house.stroke,
+        CareAct::Sweep => house.poop > 0,
+        // Ăn thì qua `Feed`, mời vào nhà thì qua `Invite`.
+        CareAct::Eat | CareAct::Spit | CareAct::Home => return Err(Refused::Missing),
+    };
+    if ok { Ok((String::new(), 0)) } else { Err(Refused::NotNow) }
 }
 
 fn spend_energy(scene: &Scene, cost: i64) -> Result<(), Refused> {

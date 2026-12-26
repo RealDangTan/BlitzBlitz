@@ -1,133 +1,223 @@
-//! Từ Pet.dc.html của bản vẽ, kiểu A: một khung thân cho mọi loài, mỗi loài chỉ khác phần đeo thêm.
+//! Từ Pet.dc.html của bản vẽ, kiểu A: một khung thân cho mọi loài, mỗi loài chỉ khác phần đeo thêm trong `art/pet.txt`.
 //!
-//! Bản 0.1 chưa có gen, nên mỗi loài một màu, da trơn, đuôi tròn. Màu, hoa văn, chỏm và mười loài còn lại đã vẽ sẵn trong
-//! Pet.dc.html, bản nào dùng tới thì chép sang.
-use super::ink::{INK, fill, group, line, oval};
+//! Con thú nhìn theo con trỏ nếu khung chứa nó đặt hai biến CSS `--gx` và `--gy`, từ -1 tới 1. Nét mặt ở `pet/face.rs`.
+//! Màu lạ, hoa văn và chỏm đã vẽ sẵn trong Pet.dc.html, bản nào có ghép đôi thì chép sang.
+mod face;
+
+use super::ink::{Coat, INK, art, fill, group, line, oval};
 use crate::prelude::*;
-use blitz_core::isle;
+use blitz_core::isle::{self, Slot};
 use std::sync::atomic::{AtomicU32, Ordering};
 
+const BOOK: &str = include_str!("art/pet.txt");
 const BODY: &str = "M60 42C84 42 99 60 99 81C99 101 83 109 60 109C37 109 21 101 21 81C21 60 36 42 60 42Z";
 const LOW: &str = "M60 47C84 47 99 65 99 86C99 106 83 114 60 114C37 114 21 106 21 86C21 65 36 47 60 47Z";
 const EGG: &str = "M60 24C82 24 95 58 95 79C95 99 80 109 60 109C40 109 25 99 25 79C25 58 38 24 60 24Z";
 const EGG_LOW: &str = "M60 29C82 29 95 63 95 84C95 104 80 114 60 114C40 114 25 104 25 84C25 63 38 29 60 29Z";
 
-/// Phần riêng của một loài.
+const BROWN: Coat = ["#bd8a58", "#8f6136", "#dcb387", "#96683d"];
+const CREAM: Coat = ["#fff0cd", "#dcc08c", "#ffffff", "#ecce94"];
+const PURPLE: Coat = ["#b89fe4", "#8265b6", "#e0d4f6", "#8a6ebf"];
+const ORANGE: Coat = ["#ff9c52", "#d86c1e", "#ffc99e", "#dc7429"];
+const GREEN: Coat = ["#5fbd8f", "#338b62", "#a6e3c5", "#368f66"];
+const SNOW: Coat = ["#f8faff", "#bcc8e2", "#ffffff", "#c6d3eb"];
+const GREY: Coat = ["#b7bccf", "#868dab", "#dfe2ee", "#8f96b4"];
+
+/// Phần riêng của một loài, ngoài hình trong `art/pet.txt`.
 struct Kind {
-    /// Màu mặt, cạnh dưới và chỗ sáng.
-    coat: [&'static str; 3],
-    /// Vẽ trước thân.
-    back: String,
-    /// Miệng, mũi.
-    face: String,
-    /// Phủ lên vỏ trứng, cắt theo hình quả trứng.
-    cap: String,
-    /// Vẽ trên cùng của quả trứng.
-    tip: String,
-    /// Lệch nhịp thở mấy giây, để các con trên đảo không nhún cùng lúc.
-    beat: f64,
+    code: &'static str,
+    coat: Coat,
+    /// Hai mắt: x trái, x phải, y.
+    eyes: [f64; 3],
+    /// Đỉnh đầu, chỗ đội mũ.
+    top: f64,
+    /// Màu bàn chân. Trống là không thấy chân.
+    foot: &'static str,
 }
 
-fn flower(x: f64, y: f64, big: f64, small: f64, petal: &str, heart: &str) -> String {
-    fill(&oval(x, y, big, big), petal) + &fill(&oval(x, y, small, small), heart)
+const fn kind(code: &'static str, coat: Coat) -> Kind {
+    Kind { code, coat, eyes: [46.0, 74.0, 73.0], top: 44.0, foot: coat[1] }
 }
 
-fn turtle() -> Kind {
-    let back = [
-        fill("M5 92C3 47 27 17 60 17C93 17 117 47 115 92Q115 100 104 100H16Q5 100 5 92Z", "#74502a"),
-        fill("M5 86C3 42 27 12 60 12C93 12 117 42 115 86Q115 93 104 93H16Q5 93 5 86Z", "#a5773f"),
-        fill("M9 66C13 34 32 10 60 10C88 10 107 34 111 66Q104 78 97 68Q90 58 82 67Q72 78 61 67Q51 57 42 67Q33 78 24 68Q16 59 9 66Z", "#1f9e5f"),
-        fill("M10 60C15 30 33 7 60 7C87 7 105 30 110 60Q103 71 96 61Q89 52 81 60Q71 71 61 60Q51 51 42 60Q33 71 24 61Q16 53 10 60Z", "#45cc87"),
-        line("M34 27Q42 17 54 15", "#a4efc8", 5.0),
-        flower(25.0, 42.0, 5.5, 2.2, "#ff8fc0", "#fff1bd"),
-        flower(92.0, 34.0, 5.5, 2.2, "#ffd21f", "#ffffff"),
-    ];
-    Kind {
-        coat: ["#bd8a58", "#8f6136", "#dcb387"],
-        back: back.concat(),
-        face: line("M55.5 86.5q4.5 4 9 0", INK, 2.6),
-        cap: fill("M20 20H100V56Q92 66 84 56Q75 46 66 57Q57 68 48 57Q38 47 20 60Z", "#45cc87"),
-        tip: flower(72.0, 42.0, 5.0, 2.0, "#ff8fc0", "#fff1bd"),
-        beat: 2.25,
+const KINDS: [Kind; 8] = [
+    Kind { top: 15.0, ..kind("rua-reu", BROWN) },
+    kind("tho-la", CREAM),
+    Kind { eyes: [44.0, 76.0, 72.0], ..kind("cu-den", PURPLE) },
+    Kind { foot: "#5f6588", ..kind("cao-tro", ORANGE) },
+    // Mắt nằm trên đỉnh đầu, nên mũ đứng cao hơn, không thì che mất mắt.
+    Kind { eyes: [34.0, 86.0, 54.0], top: 34.0, ..kind("tac-ke-hoa", GREEN) },
+    kind("rai-ca-song", BROWN),
+    Kind { foot: "", ..kind("meo-may", SNOW) },
+    kind("de-suong", GREY),
+];
+
+fn kind_of(sp: &str) -> &'static Kind {
+    KINDS.iter().find(|k| k.code == sp).unwrap_or(&KINDS[0])
+}
+
+/// Con thú cao mấy phần của con lớn, tính từ chân.
+pub fn grown(stage: &str) -> f64 {
+    match stage {
+        "baby" => 0.7,
+        "teen" => 0.85,
+        _ => 1.0,
     }
 }
 
-fn hare() -> Kind {
-    let back = [
-        fill("M50 58C24 50 14 20 25-5C46 4 60 30 57 56Z", "#167a49"),
-        fill("M49 53C25 45 16 18 25-9C45 0 58 26 56 51Z", "#30b872"),
-        line("M28 0Q36 26 50 46M34 17L24 19M40 29L29 33", "#b5f2d2", 3.0),
-        fill("M70 58C96 50 106 20 95-5C74 4 60 30 63 56Z", "#167a49"),
-        fill("M71 53C95 45 104 18 95-9C75 0 62 26 64 51Z", "#30b872"),
-        line("M92 0Q84 26 70 46M86 17L96 19M80 29L91 33", "#b5f2d2", 3.0),
-    ];
-    let leaf = fill("M60 92C40 88 36 66 60 50C84 66 80 88 60 92Z", "#5fdd9d") + &line("M60 88V62M60 78l-8-6M60 78l8-6", "#2fb873", 3.0);
-    Kind {
-        coat: ["#fff0cd", "#dcc08c", "#ffffff"],
-        back: back.concat(),
-        face: fill("M56 82.5h8q-.5 3.5-4 4.8q-3.5-1.3-4-4.8Z", "#f0708f") + &line("M54 90q3 2.8 6 0q3 2.8 6 0", INK, 2.4),
-        cap: leaf,
-        tip: String::new(),
-        beat: 0.5,
-    }
+/// Đỉnh đầu của loài này trong khung hình, chưa tính tuổi. Dùng để biết bong bóng, tim bay lên từ đâu.
+pub fn crown(sp: &str) -> f64 {
+    kind_of(sp).top - 4.0
+}
+
+/// Mọi thứ quyết định con thú trông thế nào.
+#[derive(Clone, Default, PartialEq)]
+struct Look {
+    sp: String,
+    stage: &'static str,
+    mood: &'static str,
+    form: String,
+    wear: Vec<String>,
+    mess: String,
+    dark: bool,
 }
 
 fn shadow(wide: f64) -> String {
-    format!(r#"<path d="{}" fill="{INK}" opacity=".13"></path>"#, oval(60.0, 115.0, wide, 5.0))
+    group(r#"opacity=".13""#, &fill(&oval(60.0, 115.0, wide, 5.0), INK))
 }
 
 /// Đung đưa quanh một điểm của khung hình.
-fn sway(origin: &str, run: &str, beat: f64) -> String {
-    format!(r#"style="transform-box: view-box; transform-origin: {origin}; animation: {run} {beat}s infinite""#)
+fn sway(origin: &str, run: &str, beat: f64, late: f64, times: &str) -> String {
+    format!(r#"style="transform-box: view-box; transform-origin: {origin}; animation: {run} {beat}s {late}s {times}""#)
 }
 
-fn egg(k: &Kind, clip: &str) -> String {
-    let [face, edge, light] = k.coat;
+/// Lệch theo hướng nhìn, tối đa chừng này px mỗi chiều.
+fn gaze(x: f64, y: f64) -> String {
+    format!(r#"style="transform: translate(calc(var(--gx, 0) * {x}px), calc(var(--gy, 0) * {y}px)); transition: transform .12s ease-out""#)
+}
+
+fn clipped(clip: &str, shape: &str, inside: &str) -> String {
+    if inside.is_empty() {
+        return String::new();
+    }
+    format!(r#"<clipPath id="{clip}"><path d="{shape}"></path></clipPath>"#) + &group(&format!(r#"clip-path="url(#{clip})""#), inside)
+}
+
+fn egg(k: &Kind, late: f64, clip: &str) -> String {
+    let [face, edge, light, _] = k.coat;
     let shell = [
         fill(EGG_LOW, edge),
         fill(EGG, face),
-        format!(r#"<clipPath id="{clip}"><path d="{EGG}"></path></clipPath>"#),
-        group(&format!(r#"clip-path="url(#{clip})""#), &k.cap),
+        clipped(clip, EGG, &art(BOOK, &format!("trung-{}", k.code), &k.coat)),
         line("M39 50Q44 39 53 35", light, 5.5),
-        k.tip.clone(),
+        art(BOOK, &format!("dinh-{}", k.code), &k.coat),
     ];
-    shadow(32.0) + &group(&sway("50% 96%", "pet-egg 4s ease-in-out", k.beat), &shell.concat())
+    shadow(32.0) + &group(&sway("50% 96%", "pet-egg", 4.0, late, "infinite ease-in-out"), &shell.concat())
 }
 
-fn eye_at(x: f64, big: f64) -> String {
-    fill(&oval(x, 73.0, 4.7 * big, 7.6 * big), INK) + &fill(&oval(x + 1.7, 73.0 - 3.0 * big, 1.8 * big, 1.8 * big), "#ffffff")
+/// Hai cánh tay giơ lên vẫy.
+fn arms(coat: &Coat) -> String {
+    let one = group(&sway("76% 68%", "pet-arm", 0.5, 0.0, "infinite ease-in-out"), &art(BOOK, "tay", coat));
+    one.clone() + &group(r#"transform="translate(120 0) scale(-1 1)""#, &one)
 }
 
-fn body(k: &Kind, baby: bool, happy: bool) -> String {
-    let [face, edge, light] = k.coat;
-    let tail = fill(&oval(103.0, 96.0, 12.0, 12.0), edge) + &fill(&oval(103.0, 92.0, 12.0, 12.0), face) + &line("M98 85q4-3 8-1", light, 3.5);
-    // Con non thì mắt to hơn.
-    let big = if baby { 1.25 } else { 1.0 };
-    let eyes = if happy {
-        line("M40 76q6-10 12 0M68 76q6-10 12 0", INK, 4.0)
-    } else {
-        group(&sway("50% 65%", "pet-blink 4.2s linear", k.beat * 2.0), &(eye_at(46.0, big) + &eye_at(74.0, big)))
+fn body(l: &Look, k: &Kind, late: f64, clip: &str) -> String {
+    let part = |name: &str| art(BOOK, name, &k.coat);
+    let own = |tail: &str| part(&format!("{}-{tail}", k.code));
+    let [face, edge, light, _] = k.coat;
+    let f = face::face_of(l.mood);
+    let big = match l.stage {
+        "baby" => 1.25,
+        "teen" => 1.1,
+        _ => 1.0,
     };
-    let all = [
-        group(&sway("72% 84%", "pet-wag 1.9s ease-in-out", k.beat), &tail),
-        k.back.clone(),
-        fill(&oval(43.0, 112.0, 11.5, 6.0), edge),
-        fill(&oval(77.0, 112.0, 11.5, 6.0), edge),
-        fill(LOW, edge),
-        fill(BODY, face),
-        line("M34 60Q40 51 50 48", light, 5.0),
-        k.face.clone(),
-        eyes,
-    ];
-    let run = if happy { "pet-hop .8s ease" } else { "pet-breathe 2.6s ease-in-out" };
-    let moving = group(&sway("50% 96%", run, k.beat), &all.concat());
-    let grow = if baby { r#"transform="translate(60 114) scale(.7) translate(-60 -114)""# } else { "" };
-    shadow(40.0) + &group(grow, &moving)
+    let blink_at = format!("50% {}%", ((k.eyes[2] + 14.0) / 1.34).round());
+    let grow = format!(r#"transform="translate(60 114) scale({}) translate(-60 -114)""#, grown(l.stage));
+    if l.dark {
+        let eyes = face::eyes("tron", k.eyes, big, &k.coat);
+        let blink = group(&sway(&blink_at, "pet-blink", 2.6, 0.0, "infinite linear"), &eyes);
+        return group(&grow, &group(&gaze(4.6, 3.2), &blink));
+    }
+    let rear = l.mood == "quay-lung";
+    // Rùa quay lưng thì chỉ còn thấy cái mai.
+    let shell = rear && k.code == "rua-reu";
+    let feet = if k.foot.is_empty() { String::new() } else { fill(&oval(43.0, 112.0, 11.5, 6.0), k.foot) + &fill(&oval(77.0, 112.0, 11.5, 6.0), k.foot) };
+    let fluff = if l.form == "em" { part("dang-em") } else { String::new() };
+    let trunk = [fluff, feet, fill(LOW, edge), fill(BODY, face)].concat();
+    let mut all = if shell {
+        trunk + &own("back")
+    } else {
+        let tail = if rear { String::new() } else { group(&sway("72% 84%", "pet-wag", 1.9, late, "infinite ease-in-out"), &part("duoi")) };
+        let shape = match l.form.as_str() {
+            "u" => part("dang-u"),
+            // Đang đội mũ hay đeo mai thì chỉ còn cái băng trán.
+            "lanh" if k.code == "rua-reu" || l.wear.iter().any(|w| slot(w) == Some(Slot::Head)) => part("dang-lanh-nhe"),
+            "lanh" => part("dang-lanh"),
+            _ => String::new(),
+        };
+        let mask = if rear { String::new() } else { clipped(clip, BODY, &own("mask")) };
+        [tail, own("back"), trunk, mask, line("M34 60Q40 51 50 48", light, 5.0), shape].concat()
+    };
+    if rear {
+        if !shell {
+            all += &part("mong");
+        }
+    } else {
+        let lips = face::mouth(f.mouth, k.code, &k.coat);
+        let lips = if f.mouth == "nhai" { group(&sway("50% 77.6%", "pet-chew", 0.24, 0.0, "infinite ease-in-out"), &lips) } else { lips };
+        let cheeks = if l.form == "em" { part("dang-em-ma") } else { String::new() };
+        let eyes = face::eyes(f.eyes, k.eyes, big, &k.coat);
+        let eyes = if f.eyes == "mo" { group(&sway(&blink_at, "pet-blink", 4.2, late * 2.0, "infinite linear"), &eyes) } else { eyes };
+        let glass = l.wear.iter().map(|w| face::glasses(w, k.eyes)).find(|g| !g.is_empty());
+        let glass = glass.unwrap_or_else(|| if l.mood == "lam-viec" { face::glasses("lam-viec", k.eyes) } else { String::new() });
+        all += &group(&gaze(2.6, 1.8), &(own("face") + &cheeks + &lips));
+        all += &group(&gaze(4.6, 3.2), &eyes);
+        all += &group(&gaze(2.6, 1.8), &glass);
+        all.extend(l.mess.split_whitespace().map(|m| part(&format!("lam-{m}"))));
+        if l.mood == "vay" {
+            all += &arms(&k.coat);
+        }
+    }
+    for code in &l.wear {
+        match slot(code) {
+            Some(Slot::Neck) if !rear => all += &part(code),
+            // Mũ phi hành trùm cả đầu, nên không đứng trên đỉnh như mũ khác.
+            Some(Slot::Head) => {
+                let top = if code == "mu-phi-hanh" { 44.0 } else { k.top };
+                all += &group(&format!(r#"transform="translate(60 {top})""#), &part(code));
+            }
+            _ => {}
+        }
+    }
+    let shape = match l.form.as_str() {
+        "u" => "translate(60 114) scale(1.13 .97) translate(-60 -114)",
+        "lanh" => "translate(60 114) scale(.93 1.04) translate(-60 -114)",
+        _ => "",
+    };
+    let (origin, how) = match f.pose {
+        "roll" => ("50% 68%", "infinite ease-in-out"),
+        "start" => ("50% 96%", "1 ease-in-out"),
+        "hop" => ("50% 96%", "infinite ease"),
+        _ => ("50% 96%", "infinite ease-in-out"),
+    };
+    let late = if matches!(l.mood, "idle" | "happy") { late } else { 0.0 };
+    let moving = group(&sway(origin, &format!("pet-{}", f.pose), f.beat, late, how), &group(&format!(r#"transform="{shape}""#), &all));
+    shadow(40.0 * grown(l.stage).max(0.8)) + &group(&grow, &moving)
 }
 
-fn draw(sp: &str, stage: &str, happy: bool, clip: &str) -> String {
-    let kind = if sp == "tho-la" { hare() } else { turtle() };
-    if stage == "egg" { egg(&kind, clip) } else { body(&kind, stage == "baby", happy) }
+/// Riêng một món đồ đeo, không có con thú.
+pub(super) fn wear_shape(code: &str) -> String {
+    if slot(code) == Some(Slot::Eyes) { face::glasses(code, KINDS[0].eyes) } else { art(BOOK, code, &BROWN) }
+}
+
+fn slot(code: &str) -> Option<Slot> {
+    isle::wear_of(code).map(|w| w.slot)
+}
+
+fn draw(l: &Look, clip: &str) -> String {
+    let k = kind_of(&l.sp);
+    // Lệch nhịp thở, để các con đứng cạnh nhau không nhún cùng lúc.
+    let late = f64::from(k.code.bytes().map(u32::from).sum::<u32>() % 10) / 4.0;
+    if l.stage == "egg" { egg(k, late, clip) } else { body(l, k, late, clip) }
 }
 
 #[component]
@@ -135,16 +225,31 @@ pub fn Pet(
     /// Mã loài, xem `blitz_core::isle::SPECIES`.
     #[prop(into, default = "rua-reu".to_owned().into())]
     sp: Signal<String>,
-    #[prop(into, default = "adult".into())] stage: Signal<&'static str>, // ["adult","baby","egg"]
-    #[prop(into, default = "idle".into())] mood: Signal<&'static str>, // ["idle","happy"]
+    #[prop(into, default = "adult".into())] stage: Signal<&'static str>, // ["adult","teen","baby","egg"]
+    /// Nét mặt, xem `pet/face.rs`.
+    #[prop(into, default = "idle".into())]
+    mood: Signal<&'static str>, // ["idle","happy","vui","mung","cuoi","them-an","them-choi","buon-ngu","lam","ngap","ngu","ha-mieng","nhai","no-cang","che","le","lim-dim","suong","doi","liec","quay-lung","ngac-nhien","tron-mat","bi-nhac","giu-nuoc","nhan","phong","lech","nua","nham","lam-viec","mua","lan","vay","chay","bay","hat"]
+    /// Dạng lúc lớn: trống, `u`, `lanh`, `em`.
+    #[prop(into, optional)]
+    form: Signal<String>,
+    /// Mã đồ đang đeo.
+    #[prop(into, optional)]
+    wear: Signal<Vec<String>>,
+    /// Đang lấm gì: `vun`, `bun`, `la`, cách nhau bằng dấu cách.
+    #[prop(into, optional)]
+    mess: Signal<String>,
+    /// Chỉ vẽ hai con mắt, cho lúc phòng tối mà nó còn tỉnh.
+    #[prop(into, optional)]
+    dark: Signal<bool>,
     #[prop(into, optional)] flip: Signal<bool>,
     #[prop(into, default = 160.0.into())] size: Signal<f64>,
 ) -> impl IntoView {
-    // Hai quả trứng trên cùng một trang phải có hai khung cắt khác tên.
+    // Hai con thú trên cùng một trang phải có hai khung cắt khác tên.
     static COUNT: AtomicU32 = AtomicU32::new(0);
     let clip = format!("pet{}", COUNT.fetch_add(1, Ordering::Relaxed));
     // Vẽ lại thì hoạt ảnh chạy lại từ đầu, nên chỉ vẽ lại khi con thú thật sự đổi khác.
-    let art = Memo::new(move |_| sp.with(|sp| draw(sp, stage.get(), mood.get() == "happy", &clip)));
+    let look = Memo::new(move |_| Look { sp: sp.get(), stage: stage.get(), mood: mood.get(), form: form.get(), wear: wear.get(), mess: mess.get(), dark: dark.get() });
+    let art = Memo::new(move |_| look.with(|l| draw(l, &clip)));
     let say = calc(move || {
         let name = sp.with(|sp| isle::species(sp).map_or("", |s| t!(s.name)));
         match stage.get() {
@@ -153,28 +258,68 @@ pub fn Pet(
             _ => name.to_owned(),
         }
     });
-    let look = calc(move || if flip.get() { "; transform: scaleX(-1)" } else { "" });
+    let turned = calc(move || if flip.get() { "; transform: scaleX(-1)" } else { "" });
     view! {
         <div>
-            <svg role="img" aria-label=at!(say) width=at!(size) height=at!(size) viewBox="-6 -14 134 134" style=css!("display: block; flex: none; overflow: visible{}", look) inner_html=move || art.get() />
+            <svg role="img" aria-label=at!(say) width=at!(size) height=at!(size) viewBox="-6 -14 134 134" style=css!("display: block; flex: none; overflow: visible{}", turned) inner_html=move || art.get() />
         </div>
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::ink::names;
     use super::*;
+    use std::collections::HashSet;
+
+    fn look(sp: &str, stage: &'static str, mood: &'static str) -> Look {
+        Look { sp: sp.into(), stage, mood, ..Look::default() }
+    }
+
+    fn whole(art: &str) {
+        assert_eq!(art.matches("<g ").count(), art.matches("</g>").count());
+        assert!(!art.contains('@'), "còn màu chưa thay: {art}");
+    }
 
     #[test]
     fn every_species_has_its_own_picture_at_every_age() {
-        let all: Vec<String> = isle::SPECIES
-            .iter()
-            .flat_map(|s| ["adult", "baby", "egg"].map(|stage| draw(s.code, stage, false, "a")))
-            .collect();
-        for (i, one) in all.iter().enumerate() {
-            assert!(!all[..i].contains(one), "{i}");
-            assert_eq!(one.matches("<g ").count(), one.matches("</g>").count(), "{i}");
+        let mut seen = HashSet::new();
+        for s in isle::SPECIES {
+            assert!(KINDS.iter().any(|k| k.code == s.code), "{} chưa có hình", s.code);
+            for stage in ["adult", "teen", "baby", "egg"] {
+                let one = draw(&look(s.code, stage, "idle"), "a");
+                whole(&one);
+                assert!(seen.insert(one), "{} {stage}", s.code);
+            }
         }
-        assert_ne!(draw("tho-la", "adult", true, "a"), draw("tho-la", "adult", false, "a"));
+    }
+
+    #[test]
+    fn every_form_and_every_wear_changes_the_picture() {
+        let plain = look("tho-la", "adult", "idle");
+        let mut seen = HashSet::from([draw(&plain, "a")]);
+        for form in isle::FORMS.iter().filter(|f| !f.code.is_empty()) {
+            assert!(seen.insert(draw(&Look { form: form.code.into(), ..plain.clone() }, "a")), "{}", form.code);
+        }
+        for w in isle::WEARS {
+            let one = draw(&Look { wear: vec![w.code.into()], ..plain.clone() }, "a");
+            whole(&one);
+            assert!(seen.insert(one), "{} chưa có hình", w.code);
+        }
+    }
+
+    /// Mọi nét mặt mà nội dung trong `core` gọi tên đều phải vẽ được.
+    #[test]
+    fn every_mood_the_stories_ask_for_can_be_drawn() {
+        let known: HashSet<_> = face::FACES.iter().map(|f| f.name).collect();
+        let beats = isle::MOMENTS.iter().map(|m| m.beats).chain(isle::WHIMS.iter().map(|w| w.beats)).chain(isle::TRICKS.iter().map(|t| t.beats)).chain(isle::IDLES.iter().map(|i| i.beats));
+        for (mood, _) in beats.flatten().copied().chain(isle::WHIMS.iter().map(|w| (w.mood, 0))) {
+            assert!(known.contains(mood), "{mood}");
+        }
+        let lips: HashSet<_> = names(BOOK).collect();
+        for f in &face::FACES {
+            whole(&draw(&look("cu-den", "adult", f.name), "a"));
+            assert!(f.mouth.is_empty() || f.mouth == "khong" || lips.contains(&*format!("mieng-{}", f.mouth)), "{}", f.mouth);
+        }
     }
 }

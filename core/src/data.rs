@@ -116,6 +116,7 @@ records! {
     Isle => isles: "isle",
     Pet => pets: "pet",
     Meal => meals: "meal",
+    Care => cares: "care",
     Trip => trips: "trip",
     Decor => decors: "decor",
     Plot => plots: "plot",

@@ -19,7 +19,7 @@ pub fn Phone(u: Ui, cards: Memo<Vec<Card>>) -> impl IntoView {
     let bin_empty = calc(move || is_bin.get() && count.get() == 0);
     let can_pair = calc(move || page.get() == Some(Tab::Devices));
     let tiles = Memo::new(move |_| u.tiles());
-    let up = On::from(move |_: ev::MouseEvent| st.open(None));
+    let up = On::from(move |_: ev::MouseEvent| st.open(Way::Out, None));
     let inside = calc(move || !home.get());
     view! {
         <Show when=yes!(inside)>
@@ -44,7 +44,7 @@ pub fn Phone(u: Ui, cards: Memo<Vec<Card>>) -> impl IntoView {
                     <Show when=yes!(home)>
                         <nav aria-label=t!("Các mục cài đặt") style="box-sizing: border-box; background: var(--paper); border: 2px solid var(--line); border-bottom: 5px solid var(--line); border-radius: 22px; padding: 2px 14px">
                             <Each list=pages key=|i, _| i let:g>
-                                <button type="button" data-hue=at!(g.hue) on:click=move |_| st.open(Some(g.with_untracked(|g| g.tab))) style=css!("width: 100%; min-height: 70px; padding: 0; border: 0; border-top: {}; border-radius: 0; background: transparent; display: flex; align-items: center; gap: 14px; color: var(--ink); font: 800 17px/1.3 Nunito, sans-serif; text-align: left; cursor: pointer", g.rule)>
+                                <button type="button" data-hue=at!(g.hue) on:click=move |_| st.open(Way::In, Some(g.with_untracked(|g| g.tab))) style=css!("width: 100%; min-height: 70px; padding: 0; border: 0; border-top: {}; border-radius: 0; background: transparent; display: flex; align-items: center; gap: 14px; color: var(--ink); font: 800 17px/1.3 Nunito, sans-serif; text-align: left; cursor: pointer", g.rule)>
                                     <span style="flex: none; width: 46px; height: 46px; box-sizing: border-box; background: var(--tint); border: 2px solid var(--light); border-bottom: 4px solid var(--light); border-radius: 14px; display: flex; align-items: center; justify-content: center">
                                         <Icon icon=calc(move || g.with(|g| g.icon.to_owned())) size=25.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
                                     </span>

@@ -24,8 +24,8 @@ const SMALL: f64 = 200.0;
 struct One {
     id: Id,
     name: String,
-    sp: String,
-    baby: bool,
+    /// Để vẽ đúng tuổi, dạng và đồ nó đeo.
+    m: Member,
     x: f64,
 }
 
@@ -46,8 +46,7 @@ fn crowd(s: &Scene) -> Vec<One> {
     let one = |(i, m): (usize, &&Member)| One {
         id: m.pet.id.clone(),
         name: called(m),
-        sp: m.pet.sp.clone(),
-        baby: !m.adult(),
+        m: (*m).clone(),
         x: MIDDLE + (i as f64 - gaps / 2.0) * step,
     };
     shown.iter().enumerate().map(one).collect()
@@ -98,8 +97,8 @@ pub fn IsleShore() -> impl IntoView {
             }
         })
     });
-    let first = calc(move || pets.with(|l| l.first().map(|p| p.sp.clone()).unwrap_or_default()));
-    let young = calc(move || if pets.with(|l| l.first().is_some_and(|p| p.baby)) { "baby" } else { "adult" });
+    let first = calc(move || pets.with(|l| l.first().map(|p| p.m.pet.sp.clone()).unwrap_or_default()));
+    let young = calc(move || pets.with(|l| l.first().map_or("baby", |p| p.m.stage())));
     let sign = calc(move || if first.with(String::is_empty) { "tree-palm" } else { "" });
     let (wide, tall) = SIZE;
     view! {
@@ -124,16 +123,16 @@ pub fn IsleShore() -> impl IntoView {
                 </svg>
                 <Each list=pets key=|_, p| p.id.clone() let:p>
                     {
-                        let size = calc(move || if p.with(|p| p.baby) { 60.0 } else { 80.0 });
+                        let size = calc(move || if p.with(|p| p.m.adult()) { 80.0 } else { 60.0 });
                         let spot = calc(move || {
                             let size = size.get();
                             format!("position: absolute; left: {}px; top: {}px; transition: left .5s ease", p.with(|p| p.x) - size / 2.0, GROUND - size * FEET)
                         });
                         let flip = calc(move || p.with(|p| p.x > MIDDLE));
-                        let stage = calc(move || if p.with(|p| p.baby) { "baby" } else { "adult" });
+                        let stage = calc(move || p.with(|p| p.m.stage()));
                         view! {
                             <span style=spot>
-                                <Pet sp=sig!(p.sp) stage=stage flip=flip size=size />
+                                <Pet sp=sig!(p.m.pet.sp) stage=stage form=sig!(p.m.pet.form) wear=sig!(p.m.pet.wear) flip=flip size=size />
                             </span>
                         }
                     }
@@ -169,7 +168,7 @@ mod tests {
     use blitz_core::model::{Pet as Beast, Trip};
 
     fn home(n: usize) -> Scene {
-        let one = |i: usize| Member { pet: Beast { id: format!("p{i}"), name: format!("Bé {i}"), ..Beast::default() }, meals: 0 };
+        let one = |i: usize| Member { pet: Beast { id: format!("p{i}"), name: format!("Bé {i}"), ..Beast::default() }, ..Member::default() };
         Scene { pets: (0..n).map(one).collect(), ..Scene::default() }
     }
 

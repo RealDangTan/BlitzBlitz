@@ -48,6 +48,10 @@ Cùng ngày, `HabitScreen` và `BoardScreen` đổi theo góp ý về canvas: th
 
 Đảo nhỏ có code cùng ngày, cho bản 0.1: `PetGame`, `PetIsle`, `Pet`, `PetLand`, `Curio`, `EnergyTag`, `CoinTag`, `ShopItem`, `ShopArt`. Bản vẽ của chúng trong `.tools/design/` đã đổi màu khung và chữ sang `var(--…)`; màu của hình minh họa để nguyên, vì hòn đảo luôn là ban ngày. `WidgetArt` có thêm hình `isle`. Phần của các bản sau (ghép đôi, bản đồ, sổ, khách) chỉ có trên bản vẽ.
 
+Bản 0.2 "nhà của thú" có code ngày 26/12/2026, trong `ui/widgets/src/desk/isle/`: `house.rs` là khung nhà, con thú và mọi cú chạm; `house/rooms.rs` là bốn phòng; `house/games.rs` là năm trò ngắn; `house/book.rs` là trang của con thú và cuốn sổ; `mini.rs` là thẻ thu nhỏ. Hình ở `parts/house_art.rs`, `parts/pet.rs`, `parts/pet/face.rs` và `parts/art/`. Trên bản vẽ là `HouseWidget`, `PetHouse`, `PetRoom`, `Food`, `HouseMini` (khung G20 tới G33). Code có nhiều nội dung hơn bản vẽ (30 món, trò chơi, sổ, đồ đeo); người dùng bảo không cần cập nhật bản vẽ, nên khi lệch thì theo code. Trong nhà luôn là cảnh sáng như ngoài đảo, chỉ các trang phủ lên (trò chơi, sổ, trang con thú) đổi theo bản tối.
+
+Thử nhà của thú trên trình duyệt: dựng bản demo rồi gieo bản ghi qua `sessionStorage['blitz-more']` (`ui/kit/src/bridge/web/shell.rs`), như con thú đã nuôi nhiều ngày.
+
 `NotePin` và `WidgetScreen` có thêm núm kéo đổi cỡ ghi chú (25/12/2026), cũng chưa gửi lên mạng.
 
 `PresetTile` thay cho `StartTile`, và `BoardScreen` có lời chào mới cùng thư viện mẫu (25/12/2026), cũng chưa gửi lên mạng. Bản vẽ chỉ chứa bốn mẫu đầu; đủ bộ thì xem trong code.
@@ -56,9 +60,11 @@ Cùng ngày, `HabitScreen` và `BoardScreen` đổi theo góp ý về canvas: th
 
 Ngày 25/12/2026, `MarkdownDoc` đổi theo góp ý: bấm ảnh là mở `PhotoViewer` (xem to, phóng, kéo), nút "Bỏ ảnh" chuyển vào đó. Chưa gửi lên mạng, chưa chạy `same.mjs`. Trên bản vẽ, `PhotoViewer` chỉ phóng bằng nút và bấm đúp; bánh lăn, kéo và chụm hai ngón chỉ có trong code.
 
-`ZetChat` có thêm nút lịch sử, nút Tracing, nút nói và Zét nhảy trong lúc chờ (25/12/2026), cũng chưa gửi lên mạng, chưa chạy `same.mjs`. Bảng lịch sử, bảng Tracing (`ChatPast`, `ChatTrace`) và hiệu ứng đóng khung chat chỉ có trong code.
+`ZetChat` có thêm nút lịch sử, nút Tracing, nút nói và Zét nhảy trong lúc chờ (25/12/2026), cũng chưa gửi lên mạng, chưa chạy `same.mjs`. Bảng lịch sử và bảng Tracing (`ChatPast`, `ChatTrace`) chỉ có trong code.
 
 Ngày 26/12/2026, `TimeWheel` quay vòng và bấm đúp thì gõ được; `SectionCard` hiện nút cộng cho cả nhóm "Chưa có section"; câu dưới "Ngày mới bắt đầu lúc" ở `SettingsScreen` đổi theo mốc 0:00. Chưa gửi lên mạng, chưa chạy `same.mjs`. `TasksScreen` trên bản vẽ không có nhóm "Chưa có section", nên việc mới ở đó vẫn vào Section đầu.
+
+Ngày 26/12/2026 thêm đường ra cho mọi hộp nổi và cảnh chuyển khi đổi màn (mục Chuyển động ở dưới). Trong `.tools/design/` đã thêm hiệu ứng mở còn thiếu ở `PriorityMap`, `YearHeat`, `SectionPill`, `PhotoViewer`, `ProfileScreen`, `BoardScreen`, thẻ `data-dock` ở `Dock`, và đường ra trong `bz.css`. Đường ra và cảnh chuyển chỉ chạy trong app. Chưa gửi lên mạng, chưa chạy `same.mjs`.
 
 Riêng `app/assets/bz.css` là bản sao của `bz.css` trên bản vẽ.
 
@@ -123,6 +129,28 @@ Chữ hiện ra màn hình:
 - `node scripts/lang.mjs` kể câu thiếu, dòng sai và dòng thừa.
 - Đừng nhận nút hay ô theo chữ đang hiện, vì chữ đổi theo ngôn ngữ.
 
+## Chuyển động
+
+Thứ gì mở ra có hiệu ứng thì đóng lại cũng có. Phần chạy nằm ở `app/assets/motion.js`, component chỉ khai phần mở.
+
+- **Hộp nổi** (menu, bảng, tấm trượt, trang con, câu báo): viết hiệu ứng mở ngay trong `style`, ví dụ `animation: bz-rise .2s ease`, rồi dùng `<Show>` như thường. Lúc `<Show>` gỡ nó, `motion.js` để lại một bản sao chạy đường ra tương ứng.
+
+  | Mở | Đóng | Dùng cho |
+  |---|---|---|
+  | `bz-fade` | `bz-fade-out` | nền che, chú thích, thứ đã có `transform` riêng |
+  | `bz-rise` | `bz-sink` | menu, thẻ, hộp giữa màn |
+  | `bz-drop` | `bz-lift` | thứ thả xuống từ mép trên |
+  | `bz-up` | `bz-down` | tấm trượt từ đáy |
+  | `bz-page`, `bz-slide` | `bz-page-out`, `bz-slide-out` | trang con, bảng bên phải |
+  | `bz-nav` | `bz-nav-out` | danh sách bên trái của điện thoại |
+
+  Hiệu ứng mở mới thì thêm đường ra vào `bz.css` và vào bảng `OUT` trong `motion.js`. Tên hiệu ứng phải nằm trong `style`; đặt qua `class` thì `motion.js` không thấy.
+- **Đổi chỗ** (đổi màn, đổi thư mục, vào trang con, quay ra): bọc việc đổi trong `scene(Way::In, move || …)`. Việc đó chạy ở khung hình sau, nên thứ gì cần kết quả của nó thì đặt luôn vào trong. `scene` lồng nhau chỉ thành một cảnh. Hình dáng từng hướng nằm ở `data-way` trong `app.css`.
+- **Dòng trong danh sách** có `data-task` hoặc `data-note`: tự mở ra và khép lại khi thêm hay bớt tối đa ba dòng. Đang kéo thì không.
+- Đừng dùng `AnimatedShow`: nó giữ khối thật sống thêm một lúc, nên bấm và phím tắt vẫn trúng thứ đã đóng.
+- Bật giảm chuyển động thì cả ba đều tắt. Hiệu ứng gọi bằng `animate(...)` phải tự hỏi `calm_motion()`.
+- Bản sao mang `class="bz-leave"` và sống dưới 0,2 giây. Bài thử nào đếm thẻ ngay sau khi đóng thì đợi nó mất, hoặc chạy với `reducedMotion: 'reduce'`.
+
 ## Dữ liệu
 
 ```rust
@@ -164,6 +192,7 @@ Các bài thử cả app, chạy trong `.tools/pw`:
 | `node app-try.mjs` | Mở từng màn trên `ui/dist-demo`, xem có lỗi console không |
 | `node tablet-try.mjs` | Tablet nằm ngang, cầm dọc, xoay ở từng màn: đúng bố cục, không tràn, không mất chữ đang gõ; bàn phím mở; kéo, chụm và nút Back bằng ngón tay |
 | `node monkey.mjs 35 2` | Bấm, kéo, gõ ngẫu nhiên 35 giây mỗi màn; số sau là hạt giống, giữ nguyên thì lặp lại đúng chuỗi đó. Thêm `tablet` ở cuối thì thử bản tablet, có xoay máy và nút Back |
+| `node nha-try.mjs [bài...]` | Nhà của thú trong Đảo nhỏ: bốn phòng, sáu trò, sổ, ra đảo, thu nhỏ, bản tối, tiếng Anh. Thêm `loai` để chụp tám loài ở mọi dạng |
 | `node use-try.mjs <exe>` | Ngày đầu dùng app, có đóng mở lại. Bỏ `<exe>` thì chạy trên `ui/dist-demo` |
 | `node canvas-try.mjs` | Chuột thật trên bản nháp đang chạy: dời và phóng canvas ở Board, Habit; kéo món từ khay, vẽ hình, mũi tên bám, ô chữ |
 | `node go-try.mjs` | Phím tắt mở app từ mọi màn: con trỏ phải vào đúng ô |

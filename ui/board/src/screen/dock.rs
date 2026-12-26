@@ -286,7 +286,7 @@ pub fn NoBoard() -> impl IntoView {
     let none = Memo::new(move |_| b.app.with(|d| all_boards(d).is_empty()));
     view! {
         <Show when=yes!(none)>
-            <div data-ui="" style="position: absolute; inset: 0; bottom: 112px; z-index: 4; background: var(--page); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center">
+            <div data-ui="" style="position: absolute; inset: 0; bottom: 112px; z-index: 4; background: var(--page); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; animation: bz-fade .2s ease">
                 <Zet size=120.0 mood="wave" />
                 <div style="font-size: 26px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.2">{t!("Chỗ này đang chờ board đầu tiên")}</div>
                 <Button label=t!("Board mới") icon="plus" on_press=move |_| b.new_board_here() />
