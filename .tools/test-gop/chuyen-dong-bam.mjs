@@ -39,6 +39,6 @@ const all = await Promise.all([
     for (const end = Date.now() + 135000; Date.now() < end && !(await ask.count()); await w(500)) if (await no.count()) { if (await ask.count()) break; other = await p.evaluate(() => document.querySelector('.bz-bubble, [data-bubble]')?.innerText ?? document.body.innerText.slice(-260)); await p.screenshot({ path: `${OUT}/bam-cau-khac.png` }); await no.first().click(); }
     console.log('câu hỏi khác chen trước:', JSON.stringify(other)); await p.screenshot({ path: `${OUT}/bam-moi.png` }); ok('đóng chat rồi thì có lời mời', (await ask.count()) > 0); ok('lúc đó mới ghi ngày', !!(await day())); }),
   run('moi-binh-thuong', 'sample', { ...PC, fresh: true }, async ({ p, w, ok }) => {
-    const ask = p.getByText('Chọn việc hôm nay?'); await ask.first().waitFor({ timeout: 8000 }).catch(() => {}); ok('mở app để yên thì mời', (await ask.count()) > 0); await p.reload(); await w(7000); ok('mở lại trong ngày thì không mời nữa', !(await ask.count())); }),
+    const ask = p.getByText('Chọn việc hôm nay?'); await ask.first().waitFor({ timeout: 20000 }).catch(() => {}); ok('mở app để yên thì mời', (await ask.count()) > 0); await p.reload(); await w(7000); ok('mở lại trong ngày thì không mời nữa', !(await ask.count())); }),
 ]);
 console.log(all.flat().join('\n')); console.log(bad ? `${bad} chỗ hỏng` : 'ĐẠT HẾT'); await b.close(); site.close(); process.exit(bad ? 1 : 0);

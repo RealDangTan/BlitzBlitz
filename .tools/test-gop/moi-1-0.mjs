@@ -13,7 +13,10 @@ const area = async (p, name) => { await tab(p, 3); const item = p.getByRole('but
 /** Đủ XP để đứng ở Level này: mỗi lượt nửa ngày là một cục to, thêm tới khi app nói đủ. */
 const now = Date.now(), day = (n) => new Date(now - n * 864e5).toISOString().slice(0, 10);
 const works = (n) => Array.from({ length: n }, (_, i) => ({ kind: 'completion', body: { id: `x${i}`, created: now - (i + 1) * 36e5, what: 'task', of: `t${i}`, title: `Việc ${i}`, at: now - (i + 1) * 36e5, tz: 420, day: day(1 + (i / 12 | 0)), effort: 'half' } }));
-const visit = async (name, size, steps, { query = 'sample', more = [], dark = false, lang = 'vi-VN', local = null } = {}) => {
+// Mỗi trang nạp cả một file wasm lớn, nên chỉ mở vài trang một lúc.
+let room = 6; const queue = [];
+const visit = async (...a) => { if (room > 0) room--; else await new Promise((go) => queue.push(go)); try { await look(...a); } finally { const next = queue.shift(); if (next) next(); else room++; } };
+const look = async (name, size, steps, { query = 'sample', more = [], dark = false, lang = 'vi-VN', local = null } = {}) => {
   const touch = /phone|tablet/.test(query), errs = [];
   const ctx = await browser.newContext({ viewport: size, hasTouch: touch, isMobile: touch, locale: lang, timezoneId: 'Asia/Ho_Chi_Minh', colorScheme: dark ? 'dark' : 'light' });
   const p = await ctx.newPage(); p.setDefaultTimeout(5000);
@@ -59,7 +62,7 @@ await Promise.all([
   ...[['dao-dt', P, 'sample&phone'], ['dao-360', { width: 360, height: 740 }, 'sample&phone'], ['dao-412', { width: 412, height: 915 }, 'sample&phone'], ['dao-ngang', { width: 1180, height: 820 }, 'sample&tablet'], ['dao-tab', { width: 820, height: 1180 }, 'sample&tablet']].map(([n, s, q]) => visit(n, s, async ({ p, must, shot, btn }) => {
     await area(p, 'Shop'); await shot('shop'); await btn(/^(Mở đảo|Open the isle)$/).click(); await wait(1500); await shot('dao');
     const house = p.locator('[role=group][aria-label^="Nhà của"]').first(); must(await until(() => house.isVisible()), 'đảo mở ra là vào nhà'); const b = await house.boundingBox(); must(b && b.x >= 0 && b.x + b.width <= s.width + 1, 'nhà nằm trọn trong màn');
-    await btn(/^Bếp/).click(); await wait(500); await shot('bep'); await p.keyboard.press('Escape'); await wait(800); must(!(await house.isVisible().catch(() => false)), 'đóng được đảo');
+    await btn(/^Bếp/).click(); await wait(500); await shot('bep'); await p.evaluate(() => history.back()); await wait(1000); must(!(await house.isVisible().catch(() => false)), 'nút Back đóng được đảo'); must(await btn(/^Mở đảo$/).isVisible(), 'Back xong vẫn ở Shop');
   }, { query: q, more: [{ kind: 'isle', body: { id: 'isle', created: now - 5 * 864e5 } }, { kind: 'pet', body: { id: 'a', sp: 'rua-reu', name: 'Mận', created: now - 5 * 864e5, hatches: now - 5 * 864e5, cost: 0, form: '', wear: [] } }] })),
   visit('dao-anh', { width: 360, height: 740 }, async ({ p, shot, btn, must }) => { await area(p, 'Shop'); await shot('shop'); must(await btn('Open the isle', { exact: true }).isVisible(), 'có nút Open the isle'); }, { query: 'sample&phone&lang=en', lang: 'en-US', more: [{ kind: 'isle', body: { id: 'isle', created: now - 5 * 864e5 } }] }),
   ...[900, 1000, 1280].map((w) => visit(`ten-${w}`, { width: w, height: 700 }, async ({ p, shot, must }) => { await area(p, 'Main'); await shot('0'); const h = await p.locator('h1, h2').filter({ hasText: /^Tên của bạn$/ }).evaluateAll((l) => Math.max(...l.map((e) => e.getBoundingClientRect().height))); must(h > 0 && h < 130, `tên cao ${h}px`); })),
