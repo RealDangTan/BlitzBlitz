@@ -139,10 +139,38 @@ if (process.env.MAY_BAN) await part('ghép với máy khác, app đã đóng', a
   } finally { pc.kill(); await server.stop().catch(() => {}); }
 });
 
+/** Bấm nút đầu tiên đang thấy có đúng chữ này. */
+const click = (re) => run(`(() => { const b = [...document.querySelectorAll('button, a')].find((e) => e.getClientRects().length && ${re}.test((e.getAttribute('aria-label') || e.innerText || '').trim())); b?.click(); return !!b; })()`);
+const tabAt = (i) => run(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')[${i}]?.click()`);
+const until = async (js, ms = 8000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(300)) if (await run(js).catch(() => false)) return true; return false; };
+/** Qua màn chào của lần mở đầu. */
+const greet = async () => {
+  for (let i = 0; i < 6 && (await run(`/Mình là Zét|Bạn tên là gì/.test(document.body.innerText) || !document.querySelector('nav[aria-label="Màn chính"]')`)); i++) {
+    await run(`(() => { const i = document.querySelector('input'); if (i) { i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'An'); i.dispatchEvent(new Event('input', { bubbles: true })); } })()`);
+    await wait(300); await click('/^(Tiếp|Bỏ qua|Để sau|Bắt đầu|Vào|Xong)/'); await wait(900);
+  }
+};
 await part('Đảo nhỏ mở trong app', async () => {
-  await join(); await call('act', { action: { isle: { start: { sp: 'rua-reu' } } } }); await wait(1000);
-  const tabs = nodes().map((n) => n.say).filter(Boolean); console.log('trên màn:', tabs.slice(0, 40).join(' · ').slice(0, 500));
-  await run(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')[3]?.click()`); await wait(1500); shot('6-profile');
+  await join(); await wait(1500); await greet(); shot('6-qua-chao');
+  await call('act', { action: { isle: { start: { sp: 'rua-reu' } } } }); await wait(1500);
+  await tabAt(3); await wait(1500); shot('6-profile');
+  if (!(await click('/^Shop$/'))) { await click('/(Mở|Danh sách|Menu|Ngăn)/'); await wait(900); await click('/^Shop$/'); } await wait(1500); shot('6-shop');
+  ok('Shop có nút Mở đảo', await click('/^Mở đảo$/')); await wait(2500); shot('6-dao');
+  const isle = `[...document.querySelectorAll('[role="dialog"], [aria-label="Đảo nhỏ"]')].some((e) => e.getClientRects().length)`;
+  ok('đảo mở ra trong app', await run(isle)); sh('input keyevent KEYCODE_BACK'); await wait(1500);
+  ok('nút Back của máy đóng đảo, app còn mở', !(await run(isle)) && front().includes('MainActivity'), front());
+});
+await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
+  await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await click('/(Mở|Danh sách|Menu|Ngăn)/'); await wait(900); await click('/^Board mới$/'); } await wait(1800);
+  await run(`document.activeElement?.blur()`); await wait(900);
+  ok('cầm được Bút', await run(`(() => { const b = [...document.querySelectorAll('[role="toolbar"][aria-label="Công cụ vẽ"] button')].find((e) => /Bút/.test(e.innerText)); b?.click(); return !!b; })()`)); await wait(900); shot('7-board');
+  const strokes = () => run(`document.querySelectorAll('div[data-item] svg[aria-hidden] path + path').length`), eye = () => run(`document.querySelector('[data-busy]').firstElementChild.style.cssText`);
+  const only = () => run(`document.querySelector('button[aria-label="Chỉ vẽ bằng bút"]')?.getAttribute('aria-pressed') === 'true'`);
+  const [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number), x = w * 0.25 | 0, X = w * 0.75 | 0, y = h * 0.4 | 0;
+  const n = await strokes(); sh(`input stylus swipe ${x} ${y} ${X} ${y + 60} 500`); await wait(1200); shot('7-but');
+  ok('bút vẽ được', (await strokes()) === n + 1, `${n} → ${await strokes()}`); ok('gặp bút thì tự bật Chỉ vẽ bằng bút', await only());
+  const e = await eye(); sh(`input touchscreen swipe ${x} ${y + 200} ${X} ${y + 260} 500`); await wait(1200); shot('7-ngon');
+  ok('ngón tay không vẽ mà dời mặt vẽ', (await strokes()) === n + 1 && (await eye()) !== e, `${await strokes()} nét`);
 });
 
 console.log('\nlog của app:\n' + adb('logcat', '-d', '-s', 'BlitzRemind:*', 'BlitzWidget:*', 'BlitzKeep:*', 'AndroidRuntime:E').split('\n').slice(-60).join('\n'));
