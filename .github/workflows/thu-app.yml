@@ -34,6 +34,8 @@ jobs:
             cu: v0.1.0
           - bai: shop-thanh
             cu: v0.2.1
+          - bai: nha-cu
+            cu: v0.3.0
     steps:
       - uses: actions/checkout@v4
       # Giờ Việt Nam, vì lỗi lệch ngày chỉ lộ ra đúng múi giờ.
