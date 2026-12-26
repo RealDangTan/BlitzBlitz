@@ -17,6 +17,11 @@ pub use pocket::*;
 
 pub const MAIN: &str = "main";
 
+/// Có phải cửa sổ chính không. Trên Android, màn mở lại mang tên `main-2`, `main-3`…, xem `pocket::on_run`.
+pub fn is_main(label: &str) -> bool {
+    label.strip_prefix(MAIN).is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
+}
+
 fn build<'a>(shell: &'a Shell, label: &str) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
     let w = WebviewWindowBuilder::new(&shell.app, label, WebviewUrl::App("index.html".into()));
     outward(w, shell.app.clone())
@@ -362,19 +367,51 @@ mod pc {
 #[cfg(mobile)]
 mod pocket {
     use super::*;
+    use crate::{badge, lock, phone};
+    use std::sync::atomic::{AtomicU32, Ordering};
+    use tauri::Manager;
 
+    /// Người dùng vuốt bỏ app ngay lúc nó đang mở thì ở đây không còn màn nào để dựng. Không phải lỗi: lần mở sau
+    /// [`on_run`] dựng.
     pub fn first(shell: &Arc<Shell>) -> tauri::Result<()> {
-        build(shell, MAIN).build().map(drop)
-    }
-
-    pub fn open(shell: &Arc<Shell>, go: Option<Go>) -> tauri::Result<()> {
-        if let Some(go) = go {
-            shell.tell_to(MAIN, blitz_core::wire::Event::Go(go));
+        if let Err(e) = build(shell, MAIN).build() {
+            eprintln!("dựng màn chính: {e}");
         }
         Ok(())
     }
 
-    pub fn on_run(_: &AppHandle, _: RunEvent) {}
+    pub fn open(shell: &Arc<Shell>, go: Option<Go>) -> tauri::Result<()> {
+        if let Some(go) = go {
+            shell.tell_main(blitz_core::wire::Event::Go(go));
+        }
+        Ok(())
+    }
+
+    /// Android hủy màn chính khi người dùng vuốt bỏ app, đổi icon, hoặc máy thiếu bộ nhớ. Tauri khi đó muốn thoát cả tiến
+    /// trình, và màn vừa được mở lại trong đúng tiến trình ấy sẽ chết theo. Nên tiến trình cứ sống, muốn tắt nó lúc nào là
+    /// việc của Android, còn màn mới thì được dựng khung ở đây.
+    pub fn on_run(app: &AppHandle, event: RunEvent) {
+        match event {
+            RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
+            RunEvent::ActivityRequested { activity_id, .. } => again(app, activity_id),
+            _ => {}
+        }
+    }
+
+    /// Khung mới phải mang tên mới: màn cũ có thể chưa bị hủy xong, và lúc dọn thì wry gỡ mọi thứ theo tên khung.
+    fn again(app: &AppHandle, activity: i32) {
+        static TURN: AtomicU32 = AtomicU32::new(2);
+        let shell = app.state::<Arc<Shell>>().inner().clone();
+        let label = format!("{MAIN}-{}", TURN.fetch_add(1, Ordering::Relaxed));
+        if let Err(e) = build(&shell, &label).activity_id(activity).build() {
+            eprintln!("dựng lại màn chính: {e}");
+            return;
+        }
+        // Những gì đổi trong lúc không có màn nào thì chưa sang được Kotlin.
+        *lock(&shell.badge) = None;
+        badge::set(&shell);
+        phone::plan(&shell);
+    }
 
     #[tauri::command]
     pub fn win(_what: Win) {}

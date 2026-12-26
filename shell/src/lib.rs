@@ -114,6 +114,14 @@ impl Shell {
         let _ = self.app.emit_to(window, "blitz", event);
     }
 
+    /// Báo cho cửa sổ chính. Trên điện thoại chỉ có nó, mà tên thì đổi theo từng lần mở, nên cứ báo chung.
+    pub fn tell_main(&self, event: Event) {
+        #[cfg(desktop)]
+        self.tell_to(window::MAIN, event);
+        #[cfg(mobile)]
+        self.tell(event);
+    }
+
     /// Đổi dữ liệu rồi báo cho mọi nơi cần biết.
     pub fn change(&self, f: impl FnOnce(&mut Home) -> Result<Done, Oops>) -> Result<Done, Oops> {
         let done = f(&mut self.home())?;

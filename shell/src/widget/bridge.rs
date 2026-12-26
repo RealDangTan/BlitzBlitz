@@ -54,11 +54,16 @@ fn answer(dir: &str, ask: &str) -> Result<Reply, Oops> {
     let live = lock(&LIVE);
     if let Some(shell) = live.shell.upgrade() {
         drop(live);
-        // App đang mở vẫn tự giao lại lời nhắc, nhưng cửa sổ chính có thể đã bị Android hủy. Nên trả lời thẻ xong thì
-        // đưa luôn danh sách mới cho bên hỏi.
+        // App đang mở tự giao lại lời nhắc, và trả lời thẻ xong thì đưa luôn danh sách mới cho bên hỏi. Không còn màn nào
+        // thì nó không tự giao được, nên bên hỏi giao thay như lúc app đã tắt.
         let answered = ask.card.as_ref().is_some_and(|c| c.tap.is_some());
         let mut reply = serve(&House::Live(shell.clone()), ask)?;
-        if answered {
+        if phone::is_closed(&shell) {
+            reply.bells = phone::cold(&mut shell.home(), allowed, lost)?;
+            if let Some(sync) = lock(&shell.sync).as_ref() {
+                sync.nudge();
+            }
+        } else if answered {
             reply.bells = Some(phone::live(&shell, allowed)?);
         }
         reply.keep = peer::nonstop(&shell.home());

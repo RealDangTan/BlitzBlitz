@@ -34,7 +34,7 @@ pub async fn away<T: Send + 'static>(f: impl FnOnce() -> Result<T, Oops> + Send 
 pub fn open(shell: Me<'_>, window: WebviewWindow) -> Snapshot {
     let snapshot = shell.home().snapshot();
     shell.tell_to(window.label(), Event::Sync(lock(&shell.sync_state).clone()));
-    if window.label() == crate::window::MAIN {
+    if crate::window::is_main(window.label()) {
         let go = lock(&shell.go).take();
         #[cfg(target_os = "android")]
         let go = go.or_else(crate::widget::bridge::go);

@@ -1,4 +1,5 @@
-//! Android đã đóng app mà máy này vẫn nối với các máy khác.
+//! Tiến trình được dựng lại mà chưa ai mở app, và máy này vẫn nối với các máy khác. Người dùng chỉ vuốt bỏ app thì `Shell`
+//! còn sống và tự nối tiếp, xem `window::on_run`.
 //!
 //! `Keep.kt` giữ cho Android không tắt tiến trình. Ở đây giữ dữ liệu mở và đồng bộ nó, để việc vừa tick ở máy tính thì
 //! thông báo trên điện thoại cũng đi. Khi app mở thì [`Night::stop`] trả dữ liệu lại cho nó: không bao giờ có hai nơi cùng

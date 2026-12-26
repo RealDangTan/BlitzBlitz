@@ -152,7 +152,7 @@ fn show(shell: &Shell, r: Reminder) {
     for label in shell.desks.on_top() {
         shell.tell_to(&label, Event::Remind(r.clone()));
     }
-    shell.tell_to(crate::window::MAIN, Event::Remind(r));
+    shell.tell_main(Event::Remind(r));
 }
 
 /// Lượt đang chạy đã hết giờ thì sang lượt sau.

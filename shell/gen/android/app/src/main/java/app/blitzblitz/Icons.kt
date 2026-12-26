@@ -1,5 +1,6 @@
 package app.blitzblitz
 
+import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.ActivityInfo
@@ -17,17 +18,19 @@ object Icons {
   /** Nhớ icon người dùng muốn, trống là icon gốc. [apply] đổi thật khi người dùng rời app. */
   fun want(context: Context, code: String) = kept(context).edit().putString(WANT, code).apply()
 
-  fun apply(context: Context) {
-    val code = kept(context).getString(WANT, null) ?: return
-    val doors = doors(context)
+  fun apply(activity: Activity) {
+    val code = kept(activity).getString(WANT, null) ?: return
+    val doors = doors(activity)
     val home = AppActivity::class.java.name.substringBeforeLast('.')
     val named = { name: String -> doors.find { it.name == "$home.$name" } }
     val pick = named("icon.${code.replace('-', '_')}") ?: named("MainActivity") ?: return
+    val shut = doors.filter { it.name != pick.name && isOpen(activity, it) }
+    // Tắt đúng cửa đã mở màn này thì Android đóng luôn màn, nhưng chậm một nhịp: người dùng bấm icon mới đúng lúc đó sẽ thấy
+    // app hiện rồi biến mất. Tự đóng trước thì lần mở sau là một màn mới, không dính gì tới cửa cũ.
+    if (shut.any { it.name == activity.intent.component?.className }) activity.finishAndRemoveTask()
     // Bật cửa mới trước, để không lúc nào app thiếu lối vào.
-    if (!isOpen(context, pick)) set(context, pick, PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
-    for (door in doors) {
-      if (door.name != pick.name && isOpen(context, door)) set(context, door, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
-    }
+    if (!isOpen(activity, pick)) set(activity, pick, PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
+    for (door in shut) set(activity, door, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
   }
 
   /** Mọi cửa dẫn vào [AppActivity], kể cả cửa đang tắt. */

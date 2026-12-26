@@ -37,6 +37,7 @@ import app.tauri.notification.TauriNotificationManager
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import app.tauri.plugin.PluginManager
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONObject
@@ -383,6 +384,9 @@ class ReminderReceiver : BroadcastReceiver() {
 /** Cửa cho Rust lúc app đang mở, xem `phone::plugin`. */
 @TauriPlugin
 class RingPlugin(private val activity: Activity) : Plugin(activity) {
+  /** Màn đang mở. `activity` là màn đầu tiên của tiến trình, và Android có thể đã hủy nó rồi mở màn khác. */
+  private val screen: Activity get() = PluginManager.activity ?: activity
+
   @Command
   fun set(invoke: Invoke) {
     try {
@@ -398,7 +402,7 @@ class RingPlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun allow(invoke: Invoke) {
     val words = invoke.getArgs()
-    activity.runOnUiThread { Reminders.allow(activity, words) }
+    screen.runOnUiThread { Reminders.allow(screen, words) }
     invoke.resolve()
   }
 
@@ -406,9 +410,9 @@ class RingPlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun openWeb(invoke: Invoke) {
     val go = Intent(Intent.ACTION_VIEW, Uri.parse(invoke.getArgs().getString("address"))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    activity.runOnUiThread {
+    screen.runOnUiThread {
       try {
-        activity.startActivity(go)
+        screen.startActivity(go)
         invoke.resolve()
       } catch (e: ActivityNotFoundException) {
         invoke.reject(e.message)
@@ -418,7 +422,7 @@ class RingPlugin(private val activity: Activity) : Plugin(activity) {
 
   @Command
   fun power(invoke: Invoke) {
-    activity.runOnUiThread { Reminders.power(activity) }
+    screen.runOnUiThread { Reminders.power(screen) }
     invoke.resolve()
   }
 

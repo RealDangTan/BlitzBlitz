@@ -143,7 +143,7 @@ class Keep : Service() {
       }
     }
 
-    /** App sắp đóng, và Tauri đóng cả tiến trình theo. Android thường tự dựng dịch vụ lại; có hãng thì không, nên hẹn thêm. */
+    /** App vừa bị vuốt bỏ. Android để yên tiến trình đang có dịch vụ này; có hãng thì tắt luôn, nên hẹn dựng lại. */
     fun closing(context: Context) {
       if (running != null) again(context)
     }

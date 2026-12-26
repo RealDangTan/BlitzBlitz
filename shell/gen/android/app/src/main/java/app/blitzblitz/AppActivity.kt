@@ -3,6 +3,8 @@ package app.blitzblitz
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.SystemBarStyle
@@ -20,6 +22,7 @@ import androidx.core.view.updatePadding
 class AppActivity : TauriActivity() {
   /** Đang mở một màn của app khác để lấy kết quả về, như màn chọn ảnh. */
   private var asking = false
+  private var page: WebView? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     // Lúc mới mở thì theo máy. Trang nạp xong sẽ báo lại qua `BlitzBars`, vì người dùng có thể chọn khác máy.
@@ -28,9 +31,8 @@ class AppActivity : TauriActivity() {
     // Mở lại từ danh sách app gần đây thì Android đưa lại đúng Intent cũ. Lần đó không phải một lần bấm widget.
     val again = savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
     if (!again) go(intent, false)
-    // Không còn gì để đóng thì Back đưa app xuống nền, như nút Home. Đóng hẳn màn này thì Tauri thoát cả tiến trình, và
-    // người dùng mở lại ngay sẽ vào đúng tiến trình đang chết rồi bị văng ra. Android 12 trở lên tự làm vậy, nhưng chỉ khi
-    // app được mở bằng icon, không phải từ widget hay thông báo.
+    // Không còn gì để đóng thì Back đưa app xuống nền, như nút Home, để mở lại là có ngay. Android 12 trở lên tự làm vậy,
+    // nhưng chỉ khi app được mở bằng icon, không phải từ widget hay thông báo.
     // Phải thêm trước `super`: nơi thêm sau được hỏi trước, nên thứ đang mở trong trang vẫn đóng trước.
     onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
     super.onCreate(savedInstanceState)
@@ -58,13 +60,15 @@ class AppActivity : TauriActivity() {
   override fun onStop() {
     super.onStop()
     Widgets.refresh(this)
-    // Có máy đóng luôn app lúc đổi icon, nên không đổi khi người dùng sắp quay lại với một tấm ảnh vừa chọn.
+    // Đổi icon là đóng màn này, nên không đổi khi người dùng sắp quay lại với một tấm ảnh vừa chọn.
     if (!asking) Icons.apply(this)
   }
 
   override fun onDestroy() {
     Keep.closing(this)
     super.onDestroy()
+    // Tiến trình còn sống sau màn này (`window::on_run`), nên trang cũ phải được tắt hẳn. Đợi một nhịp cho wry gỡ nó ra trước.
+    page?.let { old -> Handler(Looper.getMainLooper()).post { old.destroy() } }
   }
 
   private fun go(intent: Intent, ready: Boolean) {
@@ -77,6 +81,7 @@ class AppActivity : TauriActivity() {
    */
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    page = webView
     // Chụm hai ngón là việc của mặt vẽ trong Board và Habit, không phải để phóng cả app như một bức ảnh.
     webView.settings.apply {
       setSupportZoom(false)

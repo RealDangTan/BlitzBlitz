@@ -1,11 +1,12 @@
 //! Trên điện thoại app không chạy ngầm được lâu, nên lời nhắc được giao trước cho Android đặt giờ.
 //!
 //! Ở đây tính ra cả danh sách, còn `Reminders.kt` đặt giờ và hiện thẻ nhắc khi tới giờ. Mỗi lần giao là thay trọn lần
-//! trước. App đang mở thì [`plan`] giao qua plugin `ring`. App đã tắt mà widget hay thẻ nhắc vừa đổi dữ liệu thì [`cold`]
+//! trước. App đang mở thì [`plan`] giao qua plugin `ring`. App đã tắt, hoặc còn chạy mà không còn màn nào, thì [`cold`]
 //! tính ra, và `Widgets.kt` giao. Chữ, nút của thông báo và tấm nhắc ở đáy màn hình nằm ở `widget/card.rs`.
 
 use blitz_core::t;
 use crate::home::Home;
+use crate::widget::bridge;
 use crate::{Shell, lock};
 use blitz_core::act::Action;
 use blitz_core::remind::{self, Reminder, What};
@@ -82,6 +83,11 @@ pub fn plan(shell: &Shell) {
         std::thread::sleep(Duration::from_secs(1));
         WAITING.store(false, Ordering::SeqCst);
         let shell = app.state::<Arc<Shell>>().inner().clone();
+        // Không còn màn nào thì không gọi được `RingPlugin`. `Keep.kt` thấy có thay đổi sẽ hỏi lại, và nhận lời nhắc trong câu
+        // trả lời, xem `widget/bridge.rs`.
+        if is_closed(&shell) {
+            return bridge::stir();
+        }
         match note_shown(&shell) {
             // Vừa ghi thêm thì `change` đã gọi `plan` lần nữa, để lần đó giao.
             Ok(true) => return,
@@ -90,8 +96,15 @@ pub fn plan(shell: &Shell) {
         }
         if let Err(e) = give(&shell) {
             eprintln!("đặt giờ nhắc: {e}");
+            // Màn chính có thể vừa bị hủy đúng lúc này.
+            bridge::stir();
         }
     });
+}
+
+/// Tiến trình còn sống mà Android đã hủy màn chính, xem `window::on_run`.
+pub fn is_closed(shell: &Shell) -> bool {
+    shell.app.webview_windows().is_empty()
 }
 
 /// Ghi lại những thẻ Habit mà Android đã hiện từ lần giao trước. Trả về có ghi thêm gì không.
