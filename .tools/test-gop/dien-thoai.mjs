@@ -108,5 +108,42 @@ await part('việc xong trước giờ thì không nhắc', async () => {
   ok('không nhắc', !note('Viec xong som'));
 });
 
-console.log('\nlog của app:\n' + adb('logcat', '-d', '-s', 'BlitzRemind:*', 'BlitzWidget:*', 'AndroidRuntime:E').split('\n').slice(-60).join('\n'));
+// Máy thứ hai là sync/examples/may-ban.rs, qua server chạy ở máy ngoài. Điện thoại phải khớp cả khi app đã đóng.
+if (process.env.MAY_BAN) await part('ghép với máy khác, app đã đóng', async () => {
+  const { start } = await import('../../server/test/dev.mjs'); const { spawn } = await import('node:child_process');
+  const server = await start(); adb('reverse', `tcp:${server.port}`, `tcp:${server.port}`);
+  const pc = spawn(process.env.MAY_BAN, [`127.0.0.1:${server.port}`], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const lines = []; let rest = ''; pc.stdout.on('data', (d) => { rest += d; const l = rest.split('\n'); rest = l.pop(); lines.push(...l); });
+  const said = async () => { for (let i = 0; i < 100 && !lines.length; i++) await wait(100); return lines.shift() ?? ''; };
+  const tell = (...w) => pc.stdin.write(w.join('\t') + '\n');
+  const show = async (title) => { tell('show', title); return JSON.parse(await said()); };
+  const later = () => new Date(Math.ceil((Date.now() + 25000) / 60000) * 60000);
+  const give = (title, t) => tell('add', title, `${t.getFullYear()}-${two(t.getMonth() + 1)}-${two(t.getDate())}`, t.getHours() * 60 + t.getMinutes());
+  const until = async (f, ms = 12000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await f()) return ((Date.now() - t0) / 1000).toFixed(1); await wait(500); } return null; };
+  try {
+    await join(); await call('pair_join', { code: await said() }); await wait(4000);
+    home(); await wait(1500); sh('am start -a android.settings.SETTINGS'); await wait(2000);
+    ok('dịch vụ giữ kết nối đang chạy', /Keep/.test(sh(`dumpsys activity services ${APP}`))); shot('5-ghep');
+    let at = later(); give('Viec tu PC', at); const late = await came(+at, 'Viec tu PC'); ok('việc thêm ở PC lúc app không mở: vẫn nhắc', late !== null, `trễ ${late}s`);
+    tell('heard', 'Viec tu PC'); let t = await until(() => !note('Viec tu PC')); ok('trả lời ở PC: thông báo trên điện thoại tự mất', t !== null, `sau ${t}s`);
+    at = later(); give('Xong tren dien thoai', at); ok('có thông báo', (await came(+at, 'Xong tren dien thoai')) !== null); await wait(2500);
+    sh('cmd statusbar expand-notifications'); await wait(1500); shot('5-thong-bao'); ok('bấm Xong', await press('Xong')); sh('cmd statusbar collapse');
+    t = await until(async () => (await show('Xong tren dien thoai'))?.done_at); ok('PC thấy việc đã xong', t !== null, `sau ${t}s`);
+    // Vuốt bỏ app khỏi danh sách gần đây: tiến trình chết, dịch vụ phải tự dựng lại.
+    const id = (sh('dumpsys activity recents').match(new RegExp(`Task\\{\\S+ #(\\d+)[^\\n]*${APP}`)) ?? [])[1]; sh(`am stack remove ${id}`); await wait(12000);
+    ok('vuốt bỏ app rồi vẫn giữ kết nối', /Keep/.test(sh(`dumpsys activity services ${APP}`)), `task ${id}`);
+    at = later(); give('Sau khi vuot bo', at); const l2 = await came(+at, 'Sau khi vuot bo'); ok('vuốt bỏ app: việc mới từ PC vẫn nhắc', l2 !== null, `trễ ${l2}s`);
+    tell('heard', 'Sau khi vuot bo'); t = await until(() => !note('Sau khi vuot bo')); ok('vuốt bỏ app: trả lời ở PC vẫn gỡ thông báo', t !== null, `sau ${t}s`);
+    // Mất mạng thì vẫn nhắc: app hỏi server tối đa 4 giây rồi thôi.
+    await join(); await server.stop(); const a2 = await add('Viec mat mang'); home(); const l3 = await came(a2, 'Viec mat mang'); ok('mất mạng vẫn nhắc', l3 !== null && +l3 < 8, `trễ ${l3}s`);
+  } finally { pc.kill(); await server.stop().catch(() => {}); }
+});
+
+await part('Đảo nhỏ mở trong app', async () => {
+  await join(); await call('act', { action: { isle: { start: { sp: 'rua-reu' } } } }); await wait(1000);
+  const tabs = nodes().map((n) => n.say).filter(Boolean); console.log('trên màn:', tabs.slice(0, 40).join(' · ').slice(0, 500));
+  await run(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')[3]?.click()`); await wait(1500); shot('6-profile');
+});
+
+console.log('\nlog của app:\n' + adb('logcat', '-d', '-s', 'BlitzRemind:*', 'BlitzWidget:*', 'BlitzKeep:*', 'AndroidRuntime:E').split('\n').slice(-60).join('\n'));
 console.log(bad ? `${bad} chỗ hỏng` : 'ĐẠT HẾT'); process.exit(bad ? 1 : 0);

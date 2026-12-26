@@ -67,7 +67,7 @@ jobs:
     needs: apk
     if: ${{ !cancelled() && (needs.apk.result == 'success' || inputs.apk != '') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       TZ: Asia/Ho_Chi_Minh
     steps:
@@ -81,6 +81,13 @@ jobs:
           path: apk
           run-id: ${{ inputs.apk || github.run_id }}
           github-token: ${{ github.token }}
+      - run: rustup toolchain install $RUST --profile minimal && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: may-ban
+      - run: cargo build -p blitz-sync --example may-ban
+      - run: npm ci --no-audit --no-fund
+        working-directory: server
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -92,7 +99,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -timezone Asia/Ho_Chi_Minh
           script: |
             adb install -r "$(find apk -name '*.apk' | head -1)"
-            node .tools/test-gop/dien-thoai.mjs
+            MAY_BAN=target/debug/examples/may-ban node .tools/test-gop/dien-thoai.mjs
       - if: always()
         uses: actions/upload-artifact@v4
         with:

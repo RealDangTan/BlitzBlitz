@@ -5,6 +5,7 @@ use super::boards::{Found, hue_of, listed, moved_text};
 use super::state::{Form, Page};
 use crate::dom::element;
 use crate::prelude::*;
+use ::parts::IconPick;
 use wasm_bindgen::JsCast;
 
 #[derive(Clone, Debug, PartialEq)]

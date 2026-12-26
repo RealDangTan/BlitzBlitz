@@ -36,6 +36,8 @@ jobs:
             cu: v0.2.1
           - bai: nha-cu
             cu: v0.3.0
+          - bai: khop-nhac
+            cu: ''
     steps:
       - uses: actions/checkout@v4
       # Giờ Việt Nam, vì lỗi lệch ngày chỉ lộ ra đúng múi giờ.
@@ -52,6 +54,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: npm install --no-audit --no-fund
         working-directory: .tools/pw
+      - if: matrix.bai == 'khop-nhac'
+        run: npm ci --no-audit --no-fund
+        working-directory: server
       - run: |
           moi=$(find moi -name BlitzBlitz.exe | head -1)
           node .tools/test-gop/${{ matrix.bai }}.mjs ${{ matrix.cu != '' && 'cu/BlitzBlitz.exe' || '' }} "$moi"
