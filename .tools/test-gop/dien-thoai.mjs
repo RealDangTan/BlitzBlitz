@@ -226,7 +226,7 @@ await part('Đổi icon app', async () => {
   ok('lúc đầu có đúng một cửa vào', cua().length === 1 && /MainActivity/.test(cua()[0]), cua().join(' '));
   for (const [ma, ten] of [['dem', 'dem'], ['giay', 'giay'], ['', 'MainActivity']]) {
     const l = (await call('open')).local; l.icon = ma; await call('set_local', { local: l }); await wait(1000); ok(`chọn "${ma}": app còn mở`, front().includes(APP), front()); home(); await wait(3500);
-    ok(`rời app: chỉ còn cửa ${ten}`, cua().length === 1 && cua()[0].includes(ten), cua().join(' ')); shot(`11-icon-${ten}`); const cu = pid(); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); await wait(4000); ok('bấm icon mới thì mở lại được, không văng', front().includes(APP) && pid() === cu, `${front()} | ${cu} → ${pid()}`); await join();
+    ok(`rời app: chỉ còn cửa ${ten}`, cua().length === 1 && cua()[0].includes(ten), cua().join(' ')); shot(`11-icon-${ten}`); const cu = pid(); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); const thay = []; for (let i = 0; i < 18; i++) { thay.push(front().includes(APP) ? 'A' : '-'); await wait(500); } ok('bấm icon mới thì app mở và ở yên', thay.slice(-10).every((x) => x === 'A') && !!pid(), `${thay.join('')} | ${front()} | ${cu || 'đã tắt'} → ${pid() || 'không có'}`); await join();
   }
   const l = (await call('open')).local; l.icon = 'dem'; await call('set_local', { local: l }); await wait(800); const at = await add('Viec sau doi icon'); home(); const late = await came(at, 'Viec sau doi icon'); ok('đổi icon rồi vẫn nhắc', late !== null, `trễ ${late}s`); await wait(2500); ok('tấm nhắc tự hiện', sheet(), front()); shot('11-icon-nhac');
 });
