@@ -42,10 +42,10 @@ await run('đảo bản 0.3.0', 9411, cu, data, false, async (m, d) => {
 await run('đảo cũ mở bằng bản mới', 9412, moi, data, true, async (m, d) => {
   await wait(1500); const now = await pets(m); ok('thú và trứng còn nguyên', JSON.stringify(slim(now)) === JSON.stringify(slim(was)), { was: slim(was), now: slim(now) }); await d.screenshot({ path: `${OUT}/moi-1.png` });
   const house = d.locator('[role=group][aria-label^="Nhà của"]').first(); ok('mở ra là vào nhà', await until(() => house.isVisible()), (await text(d)).slice(0, 400)); const box = await house.boundingBox(); ok('nhà không tràn màn hình', box && box.y + box.height <= (await d.evaluate(() => innerHeight)), box);
-  const nav = d.locator('nav[aria-label="Các phòng"]').locator('button'); const n = await nav.count(); ok('đủ nút phòng', n === 5, n);
-  for (let i = 0; i < n; i++) { await nav.nth(i).click(); await wait(900); await d.screenshot({ path: `${OUT}/moi-phong-${i}.png` }); }
+  const nav = d.locator('nav[aria-label="Các phòng"]').first().locator('button'); const n = await nav.count(); ok('đủ nút phòng', n === 5, n);
+  for (const i of [1, 2, 3, 0]) { await nav.nth(i).click(); await wait(900); await d.screenshot({ path: `${OUT}/moi-phong-${i}.png` }); }
   const baby = was.find((x) => x.sp === 'rua-reu'); await act(m, { isle: { feed: { pet: baby.id, food: 'com-nam' } } }); await act(m, { isle: { care: { act: 'wash', item: '', n: 100 } } }); await wait(1500); await d.screenshot({ path: `${OUT}/moi-cham.png` });
-  await d.getByRole('button', { name: 'Cuốn sổ', exact: true }).first().click(); await wait(800); await d.screenshot({ path: `${OUT}/moi-so.png` });
+  await d.getByRole('button', { name: 'Cuốn sổ', exact: true }).first().click(); await wait(800); await d.screenshot({ path: `${OUT}/moi-so.png` }); await d.keyboard.press('Escape'); await wait(500); if (await nav.count()) { await nav.nth(4).click(); await wait(1200); await d.screenshot({ path: `${OUT}/moi-dao.png` }); }
 });
 await run('đảo: tắt mở lại', 9413, moi, data, true, async (m, d) => { ok('thú vẫn còn', JSON.stringify(slim(await pets(m))) === JSON.stringify(slim(was))); ok('nhà vẫn mở', await until(() => d.locator('[role=group][aria-label^="Nhà của"]').first().isVisible())); });
 await run('lỡ mở lại bằng 0.3.0', 9414, cu, data, true, async (m) => { ok('bản cũ vẫn thấy thú', JSON.stringify(slim(await pets(m))) === JSON.stringify(slim(was))); });
