@@ -169,7 +169,7 @@ await part('Đảo nhỏ mở trong app', async () => {
 await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
   await join(); await wait(1500); await greet();
   await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await drawer(); await wait(900); await click('/^Board mới$/'); } await wait(1800);
-  await run(`document.activeElement?.blur()`); await wait(900);
+  await run(`document.activeElement?.blur()`); await wait(900); if (await run(`!!document.querySelector('[role="dialog"]')`)) { sh('input keyevent KEYCODE_BACK'); await wait(1200); } await click('/^Xong$/'); await wait(1500); shot('7-truoc');
   ok('cầm được Bút', await tapAt(`[...document.querySelectorAll('[role="toolbar"][aria-label="Công cụ vẽ"] button')].find((e) => /Bút/.test(e.innerText))`)); await wait(900); shot('7-board');
   const strokes = () => run(`document.querySelectorAll('div[data-item] svg[aria-hidden] path + path').length`), eye = () => run(`document.querySelector('[data-busy]').firstElementChild.style.cssText`);
   const only = () => run(`document.querySelector('button[aria-label="Chỉ vẽ bằng bút"]')?.getAttribute('aria-pressed') === 'true'`);
@@ -208,13 +208,13 @@ const sheets = `[...document.querySelectorAll('[role="dialog"]')].filter((e) => 
 await part('Back sau khi mở từ widget, và Back đóng tấm trước', async () => {
   await join(); await wait(2000); await greet();
   for (const lan of [1, 2]) {
-    sh(`am force-stop ${APP}`); await wait(1000); await goto('quick_add'); await join(); await wait(2000);
-    const cu = pid(); await click('/^Mở Zét$/'); await wait(1500); const mo = await run(sheets); shot(`9-widget-${lan}`);
+    sh(`am force-stop ${APP}`); await wait(1000); await goto({ settings: 'ai' }); await join(); await wait(2000);
+    const cu = pid(); await goto({ settings: 'ai' }); await click('/^Thêm khóa$/'); await wait(1500); const mo = await run(sheets); shot(`9-widget-${lan}`);
     sh('input keyevent KEYCODE_BACK'); await wait(1200);
-    ok(`lần ${lan}: Back đầu tiên đóng khung chat, app còn mở`, mo > 0 && (await run(sheets)) < mo && front().includes('MainActivity'), `${mo} → ${await run(sheets)} tấm, ${front()}`);
+    ok(`lần ${lan}: Back đầu tiên đóng tấm, app còn mở`, mo > 0 && (await run(sheets)) < mo && front().includes('MainActivity'), `${mo} → ${await run(sheets)} tấm, ${front()}`);
     await backs(); const con = pid(); ok(`lần ${lan}: hết tấm thì về màn hình chính, app không tắt`, !front().includes(APP) && con === cu, `${front()} | ${cu} → ${con || 'đã tắt'}`);
     await icon(); ok(`lần ${lan}: bấm icon ngay thì mở lại, không văng`, front().includes('MainActivity') && pid() === cu, `${front()} | ${pid()}`);
-    await join(); await click('/^Mở Zét$/'); await wait(1500); const nua = await run(sheets); sh('input keyevent KEYCODE_BACK'); await wait(1200);
+    await join(); await goto({ settings: 'ai' }); await click('/^Thêm khóa$/'); await wait(1500); const nua = await run(sheets); sh('input keyevent KEYCODE_BACK'); await wait(1200);
     ok(`lần ${lan}: mở lại rồi Back vẫn đóng tấm trước`, nua > 0 && (await run(sheets)) < nua && front().includes('MainActivity'), `${nua} → ${await run(sheets)}, ${front()}`);
   }
 });
@@ -228,11 +228,11 @@ await part('Nhắc sau khi thoát bằng Back', async () => {
 await part('Vuốt khỏi danh sách gần đây rồi mở lại', async () => {
   await join(); await wait(1500);
   const [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number);
-  for (const gap of [0, 0, 5]) {
-    adb('logcat', '-c'); await icon(); const cu = pid(); sh('input keyevent KEYCODE_APP_SWITCH'); await wait(1800); if (gap === 5) shot('11-gan-day');
-    sh(`input swipe ${w >> 1} ${h >> 1} ${w >> 1} ${h * 0.05 | 0} 180`); await wait(700 + gap * 1000); const con = pid(); sh('input keyevent KEYCODE_HOME'); await wait(300);
+  for (const gap of [0, 0, 1, 2, 5]) {
+    adb('logcat', '-c'); await icon(); const cu = pid(), task = (sh('dumpsys activity activities').match(/topResumedActivity=.*? t(\d+)/) ?? [])[1];
+    home(); await wait(1200); sh(`am stack remove ${task}`); await wait(200 + gap * 1000); const con = pid();
     sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); const seen = []; for (let i = 0; i < 16; i++) { seen.push(front().includes('MainActivity') ? 'A' : '-'); await wait(500); }
-    ok(`vuốt bỏ, nghỉ ${gap}s: app mở và ở yên`, seen.slice(-6).every((x) => x === 'A'), `${seen.join('')} | ${cu} → ${con || 'đã tắt'} → ${pid() || 'không có'}`);
+    ok(`vuốt bỏ, nghỉ ${gap}s: app mở và ở yên`, seen.slice(-6).every((x) => x === 'A'), `${seen.join('')} | task ${task} | ${cu} → ${con || 'đã tắt'} → ${pid() || 'không có'}`);
     const chet = adb('logcat', '-d').split('\n').filter((l) => /Fatal signal|has died|destroyed mutex/.test(l) && /blitz|libc|FORTIFY/.test(l)); if (chet.length) console.log(chet.slice(-6).map((l) => 'LOG ' + l.slice(0, 200)).join('\n'));
   }
 });
@@ -246,7 +246,7 @@ await part('AI và micro qua API, khóa giả', async () => {
   for (const t of ['Codex', 'Claude', 'Gói nghe', 'MCP']) ok(`trang AI không có "${t}"`, !page.includes(t));
   let local = (await call('open')).local; ok('nghe qua API tắt sẵn, model miễn phí', local.api.hears === false && /free/.test(local.api.model.id), JSON.stringify(local.api).slice(0, 300));
   await goto('voice'); ok('chưa có khóa: micro chỉ đường tới Cài đặt', await says('/thêm khóa API/') && await says('/Mở Cài đặt/'), front()); shot('12-micro-chua-khoa');
-  const hoi = await call('ai_chat', { turns: [{ me: true, text: 'chào' }], board: null, calls: [] }).then((r) => 'trả lời ' + JSON.stringify(r), (e) => String(e)); ok('chưa có khóa: hỏi Zét thì báo, không văng', !!pid() && /khóa/i.test(hoi), hoi.slice(0, 250));
+  const hoi = await call('ai_chat', { turns: [{ mine: true, text: 'chào' }], board: null, calls: [] }).then((r) => 'trả lời ' + JSON.stringify(r), (e) => String(e)); ok('chưa có khóa: hỏi Zét thì báo, không văng', !!pid() && /khóa/i.test(hoi), hoi.slice(0, 250));
   await wait(4000); await goto({ settings: 'ai' }); await wait(1000); ok('bấm Thêm khóa', await click('/^Thêm khóa$/')); await wait(1200); ok('ô khóa nhận chữ', await field('Khóa API', GIA)); await wait(300); shot('12-o-khoa');
   await click('/^Lưu khóa$/'); ok('khóa sai: máy chủ từ chối, app nói rõ (TLS chạy)', await says('/không nhận khóa/', 25000)); shot('12-khoa-sai');
   ok('khóa không lộ trong vùng riêng của app', !/sk-or-v1/.test(sh(`run-as ${APP} sh -c 'cat shared_prefs/vault.xml'`)), sh(`run-as ${APP} sh -c 'cat shared_prefs/vault.xml'`).replace(/\s+/g, ' ').slice(0, 160));
