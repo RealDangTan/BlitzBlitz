@@ -52,6 +52,9 @@ pub struct Local {
     pub popup: bool,
     /// Trên Android: vẫn nối với các máy khác khi app đã đóng, để thông báo và widget không đứng lại ở lúc cũ.
     pub nonstop: bool,
+    /// Trên Android, ở mặt vẽ của Board: chỉ bút mới vẽ, ngón tay để di chuyển. `None` là chưa thấy bút chạm mặt vẽ lần
+    /// nào; lần đầu thấy thì app tự bật.
+    pub pen_only: Option<bool>,
     /// Người dùng đã kéo thẻ nhắc đang hiện đi đâu: lời nhắc nào (id và giờ tới), và góc trên trái (px thật của màn hình).
     /// Lời nhắc khác thì vẫn nảy lên ở góc phải dưới. Lời nhắc này xong thì phần giao diện xóa đi.
     pub card_at: Option<(Id, Millis, (i32, i32))>,
@@ -102,6 +105,7 @@ impl Default for Local {
             tray: true,
             popup: true,
             nonstop: true,
+            pen_only: None,
             card_at: None,
             keys: Keys::default(),
             bar: Bar::default(),

@@ -7,6 +7,7 @@
 //! | `scene`, `history` | Các món đang thấy, bản tạm khi đang kéo hay gõ, hàng đợi ghi và hoàn tác |
 //! | `ops`, `boards` | Thao tác trên món, trên board và thư mục |
 //! | `gesture`, `draw`, `keys` | Chuột, ngón tay, nét vẽ, bàn phím |
+//! | `palm` | Có bút ở gần thì bỏ qua lòng bàn tay; đếm các ngón đang chạm |
 //! | `arrow`, `place` | Mũi tên bám vào hình; món mới kéo từ khay ra hay kéo cho đúng cỡ |
 //! | `canvas`, `bars`, `tray`, `dock`, `grid`, `side`, `task_side`, `menus`, `presets` | Từng vùng của màn hình |
 
@@ -23,6 +24,7 @@ mod history;
 mod keys;
 mod menus;
 mod ops;
+mod palm;
 mod place;
 mod presets;
 mod scene;
@@ -130,7 +132,7 @@ fn CanvasTop() -> impl IntoView {
     let b = Bench::here();
     let phone = b.phone;
     // Mặt vẽ hẹp thì nhường chỗ cho các nút; tên board vẫn nằm trên mặt vẽ.
-    let title = calc(move || if b.tight(680.0) { String::new() } else { b.now.with(|n| n.as_ref().map(name_of).unwrap_or_default()) });
+    let title = calc(move || if b.cramped(680.0) { String::new() } else { b.now.with(|n| n.as_ref().map(name_of).unwrap_or_default()) });
     let (any, saved) = (calc(move || !b.saved.with(|s| s.is_empty())), calc(move || b.saved.get() == t!("Đã lưu")));
     let (steps, some) = (b.can, calc(move || b.now.with(Option::is_some)));
     let dim = |on: bool| if on { "opacity: 1" } else { "opacity: 0.38" };
@@ -171,7 +173,7 @@ fn CanvasTop() -> impl IntoView {
             </Show>
             {undo()}
             <BarLine />
-            <Show when=move || some.get() && !b.tight(620.0)>
+            <Show when=move || some.get() && !b.cramped(620.0)>
                 <IconButton icon="layout-dashboard" label=t!("Thêm mẫu") kind="box" size=44.0 glyph=20.0 on_press=move |_| b.open_presets() />
             </Show>
             <ViewTools />

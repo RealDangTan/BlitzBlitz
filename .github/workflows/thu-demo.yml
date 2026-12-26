@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bai: [test-gop/moi-1-0, test-gop/chuyen-dong, test-gop/chuyen-dong-bam, pw/use-try, pw/go-try, pw/chat-try, pw/tablet-try, pw/canvas-try, pw/nha-try]
+        bai: [test-gop/but, test-gop/moi-1-0, test-gop/chuyen-dong, test-gop/chuyen-dong-bam, pw/use-try, pw/go-try, pw/chat-try, pw/tablet-try, pw/canvas-try, pw/nha-try]
         giam: ['', '1']
     steps:
       - uses: actions/checkout@v4

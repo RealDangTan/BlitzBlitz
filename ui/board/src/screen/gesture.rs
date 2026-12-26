@@ -2,11 +2,12 @@
 
 use super::bench::{Bench, on_ui};
 use super::ops::{changed, shift};
+use super::palm;
 use super::scene::One;
 use super::state::{Fit, Side, Sketch, Tool};
 use crate::dom::element;
 use crate::prelude::*;
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::collections::HashSet;
 use std::rc::Rc;
 use wasm_bindgen::JsCast;
@@ -32,29 +33,8 @@ impl Watch {
 /// Giữ yên chừng này mili giây thì thay cho chuột phải.
 const HOLD: u64 = 480;
 
-thread_local! {
-    /// Các ngón đang chạm mặt vẽ và chỗ của chúng.
-    static FINGERS: RefCell<Vec<(i32, f64, f64)>> = const { RefCell::new(Vec::new()) };
-}
-
 pub fn at(e: &ev::PointerEvent) -> (f64, f64) {
     (e.client_x() as f64, e.client_y() as f64)
-}
-
-/// Theo dõi ngón tay suốt thời gian màn đang mở, để biết lúc nào có hai ngón.
-pub fn track_fingers() {
-    let live = [
-        window_event_listener(ev::pointermove, |e| {
-            let (x, y) = at(&e);
-            FINGERS.with_borrow_mut(|f| f.iter_mut().filter(|f| f.0 == e.pointer_id()).for_each(|f| *f = (f.0, x, y)));
-        }),
-        window_event_listener(ev::pointerup, |e| FINGERS.with_borrow_mut(|f| f.retain(|f| f.0 != e.pointer_id()))),
-        window_event_listener(ev::pointercancel, |e| FINGERS.with_borrow_mut(|f| f.retain(|f| f.0 != e.pointer_id()))),
-    ];
-    on_cleanup(move || {
-        live.into_iter().for_each(WindowListenerHandle::remove);
-        FINGERS.with_borrow_mut(Vec::clear);
-    });
 }
 
 impl Bench {
@@ -120,13 +100,15 @@ impl Bench {
             return;
         }
         let (x, y) = at(&e);
+        let kind = e.pointer_type();
         if self.touch {
             self.never_mind("hold");
-            let count = FINGERS.with_borrow_mut(|f| {
-                f.retain(|f| f.0 != e.pointer_id());
-                f.push((e.pointer_id(), x, y));
-                f.len()
-            });
+            let count = if kind == "pen" {
+                self.meet_pen();
+                1
+            } else {
+                palm::join(e.pointer_id(), x, y)
+            };
             if count > 1 {
                 self.drop_drag();
                 if count == 2 {
@@ -140,7 +122,10 @@ impl Bench {
             return;
         }
         self.end_naming();
-        let (tool, hand) = (self.tool.get_untracked(), self.hand.get_untracked());
+        let tool = self.tool.get_untracked();
+        // Đang "Chỉ vẽ bằng bút" thì ngón tay cầm công cụ nào cũng là để dời mặt vẽ. Chạm một cái vẫn đặt được ghi chú.
+        let steer = kind == "touch" && tool != Tool::Select && self.app.local.with_untracked(|l| l.pen_only == Some(true));
+        let hand = self.hand.get_untracked() || steer;
         let slack = match (self.touch, tool) {
             _ if e.button() == 2 => 4.0,
             (_, Tool::Note | Tool::Shape | Tool::Text) if !hand => 8.0,
@@ -151,7 +136,7 @@ impl Bench {
         let finger = Finger { id: e.pointer_id(), x, y, slack };
         if pan || (e.button() == 0 && hand) {
             // Bấm chuột phải mà không kéo thì vẫn mở menu.
-            if e.button() != 2 {
+            if e.button() != 2 && !steer {
                 e.prevent_default();
             }
             self.drag_ground(finger);
@@ -199,7 +184,7 @@ impl Bench {
     /// Hai ngón: vừa kéo vừa phóng to, điểm giữa hai ngón đứng yên trên board.
     fn pinch(self) {
         let read = move || {
-            FINGERS.with_borrow(|f| match f[..] {
+            palm::fingers(|f| match *f {
                 [(_, ax, ay), (_, bx, by)] => {
                     let mid = self.in_view((ax + bx) / 2.0, (ay + by) / 2.0);
                     Some(((ax - bx).hypot(ay - by).max(20.0), mid))
@@ -217,7 +202,7 @@ impl Bench {
             let k = zoom / from.zoom;
             self.camera.set(Camera { zoom, pan: Spot { x: at.x - (mid.x - from.pan.x) * k, y: at.y - (mid.y - from.pan.y) * k } });
         };
-        let ids = FINGERS.with_borrow(|f| f.iter().map(|f| f.0).collect());
+        let ids = palm::fingers(|f| f.iter().map(|f| f.0).collect());
         self.watch(ids, go, move |_| self.rest());
     }
 

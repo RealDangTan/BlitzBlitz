@@ -8,6 +8,13 @@ Từ nhỏ người dùng đã muốn một app theo dõi cuộc sống và bi�
 
 Một nỗi đau cụ thể cần giải quyết: người mới đi làm có nhiều dự án nhưng quên ghi lại, tới lúc viết CV thì không nhớ.
 
+**Slogan: "Lightweight self-tracker"**, tức là một hệ thống quản lý bản thân siêu nhẹ (người dùng chốt 26/12/2026). README trên GitHub viết toàn bộ bằng tiếng Anh, theo ý người dùng kể cùng ngày:
+
+- Tasks và Habit gom những gì các app như TickTick hay Atoms làm tốt vào một chỗ.
+- Board là cuốn sổ tay đi thực địa: ý vừa lóe lên thì ghi ngay, rồi biến thành Task tại chỗ để làm luôn, không chần chừ. Nó dành cho thời ai cũng có nhiều dự án cá nhân.
+- Profile là nơi khoe và nhìn lại mình: đã làm được gì, CV ra sao, các Task ảnh hưởng thế nào tới sự nghiệp. Nó sinh ra vì mọi người làm nhiều nhưng lười ghi lại.
+- Mọi thứ lưu trên máy. Muốn có đám mây thì người dùng tự dựng. Đây là điểm cần nhấn mạnh khi giới thiệu app.
+
 ## Bốn màn
 
 Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và cài đặt ở dưới cùng; thanh tab trên điện thoại cũng theo thứ tự đó (người dùng đổi ngày 24/12/2026). Chỉ tab đang mở có màu nền, phủ kín ô và không bo góc; các ô khác không có nền, chỉ ngăn nhau bằng vạch. Tab Profile hiện Avatar của người dùng thay cho icon. Mở app là vào thẳng Inbox, trừ lần đầu tiên.
@@ -139,6 +146,8 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Ghi chú kéo đổi cỡ được. Kéo nhỏ hơn chữ thì chữ bị cắt bớt, không tràn ra ngoài.
 - Chữ trên mọi ghi chú dán, ở mọi màn và cả widget, hiện dạng Markdown.
 - Trên điện thoại chỉ mặt canvas zoom được bằng hai ngón, giao diện app thì không. Khay công cụ chật thì cuộn ngang.
+- Bút S Pen trên canvas của Board (người dùng yêu cầu 26/12/2026): nút "Chỉ vẽ bằng bút" đứng cạnh nút bàn tay, chỉ có trên điện thoại và tablet. Bật thì chỉ bút mới vẽ; đang cầm công cụ nào thì một ngón tay kéo cũng là dời canvas, hai ngón là zoom, còn chạm một cái vẫn đặt được ghi chú, hình, chữ. Lần đầu bút chạm canvas thì app tự bật và báo một câu; người dùng đã tự chọn thì giữ nguyên. Mỗi máy nhớ riêng.
+- Dù bật hay tắt nút đó, lúc bút đang chạm, đang lơ lửng sát màn hình, hoặc vừa rời đi chưa tới 0,3 giây thì mọi cú chạm khác là lòng bàn tay: không vẽ, không dời, không bấm trúng nút. Tay đặt xuống trước rồi bút mới chạm thì bút giành lấy.
 
 **Mẫu board (Preset)** (người dùng yêu cầu 25/12/2026, tham khảo thư viện mẫu của Miro)
 - Có 31 mẫu, chia sáu nhóm: Hiểu người dùng, Nảy ý gỡ rối, Chiến lược, Lập kế hoạch, Họp và nhìn lại, Thiết kế. Người dùng muốn mẫu thật chi tiết chứ không sơ sài, và sau này còn thêm nhiều nữa.

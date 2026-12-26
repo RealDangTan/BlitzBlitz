@@ -4,7 +4,7 @@
 //! `transform`, không khối nào bị gỡ khỏi trang trong lúc kéo: gỡ đúng khối đang chạm thì trình duyệt cắt luôn cú chạm.
 
 use crate::on::Drag;
-use crate::view::{calm_motion, clock_ms};
+use crate::view::{Catch, calm_motion, clock_ms};
 use leptos::ev::PointerEvent;
 use leptos::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -374,23 +374,6 @@ fn landing(tops: &[f64], sizes: &[f64], mine: usize, least: usize, dy: f64) -> u
 
 fn set(e: &HtmlElement, name: &str, value: &str) {
     let _ = HtmlElement::style(e).set_property(name, value);
-}
-
-/// Bắt một sự kiện trước khi nó tới màn hình. Bỏ đi thì thôi bắt.
-struct Catch(&'static str, Closure<dyn FnMut(web_sys::Event)>);
-
-impl Catch {
-    fn new(name: &'static str, f: impl FnMut(web_sys::Event) + 'static) -> Catch {
-        let run = Closure::<dyn FnMut(web_sys::Event)>::new(f);
-        let _ = window().add_event_listener_with_callback_and_bool(name, run.as_ref().unchecked_ref(), true);
-        Catch(name, run)
-    }
-}
-
-impl Drop for Catch {
-    fn drop(&mut self) {
-        let _ = window().remove_event_listener_with_callback_and_bool(self.0, self.1.as_ref().unchecked_ref(), true);
-    }
 }
 
 fn open_menu(target: &Element, at: (f64, f64)) {

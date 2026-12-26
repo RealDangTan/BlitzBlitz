@@ -208,6 +208,23 @@ pub fn clock_ms() -> f64 {
     window().performance().map_or(0.0, |p| p.now())
 }
 
+/// Bắt một sự kiện trước khi nó tới màn hình. Bỏ đi thì thôi bắt.
+pub struct Catch(&'static str, Closure<dyn FnMut(web_sys::Event)>);
+
+impl Catch {
+    pub fn new(name: &'static str, f: impl FnMut(web_sys::Event) + 'static) -> Catch {
+        let run = Closure::<dyn FnMut(web_sys::Event)>::new(f);
+        let _ = window().add_event_listener_with_callback_and_bool(name, run.as_ref().unchecked_ref(), true);
+        Catch(name, run)
+    }
+}
+
+impl Drop for Catch {
+    fn drop(&mut self) {
+        let _ = window().remove_event_listener_with_callback_and_bool(self.0, self.1.as_ref().unchecked_ref(), true);
+    }
+}
+
 /// Bánh lăn vừa lăn bao xa, tính bằng điểm ảnh. Có chuột báo theo dòng hoặc theo trang.
 pub fn wheel_step(e: &web_sys::WheelEvent) -> (f64, f64) {
     let unit = match e.delta_mode() {

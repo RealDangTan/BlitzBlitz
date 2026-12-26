@@ -401,20 +401,24 @@ pub fn PhoneBars() -> impl IntoView {
 }
 
 /// Nút kéo mặt vẽ, nút xem toàn bộ nội dung và cụm phóng to. Thanh hẹp thì bỏ nút kéo trước: giữ phím cách vẫn kéo được.
-/// Hẹp nữa thì xem toàn bộ nội dung nằm trong menu của nút phóng to.
+/// Hẹp nữa thì xem toàn bộ nội dung nằm trong menu của nút phóng to. Máy dùng ngón tay có thêm nút "Chỉ vẽ bằng bút".
 #[component]
 pub fn ViewTools() -> impl IntoView {
     let b = Bench::here();
     let zoom = calc(move || b.camera.get().zoom.round());
+    let pen_only = calc(move || b.app.local.with(|l| l.pen_only == Some(true)));
     let step = move |up: bool| {
         let z = b.camera.get_untracked().zoom / 10.0;
         b.zoom_to(if up { z.floor() + 1.0 } else { z.ceil() - 1.0 } * 10.0, None);
     };
     view! {
-        <Show when=move || !b.tight(560.0)>
+        <Show when=move || b.touch>
+            <IconButton icon="pen-tool" label=t!("Chỉ vẽ bằng bút") kind="box" on=pen_only size=44.0 glyph=20.0 on_press=move |_| b.set_pen_only(!pen_only.get_untracked()) />
+        </Show>
+        <Show when=move || !b.cramped(560.0)>
             <IconButton icon="hand" label=t!("Kéo mặt vẽ") kind="box" on=b.hand size=44.0 glyph=20.0 on_press=move |_| b.hand.update(|h| *h = !*h) />
         </Show>
-        <Show when=move || !b.tight(505.0)>
+        <Show when=move || !b.cramped(505.0)>
             <IconButton icon="maximize-2" label=t!("Xem toàn bộ nội dung") kind="box" size=44.0 glyph=20.0 on_press=move |_| b.fit_all() />
         </Show>
         <ZoomControl zoom=zoom on_in=move |_| step(true) on_out=move |_| step(false) on_zoom=move |e| b.zoom_menu(&e) />

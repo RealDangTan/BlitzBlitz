@@ -7,6 +7,7 @@
 use ::parts::{Photo, real_size};
 use super::bars::{Bars, PhoneBars};
 use super::bench::{Bench, focus_when_shown, name_of};
+use super::palm;
 use super::scene::One;
 use super::state::{Sketch, Tool};
 use crate::dom::on_resize;
@@ -31,7 +32,7 @@ pub fn CanvasView() -> impl IntoView {
     let b = Bench::here();
     measure(b);
     if b.touch {
-        super::gesture::track_fingers();
+        palm::guard(b);
         // Đang gõ vào một món, hoặc bàn phím vừa lên: đưa món đó vào chỗ đọc được. Tablet nằm ngang đủ rộng nên giữ độ phóng.
         Effect::new(move |was: Option<bool>| {
             let id = b.write.get();
@@ -66,7 +67,12 @@ pub fn CanvasView() -> impl IntoView {
     });
     // Thả chuột phải ở ngoài mặt vẽ sau khi dời thì trình duyệt cũng đòi mở menu của nó.
     let live = [
-        window_event_listener(ev::pointerup, move |_| b.rest()),
+        window_event_listener(ev::pointerup, move |e| {
+            // Bàn tay nhấc lên giữa lúc bút đang vẽ thì nét của bút chưa xong.
+            if !palm::is_palm(e.pointer_id()) {
+                b.rest();
+            }
+        }),
         window_event_listener(ev::contextmenu, move |e| {
             if b.moved.get_value() {
                 e.prevent_default();

@@ -315,6 +315,11 @@ impl Bench {
         !self.phone && self.size.with(|s| s.w > 0.0 && s.w < than)
     }
 
+    /// Như `tight`, cho những thứ trên thanh trên. Máy dùng ngón tay có thêm nút "Chỉ vẽ bằng bút" ở đó, rộng 52.
+    pub fn cramped(self, than: f64) -> bool {
+        self.tight(if self.touch { than + 52.0 } else { than })
+    }
+
     pub fn zoom_to(self, zoom: f64, at: Option<Spot>) {
         let s = self.size.get_untracked();
         let tall = if self.phone { self.room() } else { s.h - 104.0 };
