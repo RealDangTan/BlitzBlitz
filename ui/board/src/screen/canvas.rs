@@ -336,7 +336,8 @@ fn ItemView(id: Id) -> impl IntoView {
                 view! { <div style=move || format!("white-space: pre-wrap; overflow-wrap: anywhere; {}", written(t, on))><span>{txt!(words)}</span></div> }.into_any()
             }
             What::Path => {
-                let (w, h, d) = (of(t, |t| t.w), of(t, |t| t.h), of(t, |t| t.path.clone()));
+                // Nét ngang hay dọc hẳn thì có một cạnh bằng 0, mà khối SVG có cạnh bằng 0 thì trình duyệt không vẽ gì trong đó.
+                let (w, h, d) = (of(t, |t| t.w.max(1.0)), of(t, |t| t.h.max(1.0)), of(t, |t| t.path.clone()));
                 let look = of(t, |t| format!("display: block; overflow: visible; fill: none; stroke: {}; stroke-width: {}; opacity: {}; stroke-linecap: round; stroke-linejoin: round", pen(&t.ink_or(INK)), t.thick(), t.fade()));
                 view! {
                     <svg aria-hidden="true" width=at!(w) height=at!(h) style=move || look.get()>

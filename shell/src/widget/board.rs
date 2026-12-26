@@ -15,7 +15,9 @@ fn size(i: &BoardItem) -> (f32, f32) {
         ItemKind::Shape => (150.0, 64.0),
         ItemKind::Image => (220.0, 156.0),
         ItemKind::Text => (200.0, 34.0),
-        ItemKind::Ink | ItemKind::Arrow => (60.0, 60.0),
+        // Nét ngang hay dọc hẳn có một cạnh bằng 0, và đó đúng là cỡ của nó.
+        ItemKind::Ink => (0.0, 0.0),
+        ItemKind::Arrow => (60.0, 60.0),
         ItemKind::Frame => (276.0, 220.0),
     };
     let or = |v: f64, other: f32| if v > 0.0 { v as f32 } else { other };

@@ -137,16 +137,16 @@ pub fn seat(items: impl IntoIterator<Item = Rect>, title: Option<f64>, w: f64, r
 
 // ---- Nét bút
 
-/// Đường nét mượt qua các điểm vừa vẽ, tính từ góc trên trái của nét, và khung của nó. `None` khi nét quá ngắn.
+/// Đường nét mượt qua các điểm vừa vẽ, tính từ góc trên trái của nét, và khung của nó. Nét ngang có bề cao bằng 0, nét dọc
+/// có bề ngang bằng 0, một cái chấm thì cả hai. `None` khi chưa có điểm nào.
 pub fn stroke(points: &[Spot]) -> Option<(String, Rect)> {
-    if points.len() < 3 {
-        return None;
-    }
     let r = bound(points.iter().map(|p| Rect::point(*p)))?;
     let shifted: Vec<Spot> = points.iter().map(|p| Spot { x: p.x - r.x, y: p.y - r.y }).collect();
     Some((stroke_path(&shifted), r))
 }
 
+/// Đường đi mượt qua các điểm và dừng đúng ở điểm cuối. Chỉ có một điểm thì là một đoạn ngắn tới mức chỉ thấy đầu tròn của
+/// nét, tức là một cái chấm; đoạn dài đúng 0 thì không phải nơi nào cũng vẽ ra và bấm trúng được.
 pub fn stroke_path(points: &[Spot]) -> String {
     let mut d = String::new();
     for (i, q) in points.iter().enumerate() {
@@ -154,6 +154,10 @@ pub fn stroke_path(points: &[Spot]) -> String {
             None => d = format!("M{} {}", num(q.x), num(q.y)),
             Some(p) => d += &format!("Q{} {} {} {}", num(p.x), num(p.y), num((p.x + q.x) / 2.0), num((p.y + q.y) / 2.0)),
         }
+    }
+    if let Some(q) = points.last() {
+        let more = if points.len() == 1 { 0.01 } else { 0.0 };
+        d += &format!("L{} {}", num(q.x + more), num(q.y));
     }
     d
 }
@@ -251,11 +255,19 @@ mod tests {
     }
 
     #[test]
-    fn a_short_tap_with_the_pen_is_not_a_stroke() {
+    fn a_stroke_ends_where_the_pen_left() {
         let p = |x: f64, y: f64| Spot { x, y };
-        assert!(stroke(&[p(1.0, 1.0), p(2.0, 2.0)]).is_none());
         let (d, r) = stroke(&[p(10.0, 10.0), p(20.0, 10.0), p(20.0, 30.0)]).unwrap();
-        assert_eq!(d, "M0 0Q0 0 5 0Q10 0 10 10");
+        assert_eq!(d, "M0 0Q0 0 5 0Q10 0 10 10L10 20");
         assert_eq!(r, at(10.0, 10.0, 10.0, 20.0));
+        assert!(stroke(&[]).is_none());
+    }
+
+    #[test]
+    fn a_tap_with_the_pen_is_a_dot_and_a_flat_line_is_kept() {
+        let p = |x: f64, y: f64| Spot { x, y };
+        assert_eq!(stroke(&[p(5.0, 7.0)]), Some(("M0 0L0.01 0".to_owned(), at(5.0, 7.0, 0.0, 0.0))));
+        assert_eq!(stroke(&[p(10.0, 10.0), p(30.0, 10.0)]), Some(("M0 0Q0 0 10 0L20 0".to_owned(), at(10.0, 10.0, 20.0, 0.0))));
+        assert_eq!(stroke(&[p(4.0, 9.0), p(4.0, 1.0)]).unwrap().1, at(4.0, 1.0, 0.0, 8.0));
     }
 }

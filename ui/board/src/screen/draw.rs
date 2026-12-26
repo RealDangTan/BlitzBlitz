@@ -26,8 +26,12 @@ impl Bench {
             }
             self.sketch.set(Sketch::Ink { d: stroke_path(&line.borrow()), ink: o.pen_ink.into(), thick, fade });
         };
-        self.follow(f, go, move |_, _| {
+        self.follow(f, go, move |e, _| {
             self.sketch.set(Sketch::None);
+            // Chạm một cái là một dấu chấm, trừ khi hệ thống cắt ngang cú chạm đó.
+            if e.type_() == "pointercancel" && points.borrow().len() < 2 {
+                return;
+            }
             let Some((path, r)) = stroke(&points.borrow()) else { return };
             let look = if wide { "marker" } else { "" };
             let top = self.peek_all().last().map_or(0.0, |t| t.z + 1.0);

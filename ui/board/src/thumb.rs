@@ -103,7 +103,6 @@ pub fn mini(all: &[Thing]) -> Mini {
         let (w0, h0) = match t.what() {
             What::Pic => (220.0, 156.0),
             What::Text => (200.0, 34.0),
-            What::Path => (60.0, 60.0),
             What::Frame => (276.0, 220.0),
             _ => (w, h),
         };
@@ -275,6 +274,12 @@ mod tests {
     fn lines_break_between_words() {
         assert_eq!(wrap("một hai ba", 7.0), ["một hai", "ba"]);
         assert_eq!(wrap("dàiquácỡ\n", 4.0), ["dàiquácỡ", ""]);
+    }
+
+    #[test]
+    fn a_flat_stroke_stays_flat() {
+        let line = Thing { item: BoardItem { kind: ItemKind::Ink, w: 300.0, path: "M0 0L300 0".into(), ..BoardItem::default() }, task: None };
+        assert_eq!(mini(&[line]).view, "-160 -190.7 620 387.5");
     }
 
     #[test]

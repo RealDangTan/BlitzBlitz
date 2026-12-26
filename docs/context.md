@@ -147,6 +147,7 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Chữ trên mọi ghi chú dán, ở mọi màn và cả widget, hiện dạng Markdown.
 - Trên điện thoại chỉ mặt canvas zoom được bằng hai ngón, giao diện app thì không. Khay công cụ chật thì cuộn ngang.
 - Bút S Pen trên canvas của Board (người dùng yêu cầu 26/12/2026): nút "Chỉ vẽ bằng bút" đứng cạnh nút bàn tay, chỉ có trên điện thoại và tablet. Bật thì chỉ bút mới vẽ; đang cầm công cụ nào thì một ngón tay kéo cũng là dời canvas, hai ngón là zoom, còn chạm một cái vẫn đặt được ghi chú, hình, chữ. Lần đầu bút chạm canvas thì app tự bật và báo một câu; người dùng đã tự chọn thì giữ nguyên. Mỗi máy nhớ riêng.
+- Cầm Bút mà chạm một cái thì để lại một dấu chấm, để viết tay không mất chấm chữ i hay dấu nặng. Vì vậy lúc cầm Bút, bấm hai lần không mở ghi chú hay Task ra sửa.
 - Dù bật hay tắt nút đó, lúc bút đang chạm, đang lơ lửng sát màn hình, hoặc vừa rời đi chưa tới 0,3 giây thì mọi cú chạm khác là lòng bàn tay: không vẽ, không dời, không bấm trúng nút. Tay đặt xuống trước rồi bút mới chạm thì bút giành lấy.
 
 **Mẫu board (Preset)** (người dùng yêu cầu 25/12/2026, tham khảo thư viện mẫu của Miro)

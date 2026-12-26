@@ -49,14 +49,27 @@ const flow = (W, H, x, y) => async (t) => {
   ok('tay tì lên khay không đổi công cụ', (await t.strokes()).length === 4); await wait(500); await t.penLine(x, y + 50, x + L, y + 50); ok('vẫn đang cầm Bút', (await t.strokes()).length === 5);
   // Tay chạm trước, bút tới sau.
   await wait(500); await touch('touchStart', [x + 100, y + 120]); await touch('touchMove', [x + 104, y + 124]); await wait(80); e = await t.eye(); await t.penLine(x, y + 70, x + L, y + 70, async () => touch('touchMove', [x + 40, y + 150])); ok('bút giành chỗ: mặt vẽ thôi dời', (await t.eye()) === e, [e, await t.eye()]); await touch('touchEnd'); await wait(200); ok('bút giành chỗ: có nét', (await t.strokes()).length === 6, (await t.strokes()).length);
+  // Nét thẳng tuyệt đối và chấm nhỏ phải thấy được trên màn, không chỉ có trong trang: svg cao 0 thì trình duyệt không vẽ.
+  const seen = () => p.locator('div[data-item] svg[aria-hidden]').evaluateAll((l) => l.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).length);
+  ok('nét ngang thẳng vẫn hiện', (await seen()) === 6, await seen()); await wait(400);
+  await t.penLine(x + 20, y - 20, x + 20, y + 10); ok('nét dọc thẳng vẫn hiện', (await seen()) === 7, await seen());
+  await pen('mousePressed', x + 50, y - 20); await wait(40); await pen('mouseReleased', x + 50, y - 20); await wait(400); ok('chấm một cái bằng bút thì có dấu chấm', (await seen()) === 8, await seen());
   await shot('sau'); await wait(400); e = await t.eye(); await t.fingerLine(x, y + 80, x + 60, y + 100); ok('nhấc bút rồi thì ngón tay dùng được', (await t.eye()) !== e);
   await t.tool('Ghi chú'); n = await t.notes(); await p.touchscreen.tap(x + 60, y + 130); await wait(600); ok('chạm một cái vẫn đặt được Ghi chú', (await t.notes()) === n + 1, [n, await t.notes()]); await shot('ghi-chu');
 };
-const off = async (t) => { const { ok } = t; await t.tool('Bút'); ok('đã tắt thì vẫn tắt', !(await t.lit())); await t.penLine(90, 260, 210, 280); ok('bút không tự bật lại', !(await t.lit())); await wait(500); await t.fingerLine(90, 320, 210, 340); ok('đã tắt: cả bút lẫn ngón tay đều vẽ', (await t.strokes()).length === 2); await t.only().tap(); await wait(300); ok('bấm nút thì bật', await t.lit()); await t.only().tap(); await wait(300); ok('bấm nữa thì tắt', !(await t.lit())); };
+const off = async (t) => { const { ok } = t; await t.tool('Bút'); ok('đã tắt thì vẫn tắt', !(await t.lit())); await t.penLine(90, 260, 210, 280); ok('bút không tự bật lại', !(await t.lit())); await wait(500); await t.fingerLine(90, 320, 210, 340); ok('đã tắt: cả bút lẫn ngón tay đều vẽ', (await t.strokes()).length === 2); await t.only().tap(); await wait(300); ok('bấm nút thì bật', await t.lit()); await t.only().tap(); await wait(300); ok('bấm nữa thì tắt', !(await t.lit()));
+  // Chấm bằng ngón tay, zoom hai ngón, hai chấm liền trên ghi chú, tẩy một chấm.
+  const { p, touch, pen, shot } = t, n = async () => (await t.strokes()).length; let c = await n();
+  await touch('touchStart', [120, 200]); await wait(40); await touch('touchEnd'); await wait(500); ok('ngón tay chấm một cái thì có dấu chấm', (await n()) === c + 1, [c, await n()]); c = await n();
+  await touch('touchStart', [150, 300]); await touch('touchStart', [150, 300], [220, 300]); for (let i = 1; i <= 6; i++) { await touch('touchMove', [150 - 3 * i, 300], [220 + 3 * i, 300]); await wait(16); } await touch('touchEnd'); await wait(500); ok('hai ngón phóng to không để lại chấm', (await n()) === c, [c, await n()]);
+  await t.tool('Ghi chú'); await p.touchscreen.tap(190, 360); await wait(700); await p.evaluate(() => document.activeElement?.blur()); await p.keyboard.press('Escape'); await wait(700); await t.tool('Bút'); const g = await p.locator('div[data-item][data-hue]').last().boundingBox(); c = await n(); const gx = g.x + g.width / 2, gy = Math.min(g.y + g.height / 2, 400);
+  for (const d of [0, 14]) { await pen('mousePressed', gx + d, gy); await wait(30); await pen('mouseReleased', gx + d, gy); await wait(90); } await wait(600); await shot('hai-cham');
+  ok('hai chấm liền trên ghi chú: có đủ hai chấm', (await n()) === c + 2, [c, await n()]); ok('hai chấm liền trên ghi chú: không mở ô gõ', !(await p.evaluate(() => /TEXTAREA|INPUT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable)));
+};
 await Promise.all([
   run('dt', { width: 390, height: 844 }, 'sample&phone', flow(390, 844, 90, 240)),
   run('360', { width: 360, height: 740 }, 'sample&phone', flow(360, 740, 80, 220)),
   run('tablet', { width: 1180, height: 820 }, 'sample&tablet', flow(1180, 820, 620, 300)),
-  run('tat', { width: 390, height: 844 }, 'sample&phone', off, { pen_only: false }),
+  run('tat', { width: 390, height: 844 }, 'sample&phone&keep', off, { pen_only: false }),
 ]);
 console.log(bad ? `${bad} chỗ hỏng` : 'ĐẠT HẾT'); await browser.close(); site.close(); process.exit(bad ? 1 : 0);

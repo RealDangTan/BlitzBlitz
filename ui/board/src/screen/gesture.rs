@@ -448,9 +448,9 @@ impl Bench {
 
     // ---- Bấm
 
-    /// Bấm hai lần: gõ chữ, hoặc mở Task của thẻ.
+    /// Bấm hai lần: gõ chữ, hoặc mở Task của thẻ. Đang cầm Bút thì đó là hai dấu chấm.
     pub fn twice(self, e: ev::MouseEvent) {
-        if on_ui(&e, ",button") {
+        if on_ui(&e, ",button") || self.tool.get_untracked() == Tool::Pen {
             return;
         }
         if let Some(t) = self.under_of(&e) {
