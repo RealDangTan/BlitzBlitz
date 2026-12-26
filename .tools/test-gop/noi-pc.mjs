@@ -35,7 +35,7 @@ await part('nói một câu hai việc, đợi Zét tách', async () => {
 });
 await part('đang nói mà sang màn khác', async () => {
   await mo(); cham = 1500; tra = hai('Tưới cây ban công', 'Gọi thợ điện'); await noi('Mai 8 giờ tưới cây ban công 9 giờ gọi thợ điện'); await until(async () => /tưới cây/i.test(await ten.inputValue()), 7000); await tab(m, 2);
-  ok('báo câu đang đợi, có nút Xem', await until(() => nut('Xem').isVisible(), 9000), (await text(m)).slice(-300)); await a.shot('noi-4-man-khac'); await wait(2500); await nut('Xem').click(); await wait(900); await a.shot('noi-5-xem');
+  ok('báo câu đang đợi, có nút Xem', await until(() => nut('Xem').isVisible(), 9000), (await text(m)).slice(-300)); await a.shot('noi-4-man-khac'); await wait(2500); await nut('Xem').click(); ok('bấm Xem thì thông báo tắt', await until(async () => !(await nut('Xem').isVisible()), 600)); await wait(900); await a.shot('noi-5-xem');
   ok('câu còn nguyên trong thanh', /tưới cây/i.test(await ten.inputValue()), await ten.inputValue()); ok('có task thứ hai', /Và 1 task nữa/.test(await text(m))); await ten.focus(); await them(); ok('thêm được cả hai', await until(async () => (await co('Tưới cây ban công')).length === 1 && (await co('Gọi thợ điện')).length === 1), await viec());
 });
 await part('thêm ngay khi Zét chưa đọc xong', async () => {
@@ -50,6 +50,10 @@ await part('nói tiếp câu nữa để sửa câu trước', async () => {
 });
 await part('Bỏ và Escape', async () => {
   await mo(); const n = (await viec()).length; await noi('câu này bỏ đi'); await wait(2500); await nut('Bỏ').click(); await wait(500); ok('Bỏ thì ô trống lại', (await ten.inputValue().catch(() => '')) === '', await ten.inputValue().catch(() => '')); await mo(); await noi('câu này cũng bỏ'); await wait(2500); await m.keyboard.press('Escape'); await wait(700); ok('Escape cũng bỏ', !/bỏ/.test(await ten.inputValue().catch(() => '')) && (await viec()).length === n);
+});
+await part('không nghe ra câu nào, bấm Nói lại', async () => {
+  await mo(); await noi(''); await wait(1500); await xong(); ok('báo chưa nghe rõ', await until(() => nut('Nói lại').isVisible(), 6000)); await nut('Nói lại').click();
+  ok('thông báo tắt', await until(async () => !(await nut('Nói lại').isVisible()), 800)); ok('micro mở lại', await until(() => nut('Nói xong').isVisible(), 4000)); await nut('Bỏ').click(); await wait(500);
 });
 await part('dán chữ vào ô tên', async () => {
   await mo(); await ten.click(); const cau = 'Mai 3 giờ chiều gọi cho chị Hạnh', f = `${ROOT}/.tools/tmp/dan.txt`; writeFileSync(f, cau); execFileSync('powershell', ['-NoProfile', '-Command', `Set-Clipboard -Value (Get-Content -Raw -Encoding UTF8 '${f}')`]);
