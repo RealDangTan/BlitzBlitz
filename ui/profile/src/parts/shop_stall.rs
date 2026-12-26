@@ -6,7 +6,8 @@ use blitz_core::rules::SALE_OFF;
 use blitz_core::shop::Ware;
 
 struct Fit {
-    high: u32,
+    /// Cỡ của sân khấu. Chữ dài hay nút xuống hàng thì sân khấu cao thêm, để chữ không đè lên bục và nút không bị cắt.
+    frame: &'static str,
     /// Bục đứng ở đâu trên sân khấu.
     px: &'static str,
     py: &'static str,
@@ -38,9 +39,9 @@ struct Fit {
 }
 
 const DESK: Fit = Fit {
-    high: 388,
+    frame: "min-height: 388px; padding: 96px 0 20px 36px; box-sizing: border-box",
     px: "61%",
-    py: "55%",
+    py: "213px",
     bar: 9,
     awning: 38,
     gap: 9,
@@ -56,20 +57,20 @@ const DESK: Fit = Fit {
     sale: 84,
     sale_at: "-112px 0 0 62px",
     zet: 136.0,
-    zet_at: "right: 46px; bottom: 20px",
+    zet_at: "right: 46px; top: 232px",
     name: 50,
     words: 19,
     act: 20,
     just: "flex-start",
-    text: "left: 36px; top: 96px; width: 40%",
+    text: "position: relative; width: calc(40% + 14px)",
     stripes: 21,
     bulbs: 20,
     stars: &[(47, 26, 24), (55, 70, 16), (76, 24, 18), (81, 62, 26), (43, 58, 13), (60, 18, 12), (88, 34, 15), (51, 84, 12)],
 };
 const PHONE: Fit = Fit {
-    high: 470,
+    frame: "min-height: 470px; padding: 284px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end",
     px: "50%",
-    py: "38%",
+    py: "179px",
     bar: 6,
     awning: 24,
     gap: 7,
@@ -85,12 +86,12 @@ const PHONE: Fit = Fit {
     sale: 62,
     sale_at: "-92px 0 0 34px",
     zet: 78.0,
-    zet_at: "right: 14px; bottom: 208px",
+    zet_at: "right: 14px; top: 184px",
     name: 30,
     words: 16,
     act: 13,
     just: "center",
-    text: "left: 16px; right: 16px; bottom: 16px; text-align: center",
+    text: "position: relative; text-align: center",
     stripes: 11,
     bulbs: 9,
     stars: &[(14, 20, 20), (82, 26, 15), (90, 44, 22), (8, 44, 13), (30, 14, 11), (70, 52, 12)],
@@ -211,7 +212,7 @@ pub fn ShopStall(
     let (stand, item, act, just) = (f.stand, f.item, f.act, f.just);
     view! {
         <div>
-            <section aria-label=t!("Tiệm của Zét") style=format!("position: relative; width: 100%; height: {}px; overflow: hidden; color-scheme: light; background: radial-gradient(circle at {px} {py}, #6aa2ff 0, #2f6bf5 22%, #1d43bd 48%, #17277a 78%, #131d5c 100%); color: #ffffff; font-family: Nunito, sans-serif", f.high)>
+            <section aria-label=t!("Tiệm của Zét") style=format!("position: relative; width: 100%; {}; overflow: hidden; color-scheme: light; background: radial-gradient(circle at {px} {py}, #6aa2ff 0, #2f6bf5 22%, #1d43bd 48%, #17277a 78%, #131d5c 100%); color: #ffffff; font-family: Nunito, sans-serif", f.frame)>
                 <span aria-hidden="true" style=format!("position: absolute; left: {px}; top: {py}; width: 1500px; height: 1500px; margin: -750px 0 0 -750px; border-radius: 50%; background: repeating-conic-gradient(rgba(160, 205, 255, .34) 0 8deg, transparent 8deg 22.5deg); -webkit-mask-image: radial-gradient(closest-side, #000 8%, transparent 62%); mask-image: radial-gradient(closest-side, #000 8%, transparent 62%); animation: shop-rays 80s linear infinite") />
                 {awning(&f)}
                 {stars(&f)}
@@ -242,7 +243,7 @@ pub fn ShopStall(
                 <button type="button" aria-label=t!("Chào Zét") on:click=fire!(on_zet) style=format!("position: absolute; {}; width: {zet}px; height: {zet}px; padding: 0; border: 0; background: transparent; cursor: pointer", f.zet_at, zet = f.zet)>
                     <Zet size=f.zet mood=mood />
                 </button>
-                <div style=format!("position: absolute; {}; z-index: 3", f.text)>
+                <div style=format!("{}; z-index: 3", f.text)>
                     <span data-hue=at!(hue) style="display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 9px; background: var(--face); color: var(--hink); font: 800 14px/1 Nunito, sans-serif">
                         {txt!(kind)}
                     </span>

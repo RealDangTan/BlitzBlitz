@@ -60,8 +60,8 @@ const KINDS: [Kind; 14] = [
     Kind { eyes: [45.0, 75.0, 73.0], top: 40.0, foot: "#ff9c2e", ..kind("cut-tuyet", NIGHT) },
     Kind { foot: "#6b3a22", ..kind("huou-sao", RUSSET) },
     Kind { eyes: [46.0, 74.0, 72.0], ..kind("rong-than", COAL) },
-    // Mắt lồi lên khỏi đầu, nên mũ nằm trên hai con mắt.
-    Kind { eyes: [41.0, 79.0, 50.0], top: 26.0, foot: "#ff9c52", ..kind("ech-mua", LIME) },
+    // Mắt lồi lên khỏi đầu và giữa hai mắt thì trũng xuống, nên lúc đội mũ có thêm `ech-mua-tran` lấp chỗ trũng đó.
+    Kind { eyes: [41.0, 79.0, 50.0], top: 30.0, foot: "#ff9c52", ..kind("ech-mua", LIME) },
     Kind { eyes: [45.0, 75.0, 76.0], top: 40.0, ..kind("nhim-dau", BERRY) },
 ];
 
@@ -175,7 +175,10 @@ fn body(l: &Look, k: &Kind, late: f64, clip: &str) -> String {
             _ => String::new(),
         };
         let mask = if rear { String::new() } else { clipped(clip, BODY, &own("mask")) };
-        [tail, own("back"), trunk, mask, line("M34 60Q40 51 50 48", light, 5.0), shape].concat()
+        // Ba món này không tựa lên trán: vòng sao bay phía trên, tai nghe tựa hai bên, mũ phi hành thì nhìn xuyên qua được.
+        let rests = |w: &String| slot(w) == Some(Slot::Head) && !matches!(w.as_str(), "quang-sao" | "tai-nghe" | "mu-phi-hanh");
+        let brow = if l.wear.iter().any(rests) { own("tran") } else { String::new() };
+        [tail, own("back"), brow, trunk, mask, line("M34 60Q40 51 50 48", light, 5.0), shape].concat()
     };
     if rear {
         if !shell {

@@ -343,8 +343,13 @@ impl App {
         self.tell(text.into(), undo);
     }
 
-    /// Báo kèm một nút tự đặt.
+    /// Báo kèm một nút tự đặt. Bấm nút là đã trả lời, nên thông báo tắt luôn.
     pub fn say_button(self, text: impl Into<String>, button: impl Into<String>, press: impl Into<On<()>>) {
+        let run = self.lasting(press);
+        let press = move |()| {
+            self.said.set(None);
+            run.call(());
+        };
         self.tell(text.into(), Some((button.into(), self.lasting(press))));
     }
 

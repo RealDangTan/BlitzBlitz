@@ -9,7 +9,7 @@ use blitz_core::shop::{self, Ware};
 use blitz_core::wire::{Go, WidgetGroup, WidgetKind};
 use blitz_core::{TripLen, isle, rules};
 
-const TABS: [(&str, &str); 5] = [("all", vi!("Tất cả")), ("dress", vi!("Làm đẹp")), ("widget", "Widget"), ("isle", vi!("Cho đảo")), ("mine", vi!("Của bạn"))];
+const TABS: [(&str, &str); 5] = [("all", vi!("Tất cả")), ("dress", vi!("Làm đẹp")), ("widget", "Widget"), ("isle", vi!("Đảo")), ("mine", vi!("Của bạn"))];
 
 /// Một nhóm món trên trang.
 #[derive(Clone, PartialEq)]
@@ -163,11 +163,12 @@ pub(super) fn ShopPage() -> impl IntoView {
     };
     let use_it = calc(move || now.get().thing.map_or("", |gift| use_now(gift, phone)).to_owned());
     let (room, pad, gap, sticky) = if phone { ("56px 0 0", "16px 14px 100px", 22, "100%") } else { ("0", "20px 34px 44px", 28, "max-content") };
-    let (grow, tab_pad) = if phone { ("1 1 0", 2.0) } else { ("none", 20.0) };
+    // Điện thoại: nút rộng theo chữ rồi chia nhau chỗ còn dư. Không đủ chỗ thì cả thanh cuộn ngang.
+    let (grow, tab_pad, slide, least) = if phone { ("1 0 auto", 2.0, "overflow-x: auto; scrollbar-width: none; border-radius: 16px", "max-content") } else { ("none", 20.0, "", "0") };
     let tabs = move || {
         TABS.map(|(id, label)| {
             view! {
-                <div style=format!("flex: {grow}")>
+                <div style=format!("flex: {grow}; white-space: nowrap")>
                     <SegItem label=t!(label) icon="" hue="yellow" pad=tab_pad fill=phone on=calc(move || s.shop_tab.get() == id) on_press=move |_| s.shop_tab.set(id) />
                 </div>
             }
@@ -181,10 +182,12 @@ pub(super) fn ShopPage() -> impl IntoView {
                     on_buy=move |_| s.buy(at()) on_back=move |_| s.give_back(at()) on_keep=move |_| s.keep_good(at())
                     use_text=use_it on_use=use_now_it on_isle=move |_| s.open_isle(touch) />
                 <div style=format!("position: relative; padding: {pad}; box-sizing: border-box; background: linear-gradient(#17277a, #1b2f94 460px)")>
-                    <div style=format!("position: sticky; top: 10px; z-index: 5; width: {sticky}; margin-bottom: {gap}px")>
-                        <Segmented label=t!("Loại món") raised=true fill=phone>
-                            {tabs()}
-                        </Segmented>
+                    <div style=format!("position: sticky; top: 10px; z-index: 5; width: {sticky}; margin-bottom: {gap}px; {slide}")>
+                        <div style=format!("min-width: {least}")>
+                            <Segmented label=t!("Loại món") raised=true fill=phone>
+                                {tabs()}
+                            </Segmented>
+                        </div>
                     </div>
                     <Each list=list key=|_, g| g.title let:g>
                         <Shelf g=g coins=coins />
