@@ -1,6 +1,7 @@
 //! Đảo nhỏ, theo bảng ví dụ ở mục 10 của docs/game-nuoi-thu.md.
 
 use super::*;
+use crate::coins::{self, Purse};
 use crate::isle::{self, CURIOS, GOODS, ISLE, MEADOW, Scene};
 use crate::rewards::{self, Gift};
 use crate::shop::{self, Ware};
@@ -265,18 +266,36 @@ fn giving_a_thing_back_returns_exactly_what_was_paid() {
 }
 
 #[test]
-fn a_level_gained_on_the_isle_comes_with_a_box_of_coins() {
+fn work_brings_coins_even_before_the_isle_is_opened() {
     let mut a = app();
-    // 200 XP là Level 2, có trước khi mở đảo nên không có hộp.
+    let left = |a: &App| coins::purse(a.data()).left();
+    assert_eq!(left(&a), START_COINS);
+    // 200 XP là Level 2: 40 xu có sẵn, 20 nhờ XP, 5 của ngày, 70 trong hộp.
     a.done(Effort::HalfDay);
     a.done(Effort::Hour);
+    assert_eq!((progress::level(a.data()).level, left(&a)), (2, 135));
+    // Mở đảo không làm ví thay đổi.
     a.play(Play::Start { sp: "rua-reu".into() });
-    assert_eq!((progress::level(a.data()).level, a.money().1), (2, 40));
-    // Thành 680 XP, qua mốc 600 của Level 3.
+    assert_eq!(a.money().1, 135);
+    // Hôm sau thành 680 XP, qua mốc 600 của Level 3.
+    a.on(26);
     a.done(Effort::FullDay);
     a.done(Effort::HalfDay);
-    assert_eq!((progress::level(a.data()).level, a.money().1), (3, 120));
-    assert_eq!((level_box(2), level_box(10)), (70, 150));
+    assert_eq!(coins::purse(a.data()), Purse { work: 68, days: 10, levels: 150, trips: 0, spent: 0 });
+    assert_eq!((level_box(2), level_box(10), left(&a)), (70, 150, 268));
+}
+
+#[test]
+fn finishing_a_task_tells_the_coins_it_brought() {
+    let mut a = app();
+    let coins = |a: &mut App, effort| {
+        let id = a.add(Draft { effort: Some(effort), ..named("Việc") });
+        a.go(Action::Done { id, on: None }).1.coins
+    };
+    // Việc đầu tiên của một ngày có thêm 5 xu.
+    assert_eq!([Effort::Hour, Effort::Hour, Effort::Quarter].map(|e| coins(&mut a, e)), [9, 4, 1]);
+    a.on(26);
+    assert_eq!(coins(&mut a, Effort::Quarter), 6);
 }
 
 #[test]
@@ -445,9 +464,15 @@ fn a_widget_is_bought_once_and_never_lands_on_the_isle() {
 }
 
 #[test]
-fn nothing_is_sold_before_the_isle_opens() {
+fn the_shop_is_open_before_the_isle_is() {
     let mut a = app();
-    assert_eq!(a.no(Play::Buy { item: "widget-week".into() }), Refused::Missing);
+    assert_eq!(a.no(Play::Buy { item: "widget-week".into() }), Refused::NoCoins);
+    a.buy("widget-now");
+    assert!(shop::has_widget(a.data(), &Local::default(), WidgetKind::Now));
+    assert_eq!(coins::purse(a.data()).left(), 0);
+    // Giữ một món lại ở Sạp thì phải có đảo.
+    let first = a.stall()[0];
+    assert_eq!(a.no(Play::Keep { item: Some(first.into()) }), Refused::Missing);
     assert_eq!((a.stall().len(), shop::wares(a.data(), &a.clock, &[]).len()), (STALL_SIZE, GOODS.len() + shop::WIDGETS.len() + shop::DRESS.len()));
 }
 
@@ -457,7 +482,7 @@ fn a_dress_good_is_bought_once_and_leaves_every_place_when_returned() {
     a.rich();
     let wall = Gift::Wall { code: "zet", name: "Zét khắp nơi" };
     let shut = |a: &App, thing| shop::locks(a.data())(thing);
-    assert!(matches!(shut(&a, wall), Some(shop::Lock::Shop(g)) if g.price == 180));
+    assert!(matches!(shut(&a, wall), Some(shop::Lock::Shop(g)) if g.price == 300));
     assert!(matches!(shut(&a, Gift::Look(CountLook::Candy)), Some(shop::Lock::Level(3))));
     assert_eq!(shut(&a, Gift::Look(CountLook::Plain)), None);
     let coins = a.money().1;
@@ -547,8 +572,9 @@ fn buying_a_widget_before_its_level_costs_nothing_in_the_end() {
     let photo = a.ware("widget-photo");
     assert_eq!((photo.gift, photo.gifted, photo.is_mine()), (Some(15), false, false));
     a.climb(10);
-    let full = start + (2..=10).map(level_box).sum::<i64>();
-    assert_eq!(a.money().1, full);
+    let purse = coins::purse(a.data());
+    assert_eq!((purse.spent, purse.levels), (0, (2..=10).map(level_box).sum()));
+    let full = a.money().1;
     // Trả hay mua lại món được tặng đều không làm xu đổi, và món đó vẫn là của mình.
     let id = shop::to_return(a.data(), "widget-jar").unwrap().id.clone();
     a.play(Play::GiveBack { decor: id });
@@ -572,36 +598,22 @@ fn a_wear_from_the_ladder_opens_with_its_level() {
 }
 
 #[test]
-fn reaching_a_level_names_its_gifts_and_counts_coins_only_once_the_isle_is_open() {
-    let up = |a: &mut App| {
-        let id = a.add(Draft { effort: Some(Effort::FullDay), ..named("Việc") });
-        a.go(Action::Done { id, on: None }).1
-    };
+fn reaching_a_level_names_its_gifts_and_its_coins() {
     let mut a = app();
-    let first = up(&mut a);
-    assert_eq!((first.level_up, first.gifts.as_slice()), (Some(2), ["Ảnh bìa Cầu vồng".to_owned()].as_slice()));
-    assert!(first.news().starts_with(". Lên Level 2, nhận Ảnh bìa Cầu vồng. Thành tích mới: "), "{}", first.news());
-    assert_eq!(isle::opening_level(a.data()), None);
-    a.play(Play::Start { sp: "rua-reu".into() });
-    assert_eq!(isle::opening_level(a.data()), Some(2));
-    assert_eq!(up(&mut opened()).gifts, ["Ảnh bìa Cầu vồng", "70 xu"]);
+    let id = a.add(Draft { effort: Some(Effort::FullDay), ..named("Việc") });
+    let first = a.go(Action::Done { id, on: None }).1;
+    assert_eq!((first.level_up, first.gifts.as_slice()), (Some(2), ["Ảnh bìa Cầu vồng".to_owned(), "70 xu".into()].as_slice()));
+    assert!(first.news().starts_with(". Lên Level 2, nhận Ảnh bìa Cầu vồng, 70 xu. Thành tích mới: "), "{}", first.news());
+    let said = first.reward();
+    assert!(said.starts_with(". +320 XP, ") && said.contains(". +37 xu. Lên Level 2"), "{said}");
 }
 
 #[test]
-fn the_path_only_counts_coins_that_are_in_the_purse() {
-    let coins = |a: &App| {
-        let path = rewards::path(a.data());
-        let has = |n: i64| path.iter().any(|r| r.level == n && r.gifts.iter().any(|g| matches!(g, Gift::Coins(_))));
-        [2, 3, 4, 5].map(has)
-    };
+fn every_rung_of_the_path_has_a_box_of_coins() {
     let mut a = app();
-    a.climb(3);
-    assert_eq!(coins(&a), [false, false, true, true]);
-    a.play(Play::Start { sp: "rua-reu".into() });
     a.climb(4);
-    assert_eq!(coins(&a), [false, false, true, true]);
     let path = rewards::path(a.data());
     assert_eq!((path[0].level, path.last().map(|r| r.level)), (2, Some(rewards::LAST)));
     assert_eq!(path.iter().filter(|r| r.done).count(), 3);
-    assert!(path.iter().all(|r| r.done == (r.left == 0)));
+    assert!(path.iter().all(|r| r.done == (r.left == 0) && r.gifts.last() == Some(&Gift::Coins(level_box(r.level)))));
 }

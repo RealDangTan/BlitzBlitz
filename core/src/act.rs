@@ -6,6 +6,7 @@
 use crate::t;
 use crate::ask;
 use crate::blocks;
+use crate::coins;
 use crate::data::{Data, Kind, ME, Record};
 use crate::flow::Flow;
 use crate::habits;
@@ -254,6 +255,14 @@ pub enum Action {
 }
 
 impl Reply {
+    /// Phần thưởng để nối sau câu báo xong việc: ". +40 XP, vì 1 tiếng. +4 xu. Lên Level 9". Trống khi không có gì.
+    pub fn reward(&self) -> String {
+        let gains = self.gains.iter().map(|(xp, why)| format!("+{xp} XP, {why}")).collect::<Vec<_>>().join(", ");
+        let gains = if gains.is_empty() { gains } else { format!(". {gains}") };
+        let coins = if self.coins > 0 { t!(". +{} xu", self.coins) } else { String::new() };
+        gains + &coins + &self.news()
+    }
+
     /// Tin vui để nối sau câu báo: ". Lên Level 9, nhận Cà vạt, 140 xu. Thành tích mới: Mười giờ". Trống khi không có gì.
     pub fn news(&self) -> String {
         let gifts = self.gifts.join(", ");
@@ -279,6 +288,8 @@ pub struct Reply {
     pub drawn: Vec<(Id, Id)>,
     /// XP vừa có và lý do, để nói "+40 XP, vì 1 tiếng".
     pub gains: Vec<(i64, String)>,
+    /// Xu vừa có nhờ xong việc. Hộp xu của Level thì nằm trong `gifts`.
+    pub coins: i64,
     /// Vừa lên Level này.
     pub level_up: Option<i64>,
     /// Tên những món quà mà các Level vừa lên mở ra, xem [`crate::rewards`].
@@ -334,13 +345,16 @@ pub fn run(ledger: &mut Ledger, ctx: &mut Ctx, action: Action) -> Result<(Commit
     }
     out.notice(rolling);
     let Run { commit, mut reply, dones, ledger, .. } = out;
+    if !dones.is_empty() {
+        reply.coins = coins::gained(ledger.data(), &dones);
+    }
     for id in dones {
         reply.gains.extend(progress::gain_of(ledger.data(), &id).into_iter().map(|(xp, why)| (xp, why.label())));
     }
     let after = progress::level(ledger.data()).level;
     if after > before {
         reply.level_up = Some(after);
-        reply.gifts = rewards::told(before, after, ledger.data().isles.contains_key(crate::isle::ISLE));
+        reply.gifts = rewards::told(before, after);
     }
     if !commit.changes.is_empty() {
         reply.batch = batch;

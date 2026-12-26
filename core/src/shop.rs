@@ -15,7 +15,7 @@ use crate::wire::{Local, WidgetKind};
 use crate::{t, vi};
 
 /// Widget bán bằng Xu, xếp theo nhóm. Các widget có từ đầu, ô thêm nhanh (gắn với phím tắt) và thẻ nhắc to (gắn với lời
-/// nhắc) thì có sẵn, không phải mua. Giá là số tạm; món rẻ nhất vừa đúng số Xu có lúc mới mở đảo.
+/// nhắc) thì có sẵn, không phải mua. Món rẻ nhất vừa đúng số xu ai cũng có sẵn.
 pub const WIDGETS: [(WidgetKind, Good); 30] = [
     sold(WidgetKind::Now, "widget-now", vi!("Việc đang làm"), vi!("Luôn thấy việc đang làm, xong thì tick ngay tại chỗ."), 40),
     sold(WidgetKind::Three, "widget-three", vi!("Ba việc hôm nay"), vi!("Ba việc trọng tâm của hôm nay, to và dễ thấy."), 60),
@@ -53,35 +53,43 @@ const fn sold(kind: WidgetKind, code: &'static str, name: &'static str, line: &'
     (kind, Good { code, name, line, price })
 }
 
-/// Đồ làm đẹp: hình nền, kiểu thẻ, ảnh bìa, đồ đeo và trứng, mỗi món mua một lần. Món nào đã ở đây thì không Level nào
-/// tặng, để quà lên Level vẫn là thứ chỉ có được nhờ làm việc. Tên phải trùng với tên ở nơi vẽ món đó.
-pub const DRESS: [(Gift, Good); 26] = [
+/// Đồ làm đẹp: hình nền, kiểu thẻ, ảnh bìa, đồ đeo, trứng và icon app, mỗi món mua một lần. Món nào đã ở đây thì không
+/// Level nào tặng, để quà lên Level vẫn là thứ chỉ có được nhờ làm việc. Tên phải trùng với tên ở nơi vẽ món đó. Loại nào
+/// cũng có món rẻ mua được trong tuần đầu và món đắt để dành, xem mục 3.11 của docs/game-nuoi-thu.md.
+pub const DRESS: [(Gift, Good); 33] = [
     wall("hoa-cuc", "wall-hoa-cuc", vi!("Cúc trắng"), vi!("Cúc trắng rắc đều, nhìn là thấy sáng sủa."), 120),
-    wall("trai-cay", "wall-trai-cay", vi!("Trái cây"), vi!("Cam, dưa, dâu và một quả chuối lạc bầy."), 140),
-    wall("meo-ngu", "wall-meo-ngu", vi!("Mèo ngủ"), vi!("Mấy chục con mèo, không con nào chịu dậy."), 160),
-    wall("zet", "wall-zet", vi!("Zét khắp nơi"), vi!("Zét, Zét, và thêm vài Zét nữa."), 180),
-    wall("ruong-lua", "wall-ruong-lua", vi!("Ruộng lúa"), vi!("Lúa đang trổ, gió chạy từng luống."), 200),
-    wall("vinh-dao", "wall-vinh-dao", vi!("Vịnh đảo"), vi!("Đảo đá, buồm nâu, nước lặng như gương."), 240),
-    wall("dem-tuyet", "wall-dem-tuyet", vi!("Đêm tuyết"), vi!("Tuyết phủ mái nhà, cửa sổ nào cũng sáng đèn."), 260),
+    wall("trai-cay", "wall-trai-cay", vi!("Trái cây"), vi!("Cam, dưa, dâu và một quả chuối lạc bầy."), 160),
+    wall("meo-ngu", "wall-meo-ngu", vi!("Mèo ngủ"), vi!("Mấy chục con mèo, không con nào chịu dậy."), 220),
+    wall("zet", "wall-zet", vi!("Zét khắp nơi"), vi!("Zét, Zét, và thêm vài Zét nữa."), 300),
+    wall("ruong-lua", "wall-ruong-lua", vi!("Ruộng lúa"), vi!("Lúa đang trổ, gió chạy từng luống."), 360),
+    wall("vinh-dao", "wall-vinh-dao", vi!("Vịnh đảo"), vi!("Đảo đá, buồm nâu, nước lặng như gương."), 450),
+    wall("dem-tuyet", "wall-dem-tuyet", vi!("Đêm tuyết"), vi!("Tuyết phủ mái nhà, cửa sổ nào cũng sáng đèn."), 600),
     dress(Gift::Look(CountLook::Airmail), "look-airmail", vi!("Bưu thiếp"), vi!("Viền xanh đỏ như phong bì gửi từ xa về."), 100),
-    dress(Gift::Look(CountLook::Melon), "look-melon", vi!("Dưa hấu"), vi!("Mỗi ngày trôi qua là một miếng."), 120),
-    dress(Gift::Look(CountLook::Comic), "look-comic", vi!("Truyện tranh"), vi!("Chấm in, viền đậm, con số nói rất to."), 140),
-    dress(Gift::Look(CountLook::Cloud), "look-cloud", vi!("Mây bồng"), vi!("Đếm ngày trên một bầu trời quang."), 160),
+    dress(Gift::Look(CountLook::Melon), "look-melon", vi!("Dưa hấu"), vi!("Mỗi ngày trôi qua là một miếng."), 140),
+    dress(Gift::Look(CountLook::Comic), "look-comic", vi!("Truyện tranh"), vi!("Chấm in, viền đậm, con số nói rất to."), 200),
+    dress(Gift::Look(CountLook::Cloud), "look-cloud", vi!("Mây bồng"), vi!("Đếm ngày trên một bầu trời quang."), 280),
     cover("ca-phe", "cover-ca-phe", vi!("Quán cà phê"), vi!("Bàn cạnh cửa sổ, ly còn bốc khói."), 120),
-    cover("ruong-bac-thang", "cover-ruong-bac-thang", vi!("Ruộng bậc thang"), vi!("Từng bậc nước, bậc nào cũng có một mảnh trời."), 140),
-    cover("thu-vien", "cover-thu-vien", vi!("Thư viện"), vi!("Kệ sách cao tới trần, và một cái thang."), 160),
-    cover("cho-noi", "cover-cho-noi", vi!("Chợ nổi"), vi!("Ghe đầy trái cây, chợ tan trước khi nắng gắt."), 180),
-    cover("trung-thu", "cover-trung-thu", vi!("Đêm Trung thu"), vi!("Trăng tròn và một hàng đèn lồng."), 220),
+    cover("ruong-bac-thang", "cover-ruong-bac-thang", vi!("Ruộng bậc thang"), vi!("Từng bậc nước, bậc nào cũng có một mảnh trời."), 180),
+    cover("thu-vien", "cover-thu-vien", vi!("Thư viện"), vi!("Kệ sách cao tới trần, và một cái thang."), 240),
+    cover("cho-noi", "cover-cho-noi", vi!("Chợ nổi"), vi!("Ghe đầy trái cây, chợ tan trước khi nắng gắt."), 320),
+    cover("trung-thu", "cover-trung-thu", vi!("Đêm Trung thu"), vi!("Trăng tròn và một hàng đèn lồng."), 450),
     dress(Gift::Wear("non-la"), "wear-non-la", vi!("Nón lá"), vi!("Che nắng, che mưa, quạt cũng được."), 90),
     dress(Gift::Wear("khan-ran"), "wear-khan-ran", vi!("Khăn rằn"), vi!("Ca rô trắng đen, quàng vào là thấy miền Tây."), 90),
     dress(Gift::Wear("kinh-hoa"), "wear-kinh-hoa", vi!("Kính bông hoa"), vi!("Nhìn đời qua hai bông hoa."), 100),
-    dress(Gift::Wear("mu-nam"), "wear-mu-nam", vi!("Mũ nấm"), vi!("Đứng yên trong rừng thì không ai nhận ra."), 110),
-    dress(Gift::Wear("vong-co-hoa"), "wear-vong-co-hoa", vi!("Vòng cổ hoa"), vi!("Đeo vào là đi nghỉ, dù vẫn ở nhà."), 110),
-    dress(Gift::Wear("kinh-cau-vong"), "wear-kinh-cau-vong", vi!("Kính cầu vồng"), vi!("Bảy màu, thiếu màu nào thì tự tưởng tượng."), 130),
-    dress(Gift::Wear("tai-tho"), "wear-tai-tho", vi!("Băng đô tai thỏ"), vi!("Thỏ Lá đeo vào thì có bốn cái tai."), 130),
-    dress(Gift::Wear("phao-boi"), "wear-phao-boi", vi!("Phao bơi"), vi!("Phòng khi trong nhà có nước."), 150),
-    dress(Gift::Egg("ech-mua"), "egg-ech-mua", vi!("Trứng Ếch Mưa"), vi!("Vỏ trứng lúc nào cũng hơi ướt."), 400),
-    dress(Gift::Egg("nhim-dau"), "egg-nhim-dau", vi!("Trứng Nhím Dâu"), vi!("Thơm mùi dâu, và hơi nhọn."), 480),
+    dress(Gift::Wear("mu-nam"), "wear-mu-nam", vi!("Mũ nấm"), vi!("Đứng yên trong rừng thì không ai nhận ra."), 120),
+    dress(Gift::Wear("vong-co-hoa"), "wear-vong-co-hoa", vi!("Vòng cổ hoa"), vi!("Đeo vào là đi nghỉ, dù vẫn ở nhà."), 140),
+    dress(Gift::Wear("kinh-cau-vong"), "wear-kinh-cau-vong", vi!("Kính cầu vồng"), vi!("Bảy màu, thiếu màu nào thì tự tưởng tượng."), 180),
+    dress(Gift::Wear("tai-tho"), "wear-tai-tho", vi!("Băng đô tai thỏ"), vi!("Thỏ Lá đeo vào thì có bốn cái tai."), 220),
+    dress(Gift::Wear("phao-boi"), "wear-phao-boi", vi!("Phao bơi"), vi!("Phòng khi trong nhà có nước."), 260),
+    dress(Gift::Egg("ech-mua"), "egg-ech-mua", vi!("Trứng Ếch Mưa"), vi!("Vỏ trứng lúc nào cũng hơi ướt."), 500),
+    dress(Gift::Egg("nhim-dau"), "egg-nhim-dau", vi!("Trứng Nhím Dâu"), vi!("Thơm mùi dâu, và hơi nhọn."), 800),
+    icon("keo", "icon-keo", vi!("Tiệm kẹo"), vi!("Hồng, ngọt, và một rừng cốm màu."), 150),
+    icon("meo", "icon-meo", vi!("Mèo mướp"), vi!("Có tai, có ria, và rất hay làm ngơ."), 220),
+    icon("phu-thuy", "icon-phu-thuy", vi!("Phù thủy"), vi!("Đội mũ nhọn, tick một cái là việc biến mất."), 280),
+    icon("tra-sua", "icon-tra-sua", vi!("Trà sữa"), vi!("Ít đường, nhiều trân châu."), 360),
+    icon("pixel", "icon-pixel", vi!("Tám bit"), vi!("Zét bước ra từ một cái máy chơi game cũ."), 480),
+    icon("tet", "icon-tet", vi!("Mùng Một"), vi!("Nền đỏ, hoa mai, và một phong bao."), 650),
+    icon("pho", "icon-pho", vi!("Tô phở"), vi!("Tô phở nóng, Zét ngồi trong đó."), 900),
 ];
 
 const fn dress(thing: Gift, code: &'static str, name: &'static str, line: &'static str, price: i64) -> (Gift, Good) {
@@ -94,6 +102,10 @@ const fn wall(art: &'static str, code: &'static str, name: &'static str, line: &
 
 const fn cover(art: &'static str, code: &'static str, name: &'static str, line: &'static str, price: i64) -> (Gift, Good) {
     dress(Gift::Cover { code: art, name }, code, name, line, price)
+}
+
+const fn icon(art: &'static str, code: &'static str, name: &'static str, line: &'static str, price: i64) -> (Gift, Good) {
+    dress(Gift::Icon { code: art, name }, code, name, line, price)
 }
 
 /// Widget này bán dưới tên và giá nào. `None` là có sẵn.
@@ -213,6 +225,7 @@ impl Ware {
         match self.thing {
             Some(Gift::Widget(_)) => "Widget",
             Some(Gift::Wall { .. }) => t!("Hình nền"),
+            Some(Gift::Icon { .. }) => t!("Icon app"),
             Some(Gift::Look(_)) => t!("Thẻ đếm ngày"),
             Some(Gift::Cover { .. }) => t!("Ảnh bìa"),
             Some(Gift::Wear(_)) => t!("Đồ đeo"),
@@ -300,6 +313,16 @@ pub fn has_widget(data: &Data, local: &Local, kind: WidgetKind) -> bool {
     local.given.contains(&kind) || locks(data)(Gift::Widget(kind)).is_none()
 }
 
+/// Mã icon app đang dùng trên máy này, trống là icon gốc. Món mua ở Shop mà đã trả lại, kể cả trả ở máy khác, thì về icon
+/// gốc.
+pub fn app_icon<'a>(data: &Data, local: &'a Local) -> &'a str {
+    let mine = |(thing, good): &(Gift, Good)| match thing {
+        Gift::Icon { code, .. } if *code == local.icon => owned(data, good.code).next().is_some(),
+        _ => true,
+    };
+    if DRESS.iter().all(mine) { &local.icon } else { "" }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -326,7 +349,7 @@ mod tests {
                 Gift::Wear(code) => assert!(isle::wear_of(code).is_some_and(|w| w.name == good.name && w.need == isle::Need::Shop(code)), "{code}"),
                 Gift::Egg(sp) => assert!(thing.name() == good.name && isle::species(sp).is_some_and(|s| !s.wild), "{sp}"),
                 Gift::Look(look) => assert_eq!(look.label(), good.name),
-                Gift::Wall { name, .. } | Gift::Cover { name, .. } => assert_eq!(name, good.name),
+                Gift::Wall { name, .. } | Gift::Cover { name, .. } | Gift::Icon { name, .. } => assert_eq!(name, good.name),
                 Gift::Widget(_) | Gift::Coins(_) => panic!("{} không phải đồ làm đẹp", good.code),
             }
         }
@@ -335,5 +358,17 @@ mod tests {
         }
         codes.sort_unstable();
         assert!(codes.windows(2).all(|c| c[0] != c[1]));
+    }
+
+    #[test]
+    fn an_icon_that_went_back_to_the_shop_is_no_longer_the_app_icon() {
+        let mut data = Data::default();
+        let on = |icon: &str| Local { icon: icon.into(), ..Local::default() };
+        // Icon ai cũng có và icon của Level thì không phải mua.
+        assert_eq!(["", "dem", "vang"].map(|c| app_icon(&data, &on(c)) == c), [true; 3]);
+        assert_eq!(app_icon(&data, &on("pho")), "");
+        let decor = Decor { id: single_id("icon-pho"), item: "icon-pho".into(), ..Decor::default() };
+        data.decors.insert(decor.id.clone(), decor);
+        assert_eq!(app_icon(&data, &on("pho")), "pho");
     }
 }

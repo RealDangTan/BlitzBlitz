@@ -169,6 +169,7 @@ mod pc {
             w = w.maximized(false).visible(false);
         }
         let w = w.build()?;
+        crate::badge::wear(shell, &w);
         if let Some(f) = frame {
             w.set_size(PhysicalSize::new(f.size.0, f.size.1))?;
             w.set_position(PhysicalPosition::new(f.at.0, f.at.1))?;

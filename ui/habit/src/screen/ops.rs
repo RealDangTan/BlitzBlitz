@@ -11,13 +11,6 @@ use std::rc::Rc;
 
 const TYPING_MS: u64 = 400;
 
-/// ". +10 XP, vì đã làm Uống nước. Lên Level 9". Trống khi không có XP.
-fn gains_text(reply: &Reply) -> String {
-    let gains = reply.gains.iter().map(|(xp, why)| format!("+{xp} XP, {why}")).collect::<Vec<_>>().join(", ");
-    let gains = if gains.is_empty() { gains } else { format!(". {gains}") };
-    gains + &reply.news()
-}
-
 /// ". Chuỗi 5 ngày" hoặc ". Tuần này 2 trên 4 ngày", nói khi hôm nay vừa đủ. Chuỗi mới có một ngày thì chưa nói.
 fn so_far(d: &Data, h: &Habit, today: Day) -> String {
     match (habits::week(d, h, today), habits::streak(d, h, today)) {
@@ -254,7 +247,7 @@ impl State {
                     0 | 1 => t!("Đã ghi {name}{so_far}", name, so_far),
                     _ => t!("{name}, lần {times} hôm nay", name, times),
                 };
-                said + &gains_text(reply)
+                said + &reply.reward()
             },
         );
     }
@@ -311,7 +304,7 @@ impl State {
                 (_, 1) => t!("Đã ghi ngày {date}", date),
                 (_, goal) => t!("{date}: đủ {goal} lần", date, goal),
             };
-            said + &gains_text(reply)
+            said + &reply.reward()
         });
     }
 

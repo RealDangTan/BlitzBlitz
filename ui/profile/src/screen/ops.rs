@@ -289,10 +289,3 @@ impl State {
         self.app.go.set(Some(Go::Task(id.to_owned())));
     }
 }
-
-/// ". +40 XP, vì 1 tiếng. Lên Level 9". Trống khi không có XP.
-pub fn gains_text(reply: &Reply) -> String {
-    let gains = reply.gains.iter().map(|(xp, why)| format!("+{xp} XP, {why}")).collect::<Vec<_>>().join(", ");
-    let gains = if gains.is_empty() { gains } else { format!(". {gains}") };
-    gains + &reply.news()
-}

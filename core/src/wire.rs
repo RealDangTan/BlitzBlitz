@@ -58,6 +58,9 @@ pub struct Local {
     /// Người dùng đã kéo thẻ nhắc đang hiện đi đâu: lời nhắc nào (id và giờ tới), và góc trên trái (px thật của màn hình).
     /// Lời nhắc khác thì vẫn nảy lên ở góc phải dưới. Lời nhắc này xong thì phần giao diện xóa đi.
     pub card_at: Option<(Id, Millis, (i32, i32))>,
+    /// Icon của app trên máy này, trống là icon gốc. Hỏi qua [`crate::shop::app_icon`], vì món đã trả lại thì không dùng được
+    /// nữa.
+    pub icon: String,
     pub keys: Keys,
     pub bar: Bar,
     pub widgets: Vec<Widget>,
@@ -107,6 +110,7 @@ impl Default for Local {
             nonstop: true,
             pen_only: None,
             card_at: None,
+            icon: String::new(),
             keys: Keys::default(),
             bar: Bar::default(),
             widgets: WidgetKind::ALL.map(Widget::new).into(),

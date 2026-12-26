@@ -1,6 +1,5 @@
 //! Thông báo vừa làm gì, hiện 7 giây.
 use super::menus::Anchor;
-use super::ops::gains_text;
 use crate::prelude::*;
 use blitz_core::Effort;
 
@@ -76,7 +75,7 @@ fn effort_menu(s: State, id: Id, e: &ev::MouseEvent) {
                 spawn_local(async move {
                     match s.app.act(Action::Edit { ids: vec![id], edits: vec![Edit::Effort(effort)] }).await {
                         Ok(r) => {
-                            s.app.say_undo(format!("Effort: {}{}", effort.label(), gains_text(&r)), r.batch);
+                            s.app.say_undo(format!("Effort: {}{}", effort.label(), r.reward()), r.batch);
                             s.ask_soon();
                         }
                         Err(e) => s.app.say(e.0),

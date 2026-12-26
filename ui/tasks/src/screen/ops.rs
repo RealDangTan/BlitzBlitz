@@ -158,7 +158,7 @@ impl State {
         }
         self.react("jump");
         let press = Action::Press { habit: id.into(), amount: Default::default(), on: None };
-        app.send_undoable(press, move |r| part.unwrap_or_else(|| t!("Xong “{name}” hôm nay", name)) + &gains_text(r));
+        app.send_undoable(press, move |r| part.unwrap_or_else(|| t!("Xong “{name}” hôm nay", name)) + &r.reward());
     }
 
     // ---- Dời và xóa
@@ -321,8 +321,8 @@ impl State {
             };
             let Some(id) = reply.made.first().cloned() else { return };
             // Mô tả có dòng cần tick thì kèm cả Sub-task, không tính.
-            let new = |d: &Data| reply.made.iter().filter_map(|id| d.tasks.get(id)).filter(|t| t.parent.is_none()).cloned().collect();
-            let new: Vec<Task> = self.app.peek(new);
+            let new: Vec<Task> =
+                self.app.peek(|d| reply.made.iter().filter_map(|id| d.tasks.get(id)).filter(|t| t.parent.is_none()).cloned().collect());
             let elsewhere = place.has_sections() && place.folder() != to.folder.as_deref();
             let hidden = self.filter.with_untracked(|f| {
                 let clock = self.app.now();
@@ -478,14 +478,7 @@ impl State {
 /// "Xong rồi, đã cất vào Archive. +40 XP, vì 1 tiếng. Lần tới: 25/1".
 fn done_text(reply: &Reply, today: Day) -> String {
     let next = reply.next.map(|d| t!(". Lần tới: {}", fmt::day(d, today))).unwrap_or_default();
-    t!("Xong rồi, đã cất vào Archive{}{next}", gains_text(reply), next)
-}
-
-/// ". +40 XP, vì 1 tiếng. Lên Level 9". Trống khi không có XP.
-pub fn gains_text(reply: &Reply) -> String {
-    let gains = reply.gains.iter().map(|(xp, why)| format!("+{xp} XP, {why}")).collect::<Vec<_>>().join(", ");
-    let gains = if gains.is_empty() { gains } else { format!(". {gains}") };
-    gains + &reply.news()
+    t!("Xong rồi, đã cất vào Archive{}{next}", reply.reward(), next)
 }
 
 /// Mục ở dock đang chứa một việc.

@@ -7,10 +7,12 @@
 //! - [`peer`]: nối đồng bộ với dữ liệu
 //! - [`brain`]: AI và giọng nói
 //! - [`vault`]: khóa API và mã truy cập
+//! - [`badge`]: icon của app
 //! - chỉ trên máy tính: [`desk`] (lớp trong suốt trên desktop), [`tray`], [`keys`], [`music`] (app nghe nhạc của máy), [`door`] (cửa MCP cho hệ
 //!   thống khác gọi vào)
 //! - chỉ trên Android: [`phone`] (lời nhắc đặt giờ trước), [`night`] (đồng bộ khi app đã đóng), [`widget`] (widget ở màn hình chính và thẻ nhắc phủ màn hình)
 
+mod badge;
 mod brain;
 mod commands;
 mod home;
@@ -80,6 +82,10 @@ pub struct Shell {
     /// Nơi cần mở ngay khi cửa sổ chính sẵn sàng.
     pub go: Mutex<Option<Go>>,
     pub brain: brain::Brain,
+    /// Mã icon app đang hiện. `None` là app vừa mở, chưa xem tới.
+    pub badge: Mutex<Option<String>>,
+    #[cfg(desktop)]
+    pub worn: Mutex<badge::Worn>,
     #[cfg(desktop)]
     pub door: door::Doorway,
     #[cfg(desktop)]
@@ -121,6 +127,10 @@ impl Shell {
         }
         if done.touched.iter().any(|t| t.kind == blitz_core::Kind::Prefs) {
             self.look();
+        }
+        // Trả lại icon đang dùng, ở máy này hay máy khác, thì app về icon gốc.
+        if done.touched.iter().any(|t| t.kind == blitz_core::Kind::Decor) {
+            badge::set(self);
         }
         self.tell(Event::Changed { rev: done.rev, touched: done.touched.clone() });
         if let Some(sync) = lock(&self.sync).as_ref() {
@@ -207,6 +217,9 @@ fn start(app: &AppHandle) -> Result<Arc<Shell>, Box<dyn std::error::Error>> {
             imports: Mutex::default(),
             due: Mutex::default(),
             go: Mutex::default(),
+            badge: Mutex::default(),
+            #[cfg(desktop)]
+            worn: Mutex::default(),
             #[cfg(desktop)]
             door: door::Doorway::default(),
             #[cfg(desktop)]
@@ -342,6 +355,7 @@ pub fn run() {
                 desk::start(shell.clone());
                 door::set(&shell);
             }
+            badge::set(&shell);
             peer::start(&shell);
             #[cfg(target_os = "android")]
             phone::plan(&shell);

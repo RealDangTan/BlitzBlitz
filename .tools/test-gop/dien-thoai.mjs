@@ -20,7 +20,7 @@ const press = async (say) => { for (let i = 0; i < 4; i++) { const n = nodes().f
 let ws, seq = 0; const wait4 = new Map();
 async function join() {
   ws?.close(); ws = null;
-  sh(`am start -n ${APP}/.MainActivity`);
+  sh(`am start -n ${APP}/.AppActivity`);
   for (let i = 0; i < 60; i++) {
     await wait(1000);
     const pid = sh(`pidof ${APP}`).trim(); if (!pid) continue;
@@ -164,7 +164,7 @@ await part('Đảo nhỏ mở trong app', async () => {
   ok('Shop có nút Mở đảo', await click('/^Mở đảo$/')); await wait(2500); shot('6-dao');
   const isle = `[...document.querySelectorAll('[role="dialog"], [aria-label="Đảo nhỏ"]')].some((e) => e.getClientRects().length)`;
   ok('đảo mở ra trong app', await run(isle)); sh('input keyevent KEYCODE_BACK'); await wait(1500);
-  ok('nút Back của máy đóng đảo, app còn mở', !(await run(isle)) && front().includes('MainActivity'), front());
+  ok('nút Back của máy đóng đảo, app còn mở', !(await run(isle)) && /\.(App|Main)Activity|\.icon\./.test(front()), front());
 });
 await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
   await join(); await wait(1500); await greet();
@@ -187,15 +187,15 @@ await part('Thoát bằng Back rồi mở lại', async () => {
     adb('logcat', '-c'); const cu = sh(`pidof ${APP}`).trim();
     for (let i = 0; i < 8 && front().includes(APP); i++) { sh('input keyevent KEYCODE_BACK'); await wait(250); }
     await wait(gap * 1000); const con = sh(`pidof ${APP}`).trim(); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`);
-    const seen = []; for (let i = 0; i < 16; i++) { seen.push(front().includes('MainActivity') ? 'A' : '-'); await wait(500); }
+    const seen = []; for (let i = 0; i < 16; i++) { seen.push(/\.(App|Main)Activity|\.icon\./.test(front()) ? 'A' : '-'); await wait(500); }
     const good = seen.slice(-6).every((x) => x === 'A') && cu === con && sh(`pidof ${APP}`).trim() === cu;
     ok(`nghỉ ${gap}s rồi bấm icon một lần: app mở và ở yên`, good, `${seen.join('')} | tiến trình ${cu} → ${con || 'đã tắt'} → ${sh(`pidof ${APP}`).trim() || 'không có'}`);
-    if (!good) { console.log(adb('logcat', '-d').split('\n').filter((l) => /blitzblitz|AndroidRuntime|RustStd|Fatal signal/i.test(l) && /ActivityManager|ActivityTaskManager|AndroidRuntime|WindowManager|libc|RustStd|Process/.test(l)).slice(-25).map((l) => 'LOG ' + l.slice(0, 230)).join('\n')); sh(`am start -n ${APP}/.MainActivity`); await wait(6000); }
+    if (!good) { console.log(adb('logcat', '-d').split('\n').filter((l) => /blitzblitz|AndroidRuntime|RustStd|Fatal signal/i.test(l) && /ActivityManager|ActivityTaskManager|AndroidRuntime|WindowManager|libc|RustStd|Process/.test(l)).slice(-25).map((l) => 'LOG ' + l.slice(0, 230)).join('\n')); sh(`am start -n ${APP}/.AppActivity`); await wait(6000); }
   }
 });
 
 /** Mở app như khi bấm widget hay thông báo: không qua icon, nên Android không tự đưa app xuống nền khi Back. */
-const goto = async (go) => { sh(`am start -n ${APP}/.MainActivity --es ${APP}.GO '${JSON.stringify(go)}'`); await wait(2500); };
+const goto = async (go) => { sh(`am start -n ${APP}/.AppActivity --es ${APP}.GO '${JSON.stringify(go)}'`); await wait(2500); };
 const icon = async () => { sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); await wait(3500); };
 const backs = async () => { let n = 0; for (; n < 8 && front().includes(APP); n++) { sh('input keyevent KEYCODE_BACK'); await wait(500); } return n; };
 const pid = () => sh(`pidof ${APP}`).trim();
@@ -211,12 +211,22 @@ await part('Back sau khi mở từ widget, và Back đóng tấm trước', asyn
     sh(`am force-stop ${APP}`); await wait(1000); await goto({ settings: 'ai' }); await join(); await wait(2000);
     const cu = pid(); await goto({ settings: 'ai' }); await click('/^Thêm khóa$/'); await wait(1500); const mo = await run(sheets); shot(`9-widget-${lan}`);
     sh('input keyevent KEYCODE_BACK'); await wait(1200);
-    ok(`lần ${lan}: Back đầu tiên đóng tấm, app còn mở`, mo > 0 && (await run(sheets)) < mo && front().includes('MainActivity'), `${mo} → ${await run(sheets)} tấm, ${front()}`);
+    ok(`lần ${lan}: Back đầu tiên đóng tấm, app còn mở`, mo > 0 && (await run(sheets)) < mo && /\.(App|Main)Activity|\.icon\./.test(front()), `${mo} → ${await run(sheets)} tấm, ${front()}`);
     await backs(); const con = pid(); ok(`lần ${lan}: hết tấm thì về màn hình chính, app không tắt`, !front().includes(APP) && con === cu, `${front()} | ${cu} → ${con || 'đã tắt'}`);
-    await icon(); ok(`lần ${lan}: bấm icon ngay thì mở lại, không văng`, front().includes('MainActivity') && pid() === cu, `${front()} | ${pid()}`);
+    await icon(); ok(`lần ${lan}: bấm icon ngay thì mở lại, không văng`, /\.(App|Main)Activity|\.icon\./.test(front()) && pid() === cu, `${front()} | ${pid()}`);
     await join(); await goto({ settings: 'ai' }); await click('/^Thêm khóa$/'); await wait(1500); const nua = await run(sheets); sh('input keyevent KEYCODE_BACK'); await wait(1200);
-    ok(`lần ${lan}: mở lại rồi Back vẫn đóng tấm trước`, nua > 0 && (await run(sheets)) < nua && front().includes('MainActivity'), `${nua} → ${await run(sheets)}, ${front()}`);
+    ok(`lần ${lan}: mở lại rồi Back vẫn đóng tấm trước`, nua > 0 && (await run(sheets)) < nua && /\.(App|Main)Activity|\.icon\./.test(front()), `${nua} → ${await run(sheets)}, ${front()}`);
   }
+});
+
+await part('Đổi icon app', async () => {
+  await join(); await wait(1500); await greet(); const cua = () => sh(`cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER ${APP}`).split('\n').filter((l) => l.includes(APP + '/')).map((l) => l.trim());
+  ok('lúc đầu có đúng một cửa vào', cua().length === 1 && /MainActivity/.test(cua()[0]), cua().join(' '));
+  for (const [ma, ten] of [['dem', 'dem'], ['giay', 'giay'], ['', 'MainActivity']]) {
+    const l = (await call('open')).local; l.icon = ma; await call('set_local', { local: l }); await wait(1000); ok(`chọn "${ma}": app còn mở`, front().includes(APP), front()); home(); await wait(3500);
+    ok(`rời app: chỉ còn cửa ${ten}`, cua().length === 1 && cua()[0].includes(ten), cua().join(' ')); shot(`11-icon-${ten}`); const cu = pid(); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); await wait(4000); ok('bấm icon mới thì mở lại được, không văng', front().includes(APP) && pid() === cu, `${front()} | ${cu} → ${pid()}`); await join();
+  }
+  const l = (await call('open')).local; l.icon = 'dem'; await call('set_local', { local: l }); await wait(800); const at = await add('Viec sau doi icon'); home(); const late = await came(at, 'Viec sau doi icon'); ok('đổi icon rồi vẫn nhắc', late !== null, `trễ ${late}s`); await wait(2500); ok('tấm nhắc tự hiện', sheet(), front()); shot('11-icon-nhac');
 });
 
 await part('Nhắc sau khi thoát bằng Back', async () => {
@@ -231,7 +241,7 @@ await part('Vuốt khỏi danh sách gần đây rồi mở lại', async () => 
   for (const gap of [0, 0, 1, 2, 5]) {
     adb('logcat', '-c'); await icon(); const cu = pid(), task = (sh('dumpsys activity activities').match(/topResumedActivity=.*? t(\d+)/) ?? [])[1];
     home(); await wait(1200); sh(`am stack remove ${task}`); await wait(200 + gap * 1000); const con = pid();
-    sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); const seen = []; for (let i = 0; i < 16; i++) { seen.push(front().includes('MainActivity') ? 'A' : '-'); await wait(500); }
+    sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); const seen = []; for (let i = 0; i < 16; i++) { seen.push(/\.(App|Main)Activity|\.icon\./.test(front()) ? 'A' : '-'); await wait(500); }
     ok(`vuốt bỏ, nghỉ ${gap}s: app mở và ở yên`, seen.slice(-6).every((x) => x === 'A'), `${seen.join('')} | task ${task} | ${cu} → ${con || 'đã tắt'} → ${pid() || 'không có'}`);
     const chet = adb('logcat', '-d').split('\n').filter((l) => /Fatal signal|has died|destroyed mutex/.test(l) && /blitz|libc|FORTIFY/.test(l)); if (chet.length) console.log(chet.slice(-6).map((l) => 'LOG ' + l.slice(0, 200)).join('\n'));
   }
@@ -256,7 +266,7 @@ await part('AI và micro qua API, khóa giả', async () => {
   await goto('voice'); const tu = await allow(/^Don.t allow$/); ok('lần đầu Android hỏi quyền micro', !!tu, tu); ok('từ chối: có câu báo, không văng', await says('/chưa được dùng micro/') && !!pid()); shot('12-tu-choi');
   await wait(4500); await goto('voice'); const cho = await allow(/^(While using the app|Only this time)$/); ok('hỏi lại lần nữa', !!cho, cho); await wait(2000); shot('12-dang-nghe');
   const the = await run(sheets); ok('cho phép: thẻ nghe mở', the > 0, `${the} tấm`);
-  const cu = pid(); home(); await wait(2500); await icon(); ok('đang nói mà về màn hình chính rồi quay lại: không văng', pid() === cu && front().includes('MainActivity'), `${cu} → ${pid()}`); shot('12-quay-lai');
+  const cu = pid(); home(); await wait(2500); await icon(); ok('đang nói mà về màn hình chính rồi quay lại: không văng', pid() === cu && /\.(App|Main)Activity|\.icon\./.test(front()), `${cu} → ${pid()}`); shot('12-quay-lai');
   await backs(); await icon(); await join(); await goto({ settings: 'ai' }); await click('/^Thay khóa$/'); await wait(1200); ok('bấm Xóa khóa', await click('/^Xóa khóa$/')); ok('xóa rồi thì báo Chưa có khóa', await says('/Chưa có khóa/')); 
   sh(`am force-stop ${APP}`); await wait(1000); await join(); await wait(2000); await goto({ settings: 'ai' }); ok('tắt hẳn mở lại: vẫn là Chưa có khóa', await says('/Chưa có khóa/', 15000));
 });

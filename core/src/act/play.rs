@@ -1,6 +1,7 @@
 //! Chơi trên Đảo nhỏ. Cách tính nằm ở `isle.rs`, ở đây chỉ xem có làm được không rồi ghi lại.
 
 use super::*;
+use crate::coins;
 use crate::isle::{self, Course, House, Scene, Taste};
 use crate::rewards::Gift;
 use crate::shop;
@@ -25,7 +26,7 @@ pub enum Play {
     Send { len: TripLen, crew: Vec<Id> },
     /// Mở túi của đội đã về.
     Open { trip: Id },
-    /// Mua một món trong Shop theo giá hôm nay, xem [`shop::wares`].
+    /// Mua một món trong Shop theo giá hôm nay, xem [`shop::wares`]. Chưa mở đảo cũng mua được.
     Buy { item: String },
     /// Trả một món, nhận đúng số xu đã trả.
     GiveBack { decor: Id },
@@ -108,7 +109,7 @@ impl Run<'_> {
                 if ware.is_mine() {
                     return Ok(());
                 }
-                spend_coins(&self.isle()?, ware.price)?;
+                self.spend(ware.price)?;
                 let id = if ware.thing.is_some() { shop::single_id(&item) } else { self.made() };
                 self.put(Decor { id, created: Some(now), item, paid: ware.price, ..Decor::default() });
                 Ok(())
@@ -133,7 +134,7 @@ impl Run<'_> {
             Play::Plot => {
                 let scene = self.isle()?;
                 let paid = scene.next_plot().ok_or(Refused::IsleMoved)?;
-                spend_coins(&scene, paid)?;
+                self.spend(paid)?;
                 self.put(Plot { id: isle::plot_id(scene.plots), created: Some(now), paid });
                 Ok(())
             }
@@ -233,6 +234,11 @@ impl Run<'_> {
         Ok(())
     }
 
+    /// Trong ví có đủ bấy nhiêu xu không.
+    fn spend(&self, cost: i64) -> Result<(), Refused> {
+        if coins::purse(self.data()).left() >= cost { Ok(()) } else { Err(Refused::NoCoins) }
+    }
+
     fn isle(&self) -> Result<Scene, Refused> {
         isle::scene(self.data(), &self.ctx.clock).ok_or(Refused::Missing)
     }
@@ -276,8 +282,4 @@ fn allowed(house: &House, act: CareAct, item: String, n: i64) -> Result<(String,
 
 fn spend_energy(scene: &Scene, cost: i64) -> Result<(), Refused> {
     if scene.energy >= cost { Ok(()) } else { Err(Refused::NoEnergy) }
-}
-
-fn spend_coins(scene: &Scene, cost: i64) -> Result<(), Refused> {
-    if scene.coins >= cost { Ok(()) } else { Err(Refused::NoCoins) }
 }

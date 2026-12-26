@@ -4135,7 +4135,6 @@ Mua thêm	Buy another
 Thêm {} xu nữa là có	{} more {0:coin|coins} to go
 Đang giữ	On hold
 Tiệm của Zét	Zét's shop
-Mở đảo, có ngay {} xu	Open the isle and get {} coins
 Bật trong Cài đặt	Turn on in Settings
 Trả lại	Return
 Thành tích đang xem	Achievement you're viewing
@@ -4809,7 +4808,6 @@ Dùng cho đếm ngày	Use on a countdown
 Đã mở {} trên {} món	{} of {} gifts opened
 Thu các Level đã qua	Hide past Levels
 Xem {} Level đã qua	Show {} past {0:Level|Levels}
-Mở đảo rồi thì mỗi Level mới có thêm một hộp xu để tiêu ở Shop.	Open the isle and every new Level also brings a box of coins for the Shop.
 Con đường quà	Gift path
 Tới Level nào thì quà ở đó là của bạn luôn, không hết hạn.	Reach a Level and its gifts are yours to keep. They never expire.
 Đi tiếp thì Level nào cũng có hộp xu, càng lên càng to.	Keep going: every Level has a box of coins, and it keeps growing.
@@ -4818,7 +4816,6 @@ Quà sắp mở	Next gift
 Bạn đang ở đây	You are here
 Đã mở	Opened
 Còn {} XP	{} XP to go
-Level này chỉ có xu, mà xu thì tính từ lúc bạn mở đảo.	This Level only gives coins, and coins count from when you opened the isle.
 Chỉ vẽ bằng bút	Draw with the pen only
 Giờ chỉ bút mới vẽ. Ngón tay để di chuyển và thu phóng.	Only the pen draws now. Use your fingers to move and zoom.
 Ngón tay lại vẽ được như bút.	Your finger can draw again, just like the pen.
@@ -5006,3 +5003,50 @@ Dâu trên gai	Berries on spikes
 Nó muốn tặng mỗi con một quả dâu, nên cắm hết lên gai mang đi. Tới nơi thì chẳng ai thấy quả nào, vì dâu với nó cùng một màu. Nó quay lưng lại cho cả đảo tìm. Tìm tới chiều, vui như đi hội.	It wanted to give everyone a strawberry, so it stuck them all on its spikes and set off. When it arrived, no one could see any, because it's the same color as the berries. It turned around and let the whole island search. They searched until evening, and it was as good as a fair.
 Áo bông	Padded coats
 Nhím Dâu thích được ôm mà ngại gai. Nó đứng xa xa, dang tay ra, coi như ôm rồi. Hôm sau cả đảo tới, con nào cũng mặc áo bông thật dày. Ôm xong, áo thủng lỗ chỗ và thơm mùi dâu. Không ai chịu mang đi vá.	Berry Hedgehog loves hugs but worries about its spikes. So it stands a little way off, opens its arms, and counts that as a hug. The next day the whole island came in thick padded coats. Afterward the coats were full of holes and smelled of strawberries. No one wants theirs mended.
+. +{} xu	. +{} coins
+Xanh điện	Electric Blue
+Ếch con	Little Frog
+Con sóng	Big Wave
+Nét mực	Ink Line
+Dải cầu vồng	Rainbow Arc
+Ngày tuyết	Snow Day
+Phi hành gia	Astronaut
+Biển neon	Neon Sign
+Kim cương	Diamond
+Icon app {}	{} app icon
+Tiệm kẹo	Candy Shop
+Hồng, ngọt, và một rừng cốm màu.	Pink, sweet, and covered in sprinkles.
+Mèo mướp	Tabby Cat
+Có tai, có ria, và rất hay làm ngơ.	Has ears, has whiskers, and is very good at ignoring you.
+Phù thủy	Witch
+Đội mũ nhọn, tick một cái là việc biến mất.	A pointy hat. One tick and the task is gone.
+Ít đường, nhiều trân châu.	Less sugar, extra pearls.
+Tám bit	Eight Bit
+Zét bước ra từ một cái máy chơi game cũ.	Zét, straight out of an old game console.
+Mùng Một	New Year's Day
+Nền đỏ, hoa mai, và một phong bao.	Red all over, apricot blossoms and a lucky envelope.
+Tô phở	Bowl of Pho
+Tô phở nóng, Zét ngồi trong đó.	A hot bowl of pho with Zét sitting in it.
+Icon app	App icon
+Icon gốc	Original icon
+Giấy trắng	White Paper
+Đã chọn. Rời app là thấy icon mới.	Got it. Leave the app to see the new icon.
+Đã đổi icon app	App icon changed
+Chọn icon app	Choose an app icon
+Đổi icon app	Change app icon
+Trứng và đồ đeo là cho thú trên Đảo nhỏ. Mở đảo là có ngay con đầu tiên.	Eggs and wearables are for the pets on Little Isle. Open it and your first pet is there right away.
+Áo mới cho chính cái icon bạn bấm để mở app.	A new look for the very icon you tap to open the app.
+Làm việc	Getting things done
+Cứ {} XP thì được 1 xu, nên việc nào xong cũng có xu.	Every {} XP gives you 1 coin, so every finished task brings some.
+Mỗi ngày có làm	Each day you do something
+Việc hay habit đầu tiên của ngày được thêm {} xu.	The first task or habit of the day brings {} extra coins.
+Lên Level	Reaching a new Level
+Hộp xu của Level 2 có {} xu, và cứ lên là to thêm.	The Level 2 box has {} coins, and each box after that is bigger.
+Đi thám hiểm	Expeditions
+Đội thú mang về {} tới {} xu mỗi chuyến.	Your pets bring back {} to {} coins per trip.
+Đã có {} xu	You got {} coins from this
+Xu đến từ đâu?	Where do coins come from?
+Xu chỉ có được nhờ làm việc, không bán bằng tiền thật.	Coins only come from getting things done. They are never sold for real money.
+Đổi luôn bây giờ, hoặc vào Cài đặt lúc nào cũng được.	Switch to it now, or any time in Settings.
+Icon mới hiện ra khi bạn rời app. Nếu icon ngoài màn hình chính mất thì kéo lại từ danh sách app	The new icon shows up when you leave the app. If the one on your home screen disappears, drag it back from the app list
+Đổi ở cửa sổ, thanh tác vụ, khay và lối tắt, chỉ trên máy này	Changes the window, taskbar, tray and shortcuts, on this device only

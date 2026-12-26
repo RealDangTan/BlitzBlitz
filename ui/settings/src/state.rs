@@ -131,6 +131,8 @@ pub enum Panel {
     Link,
     /// Hình nền của màn Tasks.
     Walls,
+    /// Icon của app trên máy này.
+    Icons,
 }
 
 impl Panel {
@@ -144,6 +146,7 @@ impl Panel {
             Panel::Ear => t!("Chọn model nghe"),
             Panel::Link => t!("Nối Zét với một hệ thống"),
             Panel::Walls => t!("Chọn hình nền"),
+            Panel::Icons => t!("Chọn icon app"),
         }
     }
 }

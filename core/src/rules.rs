@@ -90,9 +90,8 @@ pub const TRASH_DAYS: i64 = 30;
 
 /// Bấy nhiêu XP có từ lúc mở đảo thì được một năng lượng.
 pub const XP_PER_ENERGY: i64 = 10;
-/// Quà lúc mở đảo lần đầu.
+/// Năng lượng tặng lúc mở đảo lần đầu.
 pub const GIFT_ENERGY: i64 = 20;
-pub const GIFT_COINS: i64 = 40;
 /// Ấp một quả trứng tốn bấy nhiêu năng lượng, và nằm trong ổ bấy nhiêu phút.
 pub const NEST_ENERGY: i64 = 8;
 pub const NEST_MINUTES: i64 = 12 * 60;
@@ -187,6 +186,15 @@ pub const LEAN_A_DAY: usize = 3;
 pub const FORM_LEAD: usize = 3;
 /// Số ngày bên nhau để nghe được chuyện nhỏ thứ nhất, thứ hai, thứ ba của loài.
 pub const STORY_DAYS: [usize; 3] = [3, 10, 25];
+
+// ---- Xu, theo mục 3.11 của docs/game-nuoi-thu.md. Cách tính nằm ở `coins.rs`.
+
+/// Ai cũng có sẵn bấy nhiêu xu, vừa đúng giá của món rẻ nhất trong Shop.
+pub const START_COINS: i64 = 40;
+/// Cứ bấy nhiêu XP thì được một xu. Việc nhỏ nhất được 10 XP, nên xong việc nào cũng có xu.
+pub const XP_PER_COIN: i64 = 10;
+/// Ngày nào có làm thì được thêm bấy nhiêu xu, làm ít hay nhiều cũng vậy.
+pub const DAY_COINS: i64 = 5;
 
 /// Xu trong Hộp Level khi vừa lên Level này.
 pub fn level_box(level: i64) -> i64 {

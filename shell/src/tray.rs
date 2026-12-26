@@ -4,6 +4,7 @@ use blitz_core::t;
 use crate::{Shell, window};
 use blitz_core::wire::{Desk, Event, Go, WidgetKind};
 use std::sync::Arc;
+use tauri::image::Image;
 use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Wry};
@@ -17,6 +18,14 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .separator()
         .item(&item("quit", t!("Thoát"))?)
         .build()
+}
+
+/// Đổi hình ở khay sang một ảnh PNG.
+pub fn paint(app: &AppHandle, png: &[u8]) -> tauri::Result<()> {
+    match app.tray_by_id(ID) {
+        Some(tray) => tray.set_icon(Some(Image::from_bytes(png)?)),
+        None => Ok(()),
+    }
 }
 
 /// Dựng lại menu khi đổi ngôn ngữ.

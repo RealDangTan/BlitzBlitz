@@ -1,11 +1,11 @@
 //! Các bảng mở ngay trong một nhóm cài đặt. Ở đây có các bảng của trang Máy và sao lưu: nối máy, đổi tên máy, chọn thư
-//! mục sao lưu. Bảng của trang AI nằm ở `remote.rs` và `links.rs`, bảng hình nền ở
-//! `walls.rs`.
+//! mục sao lưu. Bảng của trang AI nằm ở `remote.rs` và `links.rs`, bảng hình nền và bảng
+//! icon app ở `looks.rs`.
 
 use super::links::LinkPanel;
+use super::looks::{IconPanel, WallPanel};
 use super::remote::{ApiPanel, ModelPanel};
 use super::ui::Ui;
-use super::walls::WallPanel;
 use crate::join::{Field, JoinForm};
 use crate::prelude::*;
 use blitz_core::wire::{DirInfo, Root};
@@ -23,6 +23,7 @@ pub fn PanelBody(u: Ui, panel: Panel) -> impl IntoView {
         Panel::Ear => view! { <ModelPanel u=u ear=true /> }.into_any(),
         Panel::Link => view! { <LinkPanel u=u /> }.into_any(),
         Panel::Walls => view! { <WallPanel u=u /> }.into_any(),
+        Panel::Icons => view! { <IconPanel u=u /> }.into_any(),
     }
 }
 

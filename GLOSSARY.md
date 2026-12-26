@@ -233,7 +233,7 @@ Thứ nuôi game, chỉ có được từ việc thật và **Habit**. Trên mà
 _Tránh_: **XP**, **Effort**, thể lực
 
 **Coin**:
-Tiền trong game nuôi thú, tiêu trong game và ở **Shop**, không đổi ra quà thật. Trên màn hình gọi là "Xu".
+Tiền của app, có được khi làm việc, lên **Level** và đi thám hiểm. Tiêu ở **Shop** và trong game nuôi thú, không đổi ra quà thật, không bán bằng tiền thật. Trên màn hình gọi là "Xu".
 _Tránh_: **XP**, **Gift jar**, điểm
 
 ## Tài liệu và ý tưởng
@@ -277,6 +277,10 @@ _Tránh_: mascot (đó là nhân vật của app), icon, logo
 **Wallpaper**:
 Tranh nằm sau màn Tasks, chọn trong Cài đặt. Có mấy tấm sẵn, còn lại là **Level gift** hoặc mua ở **Shop**. Trên màn hình gọi là "Hình nền".
 _Tránh_: ảnh bìa (cái đó ở đầu **Main**), theme, background
+
+**App icon**:
+Hình của chính app ở cửa sổ, thanh tác vụ, khay, lối tắt và màn hình điện thoại, chọn trong Cài đặt cho riêng từng **Device**. Có ba icon sẵn, còn lại là **Level gift** hoặc mua ở **Shop**. Trên màn hình gọi là "Icon app".
+_Tránh_: logo, **Avatar**, icon (nói trống không, dễ lẫn với hình nhỏ trên nút)
 
 ## Ngoài cửa sổ app
 

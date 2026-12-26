@@ -422,6 +422,13 @@ class RingPlugin(private val activity: Activity) : Plugin(activity) {
     invoke.resolve()
   }
 
+  /** Icon người dùng vừa chọn, xem [Icons]. */
+  @Command
+  fun icon(invoke: Invoke) {
+    Icons.want(activity, invoke.getArgs().getString("code"))
+    invoke.resolve()
+  }
+
   /** Hai lệnh của `vault.rs`, xem [Vault]. */
   @Command
   fun secretGet(invoke: Invoke) {

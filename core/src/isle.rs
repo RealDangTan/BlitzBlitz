@@ -13,10 +13,11 @@ pub use care::*;
 pub use life::*;
 pub use pack::*;
 
+use crate::coins;
 use crate::data::Data;
 use crate::id;
 use crate::model::*;
-use crate::progress::{self, Level};
+use crate::progress;
 use crate::rewards;
 use crate::rules::*;
 use crate::shop;
@@ -117,8 +118,9 @@ impl Member {
 /// Hòn đảo lúc này.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Scene {
-    /// Bỏ tick một việc mà năng lượng của nó đã dùng thì ở đây là 0, và việc xong sau đó bù phần thiếu trước. Xu cũng vậy.
+    /// Bỏ tick một việc mà năng lượng của nó đã dùng thì ở đây là 0, và việc xong sau đó bù phần thiếu trước.
     pub energy: i64,
+    /// Xu trong ví, chung với cả Shop, xem [`coins`].
     pub coins: i64,
     /// Thú đã nở, con nở trước đứng trước.
     pub pets: Vec<Member>,
@@ -186,7 +188,6 @@ impl Scene {
 pub fn scene(data: &Data, clock: &Clock) -> Option<Scene> {
     let isle = data.isles.get(ISLE)?;
     let now = clock.now;
-    let (energy, coins) = purse(data, isle);
     let hatched = |p: &Pet| p.hatches.is_some_and(|at| at <= now);
     let bonds = bonds(data, clock);
     let member = |p: &Pet| {
@@ -203,8 +204,8 @@ pub fn scene(data: &Data, clock: &Clock) -> Option<Scene> {
     Some(Scene {
         house,
         blooms: blooms(data, clock),
-        energy: energy.max(0),
-        coins: coins.max(0),
+        energy: energy(data, isle).max(0),
+        coins: coins::purse(data).left(),
         pets,
         eggs: data.pets.values().filter(|p| p.hatches.is_none()).cloned().chain(fresh_eggs(data)).collect(),
         nest: data.pets.values().filter(|p| p.hatches.is_some_and(|at| at > now)).min_by_key(|p| p.hatches).cloned(),
@@ -226,40 +227,13 @@ fn fresh_eggs(data: &Data) -> Vec<Pet> {
     eggs.filter(|p| !data.pets.contains_key(&p.id)).collect()
 }
 
-/// XP có trước, và từ lúc mở đảo.
-fn earned(data: &Data, isle: &Isle) -> (i64, i64) {
-    let (mut before, mut since) = (0, 0);
-    for (c, xp, _) in progress::gains(data) {
-        if c.created < isle.created {
-            before += xp;
-        } else {
-            since += xp;
-        }
-    }
-    (before, since)
-}
-
-/// Level lúc mở đảo. Hộp xu chỉ tính những Level lên sau đó. `None` là chưa mở đảo.
-pub fn opening_level(data: &Data) -> Option<i64> {
-    data.isles.get(ISLE).map(|isle| Level::of(earned(data, isle).0).level)
-}
-
-/// Năng lượng và xu còn lại, tính lại từ đầu. Số âm là phần đã tiêu quá.
-fn purse(data: &Data, isle: &Isle) -> (i64, i64) {
-    let (before, since) = earned(data, isle);
+/// Năng lượng còn lại, tính lại từ đầu. Chỉ XP có từ lúc mở đảo mới thành năng lượng. Số âm là phần đã tiêu quá.
+fn energy(data: &Data, isle: &Isle) -> i64 {
+    let since: i64 = progress::gains(data).into_iter().filter(|g| g.0.created >= isle.created).map(|g| g.1).sum();
     let eaten = data.meals.len() as i64;
     let hatched: i64 = data.pets.values().map(|p| p.cost).sum();
     let walked: i64 = data.trips.values().map(|t| t.cost).sum();
-    let energy = GIFT_ENERGY + since / XP_PER_ENERGY - eaten - hatched - walked;
-
-    let level = Level::of(before + since).level;
-    let boxes: i64 = (Level::of(before).level + 1..=level).map(level_box).sum();
-    let brought: i64 = data.trips.values().filter(|t| t.opened.is_some()).map(|t| t.coins + t.extra).sum();
-    // Mua rồi mới tới Level tặng đúng món đó thì số xu đã trả tự về lại, nên mua sớm không bao giờ thiệt.
-    let gifted = |d: &Decor| shop::gift_level(&d.item).is_some_and(|n| level >= n);
-    let bought: i64 = data.decors.values().filter(|d| d.returned.is_none() && !gifted(d)).map(|d| d.paid).sum();
-    let land: i64 = data.plots.values().map(|p| p.paid).sum();
-    (energy, GIFT_COINS + boxes + brought - bought - land)
+    GIFT_ENERGY + since / XP_PER_ENERGY - eaten - hatched - walked
 }
 
 /// Chuyến sắp đi tới Đồng Lá Non. Có gặp gì không thì bốc từ `id` của chính nó.

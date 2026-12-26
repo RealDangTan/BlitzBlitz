@@ -2,7 +2,7 @@
 
 use super::ui::{Card, Ui, hour, seg};
 use crate::prelude::*;
-use blitz_core::{Bell, Lang, Theme};
+use blitz_core::{Bell, Lang, Theme, shop};
 
 /// Nhắc trước bao nhiêu phút.
 const LEADS: [(Option<u16>, &str); 4] =
@@ -41,13 +41,20 @@ impl Ui {
             self.prefs(|p| p.lang = lang);
         });
         let wall = ::parts::wall_of(&p.wall).map_or(t!("Nền trơn"), |w| t!(w.name));
-        let pick = Ctl::button(t!("Chọn"), "soft", "image", move |_: ev::MouseEvent| self.st.panel.set(Some(Panel::Walls)));
+        let icon = self.app.with(|d| self.app.local.with(|l| ::parts::app_icon_of(shop::app_icon(d, l))));
+        let pick = |icon, panel| Ctl::button(t!("Chọn"), "soft", icon, move |_: ev::MouseEvent| self.st.panel.set(Some(panel)));
+        let icon_note = if self.touch {
+            t!("Icon mới hiện ra khi bạn rời app. Nếu icon ngoài màn hình chính mất thì kéo lại từ danh sách app")
+        } else {
+            t!("Đổi ở cửa sổ, thanh tác vụ, khay và lối tắt, chỉ trên máy này")
+        };
         let looks = [
             Line::new(t!("Giao diện"), [theme]),
-            Line::new(t!("Hình nền"), [Ctl::text(wall), pick]).note(t!("Nằm sau các cột của màn Tasks. Lên Level và ghé Shop thì có thêm")),
+            Line::new(t!("Hình nền"), [Ctl::text(wall), pick("image", Panel::Walls)]).note(t!("Nằm sau các cột của màn Tasks. Lên Level và ghé Shop thì có thêm")),
+            Line::new(t!("Icon app"), [Ctl::text(t!(icon.name)), pick("sparkles", Panel::Icons)]).note(icon_note),
             Line::new(t!("Ngôn ngữ"), [lang]),
         ];
-        let open = self.st.panel.get().filter(|p| !self.phone && *p == Panel::Walls);
+        let open = self.st.panel.get().filter(|p| !self.phone && matches!(p, Panel::Walls | Panel::Icons));
         cards.push(Card { panel: open, ..Card::new(t!("Giao diện và ngôn ngữ"), looks) });
         let start = self.pick_hour(t!("Ngày mới bắt đầu lúc"), 0..=6, p.day_start, |p, h| p.day_start = h);
         let week = seg(t!("Tuần bắt đầu từ"), &[(false, t!("Thứ Hai")), (true, t!("Chủ nhật"))], p.sunday_first, move |sunday| {

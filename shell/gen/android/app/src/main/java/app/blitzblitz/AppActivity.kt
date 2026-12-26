@@ -13,7 +13,14 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 
-class MainActivity : TauriActivity() {
+/**
+ * Màn duy nhất của app. Màn hình chính không mở thẳng nó mà mở qua một trong các cửa có icon riêng trong
+ * `AndroidManifest.xml`, xem [Icons].
+ */
+class AppActivity : TauriActivity() {
+  /** Đang mở một màn của app khác để lấy kết quả về, như màn chọn ảnh. */
+  private var asking = false
+
   override fun onCreate(savedInstanceState: Bundle?) {
     // Lúc mới mở thì theo máy. Trang nạp xong sẽ báo lại qua `BlitzBars`, vì người dùng có thể chọn khác máy.
     val bar = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
@@ -34,10 +41,25 @@ class MainActivity : TauriActivity() {
     go(intent, true)
   }
 
+  @Suppress("OVERRIDE_DEPRECATION")
+  override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+    // Mở màn khác mà không đợi kết quả thì Android cũng đi qua đây, với mã âm.
+    asking = requestCode >= 0
+    @Suppress("DEPRECATION")
+    super.startActivityForResult(intent, requestCode, options)
+  }
+
+  override fun onStart() {
+    super.onStart()
+    asking = false
+  }
+
   /** Người dùng rời app, và có thể sắp nhìn thấy màn hình chính. */
   override fun onStop() {
     super.onStop()
     Widgets.refresh(this)
+    // Có máy đóng luôn app lúc đổi icon, nên không đổi khi người dùng sắp quay lại với một tấm ảnh vừa chọn.
+    if (!asking) Icons.apply(this)
   }
 
   override fun onDestroy() {

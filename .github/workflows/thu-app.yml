@@ -38,6 +38,10 @@ jobs:
             cu: v0.3.0
           - bai: ai-pc
             cu: v1.0.0
+          - bai: noi-pc
+            cu: ''
+          - bai: do-dep
+            cu: v1.1.0
           - bai: khop-nhac
             cu: ''
     steps:

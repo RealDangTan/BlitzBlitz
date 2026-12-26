@@ -1,11 +1,13 @@
 //! Shop: đổi Xu lấy widget cho màn hình máy, đồ làm đẹp cho app và đồ cho đảo. Giá và luật nằm ở `core/src/shop.rs`.
 use crate::prelude::*;
 use super::levels::use_text;
+use ::parts::Coin;
 use blitz_core::act::Play;
+use blitz_core::coins::{self, Purse};
 use blitz_core::rewards::Gift;
 use blitz_core::shop::{self, Ware};
 use blitz_core::wire::{Go, WidgetGroup, WidgetKind};
-use blitz_core::isle;
+use blitz_core::{TripLen, isle, rules};
 
 const TABS: [(&str, &str); 5] = [("all", vi!("Tất cả")), ("dress", vi!("Làm đẹp")), ("widget", "Widget"), ("isle", vi!("Cho đảo")), ("mine", vi!("Của bạn"))];
 
@@ -117,6 +119,7 @@ fn groups(tab: &str, all: &[Ware], day_start: u8) -> Vec<Group> {
             shelf(|w| matches!(w.thing, Some(Gift::Wall { .. })), t!("Nằm sau các cột của màn Tasks."), whole),
             shelf(|w| matches!(w.thing, Some(Gift::Cover { .. })), t!("Treo trên đầu trang Main."), whole),
             shelf(|w| matches!(w.thing, Some(Gift::Look(_))), t!("Áo mới cho những việc đang đếm ngày."), whole),
+            shelf(|w| matches!(w.thing, Some(Gift::Icon { .. })), t!("Áo mới cho chính cái icon bạn bấm để mở app."), whole),
         ]
     };
     let isle = |whole| {
@@ -146,7 +149,9 @@ pub(super) fn ShopPage() -> impl IntoView {
     let s = State::here();
     let (phone, touch) = (s.phone, Frame::here().touch);
     let all = s.app.memo(move |d, clock| s.app.local.with(|l| shop::wares(d, clock, &l.given)));
-    let coins = s.app.memo(|d, clock| isle::scene(d, clock).map(|x| x.coins));
+    let purse = s.app.memo(|d, _| coins::purse(d));
+    let coins = Memo::new(move |_| purse.with(Purse::left));
+    let opened = s.app.memo(|d, _| d.isles.contains_key(isle::ISLE));
     let now = Memo::new(move |_| all.with(|all| all.iter().find(|w| w.good.code == s.shop_pick.get()).copied().unwrap_or(all[0])));
     let list = Memo::new(move |_| all.with(|all| groups(s.shop_tab.get(), all, s.app.clock.get().day_start)));
     let bare = calc(move || list.with(Vec::is_empty));
@@ -172,7 +177,7 @@ pub(super) fn ShopPage() -> impl IntoView {
     view! {
         <section aria-label="Shop" style=format!("position: absolute; inset: {room}; overflow: hidden; color-scheme: light; background: #17277a; font-family: Nunito, sans-serif")>
             <div data-scroll style="position: absolute; inset: 0; overflow: auto">
-                <ShopStall phone=phone touch=touch now=now coins=coins mood=s.mood on_zet=move |_| s.react("wave")
+                <ShopStall phone=phone touch=touch now=now coins=coins opened=opened mood=s.mood on_zet=move |_| s.react("wave")
                     on_buy=move |_| s.buy(at()) on_back=move |_| s.give_back(at()) on_keep=move |_| s.keep_good(at())
                     use_text=use_it on_use=use_now_it on_isle=move |_| s.open_isle(touch) />
                 <div style=format!("position: relative; padding: {pad}; box-sizing: border-box; background: linear-gradient(#17277a, #1b2f94 460px)")>
@@ -190,6 +195,7 @@ pub(super) fn ShopPage() -> impl IntoView {
                             {t!("Mua món nào thì món đó về đây.")}
                         </div>
                     </Show>
+                    <Sources purse=purse />
                 </div>
             </div>
             {move || s.shop_got.get().map(|code| view! { <Got code=code /> })}
@@ -198,7 +204,7 @@ pub(super) fn ShopPage() -> impl IntoView {
 }
 
 #[component]
-fn Shelf(g: Signal<Group>, coins: Memo<Option<i64>>) -> impl IntoView {
+fn Shelf(g: Signal<Group>, coins: Memo<i64>) -> impl IntoView {
     let s = State::here();
     let phone = s.phone;
     let (stall, title) = g.with_untracked(|g| (g.stall, g.title));
@@ -227,12 +233,50 @@ fn Shelf(g: Signal<Group>, coins: Memo<Option<i64>>) -> impl IntoView {
                 <Each list=sig!(g.wares) key=|_, w| w.good.code let:w>
                     {
                         let code = w.with_untracked(|w| w.good.code);
-                        // Chưa mở đảo thì chưa có ví, nên không thẻ nào tỏ ra là đang thiếu xu.
-                        let rich = calc(move || coins.get().is_none_or(|c| c >= w.with(|w| w.price)));
+                        let rich = calc(move || coins.get() >= w.with(|w| w.price));
                         view! { <ShopCard w=w rich=rich phone=phone on=calc(move || s.shop_pick.get() == code) on_press=move |_| s.show_good(code) /> }
                     }
                 </Each>
             </div>
+        </section>
+    }
+}
+
+/// Xu đến từ đâu, và mỗi nơi đã cho bao nhiêu. Nằm cuối trang, để ai mới vào cũng biết làm gì thì có xu.
+#[component]
+fn Sources(purse: Memo<Purse>) -> impl IntoView {
+    let trip = |len| rules::trip_rule(len).coins;
+    let rows = [
+        (t!("Làm việc"), t!("Cứ {} XP thì được 1 xu, nên việc nào xong cũng có xu.", rules::XP_PER_COIN), sig!(purse.work)),
+        (t!("Mỗi ngày có làm"), t!("Việc hay habit đầu tiên của ngày được thêm {} xu.", rules::DAY_COINS), sig!(purse.days)),
+        (t!("Lên Level"), t!("Hộp xu của Level 2 có {} xu, và cứ lên là to thêm.", rules::level_box(2)), sig!(purse.levels)),
+        (t!("Đi thám hiểm"), t!("Đội thú mang về {} tới {} xu mỗi chuyến.", trip(TripLen::Short), trip(TripLen::Long)), sig!(purse.trips)),
+    ];
+    let row = |(name, how, got): (&'static str, String, Signal<i64>)| {
+        let sum = calc(move || format!("+{}", got.get()));
+        let say = calc(move || t!("Đã có {} xu", got.get()));
+        view! {
+            <li style="min-width: 0; box-sizing: border-box; padding: 14px 16px; border: 2px solid #3f6ff0; border-radius: 20px; background: rgba(16, 26, 85, .4); display: flex; align-items: center; gap: 12px">
+                <Coin size=34.0 />
+                <span style="flex: 1; min-width: 0">
+                    <span style="display: block; font: 800 18px/1.3 Nunito, sans-serif; color: #ffffff">{name}</span>
+                    <span style="display: block; margin-top: 2px; font-size: 16px; line-height: 1.4; font-weight: 700; color: #c9d8ff; text-wrap: pretty">{how}</span>
+                </span>
+                <span role="img" aria-label=at!(say) style="flex: none; font: 800 18px/1 Nunito, sans-serif; color: #ffe270; font-variant-numeric: tabular-nums">{txt!(sum)}</span>
+            </li>
+        }
+    };
+    view! {
+        <section aria-label=t!("Xu đến từ đâu?") style="margin-top: 12px">
+            <h2 style="margin: 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.2; color: #ffffff">
+                {t!("Xu đến từ đâu?")}
+            </h2>
+            <p style="margin: 2px 0 12px; font-size: 16px; line-height: 1.4; font-weight: 700; color: #c9d8ff">
+                {t!("Xu chỉ có được nhờ làm việc, không bán bằng tiền thật.")}
+            </p>
+            <ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px">
+                {rows.map(row).collect_view()}
+            </ul>
         </section>
     }
 }
@@ -267,6 +311,7 @@ fn Got(code: &'static str) -> impl IntoView {
         Some(Gift::Wall { .. }) => t!("Treo lên là cả màn Tasks đổi cảnh."),
         Some(Gift::Cover { .. }) => t!("Nằm sẵn trong bảng Ảnh bìa ở trang Main."),
         Some(Gift::Look(_)) => t!("Mở một đếm ngày rồi vào Kiểu thẻ là thấy."),
+        Some(Gift::Icon { .. }) => t!("Đổi luôn bây giờ, hoặc vào Cài đặt lúc nào cũng được."),
         Some(Gift::Wear(_)) => t!("Nằm sẵn trong Tủ đồ, con nào cũng đeo được."),
         Some(Gift::Egg(_)) => t!("Lần tới mở đảo, quả trứng này đợi sẵn để vào ổ."),
         Some(Gift::Coins(_)) | None => t!("Lần tới mở đảo, món này đợi sẵn ở bến."),

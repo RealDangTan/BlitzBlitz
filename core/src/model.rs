@@ -1383,7 +1383,7 @@ pub struct Win {
     pub main: Option<bool>,
 }
 
-/// Lần đầu mở Đảo nhỏ. Chỉ có một bản ghi, id là [`crate::isle::ISLE`]. Năng lượng và Hộp Level tính từ lúc này.
+/// Lần đầu mở Đảo nhỏ. Chỉ có một bản ghi, id là [`crate::isle::ISLE`]. Năng lượng tính từ lúc này.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Isle {

@@ -47,10 +47,12 @@ tauri-plugin-notification = "2"
 jni = "0.21"
 
 [target.'cfg(windows)'.dependencies]
-# Hỏi app nghe nhạc của máy (`music.rs`) và kéo file ra ngoài (`drag.rs`): windows-sys không gọi được hai phần này.
+# Hỏi app nghe nhạc của máy (`music.rs`), kéo file ra ngoài (`drag.rs`) và đổi icon của lối tắt (`badge.rs`): windows-sys
+# không gọi được ba phần này.
 windows = { version = "0.62", features = [
     "Media_Control",
     "Storage_Streams",
+    "Win32_Storage_FileSystem",
     "Win32_System_Com",
     "Win32_System_Ole",
     "Win32_UI_Shell",

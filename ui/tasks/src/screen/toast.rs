@@ -109,7 +109,7 @@ fn effort_menu(s: State, id: Id, from: Anchor) {
                 spawn_local(async move {
                     match s.app.act(Action::Edit { ids: vec![id], edits: vec![Edit::Effort(e)] }).await {
                         Ok(r) => {
-                            s.app.say_undo(format!("Effort: {}{}", e.label(), super::ops::gains_text(&r)), r.batch);
+                            s.app.say_undo(format!("Effort: {}{}", e.label(), r.reward()), r.batch);
                             s.wait_to_ask();
                         }
                         Err(e) => s.app.say(e.0),

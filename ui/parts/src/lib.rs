@@ -4,6 +4,7 @@
 #![recursion_limit = "256"]
 
 mod alarm_mark;
+mod app_icon;
 mod attach;
 mod attach_menu;
 mod calendar;
@@ -42,6 +43,7 @@ mod time_wheel;
 mod wall;
 
 pub use alarm_mark::*;
+pub use app_icon::*;
 pub use attach::*;
 pub use attach_menu::*;
 pub use coin_tag::*;

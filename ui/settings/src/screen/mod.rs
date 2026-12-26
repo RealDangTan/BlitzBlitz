@@ -7,12 +7,12 @@ mod devices;
 mod general;
 mod keys;
 mod links;
+mod looks;
 mod panels;
 mod phone;
 mod popups;
 mod remote;
 mod ui;
-mod walls;
 mod widgets;
 
 use crate::prelude::*;

@@ -2,7 +2,7 @@
 //! `rewards.rs`; ở đây chỉ vẽ ra, và bấm vào quà nào thì đưa tới nơi dùng nó.
 use super::main_page::Head;
 use crate::prelude::*;
-use ::parts::Coin;
+use ::parts::icon_said;
 use blitz_core::rewards::{self, Gift, Rung};
 use blitz_core::wire::WidgetKind;
 use blitz_core::{Prefs, fmt, isle, progress, shop};
@@ -24,13 +24,12 @@ impl Ahead {
     }
 }
 
-/// Món sắp mở. Xu thì Level nào cũng có, nên chỉ kể khi phía trước không còn món nào khác.
+/// Quà của bậc sắp tới, kể cả xu.
 pub(super) fn ahead(s: State) -> Memo<Ahead> {
     s.app.memo(|d, _| {
         let now = progress::level(d);
         let level = rewards::next(now.level);
-        let (coins, own): (Vec<Gift>, Vec<Gift>) = rewards::gifts(level).into_iter().partition(|g| matches!(g, Gift::Coins(_)));
-        Ahead { level, left: now.left_to(level), gifts: if own.is_empty() { coins } else { own } }
+        Ahead { level, left: now.left_to(level), gifts: rewards::gifts(level) }
     })
 }
 
@@ -45,7 +44,7 @@ impl State {
         }
     }
 
-    /// Đưa một món đã có tới nơi dùng nó. Riêng hình nền thì treo lên luôn.
+    /// Đưa một món đã có tới nơi dùng nó. Riêng hình nền và icon app thì dùng luôn.
     pub(super) fn use_gift(self, gift: Gift, touch: bool) {
         self.shop_got.set(None);
         match gift {
@@ -64,6 +63,10 @@ impl State {
                 let prefs = self.app.peek(|d| d.prefs());
                 self.app.send(Action::Save(vec![Prefs { wall: code.into(), ..prefs }.into()]));
                 self.to_tab.call("tasks");
+            }
+            Gift::Icon { code, .. } => {
+                self.app.set_local(|l| l.icon = code.into());
+                self.app.say(icon_said());
             }
         }
     }
@@ -89,6 +92,7 @@ pub(super) fn use_text(gift: Gift, done: bool, phone: bool) -> &'static str {
         Gift::Look(_) => t!("Dùng cho đếm ngày"),
         Gift::Cover { .. } => t!("Đổi ảnh bìa"),
         Gift::Wall { .. } => t!("Treo lên màn Tasks"),
+        Gift::Icon { .. } => t!("Đổi icon app"),
     }
 }
 
@@ -100,7 +104,7 @@ pub(super) fn LevelsPage() -> impl IntoView {
     let (room, pad, gap) = if phone { ("56px 0 0", "14px 14px 96px", 14) } else { ("0", "22px 28px 44px", 18) };
     let now = s.app.memo(|d, _| progress::level(d).level);
     let path = s.app.memo(|d, _| rewards::path(d));
-    let no_isle = s.app.memo(|d, _| isle::opening_level(d).is_none());
+    let no_isle = s.app.memo(|d, _| !d.isles.contains_key(isle::ISLE));
     let count = calc(move || {
         let own = |done: bool| path.with(|p| p.iter().filter(|r| r.done || !done).flat_map(|r| &r.gifts).filter(|g| !matches!(g, Gift::Coins(_))).count());
         t!("Đã mở {} trên {} món", own(true), own(false))
@@ -132,9 +136,9 @@ pub(super) fn LevelsPage() -> impl IntoView {
                     </div>
                     <Show when=yes!(no_isle)>
                         <div data-hue="yellow" style=format!("margin-top: {gap}px; padding: 12px 16px; border-radius: 20px; background: var(--tint); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; color: var(--tink)")>
-                            <Coin size=34.0 />
+                            <GiftArt gift=Gift::Egg(isle::FIRST_EGGS[0]) high=46.0 />
                             <span style="flex: 1 1 200px; min-width: 0; font-size: 16px; line-height: 1.4; font-weight: 700; text-wrap: pretty">
-                                {t!("Mở đảo rồi thì mỗi Level mới có thêm một hộp xu để tiêu ở Shop.")}
+                                {t!("Trứng và đồ đeo là cho thú trên Đảo nhỏ. Mở đảo là có ngay con đầu tiên.")}
                             </span>
                             <Button label=t!("Mở đảo") icon="tree-palm" kind="color" hue="mint" on_press=move |_| s.open_isle(touch) />
                         </div>
@@ -210,7 +214,12 @@ fn NowCard() -> impl IntoView {
 fn NextCard() -> impl IntoView {
     let s = State::here();
     let next = ahead(s);
-    let gifts = Memo::new(move |_| next.with(|x| x.gifts.clone()));
+    // Xu thì Level nào cũng có, nên chỉ vẽ ra khi phía trước không còn món nào khác.
+    let gifts = Memo::new(move |_| {
+        let all = next.with(|x| x.gifts.clone());
+        let own: Vec<Gift> = all.iter().copied().filter(|g| !matches!(g, Gift::Coins(_))).collect();
+        if own.is_empty() { all } else { own }
+    });
     let names = calc(move || next.with(|x| x.names()));
     let left = calc(move || next.with(|x| t!("Còn {} XP tới Level {}", fmt::number(x.left), x.level)));
     // Một món thì hình to. Hai món thì nhỏ lại để vẫn đứng cạnh nhau trên điện thoại.
@@ -290,7 +299,6 @@ fn Step(r: Signal<Rung>, now: Memo<i64>) -> impl IntoView {
     });
     // XP tăng thì chỉ dòng chữ ở trên đổi, hình quà không phải vẽ lại.
     let gifts = Memo::new(move |_| r.with(|r| (r.done, r.gifts.clone())));
-    let bare = calc(move || gifts.with(|g| g.1.is_empty()));
     let tiles = move || {
         let (done, list) = gifts.get();
         list.into_iter().map(|g| view! { <GiftTile gift=g level=n done=done /> }).collect_view()
@@ -315,11 +323,6 @@ fn Step(r: Signal<Rung>, now: Memo<i64>) -> impl IntoView {
                         </span>
                     </Show>
                 </div>
-                <Show when=yes!(bare)>
-                    <p style="margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty">
-                        {t!("Level này chỉ có xu, mà xu thì tính từ lúc bạn mở đảo.")}
-                    </p>
-                </Show>
                 <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 9px">
                     {tiles}
                 </div>

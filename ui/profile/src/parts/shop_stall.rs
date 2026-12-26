@@ -2,7 +2,7 @@
 use crate::prelude::*;
 use ::parts::{Coin, CoinTag};
 use blitz_core::rewards::Gift;
-use blitz_core::rules::{GIFT_COINS, SALE_OFF};
+use blitz_core::rules::SALE_OFF;
 use blitz_core::shop::Ware;
 
 struct Fit {
@@ -137,14 +137,17 @@ pub fn ShopStall(
     /// Món đang đứng trên bục.
     #[prop(into)]
     now: Signal<Ware>,
-    /// Số Xu đang có. `None` là chưa mở đảo lần nào, nên chưa có ví.
+    /// Số xu đang có.
     #[prop(into)]
-    coins: Signal<Option<i64>>,
+    coins: Signal<i64>,
+    /// Đã mở Đảo nhỏ lần nào chưa.
+    #[prop(into)]
+    opened: Signal<bool>,
     #[prop(into, default = "idle".into())] mood: Signal<&'static str>,
     /// Điện thoại: không có màn hình ngoài để bật widget, nên widget thì chỉ mua và trả.
     #[prop(optional)]
     phone: bool,
-    /// Điện thoại và tablet: đảo mở ngay trong app, và đây là lối vào, nên đã mở đảo rồi thì nút vẫn còn.
+    /// Điện thoại và tablet: đảo mở ngay trong app, và đây là lối vào.
     #[prop(optional)]
     touch: bool,
     #[prop(into, optional)] on_zet: On,
@@ -166,8 +169,7 @@ pub fn ShopStall(
     let hue = calc(move || now.with(|w| w.hue.as_str()));
     let kind = calc(move || now.with(Ware::kind));
     let mine = calc(move || now.with(Ware::is_mine));
-    let opened = calc(move || coins.with(Option::is_some));
-    let short = calc(move || now.with(|w| w.price) - coins.get().unwrap_or_default());
+    let short = calc(move || now.with(|w| w.price) - coins.get());
     let words = calc(move || {
         let (line, have, gift, gifted) = now.with(|w| (t!(w.good.line), w.have, w.gift, w.gifted));
         match (mine.get(), have) {
@@ -185,17 +187,13 @@ pub fn ShopStall(
             _ => t!("{line} Bạn đang có {have} món.", line, have),
         }
     });
-    let can_buy = calc(move || !mine.get() && opened.get() && short.get() <= 0);
+    let can_buy = calc(move || !mine.get() && short.get() <= 0);
     let buy = calc(move || if now.with(|w| w.have > 0) { t!("Mua thêm") } else { t!("Mua") });
     let price = calc(move || now.with(|w| w.price));
     let was = calc(move || now.with(|w| w.sale.then(|| w.good.price.to_string())));
-    let lack = calc(move || match opened.get() {
-        _ if mine.get() => String::new(),
-        true if short.get() > 0 => t!("Thêm {} xu nữa là có", short.get()),
-        _ => String::new(),
-    });
-    let can_open = calc(move || !opened.get() && !mine.get());
-    let can_go = calc(move || touch && opened.get());
+    let lack = calc(move || if !mine.get() && short.get() > 0 { t!("Thêm {} xu nữa là có", short.get()) } else { String::new() });
+    // Món dùng trên đảo mà chưa có đảo thì chỉ luôn chỗ mở. Đã mua rồi thì nút dùng món đó cũng dẫn ra đảo.
+    let can_open = calc(move || !opened.get() && !mine.get() && now.with(|w| matches!(w.thing, None | Some(Gift::Wear(_) | Gift::Egg(_)))));
     let can_use = calc(move || mine.get() && !use_text.with(String::is_empty));
     let use_icon = calc(move || match now.with(|w| w.thing) {
         Some(Gift::Widget(_)) => "settings",
@@ -208,7 +206,7 @@ pub fn ShopStall(
     let keep_bg = calc(move || if kept.get() { "#2560f0" } else { "rgba(16, 26, 85, .4)" });
     // Món đã được Level tặng thì tiền mua trước đó tự về ví, nên không còn gì để trả. Trứng đã vào ổ thì cũng vậy.
     let can_back = calc(move || now.with(|w| w.have > 0 && !w.gifted && !w.nested));
-    let purse = calc(move || coins.get().unwrap_or_default().to_string());
+    let purse = calc(move || coins.get().to_string());
     let purse_say = calc(move || t!("Bạn có {} xu", purse.get()));
     let (stand, item, act, just) = (f.stand, f.item, f.act, f.just);
     view! {
@@ -220,11 +218,11 @@ pub fn ShopStall(
                 <div role="status" aria-label=at!(purse_say) style=format!("position: absolute; right: {}px; top: {}px; z-index: 4", f.edge, f.purse)>
                     <CoinTag text=purse kind="purse" />
                 </div>
-                <Show when=yes!(can_go)>
+                {touch.then(|| view! {
                     <div style=format!("position: absolute; {}; z-index: 4", f.door)>
                         <Button label=t!("Mở đảo") icon="tree-palm" kind="color" hue="mint" on_press=on_isle />
                     </div>
-                </Show>
+                })}
                 <div aria-hidden="true" style=format!("position: absolute; left: {px}; top: {py}; width: {stand}px; margin-left: -{}px; margin-top: {}px", stand / 2, f.stand_top)>
                     <svg width="100%" viewBox="0 0 300 104" style="display: block; overflow: visible" inner_html=include_str!("art/shop-stand.svg") />
                 </div>
@@ -271,7 +269,7 @@ pub fn ShopStall(
                             </span>
                         </Show>
                         <Show when=yes!(can_open)>
-                            <Button label=t!("Mở đảo, có ngay {} xu", GIFT_COINS) icon="tree-palm" kind="color" hue="mint" on_press=on_isle />
+                            <Button label=t!("Mở đảo") icon="tree-palm" kind="color" hue="mint" on_press=on_isle />
                         </Show>
                         <Show when=yes!(can_use)>
                             <Button label=use_text icon=use_icon kind="color" hue="mint" on_press=on_use />

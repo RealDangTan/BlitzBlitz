@@ -268,7 +268,7 @@ object Widgets {
 
   /** Mở app, ở đúng chỗ `to` nếu có. */
   fun open(context: Context, to: Any?): Intent {
-    val app = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val app = Intent(context, AppActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     if (to != null && to != JSONObject.NULL) app.putExtra(GO, json(to))
     return app
   }

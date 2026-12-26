@@ -68,9 +68,15 @@ Ngày 26/12/2026 thêm đường ra cho mọi hộp nổi và cảnh chuyển kh
 
 Cũng ngày 26/12/2026, các thứ sau mới chỉ có trong code, chưa sửa trên bản vẽ: nút Bây giờ và cộng phút (`TimeQuick`), 14 kiểu thẻ đếm ngày thêm sau cùng ổ khóa theo Level (`CountPaper`, `CountPicker`), kệ thành tích theo độ rộng, chọn ảnh cho kết quả (`PicPick`), icon và màu của thư mục ở Board và Profile, Đảo nhỏ mở trong app trên điện thoại (`IsleSheet`), widget Nuôi thú cho Android, trang Quà lên Level (`screen/levels.rs`, `GiftArt`) cùng dòng quà trong khối Level, sáu ảnh bìa và tám đồ đeo là quà lên Level, nhãn "Tặng ở Level N" trên `ShopCard`, nút "Mở đảo" ở đầu trang Shop khi dùng ngón tay (`ShopStall`), hai nút ở đầu trang Main xuống dòng khi cửa sổ hẹp (`ProfileHero`), nút "Chỉ vẽ bằng bút" ở Board khi dùng ngón tay (`ViewTools`), trang AI và giọng nói trên Android (khóa API, model, công tắc "Nghe qua API"), nút nói và nút Tracing của khung chat trên điện thoại, góc của Zét ở Board trên tablet nằm ngang.
 
-Cũng ngày 26/12/2026, đợt thêm đồ làm đẹp cũng mới chỉ có trong code: hình nền của màn Tasks (`Wall` trong `ui/parts/src/wall.rs`, tranh ở `parts/src/art/wall-*.svg`), bảng chọn hình nền trong Cài đặt (`settings/src/screen/walls.rs`), trang con "Làm đẹp" cùng các kệ mới của Shop, hình món hàng (`WareArt`), nút "Dùng" trên sân khấu cho mọi loại món (`ShopStall` đổi `onSet` thành `useText` và `onUse`), nhãn giá trên ảnh bìa và kiểu thẻ bán ở Shop, 14 ảnh bìa, 11 kiểu thẻ, 19 đồ đeo và 6 loài thú mới.
+Cũng ngày 26/12/2026, đợt thêm đồ làm đẹp cũng mới chỉ có trong code: hình nền của màn Tasks (`Wall` trong `ui/parts/src/wall.rs`, tranh ở `parts/src/art/wall-*.svg`), bảng chọn hình nền và bảng chọn icon app trong Cài đặt (`settings/src/screen/looks.rs`), icon app (`AppIcon` trong `ui/parts/src/app_icon.rs`), mục "Xu đến từ đâu?" cuối trang Shop, trang con "Làm đẹp" cùng các kệ mới của Shop, hình món hàng (`WareArt`), nút "Dùng" trên sân khấu cho mọi loại món (`ShopStall` đổi `onSet` thành `useText` và `onUse`), nhãn giá trên ảnh bìa và kiểu thẻ bán ở Shop, 14 ảnh bìa, 11 kiểu thẻ, 19 đồ đeo và 6 loài thú mới.
 
 Thêm một hình nền: vẽ `parts/src/art/wall-<mã>.svg`, thêm một dòng vào `WALLS`, rồi cho nó một chỗ trong `core/src/rewards.rs` (quà lên Level) hoặc `core/src/shop.rs` (`DRESS`). Trong tranh, màu nào cũng viết `light-dark(#ngày,#đêm)`, và không dùng id, gradient hay `<defs>`, vì một tấm có thể hiện nhiều chỗ cùng lúc.
+
+Thêm một icon app:
+1. Vẽ `parts/src/art/icon-<mã>.svg`: đúng hai dòng, `<g>` nền rồi `<g>` hình, khung 108 × 108. Android cắt viền theo máy, nên hình phải nằm trong ô 72 × 72 ở giữa. Không dùng id hay gradient; màu viết thẳng, vì icon không đổi theo Sáng, Tối.
+2. Chạy `node scripts/icons.mjs` để tạo file cho Windows và Android.
+3. Thêm một dòng vào `APP_ICONS` (`ui/parts/src/app_icon.rs`) và một dòng vào `LOOKS` (`shell/src/badge.rs`).
+4. Cho nó một chỗ trong `core/src/rewards.rs` hoặc `core/src/shop.rs`. Test ở `ui/parts` và `shell` báo ngay nếu còn sót chỗ nào.
 
 Cũng ngày 26/12/2026, sửa cả code lẫn `.tools/design/`: `HabitDot` nhỏ lại (cột 68px, bong bóng bán kính 21) cho bốn cột vừa thẻ, và `HabitBubble` không có tên thì không in dòng "hôm nay" vào trong hình. Chưa gửi lên mạng, chưa chạy `same.mjs`.
 

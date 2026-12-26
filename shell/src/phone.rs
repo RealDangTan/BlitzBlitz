@@ -185,6 +185,16 @@ pub fn open_web(app: &tauri::AppHandle, address: &str) {
     });
 }
 
+/// Báo cho `Icons.kt` icon người dùng muốn. Cũng gọi được từ luồng chính, nên không đợi trả lời.
+pub fn icon(app: &tauri::AppHandle, code: &str) {
+    let (app, words) = (app.clone(), serde_json::json!({ "code": code }));
+    std::thread::spawn(move || {
+        if let Err(e) = app.state::<Ring>().0.run_mobile_plugin::<IgnoredAny>("icon", words) {
+            eprintln!("đổi icon: {e}");
+        }
+    });
+}
+
 /// Hỏi `Vault.kt`. Lỗi trả về không bao giờ kèm khóa.
 fn ask_vault<T: serde::de::DeserializeOwned>(command: &str, words: serde_json::Value) -> Result<T, String> {
     let vault = lock(&VAULT).clone().ok_or("app chưa mở xong")?;

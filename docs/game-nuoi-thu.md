@@ -31,7 +31,7 @@ File này là nơi duy nhất quyết định trong game có gì. Muốn thêm, 
 - Làm nuôi thú, không làm RPG.
 - Ghép đôi có gen ẩn (mục 3.4 và 3.5) là vòng dài, để chơi nhiều tháng. Trước ngày 26/12/2026 nó là vòng chính.
 - Thú là các loài tưởng tượng mới. Zét trông đảo và mang năng lượng tới, không phải một con thú.
-- Có xu và cửa hàng. Xu mua đồ cho đảo và mua widget của app, ở Shop trong Profile (người dùng duyệt ngày 25/12/2026). Xu không đổi ra quà thật, đó là việc của Gift jar.
+- Có xu và cửa hàng. Xu mua đồ cho đảo, widget và đồ làm đẹp của app, ở Shop trong Profile (người dùng duyệt ngày 25/12/2026). Xu không đổi ra quà thật, đó là việc của Gift jar.
 - Làm Widget trên desktop trước, điện thoại sau. Từ 26/12/2026 điện thoại cũng chơi được: xem mục "Widget trên điện thoại" trong [context.md](context.md). Cả nhà, đảo, cửa hàng và sổ nằm trong Widget đó, ở Widget bar hoặc ghim ra desktop. Không thêm tab vào rail. Shop trong Profile bán cùng những món đó, cùng giá, cùng một ví.
 - Thành tích chưa đạt vẫn hiện ở Main cùng điều kiện, không có phần trăm. Món nó mở ra thì để kín tới lúc đạt.
 - Zét nhảy mặc định mở được lúc nào cũng được, không chỉ trong giờ nghỉ Pomodoro.
@@ -325,12 +325,33 @@ Ví dụ: hai con đều trông Trơn nhưng đều ẩn gen Sao. Ghép với nh
 
 ### 3.6. Xu và cửa hàng
 
-- **Có xu từ:** thám hiểm, và Hộp Level. Lên một Level thì được **50 + 10 × Level** xu: Level 2 được 70, Level 10 được 150. Chỉ tính những Level lên sau khi mở đảo. Ngoài xu, Level nào từ 2 tới 70 cũng mở thêm một món (mục 3.12). Quà mở đầu là **40** xu.
+- **Có xu từ năm nguồn**, và không cần mở đảo (đổi ngày 26/12/2026, lý do ở mục 3.11):
+
+  | Nguồn | Xu |
+  |---|---|
+  | Quà mở đầu | **40**, ai cũng có ngay từ đầu |
+  | Làm việc | Cứ **10** XP thì được **1** xu, cộng dồn, không mất phần lẻ |
+  | Mỗi ngày có làm | Việc hay habit đầu tiên của ngày được thêm **5** xu. Không tính chuỗi, nghỉ một ngày cũng không mất gì |
+  | Lên Level | **50 + 10 × Level** xu: Level 2 được 70, Level 10 được 150. Level nào cũng tính, kể cả Level đã lên từ trước. Level 2 tới 70 còn mở thêm quà (mục 3.12) |
+  | Thám hiểm | Theo chuyến, như mục 3.2. Đây là nguồn duy nhất cần có đảo |
+
+- **Không lưu số dư.** Xu tính lại từ việc đã xong, nên người dùng cũ mở bản mới là thấy đủ xu của những việc cũ, và bỏ tick một việc thì xu của nó cũng rút lại. Luật nằm ở `core/src/coins.rs`.
 - **Tiêu xu vào:** đồ trang trí, đất, đường tới vùng mới, đồ mặc và đồ phòng (mục 5.18), widget, nhuộm đồ, đêm hội.
 - **Cửa hàng** bán mọi món đã mở khóa, giá không đổi, mua bao nhiêu cái cũng được. Trả lại thì nhận đúng số xu đã trả.
-- **Đồ làm đẹp trong Shop:** 26 món, tổng **4.430** xu (người dùng yêu cầu 26/12/2026, tên và giá do Claude tự chọn). Bảy hình nền 120 tới 260 xu, năm ảnh bìa 120 tới 220, bốn kiểu thẻ đếm ngày 100 tới 160, tám đồ đeo 90 tới 150, trứng Ếch Mưa 400 và trứng Nhím Dâu 480. Mỗi món mua một lần. Trả lại thì nhận đủ xu và app cất món đó khỏi mọi chỗ đang dùng; trứng đã vào ổ thì không trả được. Món nào bán ở đây thì không Level nào tặng, để quà lên Level vẫn là thứ chỉ có nhờ làm việc. Bảng nằm ở `DRESS` trong `core/src/shop.rs`.
+- **Đồ làm đẹp trong Shop:** 33 món, tổng **9.780** xu (người dùng yêu cầu 26/12/2026, tên và giá do Claude tự chọn). Mỗi loại có món rẻ mua được trong vài ngày và món đắt để dành vài tuần:
+
+  | Loại | Số món | Giá |
+  |---|---|---|
+  | Đồ đeo | 8 | 90, 90, 100, 120, 140, 180, 220, 260 |
+  | Kiểu thẻ đếm ngày | 4 | 100, 140, 200, 280 |
+  | Ảnh bìa | 5 | 120, 180, 240, 320, 450 |
+  | Hình nền | 7 | 120, 160, 220, 300, 360, 450, 600 |
+  | Icon app | 7 | Tiệm kẹo 150, Mèo mướp 220, Phù thủy 280, Trà sữa 360, Tám bit 480, Mùng Một 650, Tô phở 900 |
+  | Trứng | 2 | Ếch Mưa 500, Nhím Dâu 800 |
+
+  Mỗi món mua một lần. Trả lại thì nhận đủ xu và app cất món đó khỏi mọi chỗ đang dùng; trứng đã vào ổ thì không trả được. Món nào bán ở đây thì không Level nào tặng, để quà lên Level vẫn là thứ chỉ có nhờ làm việc. Bảng nằm ở `DRESS` trong `core/src/shop.rs`.
 - **Sạp mỗi ngày** có **3** món giảm **25%**, đổi khi sang ngày mới. Sạp chỉ bán món bạn chưa từng mua. Bấm "Giữ lại" thì một món ở nguyên đó cho tới khi bạn mua. Lỡ món nào cũng gặp lại sau. Mua một món ở Sạp thì chỗ đó để trống tới hôm sau. Giá ở Sạp áp dụng cả trong cửa hàng của đảo.
-- **Widget trong Shop:** 30 widget trên desktop phải mua (người dùng muốn khóa hầu hết widget, 26/12/2026). Chín cái có sẵn: Ghi chú dán, Hôm nay, Pomodoro, Habit hôm nay, Zét, Zét nhảy, Đảo nhỏ, Thêm nhanh (gắn với phím tắt) và Nhắc to (gắn với lời nhắc). Giá là số tạm, tổng **3.600** xu, khoảng sáu tuần ở nhịp vừa. Món rẻ nhất đúng **40** xu, bằng quà mở đảo, nên mở đảo xong là mua được ngay một widget. Sạp bày đồ cho đảo và đồ làm đẹp, không bày widget. Mỗi widget mua một lần. Trả lại thì nhận đủ số xu đã trả và widget đó tắt đi. Widget nào đang bật từ trước khi có Shop thì vẫn là của người dùng, khỏi mua. Widget trên điện thoại không bán. Năm widget sẽ được tặng khi đủ Level (mục 3.12); Shop ghi "Tặng ở Level N" lên thẻ để người dùng tự chọn mua luôn hay đợi.
+- **Widget trong Shop:** 30 widget trên desktop phải mua (người dùng muốn khóa hầu hết widget, 26/12/2026). Chín cái có sẵn: Ghi chú dán, Hôm nay, Pomodoro, Habit hôm nay, Zét, Zét nhảy, Đảo nhỏ, Thêm nhanh (gắn với phím tắt) và Nhắc to (gắn với lời nhắc). Giá là số tạm, tổng **3.600** xu, khoảng sáu tuần ở nhịp vừa. Món rẻ nhất đúng **40** xu, bằng quà mở đầu, nên vừa cài app là mua được ngay một widget. Sạp bày đồ cho đảo và đồ làm đẹp, không bày widget. Mỗi widget mua một lần. Trả lại thì nhận đủ số xu đã trả và widget đó tắt đi. Widget nào đang bật từ trước khi có Shop thì vẫn là của người dùng, khỏi mua. Widget trên điện thoại không bán. Năm widget sẽ được tặng khi đủ Level (mục 3.12); Shop ghi "Tặng ở Level N" lên thẻ để người dùng tự chọn mua luôn hay đợi.
 
   | Giá | Widget |
   |---|---|
@@ -370,7 +391,7 @@ Ví dụ: hai con đều trông Trơn nhưng đều ẩn gen Sao. Ghép với nh
 - **Mỗi lần chơi tự hết sau một tới ba phút:** thanh đầy, cử hết đội, ấp hết ổ thì chỉ còn ngắm. Zét nói "Đảo ổn rồi." và không nói gì về việc phải làm.
 - **Trong lượt làm Pomodoro** thú ngồi làm cùng, không gọi.
 - Trò chơi nhỏ, kể cả Zét nhảy, để chơi cho vui, không cho xu hay năng lượng.
-- Ngoài game, Shop và trang Quà lên Level, không chỗ nào hiện xu hay năng lượng. Thông báo xong việc chỉ nói XP; lúc lên Level thì kể thêm quà vừa nhận, trong đó có số xu.
+- Ngoài game, Shop và trang Quà lên Level, không chỗ nào hiện số dư xu hay năng lượng. Thông báo xong việc nói XP và số xu vừa được; lúc lên Level thì kể thêm quà vừa nhận.
 
 ### 3.10. Thành tích
 
@@ -389,11 +410,36 @@ Ví dụ: hai con đều trông Trơn nhưng đều ẩn gen Sao. Ghép với nh
 
 | | Năng lượng | Xu |
 |---|---|---|
-| Từ đâu | Việc thật và Habit | Thám hiểm, khoảng ba phần tư; Hộp Level, khoảng một phần tư |
+| Từ đâu | Việc thật và Habit | Làm việc, mỗi ngày có làm, hộp Level, thám hiểm |
 | Dùng cho | Những gì sống: ấp, món ngon, đi | Hòn đảo và vẻ ngoài: đồ, đất, đường tới vùng mới, quần áo, đồ phòng, widget |
 | Đổi qua lại | Thành xu, qua thám hiểm | Không đổi ngược thành năng lượng |
 
 Mọi đồng xu đều truy ngược về việc thật. Ngồi chơi lâu hơn không ra thêm xu nào.
+
+**Vì sao xu không còn đợi mở đảo.** Trước ngày 26/12/2026, xu chỉ bắt đầu tính khi người dùng mở Đảo nhỏ. Ai không chơi nuôi thú thì lên bao nhiêu Level cũng có 0 xu, mà trang quà và Shop thì vẫn bày ra. Người dùng gặp đúng chuyện đó từ Level 1 tới 7. App là để cho người ngoài dùng, nên bây giờ ai làm việc cũng có xu, còn đảo là cách có thêm.
+
+Ở nhịp vừa, khoảng 170 XP một ngày, xu sau một năm chia như sau. Phần thám hiểm lấy từ mô phỏng ở mục 6:
+
+| Nguồn | Không mở đảo | Có mở đảo |
+|---|---|---|
+| Làm việc | 6.200 | 6.200 |
+| Mỗi ngày có làm | 1.600 | 1.600 |
+| Hộp Level, tới Level 25 | 4.400 | 4.400 |
+| Thám hiểm | 0 | 13.300 |
+| **Cộng, kể cả 40 xu đầu** | **12.200** | **25.500** |
+
+Shop trong Profile có 73 món mua một lần (30 widget, 33 món làm đẹp, 8 món cho đảo, 2 ô đất đầu), tổng 14.480 xu. Mô phỏng một người luôn mua món rẻ nhất trước:
+
+| Nhịp | Có đảo | Món thứ 5 | Món thứ 10 | Món thứ 20 | Mua hết |
+|---|---|---|---|---|---|
+| Nhẹ: 90 XP, 4 ngày một tuần | Không | ngày 13 | ngày 35 | ngày 102 | khoảng 3 năm rưỡi |
+| Nhẹ | Có | ngày 7 | ngày 18 | ngày 48 | khoảng 1 năm rưỡi |
+| Vừa: 200 XP, 6 ngày một tuần | Không | ngày 4 | ngày 12 | ngày 33 | khoảng 14 tháng |
+| Vừa | Có | ngày 3 | ngày 6 | ngày 14 | khoảng 5 tháng |
+| Nhiều: 400 XP, mỗi ngày | Không | ngày 2 | ngày 5 | ngày 15 | khoảng 6 tháng rưỡi |
+| Nhiều | Có | ngày 1 | ngày 3 | ngày 6 | hơn 2 tháng |
+
+Người chơi trong mô phỏng này dồn hết xu cho Shop. Ai mua cả đồ, đất và đường ở đảo thì lâu hơn. **Mặt còn yếu:** người làm nhiều và chơi đảo thì cạn Shop trong vài tháng, và lúc đó phải có món mới. Nguồn và cách nghĩ ở [báo cáo kinh tế](../reports/Kinh%20tế%20trong%20app.md).
 
 **Luật giữ cho kinh tế không hỏng**
 
@@ -405,7 +451,7 @@ Mọi đồng xu đều truy ngược về việc thật. Ngồi chơi lâu hơn
 6. **Chăm thú không ra xu, và không đòi xu.** Pou cho 5 xu mỗi lần dọn, 10 xu mỗi lần tắm. Làm vậy ở đây thì ngồi chăm lâu sẽ lời hơn làm việc.
 7. **Không gì mua được tốc độ lớn.** Mỗi con 2 món ngon một ngày, nhiều năng lượng hay nhiều xu cũng vậy.
 
-**Một ngày ở nhịp vừa** được trung bình khoảng 17 năng lượng, tính cả cuối tuần. Hai món ngon hết 2, còn lại đủ một chuyến Đi xa và gần đủ ấp một quả trứng. Xu được khoảng 50.
+**Một ngày ở nhịp vừa** được trung bình khoảng 17 năng lượng, tính cả cuối tuần. Hai món ngon hết 2, còn lại đủ một chuyến Đi xa và gần đủ ấp một quả trứng. Xu được khoảng 70, chưa kể hộp Level.
 
 | Tiêu xu ở Gói 1 | Tổng |
 |---|---|
@@ -413,9 +459,9 @@ Mọi đồng xu đều truy ngược về việc thật. Ngồi chơi lâu hơn
 | 8 ô đất | 8.450 |
 | Đường tới hai vùng sau | 1.800 |
 | 30 widget trong Shop | 3.600 |
-| 26 món làm đẹp trong Shop | 4.430 |
+| 33 món làm đẹp trong Shop | 9.780 |
 | 18 món đồ mặc và đồ phòng (mục 5.18) | 2.330 |
-| **Cộng** | **29.000** |
+| **Cộng** | **34.350** |
 | Nhuộm đồ, đêm hội | Không có điểm dừng |
 
 ### 3.12. Quà lên Level
@@ -469,21 +515,33 @@ Level 31 tới 70, thêm ngày 26/12/2026 vì người dùng muốn nâng giới
 
 Từ Level 71 thì mỗi Level có hộp xu.
 
-- **Tới Level nào thì có mọi quà tới Level đó**, kể cả người đã ở Level cao từ trước. Không phải bấm nhận, không có hạn. Riêng xu chỉ tính những Level lên sau khi mở đảo.
+**Icon app** (người dùng yêu cầu 26/12/2026) là phần thêm, đi kèm món đã có của Level đó, chia đều để lâu lâu app lại có mặt mới:
+
+| Level | Icon | Level | Icon |
+|---|---|---|---|
+| 3 | Xanh điện | 31 | Ngày tuyết |
+| 7 | Ếch con | 38 | Phi hành gia |
+| 12 | Con sóng | 46 | Biển neon |
+| 18 | Nét mực | 56 | Mạ vàng |
+| 24 | Dải cầu vồng | 70 | Kim cương |
+
+Ba icon ai cũng có: icon gốc, Đêm, Giấy trắng. Bảy icon bán ở Shop (mục 3.6). Lựa chọn icon là của riêng từng máy, không đồng bộ.
+
+- **Tới Level nào thì có mọi quà tới Level đó**, kể cả người đã ở Level cao từ trước. Không phải bấm nhận, không có hạn. Xu của các Level đó cũng vậy.
 - **Không cất gì cả.** Có quà hay chưa thì tính lại từ XP, nên hai máy luôn thấy như nhau. Trứng chỉ thành bản ghi lúc vào ổ, với id tính ra từ số Level.
 - **Mua sớm không thiệt.** Đã mua một widget rồi mới tới Level tặng nó thì số xu đã trả tự về ví.
 - **Bỏ tick làm Level tụt** thì món chưa dùng khóa lại, lên lại là có. Hình nền, ảnh bìa, thẻ đếm ngày và đồ đang dùng thì vẫn ở nguyên đó.
 - **Mã đã phát hành thì không đổi.** Một món đã có chỗ thì chỉ được dời lên Level thấp hơn, để không ai mất thứ đang dùng.
 
-**Cân bằng.** Widget tặng chỉ có từ Level 10 và cách nhau ít nhất năm Level. Hình nền, ảnh bìa, thẻ đếm ngày, đồ đeo và trứng do Level tặng thì không có giá xu, nên không đụng tới kinh tế. Số ngày dưới đây là ở nhịp vừa, khoảng 170 XP một ngày.
+**Cân bằng.** Widget tặng chỉ có từ Level 10 và cách nhau ít nhất năm Level. Hình nền, ảnh bìa, thẻ đếm ngày, đồ đeo, trứng và icon do Level tặng thì không có giá xu, nên không đụng tới kinh tế. Số ngày dưới đây là ở nhịp vừa, khoảng 170 XP một ngày.
 
-| Tới Level | Khoảng | Hộp xu | Widget được tặng | Cộng | So với 29.000 xu của Gói 1 |
+| Tới Level | Khoảng | Hộp xu | Widget được tặng | Cộng | So với 34.350 xu của Gói 1 |
 |---|---|---|---|---|---|
-| 10 | 2 tháng | 990 | 100 | 1.090 | 4% |
-| 20 | 7 tháng | 3.040 | 450 | 3.490 | 12% |
-| 30 | 1 năm rưỡi | 6.090 | 870 | 6.960 | 24% |
-| 50 | 4 năm | 15.190 | 870 | 16.060 | 55% |
-| 70 | gần 8 năm | 28.290 | 870 | 29.160 | 101% |
+| 10 | 2 tháng | 990 | 100 | 1.090 | 3% |
+| 20 | 7 tháng | 3.040 | 450 | 3.490 | 10% |
+| 30 | 1 năm rưỡi | 6.090 | 870 | 6.960 | 20% |
+| 50 | 4 năm | 15.190 | 870 | 16.060 | 47% |
+| 70 | gần 8 năm | 28.290 | 870 | 29.160 | 85% |
 
 **Chưa chốt:** đường XP giữ nguyên, nên Level 31 tới 70 là quà cho nhiều năm. Muốn tới sớm hơn thì phải làm đường XP thoải ra từ Level 30.
 
@@ -556,8 +614,8 @@ Tìm đủ đồ lạ ở vùng trước thì thấy đường sang vùng sau, v
 | `cut-tuyet` | Cụt Tuyết | Mặc lễ phục cả ngày, trên đầu vẫn còn tuyết | Quà Level 45 | Đỉnh Mây Ngủ |
 | `huou-sao` | Hươu Sao | Mỗi đốm trên lưng là một ngôi sao, nó bảo thế | Quà Level 55 | Rừng Đèn Lồng |
 | `rong-than` | Rồng Than | Định phun lửa, chỉ ra một cụm khói tròn | Quà Level 65 | Rừng Đèn Lồng |
-| `ech-mua` | Ếch Mưa | Trời chưa mưa mà nó đã ngồi đợi sẵn | Shop, 400 xu | Bãi Thủy Triều |
-| `nhim-dau` | Nhím Dâu | Trông như quả dâu, ngày nào cũng có con ngửi nhầm | Shop, 480 xu | Đồng Lá Non |
+| `ech-mua` | Ếch Mưa | Trời chưa mưa mà nó đã ngồi đợi sẵn | Shop, 500 xu | Bãi Thủy Triều |
+| `nhim-dau` | Nhím Dâu | Trông như quả dâu, ngày nào cũng có con ngửi nhầm | Shop, 800 xu | Đồng Lá Non |
 | `rua-den` | Rùa Đèn | Mai là một chiếc đèn lồng | Ghép đặc biệt | Rừng Đèn Lồng |
 | `cao-bien` | Cáo Biển | Đuôi ướt không bao giờ khô | Ghép đặc biệt | Bãi Thủy Triều |
 | `tho-trang` | Thỏ Trăng | Đổi dáng nhẹ theo trăng ngoài đời | Ghép đặc biệt | Đỉnh Mây Ngủ |
@@ -1031,23 +1089,23 @@ Bấm vào tên trò trong trang của nó thì nó diễn. Hai ý cũ chưa là
 |  | `sung-rong` | Sừng rồng | Level 64 |
 |  | `nguyet-que` | Vòng nguyệt quế | Level 69 |
 |  | `non-la` | Nón lá | Shop, 90 xu |
-|  | `mu-nam` | Mũ nấm | Shop, 110 xu |
-|  | `tai-tho` | Băng đô tai thỏ | Shop, 130 xu |
+|  | `mu-nam` | Mũ nấm | Shop, 120 xu |
+|  | `tai-tho` | Băng đô tai thỏ | Shop, 220 xu |
 | Kính | `kinh-tim` | Kính trái tim | Level 6 |
 |  | `kinh-pixel` | Kính ô vuông | Level 13 |
 |  | `kinh-sao` | Kính ngôi sao | Level 26 |
 |  | `kinh-3d` | Kính 3D | Level 39 |
 |  | `kinh-mat-meo` | Kính mắt mèo | Level 54 |
 |  | `kinh-hoa` | Kính bông hoa | Shop, 100 xu |
-|  | `kinh-cau-vong` | Kính cầu vồng | Shop, 130 xu |
+|  | `kinh-cau-vong` | Kính cầu vồng | Shop, 180 xu |
 | Cổ | `ca-vat` | Cà vạt | Level 9 |
 |  | `ao-choang` | Áo choàng | Level 20 |
 |  | `vong-hat` | Vòng hạt gỗ | Level 31 |
 |  | `vong-den` | Vòng đèn nháy | Level 44 |
 |  | `khan-sao` | Khăn choàng sao | Level 59 |
 |  | `khan-ran` | Khăn rằn | Shop, 90 xu |
-|  | `vong-co-hoa` | Vòng cổ hoa | Shop, 110 xu |
-|  | `phao-boi` | Phao bơi | Shop, 150 xu |
+|  | `vong-co-hoa` | Vòng cổ hoa | Shop, 140 xu |
+|  | `phao-boi` | Phao bơi | Shop, 260 xu |
 
 **Đồ phòng, bán bằng xu.** *Tình trạng: nháp, chưa có code.*
 
@@ -1084,7 +1142,7 @@ Số này từ một mô phỏng viết lại ngày 26/12/2026 theo luật lớn
 | Thấy đủ 10 màu | 676 | 254 | 162 |
 | Mua hết 36 món và 8 ô đất | 841 | 381 | 247 |
 | Lấp nửa trang "loài nhân hoa văn", 48 trên 96 ô | 530 | 236 | 156 |
-| Xu có được sau một năm | 8.100 | 17.700 | 27.400 |
+| Xu từ thám hiểm và hộp Level sau một năm | 8.100 | 17.700 | 27.400 |
 
 - **Luật lớn mới gần như không làm chậm game.** Chạy cùng người chơi ảo đó với luật cũ (cho ăn liền 8 lần là lớn) thì các mốc mở vùng, đồ lạ và xu lệch vài ngày trở lại. Riêng cách "chỉ con ở nhà mới lớn được" thì gặp đủ loài chậm gần gấp đôi ở nhịp vừa, nên con non ngoài đảo vẫn ăn món ngon được.
 - Nhịp vừa ứng với khoảng 5,5 giờ Task mỗi ngày, cùng con số đang dùng trong development note.
@@ -1225,7 +1283,10 @@ Người dùng đã chốt thứ tự: ba luật nhắc Habit, Gift jar, thành 
 | Lên Level 10 | Hộp có 150 xu, có luôn widget Hũ quà và Mũ phù thủy |
 | Mua widget Hũ quà 100 xu từ Level 6, rồi lên Level 10 | 100 xu tự về ví, widget vẫn dùng được |
 | Tới Level 5 trên hai máy khi mất mạng, cả hai cùng đặt trứng Cú Đèn vào ổ | Vẫn là một quả trứng |
-| Đang ở Level 12 mới mở đảo | Có ngay mọi quà tới Level 12, riêng xu tính từ Level 13 |
+| Đang ở Level 12, chưa từng mở đảo | Đã có mọi quà và hộp xu tới Level 12, mua được đồ ở Shop |
+| Máy mới, chưa làm gì | 40 xu |
+| Xong một việc 40 XP, là việc đầu tiên trong ngày | Thêm 9 xu: 4 vì XP, 5 vì ngày có làm |
+| Trả lại icon mua ở Shop trong lúc đang dùng | Nhận đủ xu, app về icon gốc |
 
 ## 11. Còn để ngỏ
 

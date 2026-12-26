@@ -61,6 +61,9 @@ pub fn set_local(shell: Me<'_>, local: Local) -> Result<Vec<String>, Oops> {
     let old = shell.home().local.clone();
     shell.home().set_local(local.clone())?;
     shell.tell(Event::Local(Box::new(local.clone())));
+    if old.icon != local.icon {
+        crate::badge::set(&shell);
+    }
     #[cfg(target_os = "android")]
     if old.nonstop != local.nonstop {
         crate::phone::plan(&shell);

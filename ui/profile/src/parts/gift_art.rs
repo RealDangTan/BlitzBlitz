@@ -1,7 +1,7 @@
 //! Hình thật của một món quà lên Level: đúng quả trứng, đúng cái mũ, đúng tấm thẻ mà người dùng sẽ có. Mỗi loại dùng lại
 //! component mà nơi dùng món đó đang vẽ. Chưa có trên bản vẽ.
 use crate::prelude::*;
-use ::parts::{Coin, CountFace, CountPaper, ShopArt, Wall};
+use ::parts::{AppIcon, Coin, CountFace, CountPaper, ShopArt, Wall};
 use ::widgets::parts::{Pet, WearArt};
 use blitz_core::rewards::Gift;
 use blitz_core::{Cover, CountLook, shop};
@@ -64,6 +64,10 @@ pub fn GiftArt(
             </div>
         }
         .into_any(),
+        Gift::Icon { code, .. } => {
+            let size = high * 0.88;
+            view! { <AppIcon code=code size=size /> }.into_any()
+        }
     };
     view! {
         <div>

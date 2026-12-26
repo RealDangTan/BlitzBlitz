@@ -10,6 +10,7 @@ pub mod act;
 pub mod ask;
 pub mod blocks;
 pub mod cloud;
+pub mod coins;
 pub mod count;
 pub mod data;
 pub mod flow;
