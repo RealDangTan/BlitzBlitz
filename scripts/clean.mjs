@@ -2,7 +2,8 @@
 //
 //   node scripts/clean.mjs          dùng khi xong một việc: bỏ đệm của bản chính thức, của các bài thử và mọi bản dựng cũ,
 //                                   giữ lại phần bản nháp cần để dựng tiếp cho nhanh
-//   node scripts/clean.mjs --all    bỏ hết; lần dựng sau phải làm lại từ đầu. Bản nháp phải tắt trước
+//   node scripts/clean.mjs --all    bỏ hết, kể cả bản demo, ảnh chụp thử và đệm Gradle; lần dựng sau phải làm lại từ đầu.
+//                                   Bản nháp phải tắt trước; dữ liệu của nó vẫn còn
 //   thêm --dry để chỉ xem sẽ bỏ gì
 //
 // build.mjs và live.mjs tự gọi các hàm ở đây khi dựng xong.
@@ -68,7 +69,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   let got = 0;
   if (process.argv.includes('--all')) {
     if (running) { console.error('Bản nháp đang chạy. Tắt nó rồi dọn hết.'); process.exit(1); }
-    got = drop(['target', 'ui/target', '.tools/show', '.tools/npm-cache', ...ANDROID]);
+    got = drop(['target', 'ui/target', 'ui/dist-demo', 'ui/dist-live', 'server/.wrangler', '.tools/show', '.tools/shots', '.tools/npm-cache', '.tools/gradle', '.tools/live/next', '.tools/live/data/cache', ...ANDROID]);
   } else {
     // Có lượt build chính thức vừa ghi trong 10 phút qua thì để yên, kẻo xóa mất phần đang dựng.
     const busy = (p) => Math.min(age(p), ...list(p).map(age), ...list(`${p}/build`).map(age)) < HOUR / 6;

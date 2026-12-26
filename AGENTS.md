@@ -13,7 +13,7 @@ App quản lý công việc cá nhân kiểu TickTick, viết bằng Rust, nhẹ
 Chạy ở thư mục này. Mọi thứ sinh ra đều nằm trong đây, bộ công cụ ở `.tools/`.
 
 ```bash
-node scripts/live.mjs               # bản nháp: app thật, tự tải lại khi sửa, có bảng chỉnh animation (README.md)
+node scripts/live.mjs               # bản nháp: app thật, tự tải lại khi sửa, có bảng chỉnh animation (docs/phat-trien.md)
 node scripts/build.mjs exe          # dist/BlitzBlitz.exe và bộ cài
 node scripts/build.mjs apk          # dist/BlitzBlitz.apk, cần cài một lần theo docs/android.md
 node scripts/build.mjs ui --fast    # chỉ giao diện, vào ui/dist

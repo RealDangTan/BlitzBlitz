@@ -232,8 +232,6 @@ Mọi màn dùng chung component: tám màn lớn là `TasksScreen`, `BoardScree
 - Profile: đường dẫn trên PC không hiện. Thêm file là chép bản sao vào app, file gốc giữ nguyên.
 - Cài đặt không có trang Phím tắt, mục mở cùng Windows và thanh widget ở góc.
 
-Thư mục `prototypes/` là bản nháp để chọn hướng mascot, không phải code của app.
-
 ## Đang để ngỏ
 
 **Gamification: đã chốt hướng (24/12/2026), phần lớn đã có trong code.** Người dùng đồng ý với các hướng trong ba báo cáo ở `reports/`. Luật và danh sách đã làm hay chưa nằm trong [development-note.md](development-note.md). Tóm tắt:
