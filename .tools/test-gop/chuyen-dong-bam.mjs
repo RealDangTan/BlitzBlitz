@@ -34,7 +34,10 @@ const all = await Promise.all([
   run('moi-luc-chat', 'sample', { ...PC, fresh: true }, async ({ p, w, ok }) => {
     const chat = p.getByRole('dialog', { name: 'Hỏi Zét' }), ask = p.getByText('Chọn việc hôm nay?'), day = () => p.evaluate(() => localStorage.getItem('blitz.invited'));
     await p.getByLabel('Mở Zét').first().click(); await w(400); ok('mở chat trước khi có lời mời', (await chat.count()) > 0 && !(await ask.count())); await w(6000); ok('chat không tự đóng', (await chat.count()) > 0); ok('chưa tính là đã mời', !(await day()), await day());
-    await chat.getByRole('button', { name: 'Đóng chat' }).first().click(); await ask.first().waitFor({ timeout: 70000 }).catch(() => {}); ok('đóng chat rồi thì mời trong một phút', (await ask.count()) > 0); ok('lúc đó mới ghi ngày', !!(await day())); }),
+    await chat.getByRole('button', { name: 'Đóng chat' }).first().click(); // Zét có thể hỏi câu khác trước: khi đó lời mời đợi câu đó xong, nên trả lời "Để sau" rồi đợi tiếp.
+    const no = p.getByRole('button', { name: /^(Để sau|Bỏ qua|Thôi|Không)$/ }); let other = '';
+    for (const end = Date.now() + 135000; Date.now() < end && !(await ask.count()); await w(500)) if (await no.count()) { if (await ask.count()) break; other = await p.evaluate(() => document.querySelector('.bz-bubble, [data-bubble]')?.innerText ?? document.body.innerText.slice(-260)); await p.screenshot({ path: `${OUT}/bam-cau-khac.png` }); await no.first().click(); }
+    console.log('câu hỏi khác chen trước:', JSON.stringify(other)); await p.screenshot({ path: `${OUT}/bam-moi.png` }); ok('đóng chat rồi thì có lời mời', (await ask.count()) > 0); ok('lúc đó mới ghi ngày', !!(await day())); }),
   run('moi-binh-thuong', 'sample', { ...PC, fresh: true }, async ({ p, w, ok }) => {
     const ask = p.getByText('Chọn việc hôm nay?'); await ask.first().waitFor({ timeout: 8000 }).catch(() => {}); ok('mở app để yên thì mời', (await ask.count()) > 0); await p.reload(); await w(7000); ok('mở lại trong ngày thì không mời nữa', !(await ask.count())); }),
 ]);
