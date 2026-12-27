@@ -48,7 +48,7 @@ fn main() {
                 }
             }
             ["habit", name, minute] => me.write(vec![Write::put(Habit {
-                id: format!("pc-{}", now()),
+                id: format!("pc-habit-{}", now()),
                 created: Some(now()),
                 name: name.into(),
                 cue: Cue::times([minute.parse().unwrap()]),
