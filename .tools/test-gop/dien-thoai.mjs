@@ -396,7 +396,7 @@ await part('Back trên màn dựng lại', async () => {
   await join(); await wait(1500); await greet();
   for (const cach of ['widget', 'icon', 'widget', 'icon']) {
     const cu = pid(); await swipe(); await wait(300); const con = pid(); if (cach === 'icon') await icon(); await goto({ settings: 'ai' }); await join(false); await wait(1500);
-    for (let i = 0; i < 6 && !(await run(`${sheets} > 0`)); i++) { await click('/^Thêm khóa$/'); await until(`${sheets} > 0`, 5000); } await wait(1200); const mo = await run(sheets); if (!mo) shot(`17-chua-mo-${cach}`); sh('input keyevent KEYCODE_BACK'); await wait(1500);
+    for (let i = 0; i < 6 && !(await run(`${sheets} > 0`)); i++) { if (i) { console.log('chưa tới trang AI, gửi lại lệnh mở'); await goto({ settings: 'ai' }); } await click('/^Thêm khóa$/'); await until(`${sheets} > 0`, 5000); } await wait(1200); const mo = await run(sheets); if (!mo) shot(`17-chua-mo-${cach}`); sh('input keyevent KEYCODE_BACK'); await wait(1500);
     ok(`mở bằng ${cach}: Back đóng tấm trước`, mo > 0 && (await run(sheets)) < mo && opened(), `${mo} tấm | ${front()} | ${cu} → ${con || 'đã tắt'} → ${pid()}`);
     await backs(); ok(`mở bằng ${cach}: hết tấm thì về màn hình chính, app không tắt`, !front().includes(APP) && !!pid(), front()); await icon();
   }
