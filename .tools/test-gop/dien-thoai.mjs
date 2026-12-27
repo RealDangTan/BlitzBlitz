@@ -376,7 +376,7 @@ await part('AI và micro qua API, khóa giả', async () => {
 // CAP_NHAT = "bản một=apk,bản hai=apk": app đang cài là bản cũ hơn cả hai. Xem .github/workflows/thu-cap-nhat.yml.
 if (process.env.CAP_NHAT) await part('tự cập nhật', async () => {
   const { serve, CUA } = await import('./tin.mjs'); const [mot, hai] = process.env.CAP_NHAT.split(',').map((x) => x.split('='));
-  const state = { version: mot[0], files: { android: mot[1] }, lech: true }, web = await serve(state); adb('reverse', `tcp:${CUA}`, `tcp:${CUA}`);
+  const state = { version: mot[0], files: { android: mot[1] }, lech: true }; globalThis.webCu?.stop(); const web = (globalThis.webCu = await serve(state)); adb('reverse', `tcp:${CUA}`, `tcp:${CUA}`);
   const ban = () => (sh(`dumpsys package ${APP}`).match(/versionName=(\S+)/) ?? [])[1], the = `(document.querySelector('section[aria-label="Có bản mới"]')?.innerText ?? '')`, hoi = () => call('update_check').then((v) => String(v), (e) => 'lỗi ' + e.message);
   const till = async (f, ms = 60000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(500)) if (await f()) return true; return false; };
   const man = () => nodes().map((n) => n.say).filter(Boolean).join(' / ').slice(0, 300);

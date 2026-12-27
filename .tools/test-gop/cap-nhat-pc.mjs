@@ -23,8 +23,8 @@ try {
   await wait(1500); await p.locator('input').first().fill('An'); await p.getByText('Tiếp', { exact: true }).click(); await p.getByText('Vào BlitzBlitz').click(); await wait(1500);
   let r = await call('update_check'); ok('tin sai chữ ký: từ chối, không hiện thẻ', !!r.e && !(await chu()), r.e);
   state.lech = false; state.hong = true; r = await call('update_check'); ok('file hỏng: bỏ, có câu báo', /hỏng/.test(r.e ?? ''), r.e); ok('chưa tải được thì không ghi là đã sẵn sàng', !/sẵn sàng cài/.test(await chu()), (await chu()).replace(/\n/g, ' / '));
-  state.version = tu; r = await call('update_check'); ok('bản bằng bản đang dùng: không mời', r.v === false && !(await chu()), JSON.stringify(r));
-  state.version = len; state.hong = false; r = await call('update_check'); ok('có bản mới, tải xong', r.v === true && /sẵn sàng cài/.test(await chu()), (await chu()).replace(/\n/g, ' / ') + JSON.stringify(r)); await shot('the');
+  state.version = tu; r = await call('update_check'); ok('bản bằng bản đang dùng: không mời', r.v === false && (await until(async () => !(await chu()), 3000)), JSON.stringify(r) + (await chu()));
+  state.version = len; state.hong = false; r = await call('update_check'); ok('có bản mới, tải xong', r.v === true && (await until(async () => /sẵn sàng cài/.test(await chu()), 3000)), (await chu()).replace(/\n/g, ' / ') + JSON.stringify(r)); await shot('the');
   await the().getByRole('button', { name: 'Để sau' }).click(); await wait(500); ok('Để sau: thẻ mất', !(await chu())); await a.close(); await wait(1000);
   a = await app({ exe, data, port: 9460, keep: true }); p = await a.page('main'); ok('mở lại: tự hỏi, thẻ hiện lại', await until(async () => /sẵn sàng cài/.test(await chu()), 30000), web.asked.length + ' lượt hỏi');
   await call('act', { action: { add: { title: 'Việc trước khi cập nhật' } } });
