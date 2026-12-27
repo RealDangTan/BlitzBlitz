@@ -172,7 +172,8 @@ const greet = async () => {
   }
 };
 // Tấm nhắc đang nằm trước mắt cũng phải tự đóng khi máy khác trả lời, dù thông báo của nó còn hay đã mất.
-if (process.env.MAY_BAN) await part('tấm nhắc tự đóng khi máy khác trả lời', async () => {
+/** Một phần có điện thoại ghép với một máy khác. `f` nhận các tay cầm của máy đó. */
+const ghep = async (name, f) => { if (process.env.MAY_BAN) await part(name, async () => {
   const { start } = await import('../../server/test/dev.mjs'); const { spawn } = await import('node:child_process');
   const server = await start(); adb('reverse', `tcp:${server.port}`, `tcp:${server.port}`);
   const pc = spawn(process.env.MAY_BAN, [`127.0.0.1:${server.port}`], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -185,7 +186,11 @@ if (process.env.MAY_BAN) await part('tấm nhắc tự đóng khi máy khác tr�
   const seen = async (title) => { let l; for (let i = 0; i < 5; i++) { l = nodes().map((n) => n.say); if (l.some((s) => s.includes(title))) return true; await wait(600); } return false; };
   const gone = async (name, title, how = 'heard') => { tell(how, title); const t = await till(() => !sheet()); ok(`${name}: trả lời ở PC thì tấm tự đóng`, t !== null, t ? `sau ${t}s` : front()); if (t === null) shot(`15-${title.replace(/ /g, '-')}`); const n = await till(() => !note(title)); ok(`${name}: thông báo cũng mất`, n !== null); };
   try {
-    await join(); await greet(); await call('pair_join', { code: await said() }); await wait(4000);
+    await join(); await greet(); await call('pair_join', { code: await said() }); await wait(4000); await f({ tell, later, give, till, seen, gone });
+  } finally { pc.kill(); await server.stop().catch(() => {}); }
+}); };
+
+await ghep('tấm nhắc tự đóng khi máy khác trả lời', async ({ tell, later, give, till, seen, gone }) => {
     let at = later(); give('Tam tu hien', at); await wait(2000); home(); ok('có thông báo', (await came(+at, 'Tam tu hien')) !== null); await till(sheet); ok('tấm tự hiện', sheet(), front()); await gone('tấm tự hiện', 'Tam tu hien');
     // Bấm vào thông báo thì Android gỡ thông báo đó, và tấm nhắc mở ra. Đang ở app khác thì tấm không tự hiện.
     // Chỉ bấm chữ nằm trong khay của Android. Tấm nhắc cũng có tên việc, và bấm tên ở đó là mở app.
@@ -223,7 +228,19 @@ if (process.env.MAY_BAN) await part('tấm nhắc tự đóng khi máy khác tr�
     // Android tắt tiến trình giữa chừng. Không mở lại app: dịch vụ tự dựng lại, và máy khác trả lời thì ở đây vẫn phải cất. Lần hai có mở app.
     for (const mo_app of [false, true]) { const ten = mo_app ? 'Sau tat mo lai' : 'Sau tat de yen', cu = sh(`pidof ${APP}`).trim(); home(); await wait(1000); sh(`am crash ${APP}`); await wait(6000); if (mo_app) await join(); await wait(9000);
       console.log(`${ten}: tiến trình ${cu} → ${sh(`pidof ${APP}`).trim()}, dịch vụ ${/ServiceRecord.*Keep/.test(sh(`dumpsys activity services ${APP}`))}`); at = later(); give(ten, at); await wait(2500); home(); ok(`${ten}: có thông báo`, (await came(+at, ten)) !== null); await till(sheet); await wait(1500); await gone(ten, ten); home(); }
-  } finally { pc.kill(); await server.stop().catch(() => {}); }
+});
+await ghep('hai lời nhắc gửi sát nhau', async ({ tell, later, give, till }) => {
+  // PC thêm một habit và một task cùng giờ, liền nhau. Thiếu một trong hai là lỡ việc.
+  const lien = async (ten, { gap = 0, ngu = false, sot = false }) => {
+    if (sot) { const t = later(); give(`${ten} sot`, t); home(); await came(+t, `${ten} sot`); await till(sheet); await wait(1500); }
+    const at = later(); tell('habit', `${ten} habit`, at.getHours() * 60 + at.getMinutes()); if (gap) await wait(gap); give(`${ten} task`, at); await wait(2500); if (!sot) home();
+    const hen = sh('dumpsys alarm').split('\n').filter((l) => l.includes('app.blitzblitz.RING')).map((l) => l.trim().slice(0, 140)); 
+    if (ngu) { sh('dumpsys battery unplug'); sh('input keyevent KEYCODE_SLEEP'); await wait(1000); sh('dumpsys deviceidle force-idle'); }
+    const h = await came(+at, `${ten} habit`), t = await came(+at, `${ten} task`); ok(`${ten}: cả habit lẫn task đều nhắc`, h !== null && t !== null, `habit trễ ${h}s, task trễ ${t}s, tấm đang mở ${sheet()}`); if (h === null || t === null) { console.log('chuông đã đặt:', JSON.stringify(hen)); shot(`16-${ten}`); }
+    if (ngu) { sh('dumpsys deviceidle unforce'); sh('dumpsys battery reset'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard'); await wait(1000); }
+    tell('heard', `${ten} task`); tell('hheard', `${ten} habit`); if (sot) tell('heard', `${ten} sot`); await till(() => !sheet() && !note(ten)); home(); await wait(1000);
+  };
+  for (const lan of [1, 2]) { await lien(`A${lan}`, {}); await lien(`B${lan}`, { ngu: true }); await lien(`C${lan}`, { ngu: true, gap: 300 }); await lien(`D${lan}`, { ngu: true, sot: true }); }
 });
 
 await part('Đảo nhỏ mở trong app', async () => {
