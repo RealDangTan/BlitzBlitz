@@ -106,8 +106,23 @@ pub fn HabitScreen() -> impl IntoView {
             <log::LogCard />
             <top::ToastAbove />
             {back_escapes(root, can_escape)}
+            <BackKey />
         </Screen>
     }
+}
+
+/// Bố cục điện thoại: nút Back của Android đóng những thứ mở đè lên canvas mà không phải tấm trượt hay trang của kit.
+/// Bố cục máy tính thì `back_escapes` đã lo.
+#[component]
+fn BackKey() -> impl IntoView {
+    let s = State::here();
+    s.phone.then(|| {
+        view! {
+            <Show when=move || s.edit_sec.with(Option::is_some)>{back_closes(move |()| s.end_section())}</Show>
+            <Show when=move || s.edit_item.with(Option::is_some)>{back_closes(move |()| s.end_item())}</Show>
+            <Show when=move || s.menu.with(Option::is_some)>{back_closes(move |()| s.menu.set(None))}</Show>
+        }
+    })
 }
 
 /// Theo dõi cỡ của cả màn và của khung nhìn vào canvas.

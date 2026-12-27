@@ -281,6 +281,7 @@ await part('Sticker, tên Board và ghi chú Habit trên điện thoại', async
   await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await drawer(); await wait(900); await click('/^Board mới$/'); } await wait(1800); shot('16-board');
   const o = `document.querySelector('input[aria-label="Tên board"]')`; if (!(await run(`!!${o}`))) await tapAt(`[...document.querySelectorAll('button[aria-expanded]')].find((e) => e.getClientRects().length && e.getBoundingClientRect().y < 80)`); await wait(1200); shot('16-ten');
   ok('ô đổi tên mở', await run(`!!${o}`)); for (let i = 0; i < 2 && (await run(`!!${o}`)); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1300); } ok('Back đóng ô đổi tên, app còn mở', !(await run(`!!${o}`)) && front().includes(APP), front());
+  if (await run(`document.querySelector('button[aria-label="Chỉ vẽ bằng bút"]')?.getAttribute('aria-pressed') === 'true'`)) { await tapAt(`document.querySelector('button[aria-label="Chỉ vẽ bằng bút"]')`); await wait(700); } // bài vẽ bằng bút trước đó đã bật
   await run(`[...document.querySelectorAll('[role="toolbar"] button')].find((e) => /Sticker/.test(e.innerText))?.scrollIntoView({ inline: 'center' })`); await wait(500);
   ok('cầm được Sticker', await tapAt(`[...document.querySelectorAll('[role="toolbar"] button')].find((e) => /Sticker/.test(e.innerText))`)); await wait(1000); shot('16-vong');
   await tapAt(`document.querySelectorAll('button[data-stamp][aria-pressed]')[1]`); await wait(800);
@@ -290,6 +291,11 @@ await part('Sticker, tên Board và ghi chú Habit trên điện thoại', async
   await call('act', { action: { save: [{ kind: 'habit_pin', body: { id: 'ghim-thu', created: Date.now(), text: 'Ghi chu thu', hue: 'yellow', x: 0, y: 0, w: 178, h: 110 } }] } }); await tabAt(1); await wait(1800); shot('16-habit');
   const to = `document.querySelector('[data-thing="ghim-thu"]')`, menu = `[...document.querySelectorAll('[role="menu"], [role="dialog"]')].some((e) => /Nhân đôi/.test(e.innerText))`; const r = await cho(to); ok('thấy ghi chú trên màn Habit', !!r, `${r}`); if (!r) return;
   giu(r, 900); await wait(900); shot('16-giu'); ok('giữ yên thì menu mở và ở lại', await run(menu)); sh('input keyevent KEYCODE_BACK'); await wait(900); ok('Back đóng menu, app còn mở', !(await run(menu)) && front().includes(APP), front());
+  // Sửa chữ rồi Back: kết thúc gõ, giữ chữ, không thoát app. Lần đầu Back có thể chỉ hạ bàn phím.
+  const go = `!!document.querySelector('[data-thing="ghim-thu"] :is(textarea, input, [contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"])')`;
+  giu(r, 900); await wait(900); await click('/^Sửa chữ$/'); await wait(1200); ok('menu Sửa chữ mở ô gõ', await run(go)); sh('input text xyz'); await wait(700); shot('16-sua');
+  for (let i = 0; i < 2 && (await run(go)); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1300); }
+  ok('Back kết thúc gõ, giữ chữ, app còn mở', !(await run(go)) && (await run(`/xyz/.test(${to}?.innerText ?? '')`)) && front().includes(APP), `${await run(`${to}?.innerText`)} | ${front()}`); shot('16-sua-xong');
   const a = await cho(to); sh(`input touchscreen draganddrop ${a[0]} ${a[1]} ${a[0] + 120} ${a[1] + 160} 900`); await wait(1200); const c = await cho(to); shot('16-keo'); console.log('kéo ghi chú:', `${a} → ${c}, menu ${await run(menu)}`);
   if (await run(menu)) { sh('input keyevent KEYCODE_BACK'); await wait(800); }
 });
@@ -390,7 +396,7 @@ await part('Back trên màn dựng lại', async () => {
   await join(); await wait(1500); await greet();
   for (const cach of ['widget', 'icon', 'widget', 'icon']) {
     const cu = pid(); await swipe(); await wait(300); const con = pid(); if (cach === 'icon') await icon(); await goto({ settings: 'ai' }); await join(false); await wait(1500);
-    await click('/^Thêm khóa$/'); if (!(await until(`${sheets} > 0`, 4000))) await click('/^Thêm khóa$/'); await wait(1200); const mo = await run(sheets); sh('input keyevent KEYCODE_BACK'); await wait(1500);
+    for (let i = 0; i < 6 && !(await run(`${sheets} > 0`)); i++) { await click('/^Thêm khóa$/'); await until(`${sheets} > 0`, 5000); } await wait(1200); const mo = await run(sheets); if (!mo) shot(`17-chua-mo-${cach}`); sh('input keyevent KEYCODE_BACK'); await wait(1500);
     ok(`mở bằng ${cach}: Back đóng tấm trước`, mo > 0 && (await run(sheets)) < mo && opened(), `${mo} tấm | ${front()} | ${cu} → ${con || 'đã tắt'} → ${pid()}`);
     await backs(); ok(`mở bằng ${cach}: hết tấm thì về màn hình chính, app không tắt`, !front().includes(APP) && !!pid(), front()); await icon();
   }
