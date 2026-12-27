@@ -201,7 +201,8 @@ if (process.env.MAY_BAN) await part('tấm nhắc tự đóng khi máy khác tr�
     }
     // Mở tấm từ thông báo của một trong hai việc: việc kia không được mất theo.
     at = later(); give('Cap mot', at); await wait(300); give('Cap hai', at); await noi(); ok('cặp: có hai thông báo', (await came(+at, 'Cap mot')) !== null && (await came(+at, 'Cap hai')) !== null); await wait(6000);
-    await mo('Cap mot'); tell('heard', 'Cap mot'); await till(() => !note('Cap mot') && !sheet()); await wait(2500); ok('cặp: trả lời một việc, việc kia vẫn còn được nhắc', !!note('Cap hai') || (sheet() && (await seen('Cap hai'))), front()); ok('cặp: tấm không còn việc đã trả lời', !(sheet() && (await seen('Cap mot')))); tell('heard', 'Cap hai'); await till(() => !note('Cap hai') && !sheet()); home();
+    // Android gộp hai lời nhắc thành một nhóm. Bấm vào nhóm mà không mở tấm thì cả hai lời nhắc phải còn, không được mất lặng lẽ.
+    await mo('Cap mot'); shot('15-sau-khi-bam-nhom'); ok('cặp: vừa bấm vào nhóm, không lời nhắc nào mất', sheet() || (!!note('Cap mot') && !!note('Cap hai')), `một ${!!note('Cap mot')}, hai ${!!note('Cap hai')}, ${front()}`); tell('heard', 'Cap mot'); await till(() => !note('Cap mot') && !sheet()); await wait(2500); ok('cặp: trả lời một việc, việc kia vẫn còn được nhắc', !!note('Cap hai') || (sheet() && (await seen('Cap hai'))), front()); ok('cặp: tấm không còn việc đã trả lời', !(sheet() && (await seen('Cap mot')))); tell('heard', 'Cap hai'); await till(() => !note('Cap hai') && !sheet()); home();
     // Hai thẻ xếp hàng, bấm Xong ngay trên điện thoại: chỉ thẻ đầu xong.
     at = later(); give('Hang mot', at); await wait(300); give('Hang hai', at); home(); await came(+at, 'Hang mot'); await came(+at, 'Hang hai'); await till(sheet); await wait(2000); const dau = (await seen('Hang mot')) ? 'Hang mot' : 'Hang hai', sau = dau === 'Hang mot' ? 'Hang hai' : 'Hang mot';
     await press('Xong'); await wait(3500); ok('hàng: thẻ sau hiện ra', sheet() && (await seen(sau)), front()); shot('15-hang'); await join(false).catch(() => join()); const xong = async (t) => /"done_at"/.test((await stored(t)).join('')); ok('hàng: chỉ việc đầu xong', (await xong(dau)) && !(await xong(sau)), `${dau} ${await xong(dau)}, ${sau} ${await xong(sau)}`); tell('heard', sau); await till(() => !note(sau) && !sheet()); home();
@@ -219,6 +220,9 @@ if (process.env.MAY_BAN) await part('tấm nhắc tự đóng khi máy khác tr�
     // Hai việc cùng giờ: trả lời một thì tấm còn lại ở lại, trả lời nốt thì đóng.
     at = later(); give('Tam mot', at); await wait(300); give('Tam hai', at); home(); ok('có hai thông báo', (await came(+at, 'Tam mot')) !== null && (await came(+at, 'Tam hai')) !== null); await till(sheet); await wait(1500);
     tell('heard', 'Tam mot'); await till(() => !note('Tam mot')); await wait(1000); ok('hai việc: tấm chuyển sang việc còn lại', sheet() && (await seen('Tam hai') || !!note('Tam hai')), front()); shot('15-hai-viec'); await gone('hai việc', 'Tam hai');
+    // Android tắt tiến trình giữa chừng. Không mở lại app: dịch vụ tự dựng lại, và máy khác trả lời thì ở đây vẫn phải cất. Lần hai có mở app.
+    for (const mo_app of [false, true]) { const ten = mo_app ? 'Sau tat mo lai' : 'Sau tat de yen', cu = sh(`pidof ${APP}`).trim(); home(); await wait(1000); sh(`am crash ${APP}`); await wait(6000); if (mo_app) await join(); await wait(9000);
+      console.log(`${ten}: tiến trình ${cu} → ${sh(`pidof ${APP}`).trim()}, dịch vụ ${/ServiceRecord.*Keep/.test(sh(`dumpsys activity services ${APP}`))}`); at = later(); give(ten, at); await wait(2500); home(); ok(`${ten}: có thông báo`, (await came(+at, ten)) !== null); await till(sheet); await wait(1500); await gone(ten, ten); home(); }
   } finally { pc.kill(); await server.stop().catch(() => {}); }
 });
 

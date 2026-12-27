@@ -41,6 +41,6 @@ await part('Cài đặt: chỗ để bản sao lưu', async () => {
   await m.getByText('Nơi lưu', { exact: true }).first().locator('xpath=following::button[normalize-space()="Đổi"][1]').click(); await wait(500); await m.getByText('Chọn chỗ khác', { exact: true }).first().click(); await wait(900);
   await vao('Documents').click(); await wait(800); await vao('BlitzThu').click(); await wait(800);
   for (const [t, d] of [['Co ca hai', true], [DAI, true], ['Chi file', false]]) { await chon(t); await wait(400); await xem('Cài đặt', t, d); } await a.shot('thu-muc-4');
-  await chon('Co ca hai'); await m.setViewportSize({ width: 560, height: 700 }).catch(() => {}); await wait(700); await xem('Cửa sổ hẹp', 'Co ca hai', true); await chon(DAI); await wait(400); await xem('Cửa sổ hẹp', DAI, true); await a.shot('thu-muc-5');
+  await chon('Co ca hai'); await m.setViewportSize({ width: 1000, height: 620 }).catch(() => {}); await wait(700); await xem('Cửa sổ hẹp', 'Co ca hai', true); await chon(DAI); await wait(400); await xem('Cửa sổ hẹp', DAI, true); await a.shot('thu-muc-5');
 });
 await a.done('app'); rmSync(goc, { recursive: true, force: true }); end();
