@@ -84,6 +84,8 @@ Cũng ngày 26/12/2026, phần nói để thêm task chuyển hẳn vào thanh A
 
 Ngày 27/12/2026: thẻ báo bản mới (`UpdateCard`) và nhóm "Bản cập nhật" của trang Chung, cùng ở `settings/src/update.rs`, chỉ có trong code. Xem thử trên bản demo bằng tin giả: `dispatchEvent(new CustomEvent('blitz', { detail: '{"event":"update","body":{"now":"1.2.0","stage":"ready","fresh":{"version":"1.3.0","notes":[{"vi":"…","en":"…"}],"bytes":11739760,"page":""}}}' }))`.
 
+Ngày 27/12/2026, sửa cả code lẫn `.tools/design/`: `FolderPick` đang chọn mà có thư mục con thì dấu tích đứng trước mũi tên, không chồng lên nó. Chưa gửi lên mạng, chưa chạy `same.mjs`.
+
 Riêng `app/assets/bz.css` là bản sao của `bz.css` trên bản vẽ.
 
 Bản vẽ chép về máy ở `.tools/design/`. Bộ chuyển `.tools/dc2rs.mjs` dịch phần thẻ của một file sang `view!`; phần tính toán (`renderVals`) thì dịch tay.
