@@ -149,13 +149,13 @@ pub fn between(data: &Data, clock: &Clock, from: Millis, to: Millis) -> Vec<Remi
         for (day, minute) in days.iter().flat_map(|day| times.iter().map(move |m| (*day, *m))) {
             let at = clock.at(day, minute);
             let on = clock.day_of(at);
-            let allowed = || nudges.as_ref().is_none_or(|n| n.allows(on));
+            let allowed = || nudges.as_ref().is_none_or(|n| n.allows(on, at));
             if within(&at) && h.snoozed != Some(at) && allowed() && habits::wants_reminder(data, h, &Clock { now: at, ..*clock }, at) {
                 // Thẻ đã qua thì dữ liệu biết có hiện hay không, máy ngủ thì không hiện. Chỉ thẻ sắp tới mới phải đoán.
                 if at > clock.now
                     && let Some(n) = &mut nudges
                 {
-                    n.show(on);
+                    n.show(on, at);
                 }
                 out.push(Reminder { at, what: What::Habit, id: h.id.clone() });
             }

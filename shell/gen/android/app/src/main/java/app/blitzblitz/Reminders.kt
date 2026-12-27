@@ -70,31 +70,42 @@ object Reminders {
   /** Cùng một việc ở cùng một giờ là cùng một lời nhắc. */
   fun tag(bell: JSONObject) = "${bell.getString("id")}@${bell.getLong("at")}"
 
-  /** Thay trọn danh sách đã đặt lần trước bằng `bells`. */
+  /**
+   * Thay trọn danh sách đã đặt lần trước bằng `bells`, trừ những giờ vừa tới mà Android chưa kịp kêu. Máy khác hiện thẻ nhanh
+   * hơn một chút là danh sách được giao lại ngay lúc đó, và gỡ chúng đi là lỡ lời nhắc. Kêu thừa thì không sao: lúc kêu
+   * [ring] vẫn hỏi Rust lời nhắc đó còn đáng nhắc không.
+   */
   @Synchronized
   fun set(context: Context, bells: JSONObject) {
     val prefs = context.getSharedPreferences("reminders", Context.MODE_PRIVATE)
     forgetPlugin(context, prefs)
     val alarms = context.getSystemService(AlarmManager::class.java)
+    val now = System.currentTimeMillis()
+    val drop = { old: PendingIntent ->
+      alarms.cancel(old)
+      old.cancel()
+    }
+    // Bản cũ đánh số các giờ đã đặt. Chúng còn sống qua lần cài đè, nên gỡ một lần cho khỏi nhắc đôi.
+    val numbered = Intent(context, ReminderReceiver::class.java)
     for (n in 0 until prefs.getInt("set", 0)) {
-      alarm(context, n, null, PendingIntent.FLAG_NO_CREATE)?.let {
-        alarms.cancel(it)
-        it.cancel()
-      }
+      PendingIntent.getBroadcast(context, n, numbered, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)?.let(drop)
+    }
+    for (tag in prefs.getStringSet("tags", null).orEmpty()) {
+      if (tag.substringAfterLast('@').toLong() > now) alarm(context, tag, null, PendingIntent.FLAG_NO_CREATE)?.let(drop)
     }
     val tune = bells.getString("tune")
     dropChannels(context, tune)
     val full = bells.getBoolean("full")
     val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
     val list = bells.getJSONArray("set").objects()
-    list.forEachIndexed { n, bell ->
+    list.forEach { bell ->
       val at = bell.getLong("at")
       // Giờ đã qua thì Android kêu ngay, thành nhắc hai lần.
-      if (at <= System.currentTimeMillis()) return@forEachIndexed
+      if (at <= now) return@forEach
       // Lúc kêu app có thể đã tắt, nên mọi thứ cần để hiện đi theo từng lời nhắc.
       bell.put("full", full).put("tune", tune)
         .put("channel", bells.getString("channel")).put("quiet", bells.getString("quiet"))
-      val ring = alarm(context, n, bell, PendingIntent.FLAG_UPDATE_CURRENT) ?: return@forEachIndexed
+      val ring = alarm(context, tag(bell), bell, PendingIntent.FLAG_UPDATE_CURRENT) ?: return@forEach
       when {
         !exact -> alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, ring)
         // Kiểu đồng hồ báo thức: đúng giờ cả khi máy đang ngủ sâu.
@@ -102,13 +113,14 @@ object Reminders {
         else -> alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, ring)
       }
     }
-    prefs.edit().putInt("set", list.size).apply()
+    prefs.edit().remove("set").putStringSet("tags", list.map { tag(it) }.toSet()).apply()
   }
 
-  private fun alarm(context: Context, n: Int, bell: JSONObject?, flag: Int): PendingIntent? {
-    val intent = Intent(context, ReminderReceiver::class.java)
+  /** Mỗi lời nhắc một action riêng, nên đặt lại cùng một lời nhắc là thay đúng giờ hẹn cũ của nó. */
+  private fun alarm(context: Context, tag: String, bell: JSONObject?, flag: Int): PendingIntent? {
+    val intent = Intent(context, ReminderReceiver::class.java).setAction("app.blitzblitz.RING/$tag")
     bell?.let { intent.putExtra(BELL, it.toString()) }
-    return PendingIntent.getBroadcast(context, n, intent, flag or PendingIntent.FLAG_IMMUTABLE)
+    return PendingIntent.getBroadcast(context, 0, intent, flag or PendingIntent.FLAG_IMMUTABLE)
   }
 
   /** Bản cũ đặt giờ bằng plugin thông báo. Những giờ đó còn sống qua lần cài đè, nên gỡ một lần cho khỏi nhắc đôi. */
@@ -178,11 +190,16 @@ object Reminders {
   fun which(bell: JSONObject): JSONObject =
     JSONObject().put("what", bell.getString("what")).put("id", bell.getString("id")).put("at", bell.getLong("at"))
 
-  /** Các lời nhắc đang nằm ở khay thông báo. */
-  fun posted(context: Context): List<JSONObject> =
-    context.getSystemService(NotificationManager::class.java).activeNotifications
+  /**
+   * Các lời nhắc đang hiện, ở khay thông báo hay trên tấm nhắc. Phải hỏi cả hai nơi: bấm vào thông báo để mở tấm thì
+   * Android gỡ luôn thông báo đó.
+   */
+  fun posted(context: Context): List<JSONObject> {
+    val tray = context.getSystemService(NotificationManager::class.java).activeNotifications
       .mapNotNull { it.notification.extras.getString(BELL) }
       .map { JSONObject(it) }
+    return (tray + RemindActivity.waiting()).distinctBy { tag(it) }
+  }
 
   /**
    * Tới giờ. Hỏi Rust trước, và Rust đợi một chút để nhận nốt những gì máy khác vừa làm: việc đã xong ở máy tính thì điện

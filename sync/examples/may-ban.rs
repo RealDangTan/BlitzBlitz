@@ -1,12 +1,13 @@
 //! Một máy khác để thử đồng bộ với điện thoại ảo, thay cho PC. `.tools/test-gop/dien-thoai.mjs` ra lệnh qua stdin, mỗi dòng
-//! một lệnh: `add<TAB>tên<TAB>năm-tháng-ngày<TAB>phút`, `heard<TAB>tên`, `show<TAB>tên`. Dòng đầu in ra là mã ghép.
+//! một lệnh: `add<TAB>tên<TAB>năm-tháng-ngày<TAB>phút`, `heard<TAB>tên` (Đóng), `done<TAB>tên`,
+//! `later<TAB>tên` (báo lại sau 30 phút), `show<TAB>tên`, `habit<TAB>tên<TAB>phút`, `nudge<TAB>tên<TAB>lúc` (đã hiện thẻ habit). Dòng đầu in ra là mã ghép.
 
 #[allow(dead_code)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
 use blitz_core::ledger::Write;
-use blitz_core::model::{Plan, Task};
+use blitz_core::model::{Cue, Habit, Nudge, Plan, Task};
 use blitz_sync::{Client, Config};
 use common::{Machine, now};
 use std::io::BufRead;
@@ -33,6 +34,32 @@ fn main() {
             ["heard", title] => {
                 if let Some(t) = find(title) {
                     me.edit(&t.id, |t| t.heard = Some(now()));
+                }
+            }
+            ["done", title] => {
+                if let Some(t) = find(title) {
+                    me.edit(&t.id, |t| t.done_at = Some(now()));
+                }
+            }
+            ["later", title] => {
+                if let Some(t) = find(title) {
+                    me.edit(&t.id, |t| t.snoozed = Some(now() + 30 * 60_000));
+                }
+            }
+            ["habit", name, minute] => me.write(vec![Write::put(Habit {
+                id: format!("pc-{}", now()),
+                created: Some(now()),
+                name: name.into(),
+                cue: Cue::times([minute.parse().unwrap()]),
+                ..Habit::default()
+            })]),
+            ["nudge", name, at] => {
+                let at = at.parse().unwrap();
+                let data = me.data();
+                if let Some(h) = data.habits.values().find(|h| h.name == name) {
+                    // Giờ của máy chạy thử là giờ Việt Nam, ngày mới bắt đầu lúc 4 giờ.
+                    let day = blitz_core::Clock { now: at, ..blitz_core::Clock::new(at, 420) }.today();
+                    me.write(vec![Write::put(Nudge { id: blitz_core::nudge::id(&h.id, day), created: Some(at), habit: h.id.clone(), day, at })]);
                 }
             }
             ["show", title] => println!("{}", serde_json::to_string(&find(title)).unwrap()),

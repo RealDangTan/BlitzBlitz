@@ -26,7 +26,8 @@ import org.json.JSONObject
  * đóng, thông báo vẫn còn. Nhiều lời nhắc tới cùng lúc thì xếp hàng, cái tới trước lên trước.
  */
 class RemindActivity : AppCompatActivity() {
-  private val waiting = mutableListOf<JSONObject>()
+  /** Chỉ luồng giao diện được đổi, bằng cách thay cả danh sách: [Widgets] đọc nó từ luồng khác. */
+  @Volatile private var waiting = listOf<JSONObject>()
   private var picking = false
   /** Chỗ của thanh vuốt Android ở đáy, tính bằng px. */
   private var foot = 0
@@ -108,7 +109,7 @@ class RemindActivity : AppCompatActivity() {
 
   private fun take(intent: Intent) {
     val bell = intent.getStringExtra(Reminders.BELL)?.let { JSONObject(it) }
-    if (bell != null && waiting.none { Reminders.tag(it) == Reminders.tag(bell) }) waiting.add(bell)
+    if (bell != null && waiting.none { Reminders.tag(it) == Reminders.tag(bell) }) waiting = waiting + bell
     show()
   }
 
@@ -216,7 +217,8 @@ class RemindActivity : AppCompatActivity() {
 
   private fun done(bell: JSONObject) {
     Reminders.clear(this, bell)
-    if (!waiting.remove(bell)) return
+    if (bell !in waiting) return
+    waiting = waiting - bell
     picking = false
     if (!isFinishing && !isDestroyed) show()
   }
@@ -228,6 +230,9 @@ class RemindActivity : AppCompatActivity() {
     /** Tấm đang ở ngay trước mắt. */
     @Volatile var showing = false
       private set
+
+    /** Các lời nhắc đang chờ trên tấm. */
+    fun waiting(): List<JSONObject> = alive?.waiting.orEmpty()
 
     /** Lời nhắc này vừa được trả lời ở thông báo hay ở máy khác: gỡ khỏi hàng, kẻo trả lời lần nữa. */
     fun answered(bell: JSONObject) {

@@ -6,7 +6,7 @@ use crate::model::*;
 use crate::remind::is_quiet;
 use crate::rules::*;
 use crate::time::*;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 /// Mỗi Habit mỗi ngày một bản ghi, nên nhiều máy cùng hiện thẻ thì vẫn là một.
 pub fn id(habit: &str, day: Day) -> Id {
@@ -27,7 +27,8 @@ pub fn wants_new_time(data: &Data, habit: &Habit, today: Day) -> bool {
 pub(crate) struct Nudges<'a> {
     data: &'a Data,
     habit: &'a Habit,
-    shown: BTreeSet<Day>,
+    /// Những ngày đã hiện thẻ, và lời nhắc của thẻ đó là lúc nào.
+    shown: BTreeMap<Day, Millis>,
     /// N3: đã làm đều.
     steady: bool,
     /// Phút hiện thẻ, từ nửa đêm đầu ngày đó: 1 giờ sáng thuộc ngày hôm trước nên là 1500.
@@ -46,16 +47,19 @@ impl<'a> Nudges<'a> {
         Some(Nudges { data, habit, shown: shown(data, habit), steady: usual.is_some(), minute })
     }
 
-    /// Ngày đó còn được hiện thẻ không. Các điều kiện chung của lời nhắc thì [`crate::habits::wants_reminder`] xét.
-    pub fn allows(&self, day: Day) -> bool {
+    /// Lời nhắc lúc `at` của ngày đó còn được hiện thẻ không. Mỗi ngày một lời nhắc, nên đã nhắc ở giờ khác thì thôi. Thẻ
+    /// của chính lời nhắc này đã hiện ở máy khác thì máy này vẫn phải hiện: ở đó có thể không có ai. Có ai trả lời chưa thì
+    /// [`crate::remind::Reminder::still_due`] xét, các điều kiện chung thì [`crate::habits::wants_reminder`] xét.
+    pub fn allows(&self, day: Day, at: Millis) -> bool {
         let began = self.steady && times_on(self.data, &self.habit.id, day) > 0;
-        !began && !self.shown.contains(&day) && !ignored(self.data, self.habit, &self.shown, day)
+        let other = self.shown.get(&day).is_some_and(|was| *was != at);
+        !began && !other && !ignored(self.data, self.habit, &self.shown, day)
     }
 
     /// Tính tiếp các ngày sau như thể thẻ ngày này đã hiện. Điện thoại giao lời nhắc trước nhiều ngày, nên nếu người dùng
     /// không mở app thì nó cũng tự im sau đúng số thẻ đó.
-    pub fn show(&mut self, day: Day) {
-        self.shown.insert(day);
+    pub fn show(&mut self, day: Day, at: Millis) {
+        self.shown.insert(day, at);
     }
 }
 
@@ -71,14 +75,14 @@ fn since(habit: &Habit) -> Millis {
     habit.cue_at.unwrap_or(0)
 }
 
-fn shown(data: &Data, habit: &Habit) -> BTreeSet<Day> {
-    data.nudges.values().filter(|n| n.habit == habit.id && n.at >= since(habit)).map(|n| n.day).collect()
+fn shown(data: &Data, habit: &Habit) -> BTreeMap<Day, Millis> {
+    data.nudges.values().filter(|n| n.habit == habit.id && n.at >= since(habit)).map(|n| (n.day, n.at)).collect()
 }
 
 /// Ngày `today` chưa hết nên chưa tính. Rest day không phải là lờ. Ghi bù cũng là ghi.
-fn ignored(data: &Data, habit: &Habit, shown: &BTreeSet<Day>, today: Day) -> bool {
-    let last = shown.range(..today).rev().filter(|day| !is_rest(data, &habit.id, **day)).take(NUDGES_TO_REST);
-    last.filter(|day| times_on(data, &habit.id, **day) == 0).count() == NUDGES_TO_REST
+fn ignored(data: &Data, habit: &Habit, shown: &BTreeMap<Day, Millis>, today: Day) -> bool {
+    let last = shown.range(..today).rev().map(|(day, _)| *day).filter(|day| !is_rest(data, &habit.id, *day)).take(NUDGES_TO_REST);
+    last.filter(|day| times_on(data, &habit.id, *day) == 0).count() == NUDGES_TO_REST
 }
 
 /// Giờ thường làm: giờ đứng giữa của lần nhấn đầu tiên trong các ngày có làm gần nhất. Hôm nay không tính, để giờ nhắc
@@ -254,8 +258,36 @@ mod tests {
     }
 
     #[test]
-    fn a_card_shows_once_a_day() {
+    fn a_card_shown_on_another_device_still_shows_here() {
         let mut data = habit(&[480]);
+        show(&mut data, &[15]);
+        let at = noon(15).at(d(15), 480);
+        let fresh = |data: &Data, from: Millis, to: Millis| -> Vec<Millis> {
+            remind::fresh(data, &Clock { now: to, ..noon(15) }, from, to).iter().map(|r| r.at).collect()
+        };
+        assert_eq!(fresh(&data, at - 500, at), [at], "máy kia nhanh hơn một nhịp");
+        assert_eq!(fresh(&data, noon(14).now, noon(15).now), [at], "máy này mở muộn");
+        // Đồng hồ máy kia chạy nhanh: thẻ đã hiện ở đó mà ở đây chưa tới giờ, điện thoại vẫn phải giữ chuông.
+        let early = Clock { now: at - 2000, ..noon(15) };
+        assert_eq!(remind::between(&data, &early, early.now, at + 1)[0].at, at);
+        // Đã đóng hay đã làm thì thôi, dù là ở máy nào.
+        let mut closed = data.clone();
+        set(&mut closed, |h| h.heard = Some(at));
+        assert!(fresh(&closed, at - 500, at).is_empty() && fresh(&closed, noon(14).now, noon(15).now).is_empty());
+        let mut did = data.clone();
+        press(&mut did, 15, 470);
+        assert!(fresh(&did, at - 500, at).is_empty());
+        // Ba thẻ trước đều bị lờ thì vẫn im, dù máy kia đã lỡ hiện thêm một thẻ.
+        show(&mut data, &[12, 13, 14]);
+        assert!(fresh(&data, at - 500, at).is_empty());
+    }
+
+    #[test]
+    fn a_day_has_one_card_even_when_devices_disagree_on_the_time() {
+        let mut data = habit(&[480]);
+        (1..=14).for_each(|day| press(&mut data, day, 540));
+        assert_eq!(card(&data, 15).as_deref(), Some("15 9:00"));
+        // Máy kia chưa nhận đủ các lần nhấn nên đã nhắc theo Cue.
         show(&mut data, &[15]);
         assert_eq!(card(&data, 15), None);
         // Đổi giờ thì giờ mới có tác dụng ngay hôm đó.

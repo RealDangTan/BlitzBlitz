@@ -183,14 +183,32 @@ if (process.env.MAY_BAN) await part('tấm nhắc tự đóng khi máy khác tr�
   const give = (title, t) => tell('add', title, `${t.getFullYear()}-${two(t.getMonth() + 1)}-${two(t.getDate())}`, t.getHours() * 60 + t.getMinutes());
   const till = async (f, ms = 12000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await f()) return ((Date.now() - t0) / 1000).toFixed(1); await wait(400); } return null; };
   const seen = async (title) => { let l; for (let i = 0; i < 5; i++) { l = nodes().map((n) => n.say); if (l.some((s) => s.includes(title))) return true; await wait(600); } return false; };
-  const gone = async (name, title) => { tell('heard', title); const t = await till(() => !sheet()); ok(`${name}: trả lời ở PC thì tấm tự đóng`, t !== null, t ? `sau ${t}s` : front()); if (t === null) shot(`15-${title.replace(/ /g, '-')}`); const n = await till(() => !note(title)); ok(`${name}: thông báo cũng mất`, n !== null); };
+  const gone = async (name, title, how = 'heard') => { tell(how, title); const t = await till(() => !sheet()); ok(`${name}: trả lời ở PC thì tấm tự đóng`, t !== null, t ? `sau ${t}s` : front()); if (t === null) shot(`15-${title.replace(/ /g, '-')}`); const n = await till(() => !note(title)); ok(`${name}: thông báo cũng mất`, n !== null); };
   try {
     await join(); await greet(); await call('pair_join', { code: await said() }); await wait(4000);
     let at = later(); give('Tam tu hien', at); await wait(2000); home(); ok('có thông báo', (await came(+at, 'Tam tu hien')) !== null); await till(sheet); ok('tấm tự hiện', sheet(), front()); await gone('tấm tự hiện', 'Tam tu hien');
-    // Bấm vào thông báo thì Android gỡ thông báo đó, và tấm nhắc mở ra.
-    at = later(); give('Tam mo tu thong bao', at); home(); await wait(1200); sh('am start -a android.settings.SETTINGS'); ok('có thông báo', (await came(+at, 'Tam mo tu thong bao')) !== null); await wait(6000);
-    sh('cmd statusbar expand-notifications'); await wait(1500); const b = nodes().find((n) => n.say.includes('Tam mo tu thong bao')); if (b) sh(`input tap ${(b.b[0] + b.b[2]) >> 1} ${(b.b[1] + b.b[3]) >> 1}`); await till(sheet);
-    ok('bấm thông báo thì tấm mở', sheet(), front()); console.log('thông báo còn trên thanh:', !!note('Tam mo tu thong bao')); await gone('tấm mở từ thông báo', 'Tam mo tu thong bao'); if (sheet()) await press('Đóng'); home();
+    // Bấm vào thông báo thì Android gỡ thông báo đó, và tấm nhắc mở ra. Đang ở app khác thì tấm không tự hiện.
+    const mo = async (title) => { sh('cmd statusbar expand-notifications'); await wait(1500); const b = nodes().find((n) => n.say.includes(title)); if (b) sh(`input tap ${(b.b[0] + b.b[2]) >> 1} ${(b.b[1] + b.b[3]) >> 1}`); await till(sheet); await wait(800); ok(`${title}: bấm thông báo thì tấm mở`, sheet(), front()); };
+    const noi = async () => { home(); await wait(1200); sh('am start -a android.settings.SETTINGS'); await wait(800); };
+    for (const [how, title] of [['heard', 'Mo roi Dong'], ['done', 'Mo roi Xong'], ['later', 'Mo roi Bao lai']]) {
+      at = later(); give(title, at); await noi(); ok(`${title}: có thông báo`, (await came(+at, title)) !== null); await wait(6000); await mo(title); await gone(title, title, how); if (sheet()) await press('Đóng'); home();
+    }
+    // Mở tấm từ thông báo của một trong hai việc: việc kia không được mất theo.
+    at = later(); give('Cap mot', at); await wait(300); give('Cap hai', at); await noi(); ok('cặp: có hai thông báo', (await came(+at, 'Cap mot')) !== null && (await came(+at, 'Cap hai')) !== null); await wait(6000);
+    await mo('Cap mot'); tell('heard', 'Cap mot'); await till(() => !note('Cap mot') && !sheet()); await wait(2500); ok('cặp: trả lời một việc, việc kia vẫn còn được nhắc', !!note('Cap hai') || (sheet() && (await seen('Cap hai'))), front()); ok('cặp: tấm không còn việc đã trả lời', !(sheet() && (await seen('Cap mot')))); tell('heard', 'Cap hai'); await till(() => !note('Cap hai') && !sheet()); home();
+    // Hai thẻ xếp hàng, bấm Xong ngay trên điện thoại: chỉ thẻ đầu xong.
+    at = later(); give('Hang mot', at); await wait(300); give('Hang hai', at); home(); await came(+at, 'Hang mot'); await came(+at, 'Hang hai'); await till(sheet); await wait(2000); const dau = (await seen('Hang mot')) ? 'Hang mot' : 'Hang hai', sau = dau === 'Hang mot' ? 'Hang hai' : 'Hang mot';
+    await press('Xong'); await wait(3500); ok('hàng: thẻ sau hiện ra', sheet() && (await seen(sau)), front()); shot('15-hang'); await join(false).catch(() => join()); const xong = async (t) => /"done_at"/.test((await stored(t)).join('')); ok('hàng: chỉ việc đầu xong', (await xong(dau)) && !(await xong(sau)), `${dau} ${await xong(dau)}, ${sau} ${await xong(sau)}`); tell('heard', sau); await till(() => !note(sau) && !sheet()); home();
+    // PC hiện thẻ trước và báo cho máy khác biết: điện thoại vẫn phải nhắc, vì chưa ai trả lời.
+    for (const som of [1500, 300]) { const ten = `Habit ${som}`; at = later(); tell('habit', ten, at.getHours() * 60 + at.getMinutes()); await wait(2500); home(); while (Date.now() < +at - som) await wait(20); tell('nudge', ten, +at); const late = await came(+at, ten); ok(`${ten}: PC báo trước ${som} ms, điện thoại vẫn nhắc`, late !== null, `trễ ${late}s`); await wait(2500); if (sheet()) await press('Đóng'); await wait(1500); }
+    // Ngủ sâu: chuông của Android có thể trễ, và tin từ PC tới đúng lúc đó không được làm mất nó.
+    at = later(); tell('habit', 'Habit ngu sau', at.getHours() * 60 + at.getMinutes()); give('Task ngu sau', at); await wait(2500); home(); sh('dumpsys battery unplug'); sh('input keyevent KEYCODE_SLEEP'); await wait(1000); console.log('ngủ sâu:', sh('dumpsys deviceidle force-idle').trim()); while (Date.now() < +at - 300) await wait(20); tell('nudge', 'Habit ngu sau', +at);
+    for (const ten of ['Habit ngu sau', 'Task ngu sau']) { const late = await came(+at, ten); ok(`${ten}: vẫn nhắc khi máy ngủ sâu`, late !== null, `trễ ${late}s`); }
+    sh('dumpsys deviceidle unforce'); sh('dumpsys battery reset'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard'); await wait(1500); tell('heard', 'Task ngu sau'); await wait(2500); if (sheet()) await press('Đóng'); await wait(1000); home();
+    // Dời giờ: chuông cũ phải mất, chỉ kêu ở giờ mới.
+    at = later(); give('Viec doi gio', at); await wait(2500); tell('later', 'Viec doi gio'); await wait(+at - Date.now() + 9000); ok('dời giờ: giờ cũ không kêu', !note('Viec doi gio') && !sheet(), front());
+    // Mở tấm rồi để yên, trong lúc máy khác đổi việc khác: tấm phải ở lại.
+    at = later(); give('De yen', at); await noi(); await came(+at, 'De yen'); await wait(6000); await mo('De yen'); for (let i = 0; i < 3; i++) { give(`Viec khac ${i}`, new Date(Date.now() + 5 * 3600000)); await wait(20000); } ok('để yên một phút: tấm còn nguyên', sheet() && (await seen('De yen')), front()); await gone('De yen', 'De yen'); home();
     at = later(); give('Tam luc khoa', at); await wait(1500); sh('input keyevent KEYCODE_SLEEP'); ok('có thông báo', (await came(+at, 'Tam luc khoa')) !== null); await till(sheet); ok('tấm hiện trên màn khóa', sheet(), front()); await gone('màn khóa', 'Tam luc khoa'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard'); await wait(1500);
     // Hai việc cùng giờ: trả lời một thì tấm còn lại ở lại, trả lời nốt thì đóng.
     at = later(); give('Tam mot', at); await wait(300); give('Tam hai', at); home(); ok('có hai thông báo', (await came(+at, 'Tam mot')) !== null && (await came(+at, 'Tam hai')) !== null); await till(sheet); await wait(1500);
@@ -379,6 +397,7 @@ if (process.env.CAP_NHAT) await part('tự cập nhật', async () => {
   state.version = hai[0]; state.files.android = hai[1]; ok('thấy bản hai', (await hoi()) === 'true' && (await until(`${the}.includes('${hai[0]}')`)), await run(the));
   const t = new Date(Math.ceil((Date.now() + 75000) / 60000) * 60000), day = `${t.getFullYear()}-${two(t.getMonth() + 1)}-${two(t.getDate())}`; await call('act', { action: { add: { title: 'Nhac sau cap nhat', plan: { start: day, end: day }, time: t.getHours() * 60 + t.getMinutes() } } }); await wait(2500);
   await click('/^Cập nhật$/'); let hoiLai = false; ok('lên bản hai', await till(async () => { if (/installer/i.test(front())) { hoiLai = true; await press('Update'); } return ban() === hai[0]; }, 90000), ban()); ok('lần sau Android không hỏi lại', !hoiLai); await wait(1500); shot('16-xong-hai'); console.log('sau khi cài:', front(), pid() || 'app đã tắt');
+  const chuong = sh('dumpsys alarm').split('\n').filter((l) => /ReminderReceiver|blitzblitz\.RING/.test(l)); console.log('chuông đang đặt:', chuong.slice(0, 6).map((l) => l.trim().slice(0, 140)).join(' || ')); ok('chuông theo kiểu mới', chuong.some((l) => /blitzblitz\.RING/.test(l)));
   const late = await came(+t, 'Nhac sau cap nhat'); ok('cập nhật xong, chưa mở app: vẫn nhắc đúng giờ', late !== null, `trễ ${late}s`); await wait(2500); shot('16-nhac'); await press('Xong'); await wait(1500);
   await join(); ok('bản hai: dữ liệu còn', (await stored('Viec truoc cap nhat')).length > 0); console.log('máy chủ:', web.asked.join(' ')); web.stop();
 });

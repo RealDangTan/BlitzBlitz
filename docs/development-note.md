@@ -112,7 +112,7 @@ Dành cho thread Khung và backend. Thiếu những thứ này thì sau không d
 
 **Lời nhắc Habit** (cho N1 tới N3):
 
-- Mỗi Habit mỗi ngày một bản ghi `Nudge`: thẻ đã hiện, lúc nào. Nhiều Device cùng hiện thì vẫn là một.
+- Mỗi Habit mỗi ngày một bản ghi `Nudge`: thẻ đã hiện, lúc nào. Nhiều Device cùng hiện thì vẫn là một. Bản ghi này chỉ để đếm thẻ bị lờ và để mỗi ngày nhắc ở một giờ; nó không có nghĩa là người dùng đã thấy, nên Device khác vẫn hiện thẻ của cùng giờ đó cho tới khi có người trả lời.
 - Trên Habit có `cue_at`, lúc gần nhất đổi Cue hoặc bấm bật lại, và `cue_asked`, lúc Weekly review hỏi câu N2.
 - Tắt "Hiện thẻ nhắc ra ngoài desktop" (PC) hay "Hiện thông báo trên màn hình khóa" (điện thoại) thì không ghi, vì người dùng có thể chưa hề thấy lời nhắc.
 - Điện thoại giao lời nhắc cho Android trước 14 ngày. Lần giao sau ghi lại những thẻ đã tới giờ, nếu app có quyền gửi thông báo. Các thẻ sắp tới được giao như thể đều bị lờ, nên không mở app thì điện thoại cũng tự im sau 3 thẻ.
@@ -415,6 +415,7 @@ Giả sử hôm nay là 25/12/2026, thứ Sáu.
 | Thẻ nhắc hiện thứ Ba, Tư, Năm, cả ba ngày Habit không được ghi | Thứ Sáu không hiện thẻ; Habit vẫn nằm trong Today |
 | Như trên, nhưng tối thứ Tư người dùng tự ghi, không bấm thẻ | Thứ Sáu vẫn hiện thẻ |
 | Thẻ hiện trên cả PC và điện thoại trong cùng một ngày | Nhiều nhất một lần bị lờ |
+| PC hiện thẻ lúc 8:00, chưa ai trả lời; 9:00 mới mở laptop | Laptop vẫn hiện thẻ 8:00. Đã đóng hay đã ghi trên PC thì không |
 | Cue 7:00, đã có 14 ngày làm, giờ thường làm 7:40 | Thẻ hiện lúc 7:40, và chỉ khi chưa ghi |
 | Hũ giá 10 giờ, từ lúc đặt có 440 XP | Đầy; nhận xong thì hũ sau bắt đầu ở 1 giờ, XP không đổi |
 | Hũ đã nhận, rồi bỏ tick một việc cả ngày | Quà vẫn là đã nhận, hũ sau ở 0 |

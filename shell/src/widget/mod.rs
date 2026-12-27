@@ -157,7 +157,7 @@ pub struct Ask {
     pub card: Option<card::Ask>,
     /// Chữ và nút của thông báo cho một lời nhắc vừa tới.
     pub note: Option<Reminder>,
-    /// Những lời nhắc đang nằm ở khay thông báo.
+    /// Những lời nhắc đang hiện, ở khay thông báo hay trên tấm nhắc.
     pub posted: Vec<Reminder>,
     /// Đợi nhận nốt thay đổi từ máy khác rồi mới trả lời, nhiều nhất chừng này mili giây.
     pub fresh: u64,

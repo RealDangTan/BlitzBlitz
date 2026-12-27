@@ -47,6 +47,14 @@ try {
   await round('Uống nước', habit(1), 0, 2, (d) => press(d, 'Xong'));
   await round('Đi bộ hai lần', habit(2), 2, 0, (d) => press(d, 'Đóng'));
   await round('Báo lại ở B', task, 0, 1, async (d) => { await press(d, 'Báo lại'); await wait(600); await d.getByText(/^\d+ phút/).first().click(); });
+  // Máy mở muộn: chưa ai trả lời thì nhắc bù; đã trả lời ở máy khác thì thôi.
+  for (const [title, answered] of [['Habit mở muộn', false], ['Habit đã đóng', true]]) {
+    const at = new Date(Math.ceil((Date.now() + 25000) / 60000) * 60000); await call(m[0].main, 'act', { action: habit(1)(title, min(at)) }); await wait(4000); await apps[2].close();
+    const hai = await until(async () => (await Promise.all([0, 1].map((i) => card(m[i].desk)))).every((t) => t.includes(title)), +at - Date.now() + 15000); ok(`${title}: hai máy đang mở đều hiện`, hai);
+    if (answered) { await press(m[0].desk, 'Đóng'); await wait(3000); }
+    apps[2] = await app({ exe, data: dir('C'), port: 9442, keep: true }); m[2] = { main: await apps[2].page('main'), desk: await apps[2].page('desk-0') };
+    const hien = !!(await until(async () => (await card(m[2].desk)).includes(title), 15000)); ok(`${title}: máy C mở muộn ${answered ? 'không nhắc nữa' : 'vẫn nhắc'}`, hien !== answered); if (!answered) { await press(m[0].desk, 'Đóng'); ok(`${title}: đóng ở A thì C cũng cất`, await until(async () => !(await card(m[2].desk)).includes(title), 8000)); await wait(2000); }
+  }
 } catch (e) { ok('chạy hết bài', false, String(e).slice(0, 500)); for (const [i, a] of apps.entries()) for (const p of a.pages()) await p.screenshot({ path: `${ROOT}/.tools/tmp/ba-loi-${NAMES[i]}-${await a.label(p)}.png` }).catch(() => {}); }
 await Promise.all(apps.map((a) => a.close())); await server.stop().catch(() => {}); await wait(800);
 for (const n of NAMES) await rm(dir(n), { recursive: true, force: true }).catch(() => {});
