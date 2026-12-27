@@ -1,6 +1,7 @@
 //! Một máy khác để thử đồng bộ với điện thoại ảo, thay cho PC. `.tools/test-gop/dien-thoai.mjs` ra lệnh qua stdin, mỗi dòng
 //! một lệnh: `add<TAB>tên<TAB>năm-tháng-ngày<TAB>phút`, `heard<TAB>tên` (Đóng), `done<TAB>tên`,
-//! `later<TAB>tên` (báo lại sau 30 phút), `show<TAB>tên`, `habit<TAB>tên<TAB>phút`, `nudge<TAB>tên<TAB>lúc` (đã hiện thẻ habit). Dòng đầu in ra là mã ghép.
+//! `later<TAB>tên` (báo lại sau 30 phút), `show<TAB>tên`, `habit<TAB>tên<TAB>phút`, `nudge<TAB>tên<TAB>lúc` (đã hiện thẻ habit),
+//! `hheard<TAB>tên` (đóng thẻ habit). Dòng đầu in ra là mã ghép.
 
 #[allow(dead_code)]
 #[path = "../tests/common/mod.rs"]
@@ -53,6 +54,12 @@ fn main() {
                 cue: Cue::times([minute.parse().unwrap()]),
                 ..Habit::default()
             })]),
+            ["hheard", name] => {
+                let habit = me.data().habits.values().find(|h| h.name == name).cloned();
+                if let Some(h) = habit {
+                    me.write(vec![Write::put(Habit { heard: Some(now()), ..h })]);
+                }
+            }
             ["nudge", name, at] => {
                 let at = at.parse().unwrap();
                 let data = me.data();
