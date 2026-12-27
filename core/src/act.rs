@@ -756,6 +756,7 @@ impl Run<'_> {
         let (tasks, media) = (self.data().tasks.values().map(|t| t.order), self.data().memos.values().map(|m| m.order));
         let top = tasks.chain(media).fold(0.0, f64::min);
         let parent = d.parent.as_ref().and_then(|p| self.data().tasks.get(p)).cloned();
+        let effort = d.known_effort().unwrap_or_default();
         let (folder, section) = match &parent {
             Some(p) => (p.folder.clone(), p.section.clone()),
             None => (d.folder, d.section),
@@ -777,7 +778,7 @@ impl Run<'_> {
             parent: d.parent,
             order: top - 1.0,
             priority: d.priority,
-            effort: d.known_effort().unwrap_or_default(),
+            effort,
             effort_chosen: d.effort.is_some(),
             plan,
             time: d.time,

@@ -210,7 +210,7 @@ fn moving_the_start_keeps_the_length() {
 
 #[test]
 fn hours_on_the_calendar_say_how_big_a_task_is() {
-    let long = |minutes| Effort::of_hours((Some(600), Some(600 + minutes)));
+    let long = |minutes: Minute| Effort::of_hours((Some(600), Some(600 + minutes)));
     let sizes = [15, 30, 45, 120, 180, 300, 480, 600].map(|m| long(m).unwrap());
     use Effort::{FullDay as D, HalfDay as F, Hour as H, Quarter as Q};
     assert_eq!(sizes, [Q, Q, H, H, F, F, D, D]);
