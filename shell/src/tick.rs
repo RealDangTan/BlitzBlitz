@@ -1,4 +1,4 @@
-//! Nhịp chạy nền, hai lần mỗi giây: nhắc giờ, Pomodoro hết giờ, sang ngày mới, sao lưu mỗi ngày.
+//! Nhịp chạy nền, hai lần mỗi giây: nhắc giờ, Pomodoro hết giờ, sang ngày mới, sao lưu mỗi ngày, tìm bản mới.
 
 use crate::{Shell, commands, lock};
 use blitz_core::act::{Action, pomo_over};
@@ -128,6 +128,7 @@ impl Beat {
             return;
         }
         self.cleaned = Some(now);
+        crate::update::look(shell);
         let (due, paired) = {
             let home = shell.home();
             let due = home.local.backup && home.local.backup_at.is_none_or(|at| now - at >= DAY_MS || at > now);

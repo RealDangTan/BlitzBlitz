@@ -175,6 +175,7 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Trang Chung có mục **Hình nền** (người dùng yêu cầu 26/12/2026, có trong bản 1.2.0): 25 tấm nằm sau các cột của màn Tasks, ba tấm có sẵn, còn lại là quà lên Level hoặc bán ở Shop. Lựa chọn đi theo sang máy khác. Tấm nào cũng có bản ngày và bản đêm theo giao diện Sáng, Tối. Danh sách, ma trận và lịch phủ thêm một lớp mờ vì chữ nằm thẳng trên nền. Chưa đưa ảnh của mình lên làm hình nền được.
 - Trang Chung có mục **Icon app** (người dùng yêu cầu 26/12/2026, có trong bản 1.2.0): 20 icon, ba cái có sẵn, mười là quà lên Level, bảy bán ở Shop. Chọn riêng cho từng máy. Trên Windows đổi ngay ở cửa sổ, thanh tác vụ, khay và lối tắt; icon của chính file .exe thì không đổi được. Trên Android icon đổi khi người dùng rời app.
 - Trang Chung có mục Ngôn ngữ: Tiếng Việt (mặc định), English. Đổi thì màn hình tự tải lại một lần. Ngày giờ, lời nhắc, menu khay, widget và Zét đổi theo; những gì người dùng tự gõ thì không dịch (người dùng chốt 25/12/2026).
+- Trang Chung có mục **Bản cập nhật** (người dùng yêu cầu và chốt hướng 27/12/2026): số bản đang dùng, nút Kiểm tra, công tắc "Tự tải bản mới" (mặc định bật, riêng từng máy). App tự hỏi GitHub lúc mở và mỗi 6 giờ, tải sẵn, rồi hiện một thẻ ở góc trên màn hình với những gì mới. App chỉ cài khi người dùng bấm "Cập nhật", và sao lưu trước khi cài. "Để sau" ẩn thẻ tới lần chạy app sau. Cách làm và chữ ký ở [ADR 0009](adr/0009-tu-cap-nhat-qua-github.md).
 - Chưa làm: gõ nhanh chỉ hiểu ngày giờ viết bằng tiếng Việt, và đồ mẫu ở lần đầu mở app luôn là tiếng Việt.
 - Các giá trị mặc định trên bản vẽ (giờ của "tối nay" và "mai", giờ không nhắc, phím tắt) là đề xuất, chưa ai chốt.
 
@@ -198,10 +199,10 @@ Code có từ đêm 24/12/2026. Kiểu dữ liệu, lệnh và sự kiện là c
 | `files` | Đọc Linked folder, làm ảnh thu nhỏ, theo dõi thay đổi | Backend |
 | `sync` | Mã hóa, gộp thay đổi, nối tới server | Backend |
 | `server` | Worker và Durable Object, viết bằng TypeScript ([ADR 0003](adr/0003-dong-bo-qua-durable-object-mien-phi.md)) | Backend |
-| `ai` | Gọi `claude` và `codex` trên PC ([ADR 0006](adr/0006-ai-chay-bang-goi-co-san-tren-may.md)), gọi API và nghe giọng nói trên mọi máy ([ADR 0007](adr/0007-ai-va-nghe-qua-api.md)) | Backend |
+| `ai` | Gọi `claude` và `codex` trên PC ([ADR 0006](adr/0006-ai-chay-bang-goi-co-san-tren-may.md)), gọi API và nghe giọng nói trên mọi máy ([ADR 0007](adr/0007-ai-va-nghe-qua-api.md)). Phần tìm và tải bản mới của app cũng ở đây, vì dùng chung cách tải file lớn ([ADR 0009](adr/0009-tu-cap-nhat-qua-github.md)) | Backend |
 | `shell` | Vỏ Tauri: cửa sổ, khay, lớp trong suốt trên desktop, phím tắt, nhắc giờ. `gen/android` là dự án Android ([android.md](android.md)) | Backend |
 | `ui` | Giao diện Leptos, mỗi màn một crate ([ui/README.md](../ui/README.md)) | Frontend |
-| `scripts` | Lệnh dựng app | Khung |
+| `scripts` | Lệnh dựng app và ký bản phát hành | Khung |
 
 **Ranh giới giữa hai bên:** `ui` chỉ nói chuyện với phần còn lại qua lệnh Tauri để đọc và sửa, và qua sự kiện Tauri để biết dữ liệu vừa đổi, kể cả khi thay đổi đến từ máy khác. SQLite, file và mạng nằm hết phía sau ranh giới này. Mở bằng trình duyệt thường thì `ui/kit/src/bridge/web.rs` đóng vai phần nền, với cùng một `core`.
 
@@ -341,6 +342,7 @@ Tình trạng ngày 24/12/2026. Kiểm tra lại bằng lệnh, đừng tin bả
 | Codex (gói ChatGPT) | AI trên PC | Đã đăng nhập, đã chạy thử | `codex login status` |
 | Claude Code (gói Claude) | AI trên PC | Đã đăng nhập, đã chạy thử | `claude auth status` |
 | OpenRouter, hoặc nơi khác có API kiểu OpenAI | AI và nghe giọng nói, khi người dùng tự chọn | Code xong 25/12/2026, bản Android xong 26/12/2026, chưa chạy với khóa thật. Người dùng tự dán khóa trong Cài đặt, mỗi máy một lần | Cài đặt, mục AI và giọng nói |
+| GitHub Releases | Nơi app tìm và tải bản mới | Code xong 27/12/2026, chưa có Release nào kèm `ban-moi.json` | `gh release view` có `ban-moi.json` |
 
 Cloudflare không cần API key: Wrangler đăng nhập qua trình duyệt. Không đăng ký R2 và không nâng lên Workers Paid.
 

@@ -77,6 +77,10 @@ impl Ui {
                     .note(t!("Icon và bảng hiện ra ngay, không trượt hay nảy")),
             ],
         ));
+        let update = crate::update::lines(self.app, self.touch);
+        if !update.is_empty() {
+            cards.push(Card::new(t!("Bản cập nhật"), update));
+        }
         cards
     }
 

@@ -56,6 +56,22 @@ Test và build chạy trên GitHub Actions, nên máy của bạn không phải 
 
 File ra nằm ở phần Artifacts của lượt chạy. APK ở đó ký bằng khóa tạm, phải ký lại bằng khóa giữ trên PC mới cài đè lên bản cũ được: [android.md](android.md).
 
+### Phát hành
+
+App đã cài tự tìm bản mới ở Release mới nhất ([ADR 0009](adr/0009-tu-cap-nhat-qua-github.md)), nên Release nào cũng phải có `ban-moi.json`. Thiếu file đó thì không máy nào biết có bản mới.
+
+1. Chép bộ cài, exe và APK đã ký lại vào `dist/`.
+2. Ký bản phát hành. Mỗi cặp câu là một dòng "có gì mới" hiện trên thẻ báo, viết ngắn, nói điều người dùng thấy:
+
+   ```powershell
+   node scripts/release.mjs --vi "App tự cập nhật" --en "The app updates itself"
+   ```
+
+   Script dừng nếu file trong `dist/` là của bản khác, hoặc APK chưa ký bằng khóa trên PC này.
+3. Đưa cả bốn file lên trong cùng một lệnh `gh release create`; script in sẵn lệnh đó. Sửa file nào sau bước 2 thì ký lại, vì băm đã khác.
+
+Khóa ký nằm ở `.tools/khoa-cap-nhat.pem`, git không giữ. Đừng đưa nó lên GitHub, và giữ một bản chép ngoài PC này.
+
 Vẫn build được trên máy khi cần. File ra ở `dist/`, mỗi lần dựng lại từ đầu, khoảng 7 phút trở lên:
 
 ```powershell

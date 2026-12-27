@@ -9,6 +9,8 @@ publish.workspace = true
 blitz-core.workspace = true
 chrono.workspace = true
 data-encoding = "2"
+# Xem chữ ký của bản mới. Cùng bộ với TLS của phần đồng bộ, nên app không nặng thêm
+ring = "0.17"
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.11.3"

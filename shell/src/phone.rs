@@ -14,6 +14,7 @@ use blitz_core::time::DAY_MS;
 use blitz_core::wire::{Go, Oops};
 use blitz_core::{Id, Millis};
 use serde::de::IgnoredAny;
+use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -206,6 +207,37 @@ pub fn icon(app: &tauri::AppHandle, code: &str) {
             eprintln!("đổi icon: {e}");
         }
     });
+}
+
+/// Máy đang dùng mạng tính tiền theo dung lượng, xem `Updates.kt`. Android không trả lời thì coi như có.
+pub fn is_metered(shell: &Shell) -> bool {
+    #[derive(serde::Deserialize)]
+    struct Net {
+        metered: bool,
+    }
+    let ring = shell.app.state::<Ring>();
+    ring.0.run_mobile_plugin::<Net>("metered", ()).map_or(true, |net| net.metered)
+}
+
+/// Nhờ Android cài bản mới từ file này. Cài được thì Android tắt app ngay tại đây, nên hàm chỉ trả về khi chưa cài được. Người dùng
+/// tự bỏ ngang thì không phải lỗi.
+pub fn install(shell: &Shell, file: &Path) -> Result<(), Oops> {
+    #[derive(serde::Deserialize)]
+    struct End {
+        end: String,
+        why: Option<String>,
+    }
+    let ring = shell.app.state::<Ring>();
+    let words = serde_json::json!({ "file": file });
+    let End { end, why } = ring.0.run_mobile_plugin("install", words).map_err(|e| Oops(e.to_string()))?;
+    match end.as_str() {
+        "stopped" => Ok(()),
+        "denied" => Err(Oops(t!("Android chưa cho BlitzBlitz cài ứng dụng. Bấm Cập nhật lần nữa rồi bật quyền đó nhé.").into())),
+        _ => {
+            let why = why.unwrap_or_default();
+            Err(Oops(t!("Android chưa cài được bản mới: {why}", why)))
+        }
+    }
 }
 
 /// Hỏi `Vault.kt`. Lỗi trả về không bao giờ kèm khóa.

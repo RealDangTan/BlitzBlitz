@@ -70,6 +70,8 @@ class AppActivity : TauriActivity() {
 
   override fun onDestroy() {
     Keep.closing(this)
+    // Không còn màn nào để hiện hộp hỏi hay nhận câu trả lời.
+    Updates.end("stopped")
     super.onDestroy()
     // Tiến trình còn sống sau màn này (`window::on_run`), nên trang cũ phải được tắt hẳn. Đợi một nhịp cho wry gỡ nó ra trước.
     page?.let { old -> Handler(Looper.getMainLooper()).post { old.destroy() } }

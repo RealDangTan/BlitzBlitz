@@ -28,8 +28,10 @@ import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import android.util.Log
+import androidx.activity.result.ActivityResult
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.TauriPlugin
 import app.tauri.notification.NotificationStorage
@@ -431,6 +433,30 @@ class RingPlugin(private val activity: Activity) : Plugin(activity) {
   fun icon(invoke: Invoke) {
     Icons.want(activity, invoke.getArgs().getString("code"))
     invoke.resolve()
+  }
+
+  /** Hai lệnh của `update.rs`, xem [Updates]. */
+  @Command
+  fun metered(invoke: Invoke) = invoke.resolve(JSObject().put("metered", Updates.metered(activity)))
+
+  @Command
+  fun install(invoke: Invoke) {
+    Updates.begin(invoke)
+    if (Updates.allowed(activity)) return Updates.install(activity)
+    screen.runOnUiThread {
+      try {
+        startActivityForResult(invoke, Updates.permission(activity), "installAllowed")
+      } catch (e: RuntimeException) {
+        Updates.end("failed", e.message)
+      }
+    }
+  }
+
+  /** Người dùng vừa quay lại từ trang quyền. */
+  @ActivityCallback
+  @Suppress("UNUSED_PARAMETER")
+  fun installAllowed(invoke: Invoke, result: ActivityResult) {
+    if (Updates.allowed(activity)) Updates.install(activity) else Updates.end("denied")
   }
 
   /** Hai lệnh của `vault.rs`, xem [Vault]. */

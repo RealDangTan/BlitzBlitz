@@ -35,6 +35,7 @@ pub fn open(shell: Me<'_>, window: WebviewWindow) -> Snapshot {
     let snapshot = shell.home().snapshot();
     shell.tell_to(window.label(), Event::Sync(lock(&shell.sync_state).clone()));
     if crate::window::is_main(window.label()) {
+        shell.tell_to(window.label(), Event::Update(Box::new(shell.updates.state())));
         let go = lock(&shell.go).take();
         #[cfg(target_os = "android")]
         let go = go.or_else(crate::widget::bridge::go);

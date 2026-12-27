@@ -10,7 +10,7 @@ use blitz_core::act::{Action, Reply};
 use blitz_core::ledger::{Stored, Touched};
 use blitz_core::model::PomoKind;
 use blitz_core::remind::{self, Reminder};
-use blitz_core::wire::{Desk, Done, Event, Go, Local, Oops, Snapshot, SyncState};
+use blitz_core::wire::{self, Desk, Done, Event, Go, Local, Oops, Snapshot, SyncState};
 use blitz_core::{Clock, Data, Id, Kind};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
@@ -53,6 +53,8 @@ pub struct App {
     pub sync: RwSignal<SyncState>,
     /// Tiến độ tải gói nghe.
     pub voice: RwSignal<Option<u8>>,
+    /// Bản đang chạy và bản mới nếu có.
+    pub update: RwSignal<wire::Update>,
     /// Tăng khi file trong một Linked folder đổi.
     pub folder_rev: RwSignal<BTreeMap<Id, u32>>,
     /// Lời nhắc vừa tới, để rung chuông. Nơi nào nhận thì đặt lại `None`.
@@ -91,6 +93,7 @@ impl App {
             board: RwSignal::new(None),
             sync: RwSignal::new(SyncState::Off),
             voice: RwSignal::new(None),
+            update: RwSignal::new(wire::Update::default()),
             folder_rev: RwSignal::new(BTreeMap::new()),
             reminder: RwSignal::new(None),
             due: RwSignal::new(Vec::new()),
@@ -138,6 +141,7 @@ impl App {
             Event::Sync(s) => self.sync.set(s),
             Event::Outside { said, batch } => self.say_undo(said, batch),
             Event::Voice(v) => self.voice.set(v),
+            Event::Update(u) => self.update.set(*u),
             Event::Go(go) => self.go.set(Some(go)),
             Event::Desk(d) => self.desk.update(|now| *now = Some((now.map_or(0, |n| n.0) + 1, d))),
         }

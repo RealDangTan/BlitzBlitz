@@ -96,6 +96,12 @@ pub(crate) fn fetch(item: &Item, dest: &Path, pace: Pace, stop: &Stop, seen: &mu
     fs::rename(&part, dest).map_err(Lost::Disk)
 }
 
+/// File này đã nằm đủ trên máy, và đúng băm.
+pub(crate) fn is_whole(item: &Item, file: &Path) -> bool {
+    let Ok(mut file) = File::open(file) else { return false };
+    file.metadata().is_ok_and(|m| m.len() == item.bytes) && hash(&mut file, &Stop::new()).is_ok_and(|sum| sum == item.sha256)
+}
+
 fn restart(file: &mut File, have: &mut u64) -> Result<(), Lost> {
     *have = 0;
     file.set_len(0).map_err(Lost::Disk)

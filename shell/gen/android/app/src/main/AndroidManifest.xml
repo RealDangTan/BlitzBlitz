@@ -22,6 +22,9 @@
     <!-- Nói để thêm việc và nói với Zét. Android chỉ hỏi người dùng khi họ bấm nút micro lần đầu -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Tự cập nhật, xem Updates.kt. Dòng sau để Android 12 trở lên không hỏi lại mỗi lần cập nhật chính app này -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <!-- Để biết app nào là màn hình chính -->
@@ -308,6 +311,11 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps tasks and reminders in sync with the user's other paired devices" />
         </service>
+
+        <!-- Android trả lời việc cài bản mới -->
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="false" />
 
         <!-- Lời nhắc tới giờ và tấm nhắc, xem Reminders.kt -->
         <receiver

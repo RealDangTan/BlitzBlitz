@@ -8,6 +8,7 @@
 //! - [`brain`]: AI và giọng nói
 //! - [`vault`]: khóa API và mã truy cập
 //! - [`badge`]: icon của app
+//! - [`update`]: tìm, tải và cài bản mới
 //! - chỉ trên máy tính: [`desk`] (lớp trong suốt trên desktop), [`tray`], [`keys`], [`music`] (app nghe nhạc của máy), [`door`] (cửa MCP cho hệ
 //!   thống khác gọi vào)
 //! - chỉ trên Android: [`phone`] (lời nhắc đặt giờ trước), [`night`] (đồng bộ khi app đã đóng), [`widget`] (widget ở màn hình chính và thẻ nhắc phủ màn hình)
@@ -19,6 +20,7 @@ mod home;
 mod peer;
 mod scheme;
 mod tick;
+mod update;
 mod vault;
 mod window;
 
@@ -82,6 +84,7 @@ pub struct Shell {
     /// Nơi cần mở ngay khi cửa sổ chính sẵn sàng.
     pub go: Mutex<Option<Go>>,
     pub brain: brain::Brain,
+    pub updates: update::Updates,
     /// Mã icon app đang hiện. `None` là app vừa mở, chưa xem tới.
     pub badge: Mutex<Option<String>>,
     #[cfg(desktop)]
@@ -225,6 +228,7 @@ fn start(app: &AppHandle) -> Result<Arc<Shell>, Box<dyn std::error::Error>> {
             imports: Mutex::default(),
             due: Mutex::default(),
             go: Mutex::default(),
+            updates: update::Updates::new(app.package_info().version.to_string()),
             badge: Mutex::default(),
             #[cfg(desktop)]
             worn: Mutex::default(),
@@ -349,6 +353,9 @@ pub fn run() {
             commands::habit_later,
             commands::ring_allow,
             commands::power_allow,
+            update::update_check,
+            update::update_later,
+            update::update_go,
         ])
         .setup(|app| {
             let shell = start(app.handle())?;

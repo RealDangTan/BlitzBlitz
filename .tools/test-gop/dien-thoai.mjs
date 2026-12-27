@@ -355,5 +355,33 @@ await part('AI và micro qua API, khóa giả', async () => {
   sh(`am force-stop ${APP}`); await wait(1000); await join(); await wait(2000); await goto({ settings: 'ai' }); ok('tắt hẳn mở lại: vẫn là Chưa có khóa', await says('/Chưa có khóa/', 15000));
 });
 
+// CAP_NHAT = "bản một=apk,bản hai=apk": app đang cài là bản cũ hơn cả hai. Xem .github/workflows/thu-cap-nhat.yml.
+if (process.env.CAP_NHAT) await part('tự cập nhật', async () => {
+  const { serve, CUA } = await import('./tin.mjs'); const [mot, hai] = process.env.CAP_NHAT.split(',').map((x) => x.split('='));
+  const state = { version: mot[0], files: { android: mot[1] }, lech: true }, web = await serve(state); adb('reverse', `tcp:${CUA}`, `tcp:${CUA}`);
+  const ban = () => (sh(`dumpsys package ${APP}`).match(/versionName=(\S+)/) ?? [])[1], the = `(document.querySelector('section[aria-label="Có bản mới"]')?.innerText ?? '')`, hoi = () => call('update_check').then((v) => String(v), (e) => 'lỗi ' + e.message);
+  const till = async (f, ms = 60000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(500)) if (await f()) return true; return false; };
+  const man = () => nodes().map((n) => n.say).filter(Boolean).join(' / ').slice(0, 300);
+  await join(); await greet(); console.log('đang cài', ban()); let r = await hoi(); ok('tin sai chữ ký: từ chối', /lỗi.*chữ ký/.test(r) && !(await run(the)), r);
+  state.lech = false; state.hong = true; r = await hoi(); ok('file hỏng: không nhận', !/sẵn sàng cài/.test(await run(the)), r); state.hong = false;
+  r = await hoi(); console.log('hỏi lại:', r, '|', (await run(the)).replace(/\n/g, ' / ')); if (!/sẵn sàng cài/.test(await run(the))) console.log('mạng máy ảo tính tiền theo dung lượng nên chưa tải sẵn'); ok('thẻ báo hiện', await until(`${the}.includes('${mot[0]}')`)); shot('16-the');
+  await call('act', { action: { add: { title: 'Viec truoc cap nhat' } } });
+  await click('/^Cập nhật$/'); ok('lần đầu: mở trang quyền cài ứng dụng', await till(() => /settings/i.test(front())), front()); await wait(1500); shot('16-quyen'); sh('input keyevent KEYCODE_BACK'); await wait(2500);
+  ok('không cho quyền: app còn mở, có câu báo', opened() && (await until(`/bật quyền/.test(document.body.innerText)`)), front()); shot('16-khong-cho'); ok('thẻ vẫn còn để bấm lại', await until(`${the}.includes('Cập nhật')`)); await wait(6000);
+  await click('/^Cập nhật$/'); await till(() => /settings/i.test(front())); await wait(1500); const nut = nodes().find((n) => /Allow from this source/i.test(n.say)); if (nut) sh(`input tap ${(nut.b[0] + nut.b[2]) >> 1} ${(nut.b[1] + nut.b[3]) >> 1}`); await wait(2000); ok('bật quyền', /allow/.test(sh(`appops get ${APP} REQUEST_INSTALL_PACKAGES`)), sh(`appops get ${APP} REQUEST_INSTALL_PACKAGES`).trim()); if (/settings/i.test(front())) sh('input keyevent KEYCODE_BACK'); await wait(3000);
+  // Có máy tắt app ngay lúc bật quyền: mở lại rồi bấm lần nữa.
+  if (!pid() || (opened() && !(await until(`/Đang cài/.test(${the})`, 2000).catch(() => false)))) { console.log('phải bấm lại sau khi bật quyền'); await join(); await until(`${the}.includes('Cập nhật')`, 20000); await click('/^Cập nhật$/'); }
+  ok('Android hỏi lần đầu', await till(() => /installer/i.test(front()), 40000), front()); await wait(1500); shot('16-android-hoi'); console.log('hộp hỏi:', man()); ok('bấm Hủy', await press('Cancel')); await wait(3000);
+  await join(false); ok('hủy: vẫn bản cũ, app còn mở, thẻ còn nút', ban() !== mot[0] && opened() && (await until(`${the}.includes('Cập nhật')`)), `${ban()} | ${front()}`); shot('16-huy');
+  await click('/^Cập nhật$/'); await till(() => /installer/i.test(front()), 40000); await wait(1500); ok('bấm Cài', (await press('Update')) || (await press('Install'))); ok('lên bản một', await till(() => ban() === mot[0], 90000), ban()); await wait(5000); console.log('sau khi cài:', front(), pid() || 'app đã tắt'); shot('16-xong-mot');
+  await join(); ok('mở lại: dữ liệu còn', (await stored('Viec truoc cap nhat')).length > 0); ok('mở lại: không mời bản đang dùng', !(await run(the)));
+  // Lần hai không được hỏi nữa, và lời nhắc đặt trước khi cài vẫn phải tới dù không ai mở app.
+  state.version = hai[0]; state.files.android = hai[1]; ok('thấy bản hai', (await hoi()) === 'true' && (await until(`${the}.includes('${hai[0]}')`)), await run(the));
+  const t = new Date(Math.ceil((Date.now() + 75000) / 60000) * 60000), day = `${t.getFullYear()}-${two(t.getMonth() + 1)}-${two(t.getDate())}`; await call('act', { action: { add: { title: 'Nhac sau cap nhat', plan: { start: day, end: day }, time: t.getHours() * 60 + t.getMinutes() } } }); await wait(2500);
+  await click('/^Cập nhật$/'); let hoiLai = false; ok('lên bản hai', await till(async () => { if (/installer/i.test(front())) { hoiLai = true; await press('Update'); } return ban() === hai[0]; }, 90000), ban()); ok('lần sau Android không hỏi lại', !hoiLai); await wait(1500); shot('16-xong-hai'); console.log('sau khi cài:', front(), pid() || 'app đã tắt');
+  const late = await came(+t, 'Nhac sau cap nhat'); ok('cập nhật xong, chưa mở app: vẫn nhắc đúng giờ', late !== null, `trễ ${late}s`); await wait(2500); shot('16-nhac'); await press('Xong'); await wait(1500);
+  await join(); ok('bản hai: dữ liệu còn', (await stored('Viec truoc cap nhat')).length > 0); console.log('máy chủ:', web.asked.join(' ')); web.stop();
+});
+
 console.log('\nlog của app:\n' + adb('logcat', '-d', '-s', 'BlitzRemind:*', 'BlitzWidget:*', 'BlitzKeep:*', 'AndroidRuntime:E').split('\n').slice(-60).join('\n'));
 console.log(bad ? `${bad} chỗ hỏng` : 'ĐẠT HẾT'); process.exit(bad ? 1 : 0);

@@ -52,6 +52,8 @@ pub struct Local {
     pub popup: bool,
     /// Trên Android: vẫn nối với các máy khác khi app đã đóng, để thông báo và widget không đứng lại ở lúc cũ.
     pub nonstop: bool,
+    /// Có bản mới của app thì tự tải về sẵn. Cài thì luôn đợi người dùng bấm.
+    pub auto_update: bool,
     /// Trên Android, ở mặt vẽ của Board: chỉ bút mới vẽ, ngón tay để di chuyển. `None` là chưa thấy bút chạm mặt vẽ lần
     /// nào; lần đầu thấy thì app tự bật.
     pub pen_only: Option<bool>,
@@ -108,6 +110,7 @@ impl Default for Local {
             tray: true,
             popup: true,
             nonstop: true,
+            auto_update: true,
             pen_only: None,
             card_at: None,
             icon: String::new(),
@@ -999,10 +1002,75 @@ pub enum Event {
     Outside { said: String, batch: Id },
     /// Tiến độ tải gói nghe, từ 0 tới 100. `None` là đã dừng.
     Voice(Option<u8>),
+    /// Việc tìm, tải và cài bản mới của app vừa sang bước khác.
+    Update(Box<Update>),
     /// Mở một chỗ trong cửa sổ chính.
     Go(Go),
     /// Chỉ gửi cho một cửa sổ desktop.
     Desk(Desk),
+}
+
+/// Bản đang chạy, và bản mới nếu có. Phần làm việc ở `shell/src/update.rs`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Update {
+    /// Số của bản đang chạy. Trống là đang mở trong trình duyệt.
+    pub now: String,
+    pub fresh: Option<Fresh>,
+    pub stage: Stage,
+    /// Bản chạy thẳng không cần cài thì không tự cài đè lên mình được: nút Cập nhật mở trang tải.
+    pub by_hand: bool,
+    /// Người dùng đã bấm Cập nhật, nên tải xong là cài luôn.
+    pub asked: bool,
+    /// Người dùng đã bấm "Để sau": thẻ báo không hiện nữa cho tới lần chạy app sau.
+    pub later: bool,
+}
+
+impl Update {
+    /// Có nên hiện thẻ báo không. Đang tự tải thì chưa: người dùng chưa phải làm gì.
+    pub fn is_news(&self) -> bool {
+        self.fresh.is_some() && !self.later && (self.asked || matches!(self.stage, Stage::Found | Stage::Ready))
+    }
+}
+
+/// Bản mới.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Fresh {
+    pub version: String,
+    pub notes: Vec<News>,
+    /// File cài nặng bao nhiêu.
+    pub bytes: u64,
+    /// Trang của bản này trên GitHub.
+    pub page: String,
+}
+
+/// Một dòng "có gì mới", viết sẵn ở cả hai ngôn ngữ vì bảng dịch của bản đang chạy chưa có nó.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct News {
+    pub vi: String,
+    pub en: String,
+}
+
+impl News {
+    pub fn text(&self) -> &str {
+        if crate::lang::english() { &self.en } else { &self.vi }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Stage {
+    /// Chưa thấy bản mới.
+    #[default]
+    Idle,
+    Asking,
+    /// Có bản mới mà chưa tải: đã tắt tự tải, điện thoại không có Wi-Fi, hoặc tải bị đứt.
+    Found,
+    /// Đang tải, từ 0 tới 99 phần trăm.
+    Getting(u8),
+    /// Đã tải xong.
+    Ready,
+    Installing,
 }
 
 /// Tin cho cửa sổ trong suốt phủ một màn hình, nơi có thanh widget và các widget ghim.

@@ -5049,3 +5049,33 @@ Xu chỉ có được nhờ làm việc, không bán bằng tiền thật.	Coins
 Đổi luôn bây giờ, hoặc vào Cài đặt lúc nào cũng được.	Switch to it now, or any time in Settings.
 Icon mới hiện ra khi bạn rời app. Nếu icon ngoài màn hình chính mất thì kéo lại từ danh sách app	The new icon shows up when you leave the app. If the one on your home screen disappears, drag it back from the app list
 Đổi ở cửa sổ, thanh tác vụ, khay và lối tắt, chỉ trên máy này	Changes the window, taskbar, tray and shortcuts, on this device only
+Chưa hỏi được có bản mới hay không. Bạn xem lại mạng rồi thử lại nhé.	Couldn’t check for a new version. Check your connection and try again.
+Tin về bản mới không đúng chữ ký, nên app không nhận.	The news about the new version isn’t signed correctly, so the app ignored it.
+Mất mạng giữa chừng. Phần đã tải vẫn còn, lần sau app tải tiếp.	The connection dropped. What’s downloaded is kept, and the app picks up from there next time.
+File của bản mới bị hỏng nên app đã bỏ. Bạn thử lại sau nhé.	The new version’s file was damaged, so the app threw it away. Try again later.
+Android chưa cho BlitzBlitz cài ứng dụng. Bấm Cập nhật lần nữa rồi bật quyền đó nhé.	Android doesn’t let BlitzBlitz install apps yet. Press Update again and turn that permission on.
+Android chưa cài được bản mới: {why}	Android couldn’t install the new version: {why}
+Bạn đang dùng bản mới nhất.	You’re on the latest version.
+Windows chưa cho chạy bộ cài: {e}	Windows didn’t let the installer run: {e}
+Mở trang tải	Open the download page
+Cập nhật	Update
+Kiểm tra	Check
+Đang xem có bản mới không…	Checking for a new version…
+Đã có bản {version}	Version {version} is out
+Đang tải bản {version}	Downloading version {version}
+Đang tải bản mới	Downloading the new version
+Bản {version} đã tải xong	Version {version} is downloaded
+Đang cài…	Installing…
+Đang dùng bản {}	You’re on version {}
+Tự tải bản mới	Download new versions automatically
+Chỉ tải khi có Wi-Fi. App chỉ cài khi bạn bấm Cập nhật	Only on Wi-Fi. The app installs only when you press Update
+App chỉ cài khi bạn bấm Cập nhật	The app installs only when you press Update
+Đang tải, được {p}%	Downloading, {p}% done
+Đang cài. Android sẽ tắt app, bạn mở lại sau một lát nhé	Installing. Android will close the app, so open it again in a moment
+Đang cài. App sẽ tắt rồi tự mở lại	Installing. The app will close, then open again by itself
+Bản bạn đang dùng không tự cài được, nên cần tải tay	This copy can’t install updates by itself, so download it by hand
+Đã tải xong, sẵn sàng cài	Downloaded and ready to install
+Cần tải {} MB	{} MB to download
+Có bản mới	A new version is out
+Có bản {}	Version {} is out
+Bản cập nhật	Updates

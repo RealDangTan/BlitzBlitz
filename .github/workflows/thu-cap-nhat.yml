@@ -1,0 +1,155 @@
+# Bản cũ tự lên bản mới, trên Windows thật và Android ảo. Bản cũ dựng riêng cho bài này: số bản thấp hơn, tin một khóa thử và hỏi
+# một trang Release giả ngay trên máy chạy thử. Khóa ký thật không có ở đây.
+# gh workflow run thu-cap-nhat.yml -f run=<lượt build> -f apk=<lượt điện thoại có apk-may-ao>
+name: thử tự cập nhật
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Lượt build có bản mới
+        required: true
+      apk:
+        description: Lượt thử điện thoại có APK cho máy ảo của bản mới
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  RUST: 1.100.1
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  exe:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: tzutil //s "SE Asia Standard Time" && date
+      - run: rustup toolchain install $RUST --profile minimal && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: giao-dien
+          path: ui/dist
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: moi
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - run: |
+          moi=$(node -p "require('./shell/tauri.conf.json').version"); echo "MOI=$moi" >> "$GITHUB_ENV"
+          npm install --prefix .tools/node --no-audit --no-fund @tauri-apps/cli@2.13.1
+          node .tools/test-gop/doi-thu.mjs 0.9.1
+          node scripts/build.mjs exe --skip-ui
+          cd .tools/pw && npm install --no-audit --no-fund
+      - run: node .tools/test-gop/cap-nhat-pc.mjs "$(cygpath -w "$PWD/dist/BlitzBlitz-cai-dat.exe")" "$(cygpath -w "$(find "$PWD/moi" -name BlitzBlitz-cai-dat.exe | head -1)")" 0.9.1 "$MOI"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-cap-nhat-pc
+          path: .tools/tmp/*.png
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+
+  apk:
+    name: build hai APK cũ
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install $RUST --profile minimal --target x86_64-linux-android && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: giao-dien
+          path: ui/dist
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - run: npm install --prefix .tools/node --no-audit --no-fund @tauri-apps/cli@2.13.1
+      - name: bộ công cụ Android
+        run: |
+          m="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$m" --licenses > /dev/null || true
+          "$m" 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;29.0.14206865' > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          chmod +x shell/gen/android/gradlew
+      - run: |
+          for v in 0.9.0 0.9.1; do
+            node .tools/test-gop/doi-thu.mjs $v
+            (cd shell && node ../.tools/node/node_modules/@tauri-apps/cli/tauri.js android build --debug --apk --target x86_64)
+            mkdir -p cu && cp "$(find shell/gen/android/app/build/outputs/apk -name '*.apk' | head -1)" cu/$v.apk
+          done
+        env:
+          CARGO_PROFILE_DEV_DEBUG: '0'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-cu
+          path: cu
+          retention-days: 7
+
+  thu:
+    name: Android ảo
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TZ: Asia/Ho_Chi_Minh
+      PHAN: '^tự cập nhật'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-cu
+          path: cu
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-may-ao
+          path: moi
+          run-id: ${{ inputs.apk }}
+          github-token: ${{ github.token }}
+      - name: ký cả ba bằng một khóa tạm, vì Android chỉ cho cài đè khi cùng khóa
+        run: |
+          keytool -genkeypair -keystore tam.jks -storepass android -keypass android -alias a -keyalg RSA -validity 30 -dname CN=thu
+          mv "$(find moi -name '*.apk' | head -1)" cu/moi.apk
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)
+          for f in cu/*.apk; do "$bt/apksigner" sign --ks tam.jks --ks-pass pass:android --key-pass pass:android "$f"; done
+          echo "CAP_NHAT=0.9.1=cu/0.9.1.apk,$(node -p "require('./shell/tauri.conf.json').version")=cu/moi.apk" >> "$GITHUB_ENV"
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -timezone Asia/Ho_Chi_Minh
+          script: |
+            adb install -r cu/0.9.0.apk
+            node .tools/test-gop/dien-thoai.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-cap-nhat-android
+          path: .tools/tmp/dien-thoai/*.png
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

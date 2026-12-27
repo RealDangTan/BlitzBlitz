@@ -206,6 +206,9 @@ fn Main(touch: bool) -> impl IntoView {
         <Show when=move || isle.get()>
             <widgets::IsleSheet on_close=On::from(move |_| isle.set(false)) />
         </Show>
+        <Show when=move || known.get()>
+            <settings::UpdateCard phone=layout />
+        </Show>
     }
 }
 

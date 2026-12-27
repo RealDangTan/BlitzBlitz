@@ -82,6 +82,8 @@ Cũng ngày 26/12/2026, sửa cả code lẫn `.tools/design/`: `HabitDot` nhỏ
 
 Cũng ngày 26/12/2026, phần nói để thêm task chuyển hẳn vào thanh Add task, sửa cả code lẫn `.tools/design/`: `AddTaskBar` thay prop `micOn` bằng `hearing` (`open`, `listen`, `think`) và có hai nút Bỏ, Nói xong; bỏ component `VoiceCard`; bốn màn `Giong-nghe`, `Giong-xem` và hai bản `M-` vẽ theo cách mới. `AddTaskBar` có thêm `thought` (dòng "Zét đang đọc lại…") và `sendSay`; `TasksScreen` có phần các task tách từ một câu (`more`, trong code là `MoreTasks`), xem ở `Giong-xem` và `M-Giong-xem`. Chip Hạn, chip tag và sơ đồ `Flow1` chưa sửa trên bản vẽ. Chưa gửi lên mạng, chưa build, chưa chạy `same.mjs`.
 
+Ngày 27/12/2026: thẻ báo bản mới (`UpdateCard`) và nhóm "Bản cập nhật" của trang Chung, cùng ở `settings/src/update.rs`, chỉ có trong code. Xem thử trên bản demo bằng tin giả: `dispatchEvent(new CustomEvent('blitz', { detail: '{"event":"update","body":{"now":"1.2.0","stage":"ready","fresh":{"version":"1.3.0","notes":[{"vi":"…","en":"…"}],"bytes":11739760,"page":""}}}' }))`.
+
 Riêng `app/assets/bz.css` là bản sao của `bz.css` trên bản vẽ.
 
 Bản vẽ chép về máy ở `.tools/design/`. Bộ chuyển `.tools/dc2rs.mjs` dịch phần thẻ của một file sang `view!`; phần tính toán (`renderVals`) thì dịch tay.

@@ -336,6 +336,23 @@ pub async fn power_allow() -> Got<()> {
     call("power_allow", json!({})).await
 }
 
+// ---- Bản mới của app. Tiến độ tới qua `App::update`
+
+/// Hỏi có bản mới không, rồi tải luôn nếu được phép.
+pub async fn update_check() -> Got<bool> {
+    call("update_check", json!({})).await
+}
+
+/// Tải nốt nếu cần, sao lưu, rồi cài. Cài được thì app tắt trước khi hàm này kịp trả về.
+pub async fn update_go() -> Got<()> {
+    call("update_go", json!({})).await
+}
+
+/// Ẩn thẻ báo tới lần chạy app sau.
+pub async fn update_later() -> Got<()> {
+    call("update_later", json!({})).await
+}
+
 /// Báo lại một Habit. Trả về giờ sẽ nhắc. Lời nhắc đang hiện của nó coi như đã trả lời.
 pub async fn habit_later(id: &str, to: Later) -> Got<Millis> {
     call("habit_later", json!({ "id": id, "to": to })).await

@@ -16,6 +16,7 @@ mod quick;
 mod run;
 mod spoken;
 mod tool;
+pub mod update;
 pub mod voice;
 mod words;
 

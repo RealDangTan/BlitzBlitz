@@ -18,14 +18,15 @@ Script giải thích sẽ tải gì, rồi đợi bạn gõ `dong y`. Google h�
 node scripts/build.mjs apk
 ```
 
-File nằm ở `dist/BlitzBlitz.apk`. Chép sang điện thoại rồi bấm vào để cài; Android sẽ hỏi có cho cài từ nguồn này không.
+File nằm ở `dist/BlitzBlitz.apk`. Chép sang điện thoại rồi bấm vào để cài; Android sẽ hỏi có cho cài từ nguồn này không. Từ bản đầu tiên có phần tự cập nhật, chỉ cần cài tay một lần.
 
-APK được ký bằng khóa mà Android tự tạo trên PC này, nằm ở `.tools/android-home/debug.keystore`. Giữ file đó: mất nó thì bản mới không cài đè lên bản cũ được, phải gỡ app cũ trước (dữ liệu trên điện thoại mất theo, trừ khi đã ghép máy).
+APK được ký bằng khóa mà Android tự tạo trên PC này, nằm ở `.tools/android-home/debug.keystore`. Giữ file đó: mất nó thì bản mới không cài đè lên bản cũ được, phải gỡ app cũ trước (dữ liệu trên điện thoại mất theo, trừ khi đã ghép máy). Chép nó ra một chỗ ngoài PC này, cùng với khóa cập nhật `.tools/khoa-cap-nhat.pem`.
 
 ## Khác bản Windows
 
 - AI và nút micro cần khóa API: Cài đặt, mục AI và giọng nói. Có khóa là Zét trả lời được; muốn nói thì bật thêm "Nghe qua API" ở cùng trang. Khóa trên PC không tự sang đây.
 - Khóa API được mã hóa bằng Android Keystore (`Vault.kt`, gọi từ `shell/src/vault.rs`). Gỡ app là mất khóa.
+- **Tự cập nhật** ([ADR 0009](adr/0009-tu-cap-nhat-qua-github.md)): `Updates.kt` đưa APK đã tải cho Android cài. Lần đầu Android mở trang quyền "Cài ứng dụng không xác định"; bật rồi bấm Back là cài tiếp. Có máy tắt app ngay lúc bật quyền đó; mở lại và bấm "Cập nhật" lần nữa, file đã tải vẫn còn. Cài xong thì tự mở lại app.
 - Lần đầu bấm nút micro thì Android hỏi quyền ghi âm. Lỡ từ chối thì bật lại trong Thông tin ứng dụng, mục Quyền.
 - Lời nhắc được giao trước cho Android (14 ngày tới, tối đa 120 lời), nên app đã tắt vẫn nhắc. Mở app, bấm widget, khởi động lại máy hay có thay đổi từ máy khác thì giao lại theo dữ liệu mới.
 - Đặt giờ, báo chuông và mở tấm nhắc ở đáy màn hình là code của app: `Reminders.kt` và `RemindActivity.kt`. Plugin thông báo của Tauri chỉ còn dùng để xin quyền thông báo, vì nó không dùng được thông báo toàn màn hình.

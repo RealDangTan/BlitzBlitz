@@ -21,6 +21,7 @@ bash .tools/check.sh core           # clippy và test một crate: core store fi
 node scripts/lang.mjs               # kể câu chưa có bản tiếng Anh; --new in ra để dịch
 node scripts/bells.mjs              # đổi nốt tiếng nhắc thì tạo lại file tiếng cho Android
 node scripts/icons.mjs              # vẽ thêm hay sửa icon app thì tạo lại file icon cho Windows và Android
+node scripts/release.mjs --vi "…" --en "…"  # ký bản phát hành: dist/ban-moi.json, đưa lên Release cùng các file cài (docs/phat-trien.md)
 node scripts/clean.mjs              # dọn đệm build, chạy khi xong việc; --all để bỏ hết, --dry để xem trước
 ```
 
