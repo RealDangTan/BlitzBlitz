@@ -6,6 +6,7 @@ use super::ops::{card_corner, changed, shift};
 use super::state::{Lifted, Side, Sketch, Tool};
 use super::tray::tray_wide;
 use crate::prelude::*;
+use blitz_core::shape;
 use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -16,27 +17,27 @@ const NOTE_TILTS: [f64; 4] = [-1.5, 2.0, 1.0, -2.0];
 
 impl Bench {
     /// Món mà công cụ này làm ra, ở cỡ có sẵn, khi con trỏ đứng ở `p`. Bút và Task không làm ra món nào ngay.
-    fn made(self, tool: Tool, p: Spot) -> Option<Thing> {
+    pub fn made(self, tool: Tool, p: Spot) -> Option<Thing> {
         let o = self.options.get_untracked();
         let n = self.peek_all().len();
-        let hue = |word: &str| Hue::parse(word).filter(|_| !word.is_empty());
         let item = match tool {
-            Tool::Note => BoardItem { hue: hue(o.note).or(Some(NOTE_HUES[n % 6])), tilt: NOTE_TILTS[n % 4], ..self.fresh(ItemKind::Note, p.x - 73.0, p.y - 40.0) },
-            Tool::Shape if o.shape == "frame" => {
-                BoardItem { w: 320.0, h: 240.0, hue: hue(o.shape_hue).or(Some(Hue::Mint)), ..self.fresh(ItemKind::Frame, p.x - 160.0, p.y - 30.0) }
+            Tool::Note => BoardItem { hue: Hue::parse(o.note).filter(|_| !o.note.is_empty()).or(Some(NOTE_HUES[n % 6])), tilt: NOTE_TILTS[n % 4], ..self.fresh(ItemKind::Note, p.x - 73.0, p.y - 40.0) },
+            Tool::Shape if o.shape.look == "frame" => {
+                BoardItem { w: 320.0, h: 240.0, hue: o.shape.hue.or(Some(Hue::Mint)), ..self.fresh(ItemKind::Frame, p.x - 160.0, p.y - 30.0) }
             }
             Tool::Shape => {
-                let h = match o.shape {
-                    "oval" => 84.0,
-                    "diamond" => 120.0,
-                    _ => 64.0,
-                };
-                BoardItem { w: 150.0, h, look: o.shape.into(), hue: hue(o.shape_hue), ..self.fresh(ItemKind::Shape, p.x - 75.0, near(p.y - h / 2.0)) }
+                let (w, h) = shape::size(&o.shape.look);
+                self.styled(tool, BoardItem { w, h, ..self.fresh(ItemKind::Shape, near(p.x - w / 2.0), near(p.y - h / 2.0)) })
             }
-            Tool::Text => BoardItem { size: o.text_size, hand: o.hand, ink: o.text_ink.into(), ..self.fresh(ItemKind::Text, p.x, p.y - near(o.text_size * 0.7)) },
+            Tool::Text => self.styled(tool, self.fresh(ItemKind::Text, p.x, p.y - near(o.text.size * 0.7))),
             Tool::Arrow => {
                 let a = Some(Spot { x: p.x - 110.0, y: p.y + 56.0 });
-                BoardItem { a, b: Some(p), look: o.line.into(), ink: o.line_ink.into(), ..self.fresh(ItemKind::Arrow, 0.0, 0.0) }
+                self.styled(tool, BoardItem { a, b: Some(p), ..self.fresh(ItemKind::Arrow, 0.0, 0.0) })
+            }
+            Tool::Stamp => {
+                // Dán tay thì mỗi cái nghiêng một chút.
+                let tilt = (js_sys::Math::random() * 24.0 - 12.0).round();
+                BoardItem { w: STAMP, h: STAMP, tilt, look: o.stamp.into(), ..self.fresh(ItemKind::Stamp, p.x - STAMP / 2.0, p.y - STAMP / 2.0) }
             }
             Tool::Image => {
                 let (w, h) = pic_size((0.0, 0.0), PIC);
@@ -48,7 +49,7 @@ impl Bench {
     }
 
     fn set_down(self, item: BoardItem) {
-        let (frame, words) = (item.kind == ItemKind::Frame, !matches!(item.kind, ItemKind::Arrow | ItemKind::Image));
+        let (frame, words) = (item.kind == ItemKind::Frame, !matches!(item.kind, ItemKind::Arrow | ItemKind::Image | ItemKind::Stamp));
         self.put(vec![item], words);
         if frame {
             let joined = self.rehome(|_| true);
@@ -56,10 +57,23 @@ impl Bench {
         }
     }
 
+    /// Lấy một hình từ thư viện: đặt nó có tâm ở `at`, hoặc vào một chỗ trống. Lần sau cầm công cụ Hình cũng là hình này.
+    pub fn add_shape(self, look: &str, at: Option<Spot>) {
+        let (w, h) = shape::size(look);
+        let p = at.unwrap_or_else(|| {
+            let corner = self.open_spots(&[(w, h)])[0];
+            Spot { x: corner.x + w / 2.0, y: corner.y + h / 2.0 }
+        });
+        self.options.update(|o| o.shape.look = look.to_owned());
+        if let Some(t) = self.made(Tool::Shape, p) {
+            self.put(vec![t.item], false);
+        }
+    }
+
     /// Bấm khi đang cầm ghi chú, hình hoặc chữ: đặt món đó xuống.
     pub fn tap(self, e: ev::MouseEvent) {
         let tool = self.tool.get_untracked();
-        if self.moved.get_value() || self.hand.get_untracked() || !matches!(tool, Tool::Note | Tool::Shape | Tool::Text) || on_ui(&e, ",[data-title]") {
+        if self.moved.get_value() || self.hand.get_untracked() || !matches!(tool, Tool::Note | Tool::Shape | Tool::Text) || on_ui(&e, "") {
             return;
         }
         if let Some(t) = self.made(tool, self.spot_of(&e)) {
@@ -73,15 +87,26 @@ impl Bench {
         let from = self.spot(f.x, f.y);
         let Some(base) = self.made(tool, from) else { return };
         let id = base.id.clone();
+        let others = Rc::new(self.others(&HashSet::new()));
+        let rows = others.clone();
+        // Góc đang kéo cũng hút thẳng hàng với các món khác, trừ khi phải giữ hình vuông.
         let sized = Rc::new(move |e: &ev::PointerEvent| {
-            let r = drawn(from, self.spot_of(e), least(base.what()), e.shift_key());
+            let (to, even) = (self.spot_of(e), e.shift_key());
+            let draw = |to: Spot| drawn(from, to, least(base.what()), even);
+            let (dx, dy) = if even { (0.0, 0.0) } else { self.tug(&draw(to), &rows, pulled_corner(from, to), e) };
+            let r = draw(Spot { x: to.x + dx, y: to.y + dy });
             changed(&base, |i| (i.x, i.y, i.w, i.h) = (r.x, r.y, r.w, r.h))
         });
         let live = sized.clone();
         // Chữ chưa gõ thì chưa có gì để thấy, nên chỉ hiện khung.
-        let go = move |e: &ev::PointerEvent| match live(e) {
-            t if tool == Tool::Text => self.sketch.set(Sketch::Sweep(t.rect())),
-            t => self.hold(changed(&t, |i| i.tilt = 0.0)),
+        let go = move |e: &ev::PointerEvent| {
+            let t = live(e);
+            self.line_up(&t.rect(), &others, pulled_corner(from, self.spot_of(e)), e);
+            if tool == Tool::Text {
+                self.sketch.set(Sketch::Sweep(t.rect()));
+            } else {
+                self.hold(changed(&t, |i| i.tilt = 0.0));
+            }
         };
         self.follow(f, go, move |e, moved| {
             self.sketch.set(Sketch::None);
@@ -107,6 +132,7 @@ impl Bench {
         let f = Finger { id: e.pointer_id(), x, y, slack: if self.touch { 10.0 } else { 5.0 } };
         let base: Rc<OnceCell<Option<Thing>>> = Rc::default();
         let live = base.clone();
+        let others = OnceCell::new();
         let go = move |e: &ev::PointerEvent| {
             let base = live.get_or_init(|| {
                 self.end_writing();
@@ -121,13 +147,15 @@ impl Bench {
             let out = self.on_ground(seen);
             self.lifted.set(Some(Lifted { tool, at: seen, art: !out || base.is_none() }));
             let Some(t) = base else { return };
+            let others = others.get_or_init(|| self.others(&HashSet::from([t.id.clone()])));
             if !out {
                 self.forget(&t.id);
                 self.show_hook(None);
+                self.guides.set(vec![]);
                 return;
             }
             let now = changed(t, |i| shift(i, p.x, p.y));
-            self.hold(if t.is_link() { self.tied(&now, false, p) } else { now });
+            self.hold(if t.is_link() { self.tied(&now, false, p) } else { self.snapped(&now, others, e) });
         };
         self.follow(f, go, move |e, moved| {
             self.lifted.set(None);
@@ -173,6 +201,16 @@ impl Bench {
         let high = if self.phone { TRAY } else { 104.0 };
         let tray = p.y > s.h - high && (p.x - s.w / 2.0).abs() < tray_wide(s.w, self.phone) / 2.0;
         !tray && (0.0..=s.w).contains(&p.x) && (0.0..=s.h).contains(&p.y)
+    }
+}
+
+/// Kéo từ `from` tới `to` thì góc nào của khung đi theo tay.
+fn pulled_corner(from: Spot, to: Spot) -> &'static str {
+    match (to.y < from.y, to.x < from.x) {
+        (true, true) => "nw",
+        (true, false) => "ne",
+        (false, true) => "sw",
+        (false, false) => "se",
     }
 }
 

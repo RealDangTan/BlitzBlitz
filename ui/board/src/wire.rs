@@ -6,20 +6,18 @@
 //! |---|---|
 //! | Thả tự do | không có `from`, `a` là điểm trên board |
 //! | Bám một món, tự chọn phía quay về đầu kia | chỉ có `from` |
-//! | Bám đúng một chỗ trên viền món | có cả hai, `a` đi từ 0 tới 1 theo bề ngang và bề cao của món |
+//! | Bám đúng một chỗ trên viền món | có cả hai, `a` đi từ 0 tới 1 theo bề ngang và bề cao của món khi chưa xoay |
 //! | Bám vào một mũi tên khác | có cả hai, `a.x` đi từ 0 ở đuôi tới 1 ở mũi của mũi tên đó |
 
-use crate::geo::Rect;
+use crate::geo::{Rect, spin};
+use crate::style::Cap;
 use crate::thing::{Thing, What};
 use blitz_core::model::BoardItem;
-use blitz_core::{Id, Spot};
+use blitz_core::{Id, Spot, shape};
 use connector_routing as cr;
-use kurbo::{Affine, BezPath, Ellipse, Line, ParamCurve, ParamCurveArclen, ParamCurveDeriv, ParamCurveNearest, PathSeg, Point, RoundedRect, Shape, Vec2};
+use kurbo::{Affine, BezPath, Ellipse, Line, ParamCurve, ParamCurveArclen, ParamCurveDeriv, ParamCurveNearest, PathEl, PathSeg, Point, RoundedRect, Shape, Vec2};
 use std::ops::Deref;
 
-/// Đầu nhọn dài và rộng nửa bên chừng này. Đường vẽ dừng ngay dưới nó.
-const HEAD: (f64, f64) = (12.0, 6.0);
-const STOP: f64 = 10.0;
 /// Sai số khi đo độ dài đường cong.
 const FINE: f64 = 0.01;
 /// Mũi tên bám mũi tên nhiều nhất chừng này tầng. Hai máy sửa cùng lúc có thể nối chúng thành vòng.
@@ -89,20 +87,22 @@ fn trim(p: Point) -> Point {
 
 // ---- Viền của một món
 
-/// Viền đúng như đang vẽ: ô tròn là hình tròn, hình thoi là hình thoi, nét bút là chính nét đó.
+/// Viền đúng như đang vẽ, tính cả góc xoay: ô tròn là hình tròn, hình thoi là hình thoi, nét bút là chính nét đó.
 fn edge_of(t: &Thing) -> BezPath {
+    let (r, deg) = (t.rect(), t.turn());
+    let path = flat_edge(t);
+    if deg == 0.0 { path } else { Affine::rotate_about(deg.to_radians(), (r.cx(), r.cy())) * path }
+}
+
+fn flat_edge(t: &Thing) -> BezPath {
     let r = t.rect();
     let all = kurbo::Rect::new(r.x, r.y, r.r(), r.b());
     let round = |by: f64| RoundedRect::from_rect(all, by).to_path(FINE);
     match t.what() {
         What::Path => Affine::translate((r.x, r.y)) * BezPath::from_svg(&t.path).unwrap_or_default(),
         What::Dot => Ellipse::from_rect(all).to_path(FINE),
-        What::Box => match t.look_or("round") {
-            "oval" => Ellipse::from_rect(all).to_path(FINE),
-            "diamond" => kite(&r),
-            "rect" => round(5.0),
-            _ => round(18.0),
-        },
+        What::Box => Affine::translate((r.x, r.y)) * BezPath::from_svg(&shape::outline(t.shape(), r.w, r.h).edge).unwrap_or_default(),
+        What::Stamp => round(0.3 * r.w),
         What::Text => all.to_path(FINE),
         What::Note => round(6.0),
         What::Pic => round(14.0),
@@ -111,16 +111,9 @@ fn edge_of(t: &Thing) -> BezPath {
     }
 }
 
-/// Hình thoi được vẽ thụt vào một chút so với khung của nó, xem `FlowBox`.
-fn kite(r: &Rect) -> BezPath {
-    let (x, y) = (r.w * 0.01, r.h * 0.015);
-    let mut path = BezPath::new();
-    path.move_to((r.cx(), r.y + y));
-    path.line_to((r.r() - x, r.cy()));
-    path.line_to((r.cx(), r.b() - y));
-    path.line_to((r.x + x, r.cy()));
-    path.close_path();
-    path
+/// Hướng `v` sau khi món xoay `deg` độ.
+fn turned(v: Vec2, deg: f64) -> Vec2 {
+    point(spin(spot(v.to_point()), Spot { x: 0.0, y: 0.0 }, deg)).to_vec2()
 }
 
 /// Đi từ `from` theo hướng `u` thì ra khỏi viền ở đâu.
@@ -133,7 +126,7 @@ fn leave(edge: &BezPath, from: Point, u: Vec2) -> Option<Point> {
 /// Giữa bốn cạnh, là những chỗ mũi tên thích bám nhất. Nét bút không có cạnh nào.
 fn middles(t: &Thing, edge: &BezPath) -> Vec<Point> {
     let (r, open) = (t.rect(), t.what() == What::Path);
-    Side::ALL.into_iter().filter(|_| !open).filter_map(|s| leave(edge, Point::new(r.cx(), r.cy()), s.out())).collect()
+    Side::ALL.into_iter().filter(|_| !open).filter_map(|s| leave(edge, Point::new(r.cx(), r.cy()), turned(s.out(), t.turn()))).collect()
 }
 
 /// Điểm trên đường gần `p` nhất.
@@ -187,8 +180,8 @@ enum Tie {
     Free(Point),
     /// Bám vào một mũi tên đang đi theo hướng này.
     Line(Point, Vec2),
-    /// Bám đúng một chỗ trên viền của món có khung này.
-    Pin(Point, Rect),
+    /// Bám đúng một chỗ trên viền của món có khung này, ở phía này của nó.
+    Pin(Point, Rect, Side),
     /// Bám vào món, tự chọn phía.
     Auto(Rect, BezPath),
 }
@@ -201,16 +194,20 @@ impl Tie {
             let (p, way) = along(&lay(&t, get, deep.checked_sub(1)?)?.whole(), at.map_or(0.5, |a| a.x))?;
             return Some(Tie::Line(p, way));
         }
-        let r = t.rect();
+        let (r, deg) = (t.rect(), t.turn());
         Some(match at {
-            Some(a) => Tie::Pin(Point::new(r.x + a.x * r.w, r.y + a.y * r.h), r),
-            None => Tie::Auto(r, edge_of(&t)),
+            Some(a) => {
+                let p = spin(Spot { x: r.x + a.x * r.w, y: r.y + a.y * r.h }, Spot { x: r.cx(), y: r.cy() }, deg);
+                let side = Side::toward(Vec2::new(a.x - 0.5, a.y - 0.5));
+                Tie::Pin(point(p), t.bounds(), if deg == 0.0 { side } else { Side::toward(turned(side.out(), deg)) })
+            }
+            None => Tie::Auto(t.bounds(), edge_of(&t)),
         })
     }
 
     fn body(&self) -> Option<Rect> {
         match self {
-            Tie::Pin(_, r) | Tie::Auto(r, _) => Some(*r),
+            Tie::Pin(_, r, _) | Tie::Auto(r, _) => Some(*r),
             _ => None,
         }
     }
@@ -218,15 +215,14 @@ impl Tie {
     /// Điểm mà đầu kia nhắm tới.
     fn aim(&self) -> Point {
         match self {
-            Tie::Free(p) | Tie::Line(p, _) | Tie::Pin(p, _) => *p,
+            Tie::Free(p) | Tie::Line(p, _) | Tie::Pin(p, ..) => *p,
             Tie::Auto(r, _) => Point::new(r.cx(), r.cy()),
         }
     }
 
     /// Phía đã định sẵn.
     fn fixed(&self) -> Option<Side> {
-        let Tie::Pin(p, r) = self else { return None };
-        Some(Side::toward(Vec2::new((p.x - r.cx()) / r.w.max(1.0), (p.y - r.cy()) / r.h.max(1.0))))
+        if let Tie::Pin(.., side) = self { Some(*side) } else { None }
     }
 
     /// Chỗ mà đầu kia nhìn vào để chọn phía. Đầu bám cứng thì là một điểm ngay trước mặt nó.
@@ -252,8 +248,8 @@ impl Tie {
         Side::toward(if flat { Vec2::new(v.x, 0.0) } else { Vec2::new(0.0, if v.y == 0.0 { -1.0 } else { v.y }) })
     }
 
-    /// Nơi đường đi rời khỏi, hoặc chạm vào khi `end`, ở phía `side`.
-    fn meet(&self, side: Side, other: &Tie, end: bool) -> Point {
+    /// Nơi đường đi rời khỏi, hoặc chạm vào khi `end`, ở phía `side`. Đầu có hình thì đứng `close`, sát vào món.
+    fn meet(&self, side: Side, other: &Tie, end: bool, close: bool) -> Point {
         let Tie::Auto(r, edge) = self else { return self.aim() };
         let level = |v: f64, lo: f64, hi: f64| if hi - lo < 24.0 { (lo + hi) / 2.0 } else { v.min(hi - 12.0).max(lo + 12.0) };
         let (mid, to) = (self.aim(), other.aim());
@@ -264,7 +260,7 @@ impl Tie {
             (true, false) => Point::new(level(to.x, r.x, r.r()), mid.y),
         };
         // Ghi chú có bóng dưới chân, nên mũi tên ở cạnh dưới đứng xa hơn một chút.
-        let gap = match (side, end) {
+        let gap = match (side, close) {
             (Side::Bottom, false) => 16.0,
             (Side::Bottom, true) => 7.0,
             (Side::Top, false) => 6.0,
@@ -275,14 +271,67 @@ impl Tie {
     }
 }
 
+// ---- Đầu mũi tên
+
+impl Cap {
+    /// Đường vẽ dừng cách đỉnh chừng này, để không chòi ra ngoài đầu. `k` là đầu to gấp mấy cỡ thường.
+    fn stop(self, k: f64) -> f64 {
+        k * match self {
+            Cap::None | Cap::Arrow | Cap::Bar => 0.0,
+            Cap::Triangle => 10.0,
+            Cap::Circle => 9.0,
+            Cap::Diamond => 14.0,
+        }
+    }
+
+    /// Hình mẫu cho nút chọn: đầu chỉ sang phải với đỉnh ở `tip`, có được tô kín không, và đường vẽ dừng ở đâu.
+    pub fn sample(self, tip: Spot) -> (String, bool, f64) {
+        let (path, solid) = self.draw(point(tip), Vec2::new(1.0, 0.0), 1.0);
+        (path.to_svg(), solid, tip.x - self.stop(1.0))
+    }
+
+    /// Đầu có đỉnh ở `tip`, chỉ theo hướng `u`. Kèm theo: hình này được tô kín hay chỉ là nét.
+    fn draw(self, tip: Point, u: Vec2, k: f64) -> (BezPath, bool) {
+        // Cách đỉnh `back` về phía đuôi, lệch sang bên `aside`.
+        let at = |back: f64, aside: f64| trim(tip - u * (back * k) + Vec2::new(-u.y, u.x) * (aside * k));
+        let through = |points: &[Point], close: bool| {
+            let mut path = BezPath::new();
+            for (i, p) in points.iter().enumerate() {
+                if i == 0 { path.move_to(*p) } else { path.line_to(*p) }
+            }
+            if close {
+                path.close_path();
+            }
+            path
+        };
+        match self {
+            Cap::None => (BezPath::new(), true),
+            Cap::Triangle => (through(&[at(12.0, 6.0), at(0.0, 0.0), at(12.0, -6.0)], true), true),
+            Cap::Diamond => (through(&[at(8.0, 6.0), at(0.0, 0.0), at(8.0, -6.0), at(16.0, 0.0)], true), true),
+            Cap::Circle => (kurbo::Circle::new(at(5.5, 0.0), 5.5 * k).to_path(FINE), true),
+            Cap::Arrow => (through(&[at(10.0, 7.0), at(0.0, 0.0), at(10.0, -7.0)], false), false),
+            Cap::Bar => (through(&[at(0.0, 8.0), at(0.0, -8.0)], false), false),
+        }
+    }
+}
+
+/// Đuôi, mũi, và chúng to gấp mấy cỡ thường.
+#[derive(Clone, Copy)]
+struct Ends {
+    tail: Cap,
+    tip: Cap,
+    k: f64,
+}
+
 // ---- Đường đi
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Wire {
     line: BezPath,
-    /// Đường vẽ và đầu nhọn, dạng SVG.
+    /// Đường vẽ, dạng SVG. Hai đầu nằm ở `head` nếu là hình tô kín, ở `nib` nếu chỉ là nét.
     pub d: String,
     pub head: String,
+    pub nib: String,
     pub span: Rect,
     pub tail: Spot,
     pub tip: Spot,
@@ -291,23 +340,41 @@ pub struct Wire {
 }
 
 impl Wire {
-    /// `u` là hướng mà đầu nhọn chỉ tới.
-    fn new(line: BezPath, tip: Point, u: Vec2, sides: (Side, Side)) -> Wire {
-        let (base, wing) = (tip - u * HEAD.0, Vec2::new(-u.y, u.x) * HEAD.1);
-        let mut head = BezPath::new();
-        head.move_to(trim(base + wing));
-        head.line_to(trim(tip));
-        head.line_to(trim(base - wing));
-        head.close_path();
-        let all = line.bounding_box().union(head.bounding_box());
-        let tail = line.elements().first().and_then(|e| e.end_point()).unwrap_or(tip);
-        Wire { d: line.to_svg(), head: head.to_svg(), span: Rect::edges(all.x0, all.y0, all.x1, all.y1), tail: spot(tail), tip: spot(trim(tip)), line, sides }
+    /// Mỗi đầu là đỉnh của nó và hướng nó chỉ tới.
+    fn new(line: BezPath, tail: (Point, Vec2), tip: (Point, Vec2), ends: Ends, sides: (Side, Side)) -> Wire {
+        let (mut head, mut nib, mut all) = (BezPath::new(), BezPath::new(), kurbo::Rect::from_points(trim(tail.0), trim(tip.0)));
+        // Mũi tên quá ngắn thì không còn đoạn nào để đo.
+        if line.segments().next().is_some() {
+            all = all.union(line.bounding_box());
+        }
+        for ((p, u), cap) in [(tip, ends.tip), (tail, ends.tail)] {
+            let (part, solid) = cap.draw(p, u, ends.k);
+            if !part.is_empty() {
+                all = all.union(part.bounding_box());
+                if solid { head.extend(part) } else { nib.extend(part) }
+            }
+        }
+        let first = line.elements().first().and_then(|e| e.end_point()).unwrap_or(tip.0);
+        let tail = if ends.tail == Cap::None { first } else { trim(tail.0) };
+        let span = Rect::edges(all.x0, all.y0, all.x1, all.y1);
+        Wire { d: line.to_svg(), head: head.to_svg(), nib: nib.to_svg(), span, tail: spot(tail), tip: spot(trim(tip.0)), line, sides }
     }
 
-    /// Đường đi tính cả tới đỉnh đầu nhọn.
+    /// Đường đi tính cả tới đỉnh của hai đầu.
     fn whole(&self) -> BezPath {
-        let mut path = self.line.clone();
-        path.line_to(point(self.tip));
+        let (tail, tip) = (point(self.tail), point(self.tip));
+        let mut path = BezPath::new();
+        path.move_to(tail);
+        for el in self.line.elements() {
+            match *el {
+                PathEl::MoveTo(p) if p == tail => {}
+                PathEl::MoveTo(p) => path.line_to(p),
+                el => path.push(el),
+            }
+        }
+        if path.elements().last().and_then(|e| e.end_point()) != Some(tip) {
+            path.line_to(tip);
+        }
         path
     }
 }
@@ -320,33 +387,40 @@ pub fn wire_of<T: Deref<Target = Thing>>(link: &Thing, get: &impl Fn(&str) -> Op
 fn lay<T: Deref<Target = Thing>>(link: &Thing, get: &impl Fn(&str) -> Option<T>, deep: u8) -> Option<Wire> {
     let a = Tie::read(link.from.as_ref(), link.a, get, deep)?;
     let b = Tie::read(link.to.as_ref(), link.b, get, deep)?;
-    Some(match link.look_or("curve") {
-        "straight" => straight(&a, &b),
-        look => bent(look == "elbow", &a, &b),
+    let (tail, tip) = Cap::both(link);
+    // Nét dày thì đầu cũng to lên, nhưng không to nhanh bằng nét.
+    let ends = Ends { tail, tip, k: 0.5 + link.thick() / 6.0 };
+    Some(match link.way() {
+        "straight" => straight(&a, &b, ends),
+        way => bent(way == "elbow", &a, &b, ends),
     })
 }
 
-fn straight(a: &Tie, b: &Tie) -> Wire {
+fn straight(a: &Tie, b: &Tie, ends: Ends) -> Wire {
     let v = b.aim() - a.aim();
     let u = if v.hypot() > 0.0 { v.normalize() } else { Vec2::new(1.0, 0.0) };
     let meet = |tie: &Tie, u: Vec2, gap: f64| match tie {
         Tie::Auto(_, edge) => leave(edge, tie.aim(), u).unwrap_or(tie.aim()) + u * gap,
         _ => tie.aim(),
     };
-    let (s, t) = (meet(a, u, 5.0), meet(b, -u, 3.0));
-    let line = polyline(&[s, t - u * (t - s).dot(u).clamp(0.0, STOP)]);
+    let (s, t) = (meet(a, u, if ends.tail == Cap::None { 5.0 } else { 3.0 }), meet(b, -u, 3.0));
+    // Mũi tên quá ngắn thì mũi được chừa chỗ trước, còn bao nhiêu mới tới đuôi.
+    let long = (t - s).dot(u).max(0.0);
+    let ahead = ends.tip.stop(ends.k).min(long);
+    let line = polyline(&[s + u * ends.tail.stop(ends.k).min(long - ahead), t - u * ahead]);
     let side = |tie: &Tie, u: Vec2| tie.fixed().unwrap_or(Side::toward(u));
-    Wire::new(line, t, u, (side(a, u), side(b, -u)))
+    Wire::new(line, (s, -u), (t, u), ends, (side(a, u), side(b, -u)))
 }
 
-fn bent(elbow: bool, a: &Tie, b: &Tie) -> Wire {
+fn bent(elbow: bool, a: &Tie, b: &Tie, ends: Ends) -> Wire {
     let from = a.side(b);
     // Hai đầu cùng tự chọn thì luôn quay mặt vào nhau.
     let to = if matches!((a, b), (Tie::Auto(..) | Tie::Free(_), Tie::Auto(..) | Tie::Free(_))) { from.back() } else { b.side(a) };
-    let (s, t) = (a.meet(from, b, false), b.meet(to, a, true));
-    let e = t + to.out() * STOP;
+    let (first, t) = (a.meet(from, b, false, ends.tail != Cap::None), b.meet(to, a, true, true));
+    let (back, ahead) = (ends.tail.stop(ends.k), ends.tip.stop(ends.k));
+    let (s, e) = (first + from.out() * back, t + to.out() * ahead);
     let line = if elbow {
-        polyline(&corners((s, from, a.body()), (e, to, b.body())))
+        polyline(&corners((s, from, a.body()), (e, to, b.body()), (back.max(ahead) - 10.0).max(0.0)))
     } else {
         // Công thức đường cong của React Flow (xyflow, giấy phép MIT): càng xa càng võng, quay lưng lại thì võng nhẹ.
         let pull = |ahead: f64| if ahead >= 0.0 { ahead / 2.0 } else { 6.25 * (-ahead).sqrt() };
@@ -357,7 +431,7 @@ fn bent(elbow: bool, a: &Tie, b: &Tie) -> Wire {
         path.curve_to(trim(s + from.out() * c), trim(e + to.out() * d), trim(e));
         path
     };
-    Wire::new(line, t, -to.out(), (from, to))
+    Wire::new(line, (first, -from.out()), (t, -to.out()), ends, (from, to))
 }
 
 fn polyline(points: &[Point]) -> BezPath {
@@ -384,8 +458,8 @@ fn polyline(points: &[Point]) -> BezPath {
 /// Một đầu của đường gấp khúc: điểm, phía đi ra, và khung phải vòng tránh.
 type Port = (Point, Side, Option<Rect>);
 
-/// Các góc của đường gấp khúc.
-fn corners(a: Port, b: Port) -> Vec<Point> {
+/// Các góc của đường gấp khúc. Đầu mũi tên dài thì phải đi xa hình thêm `extra` rồi mới rẽ.
+fn corners(a: Port, b: Port, extra: f64) -> Vec<Point> {
     let half = |p: Point| Point::new((p.x * 2.0).round() / 2.0, (p.y * 2.0).round() / 2.0);
     let (a, b) = ((half(a.0), a.1, a.2), (half(b.0), b.1, b.2));
     let ((s, from, _), (e, to, _)) = (a, b);
@@ -396,7 +470,7 @@ fn corners(a: Port, b: Port) -> Vec<Point> {
         let m = s + from.out() * (ahead / 2.0);
         return vec![s, m, turn(m, e), e];
     }
-    [20.0, 12.0].into_iter().find_map(|gap| around(a, b, gap)).unwrap_or_else(|| {
+    [20.0, 12.0].into_iter().find_map(|gap| around(a, b, gap + extra)).unwrap_or_else(|| {
         let (m, n) = (s + from.out() * 20.0, e + to.out() * 20.0);
         vec![s, m, turn(m, n), n, e]
     })
@@ -449,13 +523,13 @@ pub fn hook<T: Deref<Target = Thing>>(all: &[T], p: Spot, reach: f64, skip: impl
     let get = |id: &str| all.iter().map(|t| &**t).find(|t| t.id == id);
     let live = || all.iter().rev().map(|t| &**t).filter(|t| !skip(t));
     let solid = |t: &&Thing| !matches!(t.what(), What::Link | What::Frame | What::Path);
-    if let Some(t) = live().filter(solid).find(|t| t.rect().holds(&Rect::point(p)) && edge_of(t).contains(at)) {
+    if let Some(t) = live().filter(solid).find(|t| t.bounds().holds(&Rect::point(p)) && edge_of(t).contains(at)) {
         let r = t.rect();
         return Some(on_item(t, at, reach.min(0.3 * r.w.min(r.h))));
     }
     let mut best: Option<(f64, &Thing, BezPath)> = None;
     for t in live() {
-        let r = t.rect();
+        let r = t.bounds();
         let path = if t.is_link() {
             wire_of(t, &get).map(|w| w.whole())
         } else {
@@ -483,8 +557,10 @@ fn on_item(t: &Thing, at: Point, reach: f64) -> Hook {
     let dots = middles(t, &edge);
     let p = pull(&dots, at, reach).map(|d| d.1).or_else(|| nearest(&edge, at).filter(|n| n.far <= reach).map(|n| n.p));
     let part = |v: f64, size: f64| if size > 0.0 { (v / size * 1e4).round() / 1e4 } else { 0.5 };
+    // Chỗ bám được nhớ theo khung chưa xoay, nên món xoay hay đổi cỡ thì đầu mũi tên vẫn ở đúng chỗ đó.
+    let own = |p: Point| spin(spot(p), Spot { x: r.cx(), y: r.cy() }, -t.turn());
     let spots = dots.into_iter().map(spot).collect();
-    Hook { id: t.id.clone(), at: p.map(|p| Spot { x: part(p.x - r.x, r.w), y: part(p.y - r.y, r.h) }), p: p.map(spot), edge: edge.to_svg(), dots: spots }
+    Hook { id: t.id.clone(), at: p.map(own).map(|p| Spot { x: part(p.x - r.x, r.w), y: part(p.y - r.y, r.h) }), p: p.map(spot), edge: edge.to_svg(), dots: spots }
 }
 
 fn on_wire(t: &Thing, path: &BezPath, at: Point, reach: f64) -> Hook {
@@ -532,7 +608,7 @@ pub fn loosen<T: Deref<Target = Thing>>(link: &Thing, get: &impl Fn(&str) -> Opt
 /// Những phía của một món còn trống để thêm mũi tên: `l`, `r`, `b`.
 pub fn free_sides(id: &str, all: &[&Thing]) -> String {
     let get = |id: &str| all.iter().copied().find(|t| t.id == id);
-    let Some(r) = get(id).map(|t| t.rect()) else { return String::new() };
+    let Some(r) = get(id).map(|t| t.bounds()) else { return String::new() };
     let used = |side: Side| {
         all.iter().filter(|t| t.is_link()).any(|l| {
             let (out, into) = (l.from.as_deref() == Some(id), l.to.as_deref() == Some(id));
@@ -542,7 +618,7 @@ pub fn free_sides(id: &str, all: &[&Thing]) -> String {
     let busy = |x: f64, y: f64| {
         all.iter()
             .filter(|t| t.id != id && !matches!(t.what(), What::Link | What::Path | What::Frame | What::Text))
-            .map(|t| t.rect())
+            .map(|t| t.bounds())
             .any(|q| x > q.x - 12.0 && x < q.r() + 12.0 && y > q.y - 12.0 && y < q.b() + 12.0)
     };
     [('l', Side::Left, r.x - 30.0, r.cy()), ('r', Side::Right, r.r() + 30.0, r.cy()), ('b', Side::Bottom, r.cx(), r.b() + 30.0)]
@@ -623,6 +699,7 @@ mod tests {
         let all = [shape("a", "rect", a), shape("b", "rect", b)];
         for (from, to) in [(p(1.0, 0.5), p(0.0, 0.5)), (p(1.0, 0.5), p(0.5, 1.0)), (p(0.5, 0.0), p(0.5, 0.0)), (p(0.5, 1.0), p(1.0, 0.5))] {
             let w = drawn(&link("elbow", ("a", Some(from)), ("b", Some(to))), &all);
+            assert!(w.nib.is_empty());
             let inside = |q: Point| [a, b].iter().any(|r| at(r.x + 1.0, r.y + 1.0, r.w - 2.0, r.h - 2.0).holds(&Rect::point(spot(q))));
             let hits = w.line.segments().any(|s| (0..=40).any(|i| inside(s.eval(f64::from(i) / 40.0))));
             assert!(!hits, "{from:?} {to:?}: {}", w.d);
@@ -690,6 +767,43 @@ mod tests {
         let l = link("curve", ("a", None), ("b", None));
         assert_eq!(free_sides("a", &[&a, &b, &c, &l]), "l");
         assert_eq!(free_sides("b", &[&a, &b, &c, &l]), "rb");
+    }
+
+    #[test]
+    fn each_end_has_its_own_shape_and_the_line_stops_under_it() {
+        let ends = |start: &str, end: &str, size: f64| {
+            let mut l = link("straight", ("", Some(p(0.0, 0.0))), ("", Some(p(100.0, 0.0))));
+            (l.item.start, l.item.end, l.item.size) = (start.into(), end.into(), size);
+            drawn(&l, &[])
+        };
+        let plain = ends("", "", 0.0);
+        assert_eq!((plain.d.as_str(), plain.head.as_str(), plain.nib.as_str()), ("M0,0 L90,0", "M88,6 L100,0 L88,-6 Z", ""));
+        assert_eq!((ends("", "none", 0.0).d.as_str(), ends("", "none", 0.0).head.as_str()), ("M0,0 L100,0", ""));
+        let both = ends("triangle", "arrow", 0.0);
+        assert_eq!((both.d.as_str(), both.head.as_str(), both.nib.as_str()), ("M10,0 L100,0", "M12,-6 L0,0 L12,6 Z", "M90,7 L100,0 L90,-7"));
+        // Đuôi có hình thì mũi tên vẫn bắt đầu ở đỉnh của hình đó.
+        assert_eq!((both.tail, both.tip), (p(0.0, 0.0), p(100.0, 0.0)));
+        assert_eq!(ends("", "", 6.0).d, "M0,0 L85,0");
+        // Ngắn quá thì không chừa quá nửa đường.
+        let mut short = link("straight", ("", Some(p(0.0, 0.0))), ("", Some(p(6.0, 0.0))));
+        short.item.start = "diamond".into();
+        assert_eq!(drawn(&short, &[]).d, "M0,0");
+    }
+
+    #[test]
+    fn an_arrow_holds_on_to_a_turned_shape() {
+        let mut box_ = shape("b", "rect", at(100.0, 100.0, 200.0, 40.0));
+        box_.item.tilt = 90.0;
+        // Hình nằm ngang xoay đứng lên: cạnh phải cũ giờ là cạnh dưới.
+        let r = box_.bounds();
+        assert_eq!([r.x, r.y, r.w, r.h].map(f64::round), [180.0, 20.0, 40.0, 200.0]);
+        let l = link("straight", ("", Some(p(200.0, 400.0))), ("b", Some(p(1.0, 0.5))));
+        let w = drawn(&l, &[box_.clone()]);
+        assert_eq!((w.tip, w.sides.1), (p(200.0, 220.0), Side::Bottom));
+        let hook = hook(&[&box_], p(204.0, 222.0), 14.0, |_| false).unwrap();
+        assert_eq!(hook.at, Some(p(1.0, 0.5)));
+        let free = drawn(&link("curve", ("", Some(p(200.0, 400.0))), ("b", None)), &[box_]);
+        assert!((free.tip.y - 227.0).abs() < 0.1 && free.sides.1 == Side::Bottom, "{:?}", free.tip);
     }
 
     #[test]

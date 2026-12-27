@@ -4,7 +4,7 @@ use crate::prelude::*;
 #[component]
 pub fn Tool(
     #[prop(into, default = "Ghi chú".into())] label: Signal<String>,
-    #[prop(into, default = "note".into())] art: Signal<&'static str>, // ["select","pen","note","shape","text","arrow","image","task","habit","section"]
+    #[prop(into, default = "note".into())] art: Signal<&'static str>, // ["select","pen","note","shape","text","arrow","stamp","image","task","habit","section"]
     #[prop(into, optional)] on: Signal<bool>,
     #[prop(into, default = 78.0.into())] width: Signal<f64>,
     #[prop(into, optional)] on_press: On,

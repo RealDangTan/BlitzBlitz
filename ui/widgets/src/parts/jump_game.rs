@@ -64,6 +64,7 @@ pub fn JumpGame(
     /// Có tiếng khi nhảy và khi chạm khối.
     #[prop(into, optional)] sound: Signal<bool>,
     #[prop(into, optional)] phone: Signal<bool>,
+    #[prop(into, optional)] on_grab: On<ev::PointerEvent>,
 ) -> impl IntoView {
     let mode = RwSignal::new("idle");
     let n = RwSignal::new(0usize);
@@ -221,6 +222,7 @@ pub fn JumpGame(
     let on_phone = move |yes: &'static str, no: &'static str| calc(move || if phone.get() { yes } else { no });
     let tall = on_phone("position: absolute; inset: 0; display: flex; flex-direction: column;", "");
     let head = on_phone("54", "46");
+    let hold = calc(move || if on_grab.is_set() { "cursor: grab; touch-action: none" } else { "" });
     let shut = calc(move || if phone.get() { 44.0 } else { 36.0 });
     let stage = on_phone("flex: 1; min-height: 0", "height: 164px");
     let fit = on_phone("left: 0; bottom: 140px; width: 74.4%; height: calc((100% - 140px) / 1.35); transform: scale(1.35); transform-origin: 0 100%", "inset: 0; width: 100%");
@@ -229,7 +231,7 @@ pub fn JumpGame(
     view! {
         <div>
             <section data-widget=t!("Zét nhảy") style=css!("{} width: 100%; box-sizing: border-box; background: #e3f5ff; border: 2px solid #97eac0; border-bottom-width: 6px; border-radius: 22px; overflow: hidden", tall)>
-                <header style=css!("flex: none; height: {}px; padding: 0 6px 0 16px; display: flex; align-items: center; gap: 10px", head)>
+                <header on:pointerdown=fire!(on_grab) title=on_grab.is_set().then(|| t!("Kéo để xếp chỗ")) style=css!("flex: none; height: {}px; padding: 0 6px 0 16px; display: flex; align-items: center; gap: 10px; {}", head, hold)>
                     <h3 style="margin: 0; font-size: 18px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15; color: #23284a">
                         {t!("Zét nhảy")}
                     </h3>

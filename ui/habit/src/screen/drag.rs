@@ -107,6 +107,7 @@ impl State {
     /// lần giữ đang có.
     pub(crate) fn finger(self, e: &ev::PointerEvent) {
         if e.pointer_type() != "touch" {
+            self.pinched.set_value(false);
             return;
         }
         let (id, p) = (e.pointer_id(), point(e));
@@ -203,7 +204,7 @@ impl State {
         }
     }
 
-    /// Lần nhấn này đã thành kéo hoặc chụm, nên không được tính là giữ để ghi.
+    /// Lần nhấn này đã thành kéo hoặc chụm, nên không được tính là giữ để ghi hay giữ để mở menu.
     pub(crate) fn busy(self) -> bool {
         self.pinched.get_value() || self.grip.with_value(|g| g.as_ref().is_some_and(|g| g.way != Way::Still))
     }

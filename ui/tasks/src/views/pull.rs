@@ -1,5 +1,5 @@
 //! Kéo một cạnh của việc trên lịch. Tháng: ngày đầu, ngày cuối. Ngày: giờ bắt đầu, giờ kết thúc, từng nấc 15 phút.
-//! Effort giữ nguyên.
+//! Kéo giờ thì Effort đi theo độ dài, trừ khi người dùng đã tự chọn Effort.
 use super::cal_data::Reach;
 use crate::prelude::*;
 use blitz_core::fmt;
@@ -133,8 +133,11 @@ pub fn pull(s: State, id: &str, edge: Edge, e: ev::PointerEvent) {
             return;
         }
         let edits = vec![if up { Edit::Time(to.time, to.until) } else { Edit::Plan(Some(to.plan)) }];
-        let after = blitz_core::Task { plan: Some(to.plan), time: to.time, until: to.until, repeat: None, ..t.clone() };
-        s.edit_said(&t.id, edits, t!("“{}” vào {}", t.title, fmt::when(&after, today)));
+        let mut after = blitz_core::Task { plan: Some(to.plan), time: to.time, until: to.until, repeat: None, ..t.clone() };
+        after.settle_effort();
+        let when = fmt::when(&after, today);
+        let said = if after.effort == t.effort { t!("“{}” vào {}", t.title, when) } else { t!("“{}” vào {}, giờ là việc {}", t.title, when, after.effort.label()) };
+        s.edit_said(&t.id, edits, said);
     };
     Drag::start(go, end);
 }

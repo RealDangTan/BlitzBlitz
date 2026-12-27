@@ -82,6 +82,10 @@ impl Scene {
     pub fn bubble(&self, id: &str) -> Option<&Bubble> {
         self.bubbles.iter().find(|b| b.id == id)
     }
+
+    pub fn thing(&self, id: &str) -> Option<&Thing> {
+        self.things.iter().find(|t| t.id == id)
+    }
 }
 
 pub fn text_of(typed: &BTreeMap<Field, String>, field: Field, saved: &str) -> String {

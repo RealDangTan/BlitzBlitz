@@ -156,7 +156,7 @@ pub fn show(p: &Props) -> AnyView {
         let bar = !st.picked.with_untracked(Vec::is_empty) || st.tool.get_untracked().has_options();
         let room = 718.0 - 84.0 - 10.0 - if bar { 112.0 } else { 0.0 } - 50.0;
         let list: Vec<_> = app.peek(|d| aim.iter().filter_map(|id| Thing::read(d, d.board_items.get(id)?)).map(|t| t.rect()).collect());
-        st.camera.set(seat(list, None, 412.0, room));
+        st.camera.set(seat(list, 26.0, 412.0, room));
         st.fit.set(Fit::Free);
     }
     provide_context(st);

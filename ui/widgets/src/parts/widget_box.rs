@@ -47,7 +47,11 @@ pub fn WidgetBox(
     });
     let can_fold = on_fold.is_set();
     let fold_label = calc(move || t!("Thu nhỏ {}", title.get()));
-    let how = calc(move || if float.get() { t!("Kéo để dời chỗ") } else { t!("Kéo ra desktop để ghim") });
+    let how = calc(move || match (float.get(), can_pin.get()) {
+        (true, _) => t!("Kéo để dời chỗ"),
+        (_, true) => t!("Kéo lên xuống để xếp chỗ, kéo ra desktop để ghim"),
+        _ => t!("Kéo để xếp chỗ"),
+    });
     view! {
         <div>
             <section data-widget=at!(title) data-hue=at!(hue) style=css!("width: 100%; box-sizing: border-box; padding: 4px 12px 13px 14px; background: {}; border: 2px solid {}; border-bottom: 6px solid {}; border-radius: 22px", bg, rim, rim)>

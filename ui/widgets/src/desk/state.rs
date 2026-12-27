@@ -30,14 +30,36 @@ pub struct Carry {
     pub nook: Option<Nook>,
     /// Đang cầm cái tai ở mép, chứ không phải cả khối.
     pub tab: bool,
+    /// Nhấc từ trong thanh ra, không phải dời chỗ thứ đã ghim.
+    pub from_bar: bool,
+    /// Đang ở trên thanh: thả ra lúc này thì đứng vào đây.
+    pub slot: Option<Slot>,
 }
 
-/// Thứ đang mở cạnh Zét.
+impl Carry {
+    /// Vẫn chưa kéo ra khỏi thanh, tức là chỉ đang xếp lại chỗ. Bản đang ghim ngoài desktop, nếu có, thì đứng yên.
+    pub fn inside(&self) -> bool {
+        self.from_bar && self.slot.is_some()
+    }
+}
+
+/// Chỗ sắp đứng vào trong thanh, xem [`super::place::slot`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Slot {
+    /// Con chuột.
+    pub cursor: Point,
+    pub next: Option<WidgetKind>,
+    pub line: Option<f64>,
+}
+
+/// Thứ đang mở cạnh Zét, hay menu của một widget trong thanh.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Pop {
     Inbox,
     /// Menu chuột phải, mở ở chỗ con chuột.
     Menu(Point),
+    /// Menu chuột phải của một widget trong thanh.
+    Order(WidgetKind, Point),
 }
 
 /// Zét đang có mặt trên desktop kiểu nào.
@@ -363,6 +385,9 @@ impl State {
     pub fn hide(self) {
         self.stop("leave");
         self.close_panel(Host::Bar);
+        if self.ordering() {
+            self.close_pop();
+        }
         self.open.set(false);
         let bar = self.bar.get_untracked();
         if let Some(el) = active().filter(|a| bar.is_some_and(|b| b.contains(Some(a)))) {
@@ -414,9 +439,14 @@ impl State {
         }
     }
 
+    /// Menu của một widget trong thanh đang mở.
+    fn ordering(self) -> bool {
+        self.pop.with_untracked(|p| matches!(p, Some(Pop::Order(..))))
+    }
+
     /// Đang khóa, đang chọn việc, đang gõ hoặc đang chơi thì thanh không tự đóng.
     fn busy(self) -> bool {
-        if self.app.local.with_untracked(|l| l.bar.keep) || self.panel.with_untracked(|p| p.is_some_and(|(host, _)| host == Host::Bar)) {
+        if self.app.local.with_untracked(|l| l.bar.keep) || self.ordering() || self.panel.with_untracked(|p| p.is_some_and(|(host, _)| host == Host::Bar)) {
             return true;
         }
         // Người dùng đã sang app khác thì con trỏ còn nằm trong ô cũng không phải là đang gõ.
@@ -481,7 +511,8 @@ impl State {
         if !inside("[data-out],[data-tab]") {
             self.slide_in();
         }
-        let on_bar = self.bar.get_untracked().is_some_and(|b| b.contains(Some(&t)));
+        // Menu của một widget trong thanh có thể chìa ra ngoài, bấm vào đó vẫn là đang dùng thanh.
+        let on_bar = self.bar.get_untracked().is_some_and(|b| b.contains(Some(&t))) || (self.ordering() && inside("[data-pop]"));
         if self.open.get_untracked() && !on_bar && !self.app.local.with_untracked(|l| l.bar.keep) {
             self.later("leave", 200, move || {
                 if !self.held.get_untracked() {

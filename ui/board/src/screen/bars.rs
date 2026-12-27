@@ -1,10 +1,10 @@
-//! Những thanh nổi quanh món đang chọn, khung chọn, và lời chào của board trống.
+//! Những thanh nổi quanh món đang chọn, khung chọn, ô đổi tên board, và lời chào của board trống.
 
-use super::bench::{Bench, HALF, TRAY};
-use super::canvas::NameField;
+use super::bench::{Bench, HALF, TRAY, focus_when_shown};
 use super::menus::Origin;
 use super::presets::PresetCard;
 use super::state::{Side, Sketch, Tool};
+use super::style_card::{self, StyleAbove, StyleCard, beside};
 use super::tray::{Options, OptionsPhone};
 use crate::dom::{element, on_resize};
 use crate::prelude::*;
@@ -66,6 +66,9 @@ struct Outline {
     sides: &'static str,
     ports: String,
     radius: f64,
+    /// Góc xoay của món, và có chấm để xoay nó không.
+    turn: f64,
+    turns: bool,
 }
 
 /// Icon và màu của Task folder.
@@ -77,8 +80,12 @@ struct OneBar {
     id: Id,
     /// Món còn nằm trong phần nhìn thấy.
     seen: bool,
+    /// Chỗ món chiếm trên màn hình.
+    area: Rect,
     color: bool,
     inks: bool,
+    /// Có bảng "Kiểu".
+    styles: bool,
     hue: &'static str,
     ink: String,
     task: &'static str,
@@ -130,7 +137,7 @@ fn around(b: Bench) -> Around {
         return Around {
             one: None,
             many: Some(ManyLook { count: list.len() as f64, notes: notes as f64, place: dest, look: dest_look(), stand: stand(a, bar, view, 28.0, 0.0) }),
-            outline: Some(Outline { r: grown(a, 14.0, 0.0), few: false, many: true, grips: false, sides: "", ports: String::new(), radius: 18.0 }),
+            outline: Some(Outline { r: grown(a, 14.0, 0.0), few: false, many: true, grips: false, sides: "", ports: String::new(), radius: 18.0, turn: 0.0, turns: false }),
             ends: None,
         };
     };
@@ -143,7 +150,9 @@ fn around(b: Bench) -> Around {
         _ if b.write.with(|w| w == id) => t.typing_rect(),
         _ => t.rect(),
     };
-    let a = r.seen(&cam);
+    let (a, turn) = (r.seen(&cam), t.turn());
+    // Khung chọn xoay theo món, còn thanh thì đứng thẳng, cách chỗ món thật sự chiếm.
+    let area = spun(&r, turn).seen(&cam);
     let is = |list: &[What]| list.contains(&what);
     let color = is(&[What::Note, What::Box, What::Frame]);
     let inks = is(&[What::Path, What::Link, What::Text]);
@@ -160,6 +169,7 @@ fn around(b: Bench) -> Around {
     let wide = 60.0
         + if !color { 0.0 } else if b.picking.get() { 225.0 } else { 60.0 }
         + if inks { 218.0 } else { 0.0 }
+        + if what.has_style() { 48.0 } else { 0.0 }
         + match task {
             "make" => 238.0 + letters(&place),
             "open" => 142.0,
@@ -186,7 +196,9 @@ fn around(b: Bench) -> Around {
             _ => "",
         },
         many: false,
-        grips: is(&[What::Note, What::Box, What::Frame, What::Pic, What::Text]) && still,
+        grips: is(&[What::Note, What::Box, What::Frame, What::Pic, What::Text, What::Stamp]) && still,
+        turn,
+        turns: t.turns() && still,
         ports,
         radius: match what {
             What::Dot => 30.0,
@@ -196,8 +208,10 @@ fn around(b: Bench) -> Around {
     });
     let hue = if t.hue.is_some() { t.hue_word() } else { "gray" };
     let high = if b.tight(ONE_WIDE) && task != "none" { ROWS } else { ROW };
-    let stand = stand(a, (wide, high), view, if boxed { 56.0 } else { 28.0 }, if frame { 20.0 * z } else { 0.0 });
-    let one = OneBar { id: id.clone(), seen: a.y + a.h > 0.0 && a.y < size.h - 104.0, color, inks, hue, ink: t.ink_or(WIRE_INK), task, place, look, stand };
+    // Thanh chừa chỗ cho chấm xoay ở trên, và cho chấm nối ở dưới. Món đã xoay thì chấm xoay có thể ở phía nào cũng được.
+    let lift = if frame { 20.0 * z } else if t.turns() { 22.0 } else { 0.0 };
+    let stand = stand(area, (wide, high), view, if boxed || turn != 0.0 { 56.0 } else { 28.0 }, lift);
+    let one = OneBar { id: id.clone(), seen: area.y + area.h > 0.0 && area.y < size.h - 104.0, area, color, inks, styles: what.has_style(), hue, ink: t.ink_or(WIRE_INK), task, place, look, stand };
     let seen = |p: Spot| Spot { x: cam.pan.x + p.x * z, y: cam.pan.y + p.y * z };
     Around { one: Some(one), many: None, outline, ends: wire.map(|w| (seen(w.tail), seen(w.tip))) }
 }
@@ -236,21 +250,31 @@ pub fn Bars() -> impl IntoView {
         _ => None,
     };
     let naming = calc(move || b.naming.with(Option::is_some));
-    let desk_name = calc(move || naming.get() && !b.phone);
-    let narrow = Memo::new(move |_| b.tight(720.0));
+    let tall = Memo::new(move |_| b.phone || b.tight(720.0));
     let empty = calc(move || b.sketch.with(|s| *s == Sketch::None) && b.now.with(Option::is_some) && b.all().is_empty() && !(b.phone && naming.get() && free_height(b) < 164.0));
     let framed = calc(move || outline.with(Option::is_some));
-    let rect = part(outline, |o| at(o.r, "z-index: 2; pointer-events: none"));
+    let rect = part(outline, |o| at(o.r, &format!("z-index: 2; pointer-events: none; transform: rotate({}deg)", o.turn)));
     let (has_one, has_many) = (calc(move || !b.phone && one.with(|o| o.as_ref().is_some_and(|o| o.seen))), calc(move || !b.phone && many.with(Option::is_some)));
     let options = calc(move || !b.phone && has_options(b));
     let (one_ref, many_ref, one_wide, many_wide) = (NodeRef::new(), NodeRef::new(), RwSignal::new(0.0), RwSignal::new(0.0));
     on_resize(one_ref, move |w, _| one_wide.set(w));
     on_resize(many_ref, move |w, _| many_wide.set(w));
     provide_context(Kit { one, many, one_wide, many_wide });
+    let styled = calc(move || has_one.get() && b.styling.get() && style_card::can_style(b));
+    let area = part(one, |o| o.area);
+    let (card, card_tall) = (NodeRef::new(), RwSignal::new(0.0));
+    on_resize(card, move |_, h| card_tall.set(h));
+    let card_place = move || {
+        let s = b.size.get();
+        let p = beside(area.get(), card_tall.get(), (s.w, s.h));
+        format!("position: absolute; left: {}px; top: {}px; z-index: 5; width: {}px; max-height: {}px; animation: bz-rise .16s ease", p.x, p.y, style_card::WIDE, (s.h - 128.0).max(150.0))
+    };
     view! {
-        <Show when=yes!(desk_name)>
-            <div data-ui="" style=move || format!("position: absolute; left: {}px; top: 96px; z-index: 4; {RISE}", if narrow.get() { 10 } else { 32 })>
-                {move || view! { <PlaceBar tall=narrow.get() /> }}
+        <Show when=yes!(naming)>
+            <div data-ui="" style=move || format!("position: absolute; {}; top: 12px; z-index: 6; display: flex; flex-direction: column; gap: 8px; animation: bz-drop .18s ease", if tall.get() { "left: 10px; right: 10px" } else { "left: 16px; max-width: calc(100% - 32px)" })>
+                {b.phone.then(|| back_closes(move |()| b.end_naming()))}
+                <NameField />
+                {move || view! { <PlaceBar tall=tall.get() /> }}
             </div>
         </Show>
         <Show when=yes!(empty)>
@@ -259,7 +283,7 @@ pub fn Bars() -> impl IntoView {
         {sweep}
         <Show when=yes!(framed)>
             <div data-ui="" style=move || rect.get()>
-                <SelectFrame w="100%" h="100%" phone=b.touch few=part(outline, |o| o.few) many=part(outline, |o| o.many) grips=part(outline, |o| o.grips) sides=part(outline, |o| o.sides) ports=part(outline, |o| o.ports.clone()) radius=part(outline, |o| o.radius) on_grip=move |e| b.grip(e) {..} style="width: 100%; height: 100%" />
+                <SelectFrame w="100%" h="100%" phone=b.touch few=part(outline, |o| o.few) many=part(outline, |o| o.many) grips=part(outline, |o| o.grips) sides=part(outline, |o| o.sides) ports=part(outline, |o| o.ports.clone()) radius=part(outline, |o| o.radius) turns=part(outline, |o| o.turns) on_grip=move |e| b.grip(e) {..} style="width: 100%; height: 100%" />
             </div>
         </Show>
         <Show when=yes!(tied)>
@@ -280,6 +304,11 @@ pub fn Bars() -> impl IntoView {
                 <div node_ref=one_ref style=RISE>
                     <One />
                 </div>
+            </div>
+        </Show>
+        <Show when=yes!(styled)>
+            <div node_ref=card data-ui="" style=card_place>
+                <StyleCard />
             </div>
         </Show>
         <Show when=yes!(options)>
@@ -350,6 +379,7 @@ fn One() -> impl IntoView {
         <NoteBar hue=part(one, |o| o.hue) color=part(one, |o| o.color) inks=part(one, |o| o.inks) ink=part(one, |o| o.ink.clone()) picking=b.picking task=part(one, |o| o.task) place=part(one, |o| o.place.clone())
             place_icon=part(one, |o| o.look.0.clone()) place_hue=part(one, |o| o.look.1)
             point=part(one, |o| o.stand.point()) tip=part(one, move |o| o.stand.tip(one_wide.get())) phone=phone wide=calc(move || b.size.get().w - 20.0)
+            styles=part(one, |o| o.styles) styling=b.styling on_style=move |_| b.styling.update(|s| *s = !*s)
             on_ink=ink on_color=move |_| b.picking.set(true) on_hue=hue on_make=move |_| b.make(&[id()]) on_open=move |_| b.open_task(&id()) on_remove=move |_| b.remove(vec![id()]) on_more=more />
     }
 }
@@ -361,11 +391,12 @@ pub fn PhoneBars() -> impl IntoView {
     let Kit { one, many, .. } = expect_context();
     let busy = calc(move || !b.write.with(String::is_empty) || b.naming.with(Option::is_some) || b.side.with(Option::is_some));
     let more = calc(move || b.adding.get() && one.with(|o| o.as_ref().is_some_and(|o| o.seen)));
-    let view_tools = calc(move || !busy.get());
     let has_many = calc(move || !busy.get() && (many.with(Option::is_some) || more.get()));
     let has_one = calc(move || !busy.get() && !more.get() && one.with(|o| o.as_ref().is_some_and(|o| o.seen)));
     let options = calc(move || has_options(b));
-    let naming = calc(move || b.naming.with(Option::is_some));
+    // Bảng "Kiểu" cao gần hết mặt vẽ, nên các nút phóng to nhường chỗ.
+    let view_tools = calc(move || !busy.get() && !b.styling.get());
+    let styles = calc(move || has_one.get() || options.get());
     let shell = "pointer-events: auto; animation: bz-rise .16s ease";
     view! {
         <div style="position: absolute; left: 10px; right: 10px; bottom: 94px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none">
@@ -373,6 +404,9 @@ pub fn PhoneBars() -> impl IntoView {
                 <div data-ui="" style="align-self: flex-end; display: flex; gap: 8px; pointer-events: auto; animation: bz-fade .16s ease">
                     <ViewTools />
                 </div>
+            </Show>
+            <Show when=yes!(styles)>
+                <StyleAbove />
             </Show>
             <Show when=yes!(has_many)>
                 <div data-ui="" style=shell>
@@ -390,13 +424,6 @@ pub fn PhoneBars() -> impl IntoView {
                 </div>
             </Show>
         </div>
-        <Show when=yes!(naming)>
-            <div data-ui="" style="position: absolute; left: 10px; right: 10px; top: 12px; z-index: 6; display: flex; flex-direction: column; gap: 8px; animation: bz-drop .18s ease">
-                {back_closes(move |()| b.end_naming())}
-                <NameField />
-                <PlaceBar tall=true />
-            </div>
-        </Show>
     }
 }
 
@@ -415,14 +442,28 @@ pub fn ViewTools() -> impl IntoView {
         <Show when=move || b.touch>
             <IconButton icon="pen-tool" label=t!("Chỉ vẽ bằng bút") kind="box" on=pen_only size=44.0 glyph=20.0 on_press=move |_| b.set_pen_only(!pen_only.get_untracked()) />
         </Show>
-        <Show when=move || !b.cramped(560.0)>
+        <Show when=move || !b.cramped(595.0)>
             <IconButton icon="hand" label=t!("Kéo mặt vẽ") kind="box" on=b.hand size=44.0 glyph=20.0 on_press=move |_| b.hand.update(|h| *h = !*h) />
         </Show>
-        <Show when=move || !b.cramped(505.0)>
+        <Show when=move || !b.cramped(540.0)>
             <IconButton icon="maximize-2" label=t!("Xem toàn bộ nội dung") kind="box" size=44.0 glyph=20.0 on_press=move |_| b.fit_all() />
         </Show>
         <ZoomControl zoom=zoom on_in=move |_| step(true) on_out=move |_| step(false) on_zoom=move |e| b.zoom_menu(&e) />
     }
+}
+
+/// Ô gõ tên board, mở ra ngay dưới tên ở thanh trên.
+#[component]
+fn NameField() -> impl IntoView {
+    let b = Bench::here();
+    let input = NodeRef::<html::Input>::new();
+    focus_when_shown(input);
+    let key = move |e: ev::KeyboardEvent| {
+        if e.key() == "Enter" && !e.is_composing() {
+            b.end_naming();
+        }
+    };
+    view! { <input aria-label=t!("Tên board") placeholder=t!("Tên board") node_ref=input prop:value=move || b.naming.get().unwrap_or_default() on:input=move |e| b.named(event_target_value(&e)) on:keydown=key style="width: 100%; height: 58px; box-sizing: border-box; padding: 0 14px 2px; border: 3px solid var(--blue); border-radius: 18px; outline: 0; background: var(--paper); color: var(--ink); font-size: 28px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15" /> }
 }
 
 /// Board này nằm ở thư mục nào, gắn với Project nào, và Task tạo ở đây sẽ vào đâu. `tall` là xếp nhiều hàng, khi mặt
@@ -463,10 +504,10 @@ fn PlaceBar(tall: bool) -> impl IntoView {
     .into_any()
 }
 
-/// Mép trên của lời chào trên điện thoại: dưới tên board, hoặc dưới ô gõ tên.
+/// Mép trên của lời chào trên điện thoại: sát mép mặt vẽ, hoặc dưới ô gõ tên.
 fn hello_top(b: Bench) -> f64 {
     if b.naming.with(Option::is_none) {
-        return 70.0;
+        return 16.0;
     }
     if b.size.get().w < 390.0 || b.now.with(|n| n.as_ref().is_some_and(|n| n.project.is_some())) { 228.0 } else { 196.0 }
 }
@@ -508,7 +549,7 @@ fn Hello() -> impl IntoView {
     let phone = b.phone;
     let place = Memo::new(move |_| {
         let naming = b.naming.with(Option::is_some);
-        let head = if phone { hello_top(b) } else if naming { 164.0 } else { 100.0 };
+        let head = if phone { hello_top(b) } else if naming { 164.0 } else { 40.0 };
         greet(phone, naming, head, b.size.get().h)
     });
     let look = move || {
@@ -566,14 +607,14 @@ mod tests {
 
     #[test]
     fn the_greeting_drops_what_does_not_fit() {
-        let desk = |h: f64| greet(false, false, 100.0, h);
+        let desk = |h: f64| greet(false, false, 40.0, h);
         assert_eq!(desk(838.0), Greet { top: 168.0, low: 112.0, more: true, talks: true });
         // Thấp dần thì mất khoảng trống ở trên, rồi câu hỏi, rồi nút.
         assert_eq!(desk(640.0), Greet { top: 120.0, low: 112.0, more: true, talks: true });
-        assert_eq!((desk(600.0).talks, desk(600.0).more), (false, true));
-        assert!(!desk(480.0).more);
+        assert_eq!((desk(550.0).talks, desk(550.0).more), (false, true));
+        assert!(!desk(440.0).more);
         let phone = |naming, head, h| greet(true, naming, head, h);
-        assert!(phone(false, 70.0, 718.0).talks);
+        assert!(phone(false, 16.0, 718.0).talks);
         assert_eq!((phone(true, 196.0, 500.0).talks, phone(true, 196.0, 440.0).more), (false, false));
     }
 

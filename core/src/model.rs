@@ -7,7 +7,7 @@
 use crate::t;
 pub use crate::count::{Again, Count, CountLook, CountUnits};
 use crate::list::Sort;
-use crate::time::{Day, Millis, Minute};
+use crate::time::{Day, Hours, Millis, Minute};
 use crate::lang::Lang;
 use serde::{Deserialize, Serialize};
 
@@ -123,6 +123,13 @@ impl Effort {
     /// Việc lớn: từ nửa ngày trở lên.
     pub fn is_big(self) -> bool {
         self >= Effort::HalfDay
+    }
+
+    /// Mức gần nhất với độ dài trên lịch; đứng giữa hai mức thì lấy mức nhỏ hơn. Chưa có giờ kết thúc thì chưa biết việc
+    /// dài bao lâu.
+    pub fn of_hours((from, until): Hours) -> Option<Effort> {
+        let long = until?.checked_sub(from?).filter(|m| *m > 0)?;
+        Effort::ALL.into_iter().min_by_key(|e| e.minutes().abs_diff(long))
     }
 }
 
@@ -258,7 +265,7 @@ pub struct Task {
     pub order: f64,
     pub priority: Priority,
     pub effort: Effort,
-    /// Effort do người dùng chọn, hay là mức mặc định 15 phút.
+    /// Effort do người dùng chọn. Không thì nó đi theo giờ trên lịch, chưa từng có giờ thì là mức mặc định 15 phút.
     pub effort_chosen: bool,
     pub plan: Option<Plan>,
     /// Giờ bắt đầu trong ngày.
@@ -322,6 +329,22 @@ impl Task {
 
     pub fn is_sub(&self) -> bool {
         self.parent.is_some()
+    }
+
+    /// Effort biết chắc: người dùng chọn, hoặc đọc ra từ giờ trên lịch. `None` là mới chỉ có mức mặc định.
+    pub fn known_effort(&self) -> Option<Effort> {
+        (self.effort_chosen || Effort::of_hours((self.time, self.until)).is_some()).then_some(self.effort)
+    }
+
+    /// Chưa ai chọn Effort thì Effort đi theo giờ trên lịch. Bỏ giờ thì giữ mức đã đọc được, vì việc vẫn to chừng đó. Việc
+    /// đã xong giữ mức lúc xong, như XP của nó.
+    pub fn settle_effort(&mut self) {
+        if let Some(effort) = Effort::of_hours((self.time, self.until))
+            && !self.effort_chosen
+            && self.done_at.is_none()
+        {
+            self.effort = effort;
+        }
     }
 }
 
@@ -949,20 +972,34 @@ pub struct BoardItem {
     pub h: f64,
     /// Thứ tự chồng lên nhau, lớn hơn là nằm trên.
     pub z: f64,
+    /// Góc xoay quanh tâm, tính bằng độ, theo chiều kim đồng hồ. Với ghi chú thì chỉ là hơi nghiêng cho vui mắt.
     pub tilt: f64,
     pub text: String,
     /// Món loại [`ItemKind::Task`] có màu là ghi chú đã thành Task, vẫn vẽ như tờ giấy; không màu là thẻ của một
     /// Task có sẵn.
     pub hue: Option<Hue>,
-    /// Màu mực `#rrggbb`.
+    /// Màu mực `#rrggbb`: của nét, của chữ, và của viền với [`ItemKind::Shape`]. Trống là màu có sẵn của loại đó.
     pub ink: String,
+    /// Độ dày với `Ink` và `Arrow`, cỡ chữ với các loại khác. 0 là cỡ có sẵn.
     pub size: f64,
     /// Chữ viết tay.
     pub hand: bool,
-    /// Hình gì với [`ItemKind::Shape`]: `round`, `rect`, `oval`, `diamond`, hoặc `dot` là chấm màu `ink`.
-    /// Bút gì với `Ink`: `pen`, `marker`. Đường gì với `Arrow`: `curve`, `straight`, `elbow`.
+    /// Phông khi không viết tay: trống là phông của app, `inter`, `marker`.
+    pub font: String,
+    /// Hình gì với [`ItemKind::Shape`]: một `look` trong [`crate::shape::LIBRARY`], hoặc `dot` là chấm màu `ink`.
+    /// Bút gì với `Ink`: `pen`, `marker`. Đường gì với `Arrow`: `curve`, `straight`, `elbow`. Hình dán nào với `Stamp`.
     /// Với `Image` không có `media` lẫn `file` thì đây là tên ảnh vẽ sẵn; trống là ô đang chờ ảnh.
     pub look: String,
+    /// Kiểu nét của mũi tên và của viền hình: trống là liền, `dash`, `dot`. Viền hình còn có `none` là không viền.
+    pub line: String,
+    /// Độ dày viền của hình. 0 là viền có sẵn.
+    pub rim: f64,
+    /// Hình không tô nền.
+    pub hollow: bool,
+    /// Đuôi và mũi của mũi tên: `none`, `arrow`, `triangle`, `circle`, `diamond`, `bar`. Trống là kiểu có sẵn: đuôi trơn,
+    /// mũi tam giác.
+    pub start: String,
+    pub end: String,
     /// Đường nét SVG của bút, tính từ góc trên trái của món.
     pub path: String,
     /// Mũi tên nối từ món nào tới món nào. Không nối thì dùng điểm `a` và `b`.
@@ -992,6 +1029,8 @@ pub enum ItemKind {
     Image,
     Task,
     Frame,
+    /// Hình dán. App chưa biết loại này thì đọc thành ghi chú trống.
+    Stamp,
 }
 
 /// Người dùng. Chỉ có một bản ghi, id là `me`.

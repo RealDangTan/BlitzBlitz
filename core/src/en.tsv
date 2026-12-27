@@ -696,7 +696,6 @@ Board của tôi	My boards
 Đã xóa board {}. Task vẫn còn trong Tasks	Deleted board {}. Its tasks are still in Tasks
 , {n} board chuyển sang {to_name}	, {n} {n:board|boards} moved to {to_name}
 Đã xóa {name}{moved}	Deleted {name}{moved}
-Đổi tên board	Rename board
 Tên board	Board name
 Gõ chữ	Type something
 Chữ	Text
@@ -801,10 +800,131 @@ Chữ nhật	Rectangle
 Tròn	Circle
 Hình thoi, để hỏi	Diamond, for questions
 Khung gom đồ	Frame to group things
+Cơ bản	Basic
+Tam giác	Triangle
+Tam giác ngược	Upside-down triangle
+Ngũ giác	Pentagon
+Lục giác	Hexagon
+Bát giác	Octagon
+Dấu cộng	Plus sign
+Bong bóng thoại	Speech bubble
+Mũi tên sang phải	Right arrow
+Mũi tên sang trái	Left arrow
+Mũi tên hai chiều	Two-way arrow
+Sơ đồ luồng	Flowchart
+Dữ liệu vào, ra	Input or output
+Hình bình hành	Parallelogram
+Nhiều tài liệu	Documents
+Kho dữ liệu	Data store
+Hàng đợi	Queue
+Quy trình có sẵn	Predefined process
+Bộ nhớ trong	Internal storage
+Nhập bằng tay	Manual input
+Làm bằng tay	Manual step
+Thẻ cắt góc	Card
+Chờ	Delay
+Hiện ra màn hình	Display
+Sang trang khác	Off-page link
+Gộp lại	Summing point
+Hoặc	Or
+Kỹ thuật	Tech
+Máy chủ	Server
+Cơ sở dữ liệu	Database
+Dịch vụ cloud	Cloud service
+Máy tính bàn	Desktop computer
+Máy tính bảng	Tablet
+Ứng dụng	App
+Trang web	Website
+Mã nguồn	Source code
+Dòng lệnh	Command line
+Nhánh code	Code branch
+Bộ xử lý	Processor
+Các lớp	Layers
+Gói	Package
+Luồng tự chạy	Automated workflow
+Kết nối	Connection
+Mạng	Network
+Trợ lý AI	AI assistant
+Khóa	Lock
+Bảo mật	Security
+Đồng bộ	Sync
+Thanh toán	Payment
+Xong việc	Task done
+Danh sách việc	Task list
+Bảng Kanban	Kanban board
+Đang đợi	Waiting
+Cột mốc	Milestone
+Ra mắt	Launch
+Ý tưởng	Idea
+Việc gấp	Urgent
+Bị chặn	Blocked
+Tìm hiểu	Research
+Cả nhóm	Team
+Trao đổi	Discussion
+Biểu đồ	Chart
+Tăng trưởng	Growth
+Hợp tác	Partnership
+Văn bản	Text file
+Mua sắm	Shopping
+Quà	Gift
+Nghỉ giải lao	Break
+Cộng một	Plus one
+Chưa ưng	Not a fan
+Đồng ý	Agree
+Cháy quá	On fire
+Không ổn	Not OK
+Chú ý	Heads up
+Ý hay	Good idea
+Cười lớn	Laughing
+Mê quá	Love it
+Bất ngờ	Surprised
+Buồn	Sad
+Để mắt tới	Keeping an eye on it
+Trăm điểm	One hundred
+Phóng thôi	Let’s go
+Vô địch	Champion
+Quý giá	Precious
+Số một	Number one
+Làm gấp	Do it fast
+Đánh dấu	Flagged
+Nghỉ tí	Coffee break
+Chờ chút	Hang on
+May mắn	Lucky
+Dấu chân	Paw print
+Mèo con	Kitten
+Nét liền	Solid line
+Nét đứt	Dashed line
+Nét chấm	Dotted line
+Không viền	No border
+Chữ rất to	Extra large text
+Đầu trơn	Plain end
+Mũi tên hở	Open arrow
+Chấm tròn	Dot
+Hình thoi	Diamond
+Vạch ngang	Bar
+Kiểu	Style
+Đổi kiểu	Change style
+Nền	Fill
+Không nền	No fill
+Viền	Border
+Phông chữ	Font
+Màu chữ	Text color
+Đường đi	Path
+Nét	Line
+Đuôi	Start
+Mũi	End
+Kéo để xoay. Giữ Shift thì xoay từng nấc	Drag to rotate. Hold Shift to rotate in steps
+Thư viện hình	Shape library
+Tìm hình	Search shapes
+Không có hình nào tên “{}”	No shapes named “{}”
+Chạm để đặt hình lên board	Tap a shape to put it on the board
+Bấm hoặc kéo hình lên board	Click or drag a shape onto the board
+Chọn sticker	Choose a sticker
+Đổi sticker	Change sticker
+Xem tất cả sticker	See all stickers
 Chữ nhỏ	Small text
 Chữ vừa	Medium text
 Chữ to	Large text
-Chữ viết tay	Handwriting
 Tùy chọn bút	Pen options
 Màu ghi chú	Note color
 Tùy chọn hình	Shape options
@@ -919,6 +1039,7 @@ Năm sau	Next year
 Cất đi	Put away
 Giữ nguyên lịch sử, lấy ra lúc nào cũng được	Keeps its history. Bring it back any time
 Chú thích ảnh	Photo caption
+Sửa chú thích	Edit caption
 Mỗi ngày làm xong thì chuỗi thêm 1 ngày.	Each day you finish it adds 1 day to your streak.
 Đủ {n} lần mới xong ngày đó, và chuỗi thêm 1 ngày.	A day counts once you do it {n} times, and adds 1 day to your streak.
 Hết tuần mà đủ {m} ngày thì chuỗi thêm 1 tuần.	Reach {m} {m:day|days} by the end of the week to add 1 week to your streak.
@@ -1588,6 +1709,7 @@ Trọng tâm	Focus
 hạn {}	due {}
 Đã chuyển sang {name}	Moved to {name}
 “{}” vào {}	“{}” added to {}
+“{}” vào {}, giờ là việc {}	“{}” added to {}, now takes {}
 Đã bỏ ngày của “{}”	Removed the date from “{}”
 “{}” vào Hôm nay	“{}” added to Today
 “{}” là trọng tâm hôm nay	“{}” is in today's focus
@@ -1819,7 +1941,13 @@ Cài đặt widget	Widget settings
 {}, {n}, mở trong BlitzBlitz	{}, {n}, open in BlitzBlitz
 Bỏ ghim {}	Unpin {}
 Ghim {} ra desktop	Pin {} to the desktop
-Kéo ra desktop để ghim	Drag to the desktop to pin
+Kéo lên xuống để xếp chỗ, kéo ra desktop để ghim	Drag up or down to reorder, or to the desktop to pin
+Kéo để xếp chỗ	Drag to reorder
+Đưa lên đầu thanh	Move to top
+Đưa lên một chỗ	Move up one
+Đưa xuống một chỗ	Move down one
+Thứ tự trong thanh	Order in the bar
+Mở thanh, nắm đầu một widget rồi kéo lên xuống. Bấm chuột phải vào nó cũng dời được	Open the bar, grab a widget by its header and drag it up or down. You can also right-click it
 Nội dung widget	Widget content
 Không thấy thư mục {path}. Nếu nó nằm trên ổ cứng rời thì hãy cắm ổ vào.	Can't find the folder {path}. If it's on an external drive, plug the drive in.
 Project này chưa có thư mục trên máy này.	This project has no folder on this device yet.

@@ -458,11 +458,39 @@ pub struct Bar {
     pub skip_full: bool,
     /// Đang khóa để giữ mở.
     pub keep: bool,
+    /// Thứ tự các widget trong thanh sau khi người dùng xếp lại. Trống là thứ tự gốc. Đọc qua [`Bar::line`].
+    pub order: Vec<WidgetKind>,
 }
 
 impl Default for Bar {
     fn default() -> Self {
-        Self { on: true, corner: Corner::Tl, wait: 300, all_screens: true, skip_full: true, keep: false }
+        Self { on: true, corner: Corner::Tl, wait: 300, all_screens: true, skip_full: true, keep: false, order: Vec::new() }
+    }
+}
+
+impl Bar {
+    /// Mọi widget nằm được trong thanh, từ trên xuống, kể cả cái đang tắt: bật lại thì nó về đúng chỗ cũ. Widget chưa có
+    /// trong lần xếp gần nhất thì đứng ngay sau hàng xóm của nó ở thứ tự gốc.
+    pub fn line(&self) -> Vec<WidgetKind> {
+        let mut line = self.order.clone();
+        let mut next = 0;
+        for kind in WidgetKind::bar_line() {
+            let at = line.iter().position(|k| *k == kind).unwrap_or_else(|| {
+                line.insert(next, kind);
+                next
+            });
+            next = at + 1;
+        }
+        line
+    }
+
+    /// Đưa một widget tới ngay trước `next`, hoặc xuống cuối thanh.
+    pub fn arrange(&mut self, kind: WidgetKind, next: Option<WidgetKind>) {
+        let mut line = self.line();
+        line.retain(|k| *k != kind);
+        let at = next.and_then(|next| line.iter().position(|k| *k == next)).unwrap_or(line.len());
+        line.insert(at, kind);
+        self.order = line;
     }
 }
 
@@ -819,6 +847,13 @@ impl WidgetKind {
         // Năm của tôi và Đời theo tuần có mấy trăm ô: thu vào bề ngang của thanh thì mỗi ô còn vài px, không đọc được.
         let desk_only = self.is_fixed() || matches!(self, WidgetKind::Zet | WidgetKind::Year | WidgetKind::Weeks);
         (!desk_only, self != WidgetKind::Game)
+    }
+
+    /// Thứ tự gốc trong thanh: các widget có từ đầu, các widget thêm sau, rồi tới ghi chú dán.
+    fn bar_line() -> impl Iterator<Item = WidgetKind> {
+        let first = [WidgetKind::Isle, WidgetKind::Today, WidgetKind::Pomo, WidgetKind::Game, WidgetKind::Habit];
+        let more = WidgetKind::ALL.into_iter().filter(|k| k.places().0 && k.group() != WidgetGroup::Main);
+        first.into_iter().chain(more).chain([WidgetKind::Note])
     }
 
     /// Bật lần đầu thì nằm trong thanh, không phải ngoài desktop. Các widget thêm sau thì hiện ngay ngoài desktop, ai muốn
@@ -1476,6 +1511,35 @@ mod tests {
         assert!(fixed.iter().all(|k| out.contains(k)));
         let rest: Vec<_> = out.into_iter().filter(|k| !fixed.contains(k)).collect();
         assert_eq!(rest, [WidgetKind::Zet, WidgetKind::Year, WidgetKind::Weeks]);
+    }
+
+    #[test]
+    fn the_bar_keeps_the_order_the_user_gave_it() {
+        use WidgetKind::{Game, Habit, Isle, Jar, Note, Now, Pomo, Today};
+        let mut bar = Bar::default();
+        let usual = bar.line();
+        assert_eq!((&usual[..5], usual.last()), (&[Isle, Today, Pomo, Game, Habit][..], Some(&Note)));
+        // Mỗi widget nằm được trong thanh có đúng một chỗ.
+        let mut fits: Vec<_> = WidgetKind::ALL.into_iter().filter(|k| k.places().0).collect();
+        let mut all = usual.clone();
+        fits.sort_by_key(|k| k.as_str());
+        all.sort_by_key(|k| k.as_str());
+        assert_eq!(all, fits);
+
+        bar.arrange(Pomo, Some(Isle));
+        bar.arrange(Isle, None);
+        let line = bar.line();
+        assert_eq!((&line[..3], line.last()), (&[Pomo, Today, Game][..], Some(&Isle)));
+        assert_eq!(line.len(), usual.len());
+        let back: Bar = serde_json::from_str(&serde_json::to_string(&bar).unwrap()).unwrap();
+        assert_eq!(back.line(), line);
+
+        // Bản lưu từ trước khi xếp được, và bản lưu chưa biết những widget thêm sau.
+        assert_eq!(serde_json::from_str::<Bar>(r#"{"on":true}"#).unwrap().line(), usual);
+        let old = Bar { order: vec![Habit, Note, Today], ..Bar::default() }.line();
+        let at = |kind| old.iter().position(|k| *k == kind).unwrap();
+        assert!(at(Isle) < at(Habit) && at(Habit) < at(Note) && at(Note) < at(Today));
+        assert!(at(Pomo) == at(Today) + 1 && at(Now) == at(Habit) + 1 && at(Jar) < at(Note));
     }
 
     #[test]

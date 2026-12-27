@@ -146,7 +146,7 @@ fn slot(s: State, at: Memo<Day>, now: Memo<Day>) -> Option<DaySlot> {
     }
     s.draft.with(|d| {
         let from = d.time.filter(|_| s.bar.get() && d.form != Form::Count && d.plan == Some(Plan::on(at.get())))?;
-        let effort = d.effort.unwrap_or_default();
+        let effort = d.known_effort().unwrap_or_default();
         let long = d.until.map_or(effort.minutes(), |to| to.saturating_sub(from));
         Some(DaySlot { from, long, title: fresh(d.title.clone()), top: effort > Effort::Quarter })
     })

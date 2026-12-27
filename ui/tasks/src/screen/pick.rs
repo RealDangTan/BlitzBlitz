@@ -144,10 +144,10 @@ pub fn PickLevel(x: Sketch, #[prop(optional)] phone: bool, #[prop(into)] done: O
     view! {
         <MiniMatrix phone=phone fluid=true
             priority=calc(move || x.draft.with(|d| d.priority))
-            effort=calc(move || x.draft.with(|d| d.effort.unwrap_or_default()))
+            effort=calc(move || x.draft.with(|d| d.known_effort().unwrap_or_default()))
             spot=calc(move || x.draft.with(|d| d.spot))
             on_pick=move |(priority, effort, spot): (Priority, Effort, Spot)| {
-                x.change(|d| (d.priority, d.effort, d.spot) = (priority, Some(effort), Some(spot)));
+                x.change(|d| d.put_on_map(priority, effort, spot));
                 if !keyed() {
                     done.call(());
                 }
@@ -196,7 +196,9 @@ pub fn PickChips(x: Sketch, #[prop(into)] open: On<Pop>) -> impl IntoView {
     let dated = Memo::new(move |_| counts.get() || x.draft.with(|d| d.plan.is_some()));
     let day_icon = calc(move || if counts.get() { "hourglass" } else { "calendar" });
     let day_hue = calc(move || x.draft.with(|d| if d.form == Form::Count { d.hue.unwrap_or_default().as_str() } else { "sky" }));
-    let leveled = Memo::new(move |_| x.draft.with(|d| d.priority != Priority::None || d.effort.is_some()));
+    let leveled = Memo::new(move |_| x.draft.with(|d| d.priority != Priority::None || d.known_effort().is_some()));
+    // Mức đọc ra từ giờ thì bỏ giờ mới hết, nên chip của nó không có dấu x.
+    let by_hand = Memo::new(move |_| x.draft.with(|d| d.priority != Priority::None || d.effort.is_some()));
     let when = calc(move || x.when(s));
     let due = Memo::new(move |_| {
         let today = s.app.clock.get().today();
@@ -206,7 +208,7 @@ pub fn PickChips(x: Sketch, #[prop(into)] open: On<Pop>) -> impl IntoView {
         let ids = x.draft.with(|d| d.tags.clone());
         s.app.with(|d| ids.iter().filter_map(|id| d.tags.get(id)).cloned().collect::<Vec<Tag>>())
     });
-    let level = calc(move || x.draft.with(|d| format!("{}, {}", d.priority.label(), d.effort.unwrap_or_default().label())));
+    let level = calc(move || x.draft.with(|d| format!("{}, {}", d.priority.label(), d.known_effort().unwrap_or_default().label())));
     let level_hue = calc(move || x.draft.with(|d| match d.priority {
         Priority::High => "coral",
         Priority::Medium => "yellow",
@@ -235,7 +237,7 @@ pub fn PickChips(x: Sketch, #[prop(into)] open: On<Pop>) -> impl IntoView {
         }}
         <Show when=yes!(see_level)>
             {move || {
-                let off = clear(leveled.get(), |x| x.change(|d| (d.priority, d.effort, d.spot) = (Priority::None, None, None)));
+                let off = clear(by_hand.get(), |x| x.change(|d| (d.priority, d.effort, d.spot) = (Priority::None, None, None)));
                 view! { <Chip label=level icon="grid-2x2" hue=level_hue on=leveled on_press=move |_| open.call(Pop::Matrix) on_clear=off /> }
             }}
         </Show>

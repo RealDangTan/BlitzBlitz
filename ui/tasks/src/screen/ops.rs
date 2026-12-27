@@ -134,7 +134,7 @@ impl State {
                 Ok(reply) => {
                     self.app.say_undo(done_text(&reply, today), reply.batch);
                     // Effort còn là mặc định thì câu báo có thêm nút chọn lại cho đúng.
-                    self.just.set((!t.effort_chosen).then_some(t.id));
+                    self.just.set(t.known_effort().is_none().then_some(t.id));
                     self.wait_to_ask();
                 }
                 Err(e) => self.app.say(e.0),

@@ -226,6 +226,11 @@ impl Bench {
         self.open_menu("", Origin::Point(x, y), "Board", items);
     }
 
+    /// Mở bảng kiểu của món đang chọn.
+    fn style_choice(self) -> Choice {
+        Choice::new(t!("Đổi kiểu"), "palette", move || self.styling.set(true))
+    }
+
     pub fn item_menu(self, id: &str, from: Origin) {
         let Some(t) = self.peek(id) else { return };
         let picked = self.picked.get_untracked();
@@ -251,12 +256,12 @@ impl Bench {
             return;
         }
         if t.is_link() {
-            let now = t.look_or("curve");
+            let now = t.way();
             let line = |look: &'static str, label: &str| {
                 let id = id();
                 Choice::new(label, "arrow-right", move || self.alter(std::slice::from_ref(&id), |i| i.look = look.into())).on(now == look)
             };
-            let items = vec![line("curve", t!("Đường cong")), line("straight", t!("Đường thẳng")), line("elbow", t!("Gấp khúc")), bin];
+            let items = vec![line("curve", t!("Đường cong")), line("straight", t!("Đường thẳng")), line("elbow", t!("Gấp khúc")), self.style_choice(), bin];
             self.open_menu("", from, t!("Mũi tên"), items);
             return;
         }
@@ -271,6 +276,9 @@ impl Bench {
         if t.takes_words() {
             let (id, label) = (id(), if t.what() == What::Frame { t!("Đổi tên khung") } else { t!("Sửa chữ") });
             items.push(Choice::new(label, "pencil", move || self.write_on(&id)));
+        }
+        if t.what().has_style() {
+            items.push(self.style_choice());
         }
         items.push(double);
         let (up, down) = (id(), id());

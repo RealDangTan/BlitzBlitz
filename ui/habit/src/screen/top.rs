@@ -207,14 +207,18 @@ pub fn open_menu(s: State, e: &ev::MouseEvent, label: String, items: Vec<MenuIte
         }
         _ => s.spot((e.client_x().into(), e.client_y().into())),
     };
-    let tall = items.len() as f64 * 43.0 + 24.0;
+    let tall = items.iter().map(|m| if m.colors { 100.0 } else { 43.0 }).sum::<f64>() + 24.0;
     let x = x.min(s.w.get_untracked() - w - 10.0).max(10.0);
     let y = y.min(s.h.get_untracked() - tall - 10.0).max(10.0);
     let close_first = |mut item: MenuItem| {
-        let press = item.press;
+        let (press, pick) = (item.press, item.pick);
         item.press = On::from(move |e| {
             s.menu.set(None);
             press.call(e);
+        });
+        item.pick = On::from(move |hue| {
+            s.menu.set(None);
+            pick.call(hue);
         });
         item
     };

@@ -14,6 +14,8 @@ pub fn SelectFrame(
     #[prop(into, optional)] on_grip: On<ev::PointerEvent>,
     #[prop(into, optional)] phone: Signal<bool>,
     #[prop(into, optional)] few: Signal<bool>,
+    /// Có chấm để xoay, ở phía trên khung.
+    #[prop(into, optional)] turns: Signal<bool>,
 ) -> impl IntoView {
     let all = calc(move || !few.get());
     let size = move |yes: f64, no: f64| calc(move || if phone.get() { yes } else { no });
@@ -54,6 +56,13 @@ pub fn SelectFrame(
                     </Show>
                     <span data-grip="se" aria-hidden="true" style=css!("position: absolute; right: {}px; bottom: {}px; width: {}px; height: {}px; display: flex; align-items: center; justify-content: center; cursor: nwse-resize; pointer-events: auto; touch-action: none", out, out, hit, hit)>
                         <span style="width: 14px; height: 14px; box-sizing: border-box; background: var(--paper); border: 3px solid var(--blue); border-radius: 5px" />
+                    </span>
+                </Show>
+                <Show when=yes!(turns)>
+                    <span data-grip="turn" aria-hidden="true" title=t!("Kéo để xoay. Giữ Shift thì xoay từng nấc") style=css!("position: absolute; left: calc(50% - {}px); top: {}px; width: {}px; height: {}px; display: flex; align-items: center; justify-content: center; cursor: grab; pointer-events: auto; touch-action: none", half, far, port, port)>
+                        <span style="width: 24px; height: 24px; box-sizing: border-box; background: var(--paper); border: 3px solid var(--blue); border-radius: 50%; display: flex; align-items: center; justify-content: center">
+                            <Icon icon="refresh-cw" size=12.0 fill="none" stroke="var(--blue)" w=3.4 />
+                        </span>
                     </span>
                 </Show>
                 <Show when=yes!(left)>

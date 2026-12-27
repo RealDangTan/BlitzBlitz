@@ -1,7 +1,7 @@
 //! Bàn phím và bộ nhớ tạm của máy.
 
 use super::bench::Bench;
-use super::state::{Page, Side, Tool};
+use super::state::{Page, Side, Tool, Wheel};
 use crate::dom::{element, focus};
 use crate::prelude::*;
 use ::parts::TaskPop;
@@ -115,6 +115,7 @@ pub fn keys(b: Bench, e: ev::KeyboardEvent) {
         "s" => Tool::Shape,
         "t" => Tool::Text,
         "a" => Tool::Arrow,
+        "e" => Tool::Stamp,
         "i" => Tool::Image,
         "k" => Tool::Task,
         _ => return,
@@ -136,7 +137,7 @@ pub fn can_escape(b: Bench) -> bool {
             || b.side.with(Option::is_some))
 }
 
-/// Esc lùi từng bước: menu, ô tìm, ô đang gõ, bảng Task, món đang chọn, rồi tới bảng ảnh.
+/// Esc lùi từng bước: menu, ô tìm, ô đang gõ, bảng Task, bảng kiểu hay vòng sticker, món đang chọn, rồi tới bảng ảnh.
 fn escape(b: Bench, e: &ev::KeyboardEvent) {
     // Đang kéo dở thì Esc bỏ lần kéo đó.
     if b.drag.with_value(Option::is_some) {
@@ -160,6 +161,10 @@ fn escape(b: Bench, e: &ev::KeyboardEvent) {
         b.pop.set(TaskPop::Shut);
     } else if b.side.with_untracked(|s| s.as_ref().is_some_and(Side::is_task)) {
         b.close_side();
+    } else if b.styling.get_untracked() {
+        b.styling.set(false);
+    } else if b.tool.get_untracked() == Tool::Stamp && b.wheel.get_untracked() != Wheel::Shut {
+        b.wheel.set(Wheel::Shut);
     } else if !b.picked.with_untracked(Vec::is_empty) || b.tool.get_untracked() != Tool::Select || b.hand.get_untracked() {
         b.show_hook(None);
         b.let_go();

@@ -67,6 +67,14 @@ pub fn every_frame(step: impl FnMut(f64) -> bool + 'static) {
     next(step, clock_ms());
 }
 
+/// Cuộn khung khi con trỏ ở sát mép trên hay mép dưới của nó. Có khi vừa nhấc lên đã ở sát mép, nên phải kéo về phía mép đó
+/// (`dy` là đã đi bao xa từ lúc nhấn) thì mới cuộn. Trả về khung có nhúc nhích không.
+pub fn roll(area: &Element, y: f64, dy: f64, time: f64) -> bool {
+    let b = area.get_bounding_client_rect();
+    let deep = if dy > STILL { (y - b.bottom() + EDGE).max(0.0) } else if dy < -STILL { (y - b.top() - EDGE).min(0.0) } else { 0.0 };
+    deep != 0.0 && nudge(area, 0.0, (deep / EDGE).clamp(-1.0, 1.0) * FAST * time)
+}
+
 /// Các khối còn đứng ở chỗ vừa thả. Giữ tới khi dữ liệu đã theo thứ tự mới rồi bỏ đi; thao tác hỏng thì cũng chỉ cần bỏ đi
 /// là chúng về lại chỗ cũ.
 pub struct Settle(());
@@ -336,12 +344,8 @@ impl Row {
         }
     }
 
-    /// Cuộn khung khi con trỏ ở sát mép. Có khi vừa nhấc lên đã ở sát mép, nên phải kéo về phía mép đó thì mới cuộn.
     fn roll(&self, y: f64, dy: f64, time: f64) -> bool {
-        let Some((area, _)) = &self.scroll else { return false };
-        let b = area.get_bounding_client_rect();
-        let deep = if dy > STILL { (y - b.bottom() + EDGE).max(0.0) } else if dy < -STILL { (y - b.top() - EDGE).min(0.0) } else { 0.0 };
-        deep != 0.0 && nudge(area, 0.0, (deep / EDGE).clamp(-1.0, 1.0) * FAST * time)
+        self.scroll.as_ref().is_some_and(|(area, _)| roll(area, y, dy, time))
     }
 
     fn go_home(mut self) {

@@ -16,7 +16,7 @@ impl Bench {
         let thick = if wide { o.thick * 4.0 } else { o.thick };
         let fade = if wide { 0.38 } else { 1.0 };
         self.picked.set(vec![]);
-        self.picking.set(false);
+        self.shut_cards();
         let points = Rc::new(RefCell::new(vec![self.spot(f.x, f.y)]));
         let line = points.clone();
         let go = move |e: &ev::PointerEvent| {

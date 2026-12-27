@@ -292,7 +292,7 @@ fn line(n: usize, t: &Task, names: &Names, data: &Data) -> String {
         "until": t.until.map(fmt::hhmm),
         "deadline": t.deadline,
         "priority": (t.priority != Default::default()).then_some(t.priority),
-        "effort": t.effort_chosen.then_some(t.effort),
+        "effort": t.known_effort(),
         "folder": folder,
         "section": section,
         "tags": (!tags.is_empty()).then_some(tags),
@@ -460,7 +460,7 @@ impl<'a> Check<'a> {
         if let Some(p) = word(set.priority.as_deref()).filter(|p| *p != t.priority) {
             out.push(Edit::Priority(p));
         }
-        if let Some(e) = word(set.effort.as_deref()).filter(|e| *e != t.effort || !t.effort_chosen) {
+        if let Some(e) = word(set.effort.as_deref()).filter(|e| Some(*e) != t.known_effort()) {
             out.push(Edit::Effort(e));
         }
         if let Some((folder, section)) = self.names.place(set.folder.as_deref(), set.section.as_deref())

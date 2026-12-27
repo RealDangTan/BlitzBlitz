@@ -56,7 +56,7 @@ pub fn row(app: App, stage: RwSignal<Stage>, carry: RwSignal<Option<Carry>>) -> 
             Thing::Note(id) => app.with(|d| d.stickies.get(id).is_some_and(|n| n.trashed.is_none())),
             Thing::Widget(_) => true,
         });
-        if let Some(c) = carry.get() {
+        if let Some(c) = carry.get().filter(|c| !c.inside()) {
             found.retain(|(thing, _)| *thing != c.thing);
             found.extend(c.nook.map(|nook| (c.thing, nook)));
         }
@@ -84,12 +84,12 @@ impl State {
         self.out.with(|o| o.as_ref() == Some(thing))
     }
 
-    /// Đang được kéo.
+    /// Đang được kéo. Đang ở trên thanh thì khối này ẩn đi: chạy theo chuột lúc đó là cái thẻ con, xem [`super::order`].
     pub(super) fn carried(self, thing: &Thing) -> Option<Seat> {
-        let c = self.carry.get().filter(|c| c.thing == *thing)?;
+        let c = self.carry.get().filter(|c| c.thing == *thing && !c.inside())?;
         let h = self.stage.get().h();
         // Kéo cái tai dọc theo mép thì chỉ có cái tai chạy theo chuột, kéo ra xa mới thấy cả khối.
-        let only_tab = c.tab && c.nook.is_some();
+        let gone = c.slot.is_some() || (c.tab && c.nook.is_some());
         let tab = self.nook(thing).filter(|_| c.nook.is_some()).map(|nook| Tab {
             edge: nook.edge.as_str(),
             frame: format!("position: absolute; {}; z-index: 71; transition: top .16s ease, left .16s ease", nook.tab_css()),
@@ -99,13 +99,13 @@ impl State {
         });
         Some(Seat {
             frame: format!("position: absolute; {}; z-index: 70; width: {}px", Spot::Left(c.at.0, c.at.1).css(), self.wide(thing)),
-            body: match (only_tab, c.nook.is_some()) {
+            body: match (gone, c.nook.is_some()) {
                 (true, _) => "visibility: hidden",
                 (_, true) => "opacity: .4; transition: opacity .14s ease",
                 _ => "transition: opacity .14s ease",
             },
             hide: "none",
-            live: !only_tab,
+            live: !gone,
             out: false,
             tab,
             room: h - c.at.1,

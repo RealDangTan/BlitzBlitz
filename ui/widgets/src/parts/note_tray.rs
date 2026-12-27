@@ -20,11 +20,12 @@ pub struct Stowed {
 pub fn NoteTray(
     #[prop(into, optional)] notes: Signal<Vec<Stowed>>,
     #[prop(into, optional)] on_add: On,
+    #[prop(into, optional)] on_grab: On<ev::PointerEvent>,
 ) -> impl IntoView {
     let none = calc(move || notes.with(Vec::is_empty));
     view! {
         <div>
-            <WidgetBox title=t!("Ghi chú dán") icon="sticky-note" hue="yellow" float=false can_pin=false add_label=t!("Ghi chú mới") on_add=on_add>
+            <WidgetBox title=t!("Ghi chú dán") icon="sticky-note" hue="yellow" float=false can_pin=false add_label=t!("Ghi chú mới") on_add=on_add on_grab=on_grab>
                 <div style="padding: 3px 2px 5px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
                     <Each list=notes key=|_, n| n.id.clone() let:n>
                         <button type="button" data-hue=at!(n.hue) aria-label=move || t!("Dán ra desktop: {}", n.with(|n| n.text.clone())) title=t!("Bấm hoặc kéo ra desktop để dán") on:pointerdown=fire!(n.grab) on:click=fire!(n.press) style=css!("height: 88px; padding: 11px 12px; border: 0; border-radius: 6px; background: var(--face); box-shadow: 0 5px 0 var(--edge); transform: rotate({}deg); display: flex; font: 800 15px/1.3 Nunito, sans-serif; color: var(--hink); text-align: left; cursor: grab; touch-action: none", n.tilt)>

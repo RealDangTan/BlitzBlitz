@@ -208,7 +208,7 @@ pub fn TaskPanel(
         on_pop.call(TaskPop::Shut);
         on_place.call((id.get_untracked(), to));
     };
-    let on_pick = move |(p, e, z): (Priority, Effort, Spot)| send(vec![Edit::Priority(p), Edit::Effort(e), Edit::Spot(Some(z))]);
+    let on_pick = move |(p, e, z): (Priority, Effort, Spot)| send(task.with_untracked(|t| t.on_map(p, e, z)));
     // Chưa đếm lần nào thì đếm từ ngày định làm. Cách đếm cũ vẫn được giữ, để đổi qua đổi lại không mất gì.
     let count = calc(move || task.with(|t| t.count.clone().unwrap_or_else(|| Count::on(t.plan.map_or(today.get(), |p| p.start)))));
     let on_turn = move |to: bool| send(vec![if to { Edit::Count(count.get_untracked()) } else { Edit::Form(Form::Todo) }]);

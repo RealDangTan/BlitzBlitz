@@ -10,6 +10,7 @@ mod inbox;
 mod isle;
 pub mod more;
 mod news;
+mod order;
 mod pins;
 pub mod place;
 mod pomo;
@@ -212,6 +213,8 @@ pub fn Layer(s: State, #[prop(default = LOOK)] look: &'static str, #[prop(option
                 <Show when=yes!(high)>
                     <bar::HotCorner />
                     <bar::BarHost />
+                    <order::OrderHint />
+                    <order::OrderMenu />
                     <due::DuePop />
                 </Show>
                 <Words />

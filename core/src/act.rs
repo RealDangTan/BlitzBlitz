@@ -36,7 +36,7 @@ pub struct Draft {
     pub section: Option<Id>,
     pub parent: Option<Id>,
     pub priority: Priority,
-    /// `None` là chưa chọn: lấy mặc định 15 phút và nhớ là chưa chọn.
+    /// `None` là chưa chọn: đi theo giờ trên lịch, chưa có giờ kết thúc thì lấy mặc định 15 phút.
     pub effort: Option<Effort>,
     pub plan: Option<Plan>,
     pub time: Option<Minute>,
@@ -52,6 +52,30 @@ pub struct Draft {
     pub hue: Option<Hue>,
     /// Trống mà `form` là đếm ngày thì đếm tới `plan`, hoặc từ hôm nay.
     pub count: Option<Box<Count>>,
+}
+
+impl Draft {
+    /// Effort biết chắc: đã chọn, hoặc đọc ra từ giờ. Cùng luật với [`Task::known_effort`].
+    pub fn known_effort(&self) -> Option<Effort> {
+        self.effort.or_else(|| Effort::of_hours((self.time, self.until)))
+    }
+
+    /// Đặt hình tròn trên priority matrix nhỏ. Cùng luật với [`Task::on_map`].
+    pub fn put_on_map(&mut self, priority: Priority, effort: Effort, spot: Spot) {
+        if self.known_effort() != Some(effort) {
+            self.effort = Some(effort);
+        }
+        (self.priority, self.spot) = (priority, Some(spot));
+    }
+}
+
+impl Task {
+    /// Cần sửa gì khi chấm trên priority matrix được đặt ở `spot`. Chỉ dời lên xuống thì Effort không thành mức chọn tay,
+    /// để nó còn đi theo giờ trên lịch.
+    pub fn on_map(&self, priority: Priority, effort: Effort, spot: Spot) -> Vec<Edit> {
+        let sized = (self.known_effort() != Some(effort)).then_some(Edit::Effort(effort));
+        [Edit::Priority(priority), Edit::Spot(Some(spot))].into_iter().chain(sized).collect()
+    }
 }
 
 /// Một chỗ sửa trên Task. Gửi nhiều chỗ một lượt được.
@@ -710,6 +734,7 @@ impl Run<'_> {
     /// Ghi một Task và nhớ là vừa có người đụng tới nó.
     fn touch(&mut self, mut t: Task) {
         t.touched_at = Some(self.now());
+        t.settle_effort();
         self.put(t);
     }
 
@@ -752,7 +777,7 @@ impl Run<'_> {
             parent: d.parent,
             order: top - 1.0,
             priority: d.priority,
-            effort: d.effort.unwrap_or_default(),
+            effort: d.known_effort().unwrap_or_default(),
             effort_chosen: d.effort.is_some(),
             plan,
             time: d.time,
@@ -1074,7 +1099,7 @@ impl Run<'_> {
             tz: clock.tz,
             day,
             effort: t.effort,
-            effort_chosen: t.effort_chosen,
+            effort_chosen: t.known_effort().is_some(),
             priority: t.priority,
             skill: then(t.skill.as_deref(), t.skill.as_ref().and_then(|s| data.skills.get(s)).map(|s| &s.name)),
             folder: then(folder, folder.and_then(|f| data.folders.get(f)).map(|f| &f.name)),
@@ -1573,6 +1598,13 @@ impl Run<'_> {
         let today = self.today();
         self.purge(self.now() - TRASH_DAYS * DAY_MS);
         self.adopt_memos();
+        // Việc có từ trước khi app biết đọc Effort từ giờ trên lịch, hoặc đến từ một máy chưa cập nhật.
+        let known = |t: &&Task| Effort::of_hours((t.time, t.until)).is_some();
+        let timed: Vec<Task> = self.data().tasks.values().filter(known).cloned().collect();
+        for mut t in timed {
+            t.settle_effort();
+            self.put(t);
+        }
         let missed: Vec<Task> = self
             .data()
             .tasks

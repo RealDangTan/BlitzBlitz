@@ -226,7 +226,7 @@ fn told(data: &Data, t: &Task) -> Value {
         "until": t.until.map(fmt::hhmm),
         "deadline": t.deadline,
         "priority": t.priority,
-        "effort": t.effort_chosen.then_some(t.effort),
+        "effort": t.known_effort(),
         "repeat": t.repeat.as_ref().map(|r| r.every),
         "tag_ids": t.tags,
     });

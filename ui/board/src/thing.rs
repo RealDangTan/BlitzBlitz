@@ -5,12 +5,13 @@
 //! | Ghi chú | `Note`. Đã thành Task thì là `Task`, vẫn giữ màu nên vẫn vẽ như tờ giấy |
 //! | Thẻ của một Task có sẵn | `Task`, không có màu |
 //! | Ô trong luồng, chấm màu | `Shape`, chấm màu có `look` là `dot` |
-//! | Ảnh, chữ, nét bút, khung, mũi tên | `Image`, `Text`, `Ink`, `Frame`, `Arrow` |
+//! | Ảnh, chữ, nét bút, khung, mũi tên, hình dán | `Image`, `Text`, `Ink`, `Frame`, `Arrow`, `Stamp` |
 
-use crate::geo::{Rect, near};
+use crate::geo::{Rect, near, spun};
+use crate::style::Font;
 use blitz_core::model::{BoardItem, ItemKind};
 use blitz_core::note::{LineKind, parse, runs};
-use blitz_core::{Clock, Data, Form, Hue, Id, Priority, Spot, Tag, Task, fmt, remind, t, today};
+use blitz_core::{Clock, Data, Form, Hue, Id, Priority, Spot, Tag, Task, fmt, remind, shape, t, today};
 use std::ops::Deref;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,6 +25,14 @@ pub enum What {
     Path,
     Frame,
     Link,
+    Stamp,
+}
+
+impl What {
+    /// Đổi được phông, viền hay nét trong bảng "Kiểu".
+    pub fn has_style(self) -> bool {
+        matches!(self, What::Note | What::Box | What::Text | What::Link)
+    }
 }
 
 /// Task mà một món gắn với, đọc từ Task thật nên tick ở đâu thì board cũng thấy.
@@ -106,6 +115,8 @@ pub fn card_tall(more: bool) -> f64 {
     if more { CARD.1 + 26.0 } else { CARD.1 }
 }
 pub const DOT: f64 = 44.0;
+/// Cạnh của một hình dán vừa dán xuống.
+pub const STAMP: f64 = 64.0;
 /// Cạnh dài của một ảnh vừa đặt lên board.
 pub const PIC: f64 = 220.0;
 /// Khung của ảnh chưa biết cỡ. Bản trước của app đặt mọi ảnh vào khung này, ảnh dọc hay ngang cũng vậy.
@@ -166,6 +177,7 @@ impl Thing {
             ItemKind::Ink => What::Path,
             ItemKind::Frame => What::Frame,
             ItemKind::Arrow => What::Link,
+            ItemKind::Stamp => What::Stamp,
         }
     }
 
@@ -211,6 +223,7 @@ impl Thing {
             What::Box => (or(self.w, BOX.0), or(self.h, BOX.1)),
             What::Card => (CARD.0, card_tall(self.task.as_ref().is_some_and(|t| t.more))),
             What::Dot => (DOT, DOT),
+            What::Stamp => (or(self.w, STAMP), or(self.h, STAMP)),
             _ => (self.w, self.h),
         }
     }
@@ -222,17 +235,35 @@ impl Thing {
             return (w, h);
         }
         let words = self.words();
-        let mut text = read_height(&words, w - 28.0);
+        // Phông nào chữ rộng hơn thì mỗi dòng lọt ít chữ hơn.
+        let room = (w - 28.0) / Font::of(&self.item).wide;
+        let mut text = read_height(&words, room);
         if typing {
-            text = text.max(words.split('\n').map(|l| lines(l, (w - 28.0) / LETTER) * LINE).sum());
+            text = text.max(words.split('\n').map(|l| lines(l, room / LETTER) * LINE).sum());
         }
         let tick = if self.task.is_some() { 40.0 } else { 0.0 };
         (w, h.max((text + 32.0 + tick).ceil()))
     }
 
+    /// Khung của món khi chưa xoay.
     pub fn rect(&self) -> Rect {
         let (w, h) = self.size();
         Rect { x: self.x, y: self.y, w, h }
+    }
+
+    /// Xoay được. Ghi chú cũng có `tilt`, nhưng chỉ để trông như tờ giấy dán tay.
+    pub fn turns(&self) -> bool {
+        matches!(self.what(), What::Box | What::Pic | What::Text | What::Stamp)
+    }
+
+    /// Góc xoay thật, tính bằng độ.
+    pub fn turn(&self) -> f64 {
+        if self.turns() { self.tilt } else { 0.0 }
+    }
+
+    /// Khung thẳng bao quanh món sau khi xoay: chỗ món thật sự chiếm trên board.
+    pub fn bounds(&self) -> Rect {
+        spun(&self.rect(), self.turn())
     }
 
     /// Khung của món đang được gõ chữ.
@@ -274,18 +305,23 @@ impl Thing {
         if self.ink.is_empty() { other.to_owned() } else { self.ink.clone() }
     }
 
-    /// Độ dày nét bút.
+    /// Độ dày nét bút, hoặc của mũi tên.
     pub fn thick(&self) -> f64 {
-        if self.item.size > 0.0 { self.item.size } else { 3.5 }
+        or(self.item.size, if self.is_link() { 3.0 } else { 3.5 })
     }
 
     pub fn fade(&self) -> f64 {
         if self.look == "marker" { 0.38 } else { 1.0 }
     }
 
-    /// Kiểu đường của mũi tên, hoặc hình của ô.
-    pub fn look_or(&self, other: &'static str) -> &'static str {
-        ["round", "rect", "oval", "diamond", "curve", "straight", "elbow"].into_iter().find(|l| *l == self.look).unwrap_or(other)
+    /// Mũi tên đi theo đường gì.
+    pub fn way(&self) -> &'static str {
+        ["curve", "straight", "elbow"].into_iter().find(|l| *l == self.look).unwrap_or("curve")
+    }
+
+    /// Hình của ô.
+    pub fn shape(&self) -> &'static str {
+        shape::known(&self.look)
     }
 }
 

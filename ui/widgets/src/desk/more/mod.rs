@@ -106,7 +106,7 @@ pub struct Head {
 impl Head {
     /// Lời mách khi rê chuột vào chỗ cầm.
     pub fn how(self) -> &'static str {
-        if self.float { t!("Kéo để dời chỗ") } else { t!("Kéo ra desktop để ghim") }
+        if self.float { t!("Kéo để dời chỗ") } else { t!("Kéo lên xuống để xếp chỗ, kéo ra desktop để ghim") }
     }
 
     /// Tên hẹn giờ của bản này. Hai bản trong một cửa sổ mà trùng tên thì hẹn của bản này xóa mất hẹn của bản kia.
@@ -258,24 +258,10 @@ pub fn More() -> impl IntoView {
     }
 }
 
-/// Mọi widget của nhóm này đang nằm trong thanh.
+/// Một widget của nhóm này, bản nằm trong thanh.
 #[component]
-pub fn MoreInBar() -> impl IntoView {
-    let s = State::here();
-    let list = Memo::new(move |_| {
-        let on = |kind: &WidgetKind| {
-            let w = s.widget(*kind);
-            w.on && w.bar && kind.places().0 && kind.group() != WidgetGroup::Main
-        };
-        WidgetKind::ALL.into_iter().filter(on).collect::<Vec<_>>()
-    });
-    view! {
-        <Provider value=Host::Bar>
-            <Each list=list key=|_, kind| *kind let:kind>
-                {mount(kind.get_untracked())}
-            </Each>
-        </Provider>
-    }
+pub fn InBar(kind: WidgetKind) -> impl IntoView {
+    view! { <Provider value=Host::Bar>{mount(kind)}</Provider> }
 }
 
 fn mount(kind: WidgetKind) -> AnyView {
@@ -312,7 +298,7 @@ fn mount(kind: WidgetKind) -> AnyView {
         WidgetKind::Weeks => view! { <weeks::WeeksPin /> }.into_any(),
         WidgetKind::Strip => view! { <strip::IsleShore /> }.into_any(),
         WidgetKind::Photo => view! { <photo::PhotoPin /> }.into_any(),
-        // Bảy widget có từ đầu nằm ở `pins.rs`, `zet.rs` và trong thanh.
+        // Bảy widget có từ đầu nằm ở `pins.rs`, `zet.rs` và `bar.rs`.
         WidgetKind::Note
         | WidgetKind::Today
         | WidgetKind::Pomo

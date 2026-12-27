@@ -377,6 +377,6 @@ The developer docs are in Vietnamese:
 
 ## Credits
 
-Built on [Tauri](https://tauri.app), [Leptos](https://leptos.dev), [SQLite](https://sqlite.org) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Icons by [Lucide](https://lucide.dev). Fonts are Baloo 2, Nunito and Patrick Hand, under the OFL.
+Built on [Tauri](https://tauri.app), [Leptos](https://leptos.dev), [SQLite](https://sqlite.org) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Icons by [Lucide](https://lucide.dev). Fonts are Baloo 2, Nunito, Patrick Hand, Inter and Shantell Sans, under the OFL.
 
 <sub>The people, cafés and projects in the pictures are sample data.</sub>

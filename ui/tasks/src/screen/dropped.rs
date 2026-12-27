@@ -113,7 +113,7 @@ impl State {
                 let Some(spot) = self.aim.get_value() else { return };
                 let (priority, effort) = mark(spot);
                 self.light(t.id.clone());
-                self.edit(&t.id, vec![Edit::Priority(priority), Edit::Effort(effort), Edit::Spot(Some(spot))]);
+                self.edit(&t.id, t.on_map(priority, effort, spot));
             }
             ("folder", _) if value == "today" => self.to_today(&t.id),
             ("folder", _) => self.move_folder(&t, dock_folder(value)),
@@ -265,7 +265,7 @@ impl State {
             ("cell", _) => {
                 if let Some(spot) = self.aim.get_value() {
                     let (priority, effort) = mark(spot);
-                    self.draft.update(|d| (d.priority, d.effort, d.spot) = (priority, Some(effort), Some(spot)));
+                    self.draft.update(|d| d.put_on_map(priority, effort, spot));
                 }
             }
             ("day", _) => self.draft.update(|d| d.plan = day_of(value).map(Plan::on)),

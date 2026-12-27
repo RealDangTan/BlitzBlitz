@@ -48,7 +48,8 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Thứ tự tự kéo của Today, và của All khi không chia theo Task folder, là thứ tự riêng, không làm xáo trộn bên trong Task folder.
 - Mọi danh sách mặc định xếp theo Priority, không xếp theo XP. Today xếp: Pick (tối đa 3 việc trọng tâm), việc tới hoặc quá Deadline, việc còn lại theo Priority, một dòng thu gọn "4 việc từ hôm trước", rồi Habit chưa làm.
 - Priority matrix là một bản đồ để ngắm và suy ngẫm: trục dọc là Priority, trục ngang là Effort, mỗi task là một chấm. Rê chuột vào chấm mới hiện chi tiết. Chấm đặt đâu cũng được và đứng yên đúng chỗ đó. Mỗi trục chia thành 4 mốc bằng nhau, chỉ dùng để ghi Priority và Effort của task theo chỗ chấm đứng. Trên trục chỉ ghi ý nghĩa của trục, không ghi mốc. Mỗi góc có một màu nền nhạt riêng; góc đang kéo chấm vào thì đậm lên. Các chấm che nhau gần hết thì gộp thành một vòng tròn có số, bấm vào thì tách ra.
-- Trên lịch, rê vào cạnh task rồi kéo để đổi nhanh. Lịch tháng: cạnh trái là ngày bắt đầu, cạnh phải là ngày kết thúc. Lịch ngày: cạnh trên là giờ bắt đầu, cạnh dưới là giờ kết thúc, từng nấc 15 phút. Task chưa kéo thì chưa có giờ kết thúc, và cao theo Effort. Kéo giờ không đổi Effort (bản vẽ tự chọn, người dùng chưa duyệt).
+- Trên lịch, rê vào cạnh task rồi kéo để đổi nhanh. Lịch tháng: cạnh trái là ngày bắt đầu, cạnh phải là ngày kết thúc. Lịch ngày: cạnh trên là giờ bắt đầu, cạnh dưới là giờ kết thúc, từng nấc 15 phút. Task chưa kéo thì chưa có giờ kết thúc, và cao theo Effort.
+- Lịch và priority matrix đi cùng nhau (người dùng yêu cầu 27/12/2026). Task có giờ bắt đầu và kết thúc thì Effort tự theo độ dài, lấy mức gần nhất: tới 2 tiếng rưỡi là 1 tiếng, tới 6 tiếng là nửa ngày, dài hơn là cả ngày; dưới 40 phút là 15 phút. Chấm trên matrix tự sang đúng cột, dù giờ đến từ kéo cạnh, bảng chọn giờ, giọng nói hay AI. Bỏ giờ thì Effort giữ mức đã đọc được. Người dùng đã tự chọn Effort thì giờ không đổi nó nữa; dời chấm thẳng lên xuống chỉ đổi Priority, không tính là chọn Effort. Task có từ trước cũng được tính lại một lần, trừ việc đã xong. Mốc giờ và các luật phụ này tự chọn, chưa duyệt. Priority thì app chưa tự đoán.
 - Lịch theo ngày hiện việc theo giờ. Lịch theo năm là bản đồ nhiệt, ngày càng nhiều việc màu càng đậm.
 - Nút hình con mắt ở thanh trên ẩn thanh Add task và góc mascot, để nhìn trọn bảng.
 - Bấm mascot thì mở khung chat nhỏ để nhờ AI. AI chỉ đề nghị thay đổi; người dùng bấm "Làm đi" thì mới đổi, và hoàn tác được. Riêng vẽ sơ đồ lên Board thì làm luôn, có Hoàn tác (người dùng chốt 25/12/2026).
@@ -89,6 +90,7 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Mục tiêu là để giữ Streak (người dùng chốt 24/12/2026): Habit mỗi ngày thì đếm ngày làm đủ, Habit có Weekly goal thì hết tuần mới chốt và đếm tuần. Đứt thì không trừ gì.
 - Icon của Habit, tag và Task folder chọn từ cùng một kho nhiều icon màu, chia nhóm và tìm được.
 - Màn Habit là một mặt canvas **có giới hạn**, không vô tận (người dùng chốt ngày 24/12/2026), để đặt ảnh kỷ niệm làm động lực cạnh các bong bóng. Bong bóng, tên section, ghi chú và ảnh đều kéo đi được; kéo tên section thì cả nhóm đi theo. Chưa ai kéo gì thì app tự xếp; lần kéo đầu tiên ghi lại chỗ của mọi thứ.
+- Đang viết một ghi chú trên canvas Habit thì sáu màu hiện ngay trên tờ giấy, bấm là đổi (người dùng yêu cầu 27/12/2026). Bấm chuột phải, hoặc giữ yên ngón tay, vào ghi chú thì mở menu: Sửa chữ, Đổi màu, Nhân đôi, Xóa. Ảnh cũng có menu, gồm Sửa chú thích và Xóa.
 - Mở chi tiết Habit trên desktop thì canvas zoom nhẹ vào bong bóng đó, đóng thì về đúng chỗ cũ. Bong bóng không xếp lại để né bảng.
 - Từng Habit bật được **Nhật ký**, mặc định tắt: làm xong thì app hỏi sức hôm nay và hôm nay làm thế nào, luôn bỏ qua được. Luật ở mục 5 của [development-note.md](development-note.md).
 
@@ -133,11 +135,22 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Để sau: lưu board thành ảnh, và để Zét sửa sơ đồ đã có.
 - Tick ở board hay ở Tasks thì hai nơi cùng xong. Xóa ghi chú trên board thì task vẫn còn.
 
+**Sticker, hình và kiểu trên Board** (người dùng yêu cầu 27/12/2026, theo FigJam)
+- **Sticker** là hình dán nhỏ đóng lên board. Cầm món Sticker thì hiện vòng tám cái hay dùng, dấu cộng ở giữa mở đủ 30 cái. Sticker đi theo con trỏ, bấm đâu dán đó và nảy lên một cái, giữ lâu thì to dần, dán liên tiếp được.
+- **Thư viện hình** có 95 hình, chia bốn nhóm: Cơ bản, Sơ đồ luồng, Kỹ thuật, Công việc. Mở bằng nút ở cuối hàng hình trên khay; bấm hoặc kéo hình ra board. Hình ở hai nhóm sau là icon có chữ bên dưới.
+- Nút **Kiểu** đổi kiểu của món đang chọn, hoặc của những món mà công cụ đang cầm sắp đặt. Hình: nền, viền, phông, cỡ chữ. Mũi tên: đường đi, nét liền, đứt, chấm, độ dày, và hình ở hai đầu, chọn riêng từng đầu.
+- Bốn phông, đều đủ dấu tiếng Việt và nằm sẵn trong app: Nunito, Patrick Hand, Inter, Shantell Sans.
+- Kéo núm tròn cạnh món đang chọn để xoay. Gần thẳng hay gần chéo 45 độ thì tự dừng đúng ở đó; giữ Shift thì xoay từng nấc 15 độ.
+- Kéo hoặc đổi cỡ một món thì nó hút vào chỗ thẳng hàng với món khác, có đường kẻ chỉ chỗ. Giữ Ctrl thì thôi hút.
+- Do lúc làm tự chọn, người dùng chưa duyệt: hai phông Inter và Shantell Sans, danh sách 95 hình và 30 sticker, phím tắt E, giữ lâu cho sticker to dần.
+- Chưa có: logo của AWS, Azure, Cisco như thư viện của FigJam.
+
 **Canvas của Board và Habit** (người dùng chốt ngày 24/12/2026)
 - Khay công cụ không có món "Chọn". Không cầm công cụ nào thì bấm và kéo như thường; bấm lại công cụ đang cầm là thả nó ra.
 - Zoom tới mức nào, kéo tới đâu cũng không lộ viền hay phần ngoài canvas: nền chấm phủ kín khung nhìn. Màn Habit vẫn có giới hạn, chỉ là tới giới hạn thì dừng lại chứ không vẽ mép.
 - Nút bàn tay để kéo mặt canvas mà không đụng gì trên đó, nút "Xem toàn bộ nội dung", và cụm thu phóng đứng cạnh nhau, ở cả Board và Habit. Trên desktop chúng nằm trên thanh trên; trên điện thoại thì nổi ngay trên khay công cụ (người dùng yêu cầu 25/12/2026).
-- "Xem toàn bộ nội dung" đưa khung nhìn về cho thấy trọn mọi món, ở Board là cả tên board, nên kéo đi xa mấy cũng không lạc. Sau đó đổi cỡ cửa sổ vẫn thấy trọn, tới khi người dùng tự dời hoặc zoom.
+- "Xem toàn bộ nội dung" đưa khung nhìn về cho thấy trọn mọi món, nên kéo đi xa mấy cũng không lạc. Sau đó đổi cỡ cửa sổ vẫn thấy trọn, tới khi người dùng tự dời hoặc zoom.
+- Tên board chỉ nằm ở thanh trên, không in lên mặt vẽ. Bấm vào tên thì đổi tên, chọn thư mục và gắn Project ngay bên dưới; bấm lần nữa thì đóng (người dùng yêu cầu 27/12/2026).
 - Dán ảnh (Ctrl+V) lúc không gõ ở đâu thì ảnh lên canvas, ở cả Board và Habit. Ở Habit ảnh nằm chỗ trống gần giữa phần đang thấy.
 - Canvas của Habit không có nhịp trượt hay nảy khi đổi chỗ: thả ở đâu là đứng ngay ở đó. Thanh trên của Habit phẳng như màn Tasks, canvas bắt đầu ngay dưới nó (người dùng yêu cầu 25/12/2026).
 - Chuột phải kéo là dời canvas, kể cả khi bắt đầu trên một món; bấm chuột phải mà không kéo thì vẫn mở menu. Bánh lăn phóng to, thu nhỏ quanh con trỏ; giữ Shift thì dời ngang.
@@ -156,7 +169,7 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
 - Có 31 mẫu, chia sáu nhóm: Hiểu người dùng, Nảy ý gỡ rối, Chiến lược, Lập kế hoạch, Họp và nhìn lại, Thiết kế. Người dùng muốn mẫu thật chi tiết chứ không sơ sài, và sau này còn thêm nhiều nữa.
 - Mỗi mẫu có sẵn nội dung ví dụ, phần lớn kể về một app tưởng tượng tên Bếp Trưa, để nhìn là hiểu từng ô viết gì. Mọi thứ trong mẫu là món bình thường của Board: sửa, dời, xóa, hoặc biến ghi chú thành Task được.
 - Board trống mời ba hoặc bốn mẫu hay dùng và nút "Xem cả 31 mẫu". Board đang có đồ thì mở thư viện bằng nút "Thêm mẫu" ở thanh trên, hoặc trong menu chuột phải.
-- Đặt mẫu là một bước, hoàn tác một lần là gỡ hết. Board trống thì mẫu nằm ngay dưới tên board, còn không thì nằm bên phải những thứ đang có, không đè lên gì.
+- Đặt mẫu là một bước, hoàn tác một lần là gỡ hết. Board trống thì mẫu nằm ở góc trên trái, còn không thì nằm bên phải những thứ đang có, không đè lên gì.
 - Mẫu nằm sẵn trong app, không cần mạng, và theo ngôn ngữ đang dùng lúc đặt. Đặt xong rồi đổi ngôn ngữ thì chữ trên board giữ nguyên.
 - Do lúc làm tự chọn, người dùng chưa duyệt: danh sách 31 mẫu, chín mẫu "Hay dùng", nội dung ví dụ, và bỏ hẳn ba kiểu bắt đầu cũ (Ghi chú, Mood board sơ sài, Luồng).
 - Chưa có: tự lưu board của mình thành mẫu.
@@ -284,6 +297,7 @@ Backend không phải đợi phần này: nó lưu Completion, còn mọi luật
 - Ghi chú dán trên desktop đổi cỡ được: rê chuột vào thì có núm ở góc dưới phải để kéo (người dùng yêu cầu 25/12/2026). Kéo rồi thì tờ giấy giữ đúng cỡ đó, chữ thừa bị cắt bớt như ở Board; chưa kéo thì tự cao theo chữ. Cỡ nhớ riêng ở từng máy. Đang nép vào mép thì phải kéo ra mới đổi cỡ được.
 - Mở thanh: giữ chuột ở góc khoảng 0,3 giây; đổi được góc; không mở khi có app toàn màn hình; có phím tắt thay thế. "Plugin" nghĩa là module có sẵn trong app, chưa cho cài từ bên ngoài.
 - Đã vẽ bốn màn: widget ghim, thanh đang mở, đang chạy Pomodoro, giờ nghỉ có trò chơi. Các chi tiết sau do bản vẽ tự chọn, người dùng chưa duyệt: rời chuột khỏi thanh thì thanh tự đóng, có nút khóa để giữ mở; ghim bằng nút ghim hoặc kéo widget ra desktop; mỗi ghi chú chỉ ở một nơi, trong thanh hoặc trên desktop; Pomodoro ghim ra desktop thì thu thành đồng hồ nhỏ; chạm khối trong Zét nhảy không thua, không trừ gì.
+- Các widget trong thanh xếp lại chỗ được (người dùng yêu cầu 27/12/2026). Nắm đầu widget rồi kéo lên xuống: nó thu thành một thẻ con chạy theo chuột, vạch xanh báo chỗ sắp đứng, kéo sát mép trên hay mép dưới thì thanh tự cuộn. Kéo ra khỏi thanh vẫn là ghim ra desktop; kéo widget đang ghim vào thanh thì nó đứng đúng chỗ thả. Bấm chuột phải vào widget cũng dời được. Trò Zét nhảy và khay ghi chú cũng xếp được, nhưng không kéo ra ngoài. Mỗi máy nhớ một thứ tự (`Bar::order` trong `core/src/wire.rs`); widget tắt đi rồi bật lại thì về chỗ cũ.
 - Backend sẽ cần: dữ liệu của lượt Pomodoro, cửa sổ thanh và cửa sổ ghim trong `shell`, vị trí từng widget ghim, phím tắt dùng được ở mọi app.
 
 **Widget desktop thêm: 30 mẫu, người dùng bảo code hết (25/12/2026). Đã build và thử trên bản demo, chưa ai dùng thật.**

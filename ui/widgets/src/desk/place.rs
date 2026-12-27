@@ -700,6 +700,31 @@ fn tail(right: f64, zet: f64) -> f64 {
     (right - zet - 12.0).max(14.0)
 }
 
+/// Một thẻ đang hiện trong thanh: mép trên và mép dưới, px giao diện.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Card {
+    pub kind: WidgetKind,
+    pub top: f64,
+    pub bottom: f64,
+}
+
+/// Hai thẻ cạnh nhau trong thanh cách nhau chừng này.
+const BETWEEN: f64 = 10.0;
+
+/// Kéo widget `kind` tới độ cao `y` của thanh rồi thả thì nó đứng trước widget nào (không có là xuống cuối), và vạch báo chỗ
+/// nằm ở đâu. Vẫn là chỗ cũ thì không có vạch.
+pub fn slot(cards: &[Card], kind: WidgetKind, y: f64) -> (Option<WidgetKind>, Option<f64>) {
+    let at = cards.iter().position(|c| c.kind != kind && y < (c.top + c.bottom) / 2.0).unwrap_or(cards.len());
+    let (above, below) = (cards[..at].last(), cards.get(at));
+    let line = match (above, below) {
+        (Some(c), _) if c.kind == kind => None,
+        (_, Some(c)) => Some(c.top - BETWEEN / 2.0),
+        (Some(c), None) => Some(c.bottom + BETWEEN / 2.0),
+        (None, None) => None,
+    };
+    (below.map(|c| c.kind), line)
+}
+
 /// Góc nóng nằm ở đâu, và hình một phần tư vòng tròn xanh ở đó: vị trí, bo góc, gốc phóng to.
 pub fn corner_look(corner: Corner) -> (&'static str, &'static str, &'static str) {
     match corner {
@@ -1005,6 +1030,23 @@ mod tests {
         let [top, _] = plug([MAIN, ([0, 1080, 1920, 1080], 1.0)]);
         assert!(top.left_bar(Corner::Tl, (100.0, 760.0)) && !top.left_bar(Corner::Tl, (100.0, 710.0)));
         assert!(main.over_bar(Corner::Tl, (343.0, 300.0)) && !main.over_bar(Corner::Tl, (-5.0, 300.0)));
+    }
+
+    #[test]
+    fn a_widget_lands_where_the_line_shows() {
+        use WidgetKind::{Habit, Isle, Pomo, Today};
+        // Thẻ Pomodoro cao gấp mấy lần hai thẻ kia.
+        let cards = [(Isle, 60.0, 160.0), (Pomo, 170.0, 570.0), (Today, 580.0, 680.0)].map(|(kind, top, bottom)| Card { kind, top, bottom });
+        let at = |kind, y| slot(&cards, kind, y);
+        // Kéo thẻ dưới cùng lên.
+        assert_eq!([at(Today, 360.0), at(Today, 120.0), at(Today, -40.0)], [(Some(Pomo), Some(165.0)), (Some(Pomo), Some(165.0)), (Some(Isle), Some(55.0))]);
+        // Quanh chỗ cũ thì không có vạch, và thả ra không đổi gì.
+        assert_eq!([at(Today, 640.0), at(Today, 380.0)], [(None, None); 2]);
+        assert_eq!([at(Pomo, 120.0), at(Pomo, 620.0)], [(Some(Today), None); 2]);
+        // Kéo thẻ trên cùng xuống cuối.
+        assert_eq!([at(Isle, 380.0), at(Isle, 900.0)], [(Some(Today), Some(575.0)), (None, Some(685.0))]);
+        // Thứ từ ngoài desktop kéo vào, kể cả khi thanh đang trống.
+        assert_eq!((at(Habit, 90.0), slot(&[], Habit, 90.0)), ((Some(Isle), Some(55.0)), (None, None)));
     }
 
     #[test]

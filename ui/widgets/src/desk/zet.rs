@@ -37,7 +37,7 @@ pub fn ZetCorner() -> impl IntoView {
     let look = calc(move || {
         let ((w, h), feet) = (size.get(), s.feet());
         let bottom = s.stage.get().h() - feet.1 + s.floor.get();
-        let front = if s.pop.with(Option::is_some) { 44 } else { 13 };
+        let front = if matches!(s.pop.get(), Some(Pop::Inbox | Pop::Menu(_))) { 44 } else { 13 };
         let walk = s.walk.get().map(|ms| format!("; transition: left {ms}ms linear")).unwrap_or_default();
         format!("position: absolute; left: {}px; bottom: {bottom}px; width: {w}px; height: {h}px; z-index: {front}{walk}", feet.0 - w / 2.0)
     });

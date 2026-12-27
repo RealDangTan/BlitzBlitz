@@ -1,7 +1,7 @@
 //! Ghim, kéo và ghi chú dán.
 
 use super::place::{self, Haul, Stage};
-use super::state::{Carry, State, Thing, pinned_name, point, widget};
+use super::state::{Carry, Slot, State, Thing, pinned_name, point, widget};
 use super::tuck::Seat;
 use crate::prelude::*;
 use blitz_core::Sticky;
@@ -191,6 +191,15 @@ impl State {
         self.held.set(true);
         let corner = move |p: Point| (p.0 - at.0, p.1 - at.1);
         let over_bar = move |stage: &Stage, p: Point| self.open.get_untracked() && stage.over_bar(self.corner(), p);
+        // Trò Zét nhảy và khay ghi chú không ghim ra desktop được, nên kéo đi đâu cũng chỉ là xếp lại chỗ trong thanh.
+        let stays = from_bar && matches!(thing, Thing::Widget(WidgetKind::Game | WidgetKind::Note));
+        let slot = {
+            let thing = thing.clone();
+            move |p: Point| match thing {
+                Thing::Widget(kind) if kind.places().0 && (stays || over_bar(&self.stage.get_untracked(), p)) => Some(self.slot(kind, p)),
+                _ => None,
+            }
+        };
         // Dùng chung cho lúc kéo và lúc thả, nên thả ra đúng như hình đang báo.
         let aim = std::rc::Rc::new(move |p: Point| {
             let stage = self.stage.get_untracked();
@@ -200,7 +209,7 @@ impl State {
             edge.map(|e| stage.nook_by(e, p, slip.filter(|(old, _)| *old == e).map_or(0.0, |(_, by)| by)))
         });
         let go = {
-            let (thing, aim) = (thing.clone(), aim.clone());
+            let (thing, aim, slot) = (thing.clone(), aim.clone(), slot.clone());
             let last = last.clone();
             move |v: ev::PointerEvent| {
                 if self.gone() {
@@ -211,11 +220,14 @@ impl State {
                 if !self.moved.get_value() && (p.0 - from.0).hypot(p.1 - from.1) < 6.0 {
                     return;
                 }
-                self.moved.set_value(true);
+                if !self.moved.get_value() {
+                    self.moved.set_value(true);
+                    self.roll_bar(from.1);
+                }
                 // Nhấn vào thứ nằm ngoài thanh thì thanh sắp đóng, mà đang kéo thì có thể là kéo về thanh.
                 self.stop("leave");
                 let at = self.stage.get_untracked().keep(corner(p), size.0);
-                self.carry.set(Some(Carry { thing: thing.clone(), at, nook: aim(p), tab }));
+                self.carry.set(Some(Carry { thing: thing.clone(), at, nook: aim(p), tab, from_bar, slot: slot(p) }));
             }
         };
         Drag::start(go, move |v| {
@@ -229,10 +241,13 @@ impl State {
             // Bị hệ thống ngắt giữa chừng thì trình duyệt báo chuột ở (0, 0).
             let p = if v.type_() == "pointercancel" { last.get() } else { point(&v) };
             let stage = self.stage.get_untracked();
-            if over_bar(&stage, p) {
-                // Thả lại lên thanh: thứ vừa nhấc ra thì thôi, thứ đang ghim thì cất vào.
+            let slot = slot(p);
+            if slot.is_some() || over_bar(&stage, p) {
+                // Thả trên thanh: thứ đang ghim thì cất vào, widget thì đứng đúng chỗ cái vạch đang chỉ.
                 if !from_bar {
-                    self.stow(&thing);
+                    self.stow(&thing, slot);
+                } else if let (Thing::Widget(kind), Some(Slot { next, line: Some(_), .. })) = (&thing, slot) {
+                    self.arrange(*kind, next);
                 }
             } else {
                 let (at, edge) = match aim(p) {
@@ -271,12 +286,15 @@ impl State {
         }
     }
 
-    fn stow(self, thing: &Thing) {
-        match thing {
+    fn stow(self, thing: &Thing, slot: Option<Slot>) {
+        match (thing, slot) {
+            (Thing::Widget(kind), Some(slot)) => self.app.set_local(|l| {
+                l.change(*kind, |w| (w.bar, w.desk, w.at, w.edge, w.fold) = (true, false, None, None, false));
+                l.bar.arrange(*kind, slot.next);
+            }),
             // Thanh không có chỗ cho widget này: nó về lại chỗ cũ.
-            Thing::Widget(kind) if !kind.places().0 => {}
-            Thing::Widget(kind) => self.tune(*kind, |w| (w.bar, w.desk, w.at, w.edge, w.fold) = (true, false, None, None, false)),
-            Thing::Note(id) => self.stow_note(id),
+            (Thing::Widget(_), None) => {}
+            (Thing::Note(id), _) => self.stow_note(id),
         }
     }
 

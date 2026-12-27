@@ -33,6 +33,8 @@ const HALO: f64 = 26.0;
 const RING: f64 = 12.0;
 /// Bề cao của tên section.
 const PILL: f64 = 40.0;
+/// Dải màu cạnh ghi chú đang sửa: bề ngang, bề cao, và khe giữa nó với tờ giấy, vừa đủ cho nút xóa và tay nắm.
+const PAINTS: (f64, f64, f64) = (238.0, 49.0, 24.0);
 /// Bong bóng to nhất có bán kính cỡ này. Không theo cỡ cửa sổ, nên máy nào cũng thấy cùng một hình.
 const TOP: f64 = 104.0;
 
@@ -380,6 +382,14 @@ impl Plan {
         (q.x - r.x, q.y - r.y)
     }
 
+    /// Chỗ của dải màu khi sửa ghi chú này: giữa phía trên tờ giấy, trên hết chỗ thì xuống dưới. Không ra khỏi mặt canvas.
+    pub fn paints(&self, note: &Rect) -> Rect {
+        let (w, h, gap) = PAINTS;
+        let bar = Rect { x: note.cx() - w / 2.0, y: note.y - gap - h, w, h };
+        let (dx, dy) = self.stay(&bar, (0.0, 0.0));
+        Rect { x: bar.x + dx, y: if dy > 0.0 { note.b() + gap } else { bar.y }, ..bar }
+    }
+
     pub fn ball(&self, id: &str) -> Option<Rect> {
         self.at.get(id).map(|p| Rect { x: p.x - p.r, y: p.y - p.r, w: 2.0 * p.r, h: 2.0 * p.r })
     }
@@ -583,6 +593,23 @@ mod tests {
             let p = plan(&a);
             assert_eq!((p.items["n"].x, p.items["n"].y), at);
             all_inside(&p);
+        }
+    }
+
+    #[test]
+    fn the_colors_of_a_note_stay_beside_it_and_on_the_sheet() {
+        let p = plan(&ask());
+        let all = sheet(p.size);
+        let note = Rect { x: 900.0, y: 900.0, w: 178.0, h: 110.0 };
+        let bar = p.paints(&note);
+        assert_eq!(bar.cx(), note.cx());
+        assert!(bar.b() < note.y);
+        // Sát góc trên của mặt canvas: xuống dưới tờ giấy và lệch vào trong.
+        for x in [all.x + EDGE, all.r() - EDGE - note.w] {
+            let note = Rect { x, y: all.y + EDGE, ..note };
+            let bar = p.paints(&note);
+            assert!(bar.y > note.b());
+            assert!(all.holds(&bar));
         }
     }
 

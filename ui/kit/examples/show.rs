@@ -92,7 +92,7 @@ fn show(name: &str, p: &Props) -> Option<AnyView> {
                 <Tool label="Task" art="task" phone=p.flag("phone") />
             </ToolTray>
         }.into_any(),
-        "TopBar" => view! { <TopBar title=p.text("title") compact=p.flag("compact") phone=p.flag("phone") flush=p.flag("flush") on_menu=p.on("onMenu") on_back=p.on("onBack") /> }.into_any(),
+        "TopBar" => view! { <TopBar title=p.text("title") compact=p.flag("compact") phone=p.flag("phone") flush=p.flag("flush") on_menu=p.on("onMenu") on_back=p.on("onBack") on_title=p.on("onTitle") title_on=p.flag("titleOn") /> }.into_any(),
         "Zet" => view! { <Zet size=p.num("size") hands=p.flag("hands") mood=p.word("mood") /> }.into_any(),
         "ZetBubble" => view! { <ZetBubble title=p.text("title") text=p.text("text") ask=p.flag("ask") hint=p.text("hint") no=p.text("no") yes_label=p.text("yesLabel") tail=p.num("tail") value=p.text("value") on_text=p.on("onText") on_key=p.on("onKey") on_focus=p.on("onFocus") on_no=p.on("onNo") on_yes=p.on("onYes") /> }.into_any(),
         "ZoomControl" => view! { <ZoomControl zoom=p.num("zoom") on_in=p.on("onIn") on_out=p.on("onOut") on_zoom=p.on("onZoom") /> }.into_any(),

@@ -127,6 +127,16 @@ impl Bench {
         });
     }
 
+    /// Bấm vào tên ở thanh trên: mở ô đổi tên và chỗ để board, bấm lần nữa thì đóng.
+    pub fn press_name(self) {
+        if self.naming.with_untracked(Option::is_some) {
+            return self.end_naming();
+        }
+        self.end_writing();
+        self.picked.set(vec![]);
+        self.naming.set(self.peek_board().map(|b| b.name));
+    }
+
     /// Ghi tên đang gõ. Chờ một chút sau chữ cuối, để cả tên là một bước hoàn tác.
     pub fn named(self, text: String) {
         self.naming.set(Some(text));

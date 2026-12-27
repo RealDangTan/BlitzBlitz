@@ -1,7 +1,9 @@
 //! Khay công cụ ở đáy, và thanh tùy chọn của công cụ đang cầm.
 
 use super::bench::Bench;
+use super::stamps::{StampWheel, wheel_wide};
 use super::state::{Options as Chosen, Side, Tool as Which};
+use super::style_card::{StyleAbove, WAYS};
 use crate::prelude::*;
 
 /// Số món trên khay.
@@ -17,33 +19,42 @@ enum Choice {
     Pen(&'static str),
     Thick(f64),
     Shape(&'static str),
+    /// Mở thư viện hình.
+    More,
     Size(f64),
-    Hand,
     Line(&'static str),
+    /// Mở bảng "Kiểu".
+    Style,
 }
 
 type Row = (&'static str, &'static str, Choice);
 
 impl Choice {
-    fn on(self, o: &Chosen) -> bool {
-        match self {
+    fn on(self, b: Bench) -> bool {
+        b.options.with(|o| match self {
             Choice::Pen(v) => o.pen == v,
             Choice::Thick(v) => o.thick == v,
-            Choice::Shape(v) => o.shape == v,
-            Choice::Size(v) => o.text_size == v,
-            Choice::Hand => o.hand,
-            Choice::Line(v) => o.line == v,
-        }
+            Choice::Shape(v) => o.shape.look == v,
+            // Đang cầm một hình lấy từ thư viện, không có nút riêng trên thanh.
+            Choice::More => !SHAPES.iter().any(|(look, ..)| *look == o.shape.look),
+            Choice::Size(v) => o.text.size == v,
+            Choice::Line(v) => o.arrow.look == v,
+            Choice::Style => b.styling.get(),
+        })
     }
 
-    fn choose(self, o: &mut Chosen) {
+    fn choose(self, b: Bench) {
         match self {
-            Choice::Pen(v) => o.pen = v,
-            Choice::Thick(v) => o.thick = v,
-            Choice::Shape(v) => o.shape = v,
-            Choice::Size(v) => o.text_size = v,
-            Choice::Hand => o.hand = !o.hand,
-            Choice::Line(v) => o.line = v,
+            Choice::More => b.open_side(Side::Shapes),
+            Choice::Style => b.styling.update(|s| *s = !*s),
+            _ => b.options.update(|o| match self {
+                Choice::Pen(v) => o.pen = v,
+                Choice::Thick(v) => o.thick = v,
+                Choice::Shape(v) => o.shape.look = v.into(),
+                Choice::Size(v) => o.text.size = v,
+                Choice::Line(v) => o.arrow.look = v.into(),
+                Choice::More | Choice::Style => {}
+            }),
         }
     }
 }
@@ -57,9 +68,10 @@ const SHAPES: &[Row] = &[
     ("diamond", vi!("Hình thoi, để hỏi"), Choice::Shape("diamond")),
     ("frame", vi!("Khung gom đồ"), Choice::Shape("frame")),
 ];
+const MORE: &[Row] = &[("more", vi!("Thư viện hình"), Choice::More)];
 const SIZES: &[Row] = &[("small", vi!("Chữ nhỏ"), Choice::Size(18.0)), ("medium", vi!("Chữ vừa"), Choice::Size(26.0)), ("large", vi!("Chữ to"), Choice::Size(42.0))];
-const HAND: &[Row] = &[("hand", vi!("Chữ viết tay"), Choice::Hand)];
-const LINES: &[Row] = &[("curve", vi!("Đường cong"), Choice::Line("curve")), ("straight", vi!("Đường thẳng"), Choice::Line("straight")), ("elbow", vi!("Gấp khúc"), Choice::Line("elbow"))];
+const ROUTES: &[Row] = &[(WAYS[0].0, WAYS[0].1, Choice::Line(WAYS[0].0)), (WAYS[1].0, WAYS[1].1, Choice::Line(WAYS[1].0)), (WAYS[2].0, WAYS[2].1, Choice::Line(WAYS[2].0))];
+const STYLE: &[Row] = &[("style", vi!("Kiểu"), Choice::Style)];
 
 /// Thanh tùy chọn gồm những gì. Đổi khi đổi công cụ, hoặc khi cầm tẩy và khung thì bớt đi vài thứ.
 #[derive(Clone, Copy, PartialEq)]
@@ -67,6 +79,8 @@ struct Kit {
     tool: Which,
     label: &'static str,
     kinds: &'static [Row],
+    /// Nút mở thư viện, đứng liền sau `kinds`.
+    more: &'static [Row],
     sizes: &'static [Row],
     inks: bool,
     hues: bool,
@@ -77,25 +91,29 @@ struct Kit {
 
 fn kit(b: Bench) -> Kit {
     let tool = b.tool.get();
-    let (rubber, frame) = b.options.with(|o| (o.pen == "eraser", o.shape == "frame"));
-    let none = Kit { tool, label: "", kinds: &[], sizes: &[], inks: false, hues: false, white: false, wide: 230.0, wide_phone: 284.0 };
+    let (rubber, frame) = b.options.with(|o| (o.pen == "eraser", o.shape.look == "frame"));
+    let none = Kit { tool, label: "", kinds: &[], more: &[], sizes: &[], inks: false, hues: false, white: false, wide: 230.0, wide_phone: 284.0 };
     match tool {
         Which::Pen if rubber => Kit { label: t!("Tùy chọn bút"), kinds: PENS, wide: 158.0, wide_phone: 158.0, ..none },
         Which::Pen => Kit { label: t!("Tùy chọn bút"), kinds: PENS, sizes: THICKS, inks: true, wide: 540.0, wide_phone: 300.0, ..none },
         Which::Note => Kit { label: t!("Màu ghi chú"), hues: true, ..none },
-        Which::Shape => Kit { label: t!("Tùy chọn hình"), kinds: SHAPES, hues: true, white: !frame, wide: if frame { 470.0 } else { 520.0 }, wide_phone: 308.0, ..none },
-        Which::Text => Kit { label: t!("Tùy chọn chữ"), kinds: SIZES, sizes: HAND, inks: true, wide: 440.0, ..none },
-        Which::Arrow => Kit { label: t!("Tùy chọn mũi tên"), kinds: LINES, inks: true, wide: 380.0, ..none },
+        Which::Shape => Kit { label: t!("Tùy chọn hình"), kinds: SHAPES, more: MORE, sizes: if frame { &[] } else { STYLE }, hues: true, white: !frame, wide: if frame { 518.0 } else { 632.0 }, wide_phone: 340.0, ..none },
+        Which::Text => Kit { label: t!("Tùy chọn chữ"), kinds: SIZES, sizes: STYLE, inks: true, wide: 440.0, ..none },
+        Which::Arrow => Kit { label: t!("Tùy chọn mũi tên"), kinds: ROUTES, sizes: STYLE, inks: true, wide: 444.0, ..none },
+        Which::Stamp => {
+            let wide = wheel_wide(b.wheel.get());
+            Kit { wide, wide_phone: wide, ..none }
+        }
         Which::Select | Which::Image | Which::Task => none,
     }
 }
 
 /// Bề ngang của khay khi mặt vẽ rộng `room`.
 pub fn tray_wide(room: f64, phone: bool) -> f64 {
-    if phone { room } else { (room - 20.0).min(620.0) }
+    if phone { room } else { (room - 20.0).min(700.0) }
 }
 
-/// Bề ngang của một món trên khay. Khay máy tính mà hẹp thì hai món tên dài giữ đủ chỗ cho chữ, các món kia chia nhau
+/// Bề ngang của một món trên khay. Khay máy tính mà hẹp thì ba món tên dài giữ đủ chỗ cho chữ, các món kia chia nhau
 /// phần còn lại.
 fn tool_wide(room: f64, phone: bool, art: &str) -> f64 {
     if phone {
@@ -105,7 +123,7 @@ fn tool_wide(room: f64, phone: bool, art: &str) -> f64 {
     if room >= NARROW {
         return (space / COUNT as f64).floor().min(78.0);
     }
-    if matches!(art, "note" | "arrow") { 50.0 } else { ((space - 100.0) / (COUNT - 2) as f64).floor() }
+    if matches!(art, "note" | "arrow" | "stamp") { 50.0 } else { ((space - 150.0) / (COUNT - 3) as f64).floor() }
 }
 
 /// Mặt vẽ trên máy tính không đủ rộng cho thanh tùy chọn một hàng.
@@ -133,43 +151,57 @@ fn stand(n: usize, room: f64, wide: f64, phone: bool, slide: f64) -> (f64, f64) 
 
 fn stand_of(b: Bench, k: Kit) -> (f64, f64) {
     let n = Which::ALL.iter().position(|(t, ..)| *t == k.tool).unwrap_or(0);
-    stand(n, b.size.get().w, if b.phone || slim(b, k) { k.wide_phone } else { k.wide }, b.phone, b.slide.get())
+    stand(n, b.size.get().w, if b.phone || slim(b, k) { phone_wide(b, k) } else { k.wide }, b.phone, b.slide.get())
+}
+
+/// Bề ngang của thanh nhiều hàng. Máy quá hẹp thì nút xuống dòng, chứ thanh không tràn ra ngoài.
+fn phone_wide(b: Bench, k: Kit) -> f64 {
+    k.wide_phone.min(b.size.get().w - 16.0)
 }
 
 fn buttons(b: Bench, rows: &'static [Row]) -> impl IntoView {
     rows.iter()
-        .map(|&(art, label, choice)| view! { <OptButton art=art label=t!(label) on=calc(move || b.options.with(|o| choice.on(o))) on_press=move |_| b.options.update(|o| choice.choose(o)) /> })
+        .map(|&(art, label, choice)| view! { <OptButton art=art label=t!(label) on=calc(move || choice.on(b)) on_press=move |_| choice.choose(b) /> })
         .collect_view()
 }
 
 /// Màu mực và màu giấy đang chọn của công cụ này.
 fn ink(b: Bench, tool: Which) -> (Signal<String>, On<&'static str>) {
-    let now = calc(move || {
-        b.options.with(|o| match tool {
-            Which::Pen => o.pen_ink,
-            Which::Text => o.text_ink,
-            _ => o.line_ink,
-        })
-        .to_owned()
-    });
+    let now = calc(move || b.options.with(|o| o.sample(tool).map_or_else(|| o.pen_ink.to_owned(), |i| i.ink.clone())));
     let pick = move |ink: &'static str| {
-        b.options.update(|o| match tool {
-            Which::Pen => o.pen_ink = ink,
-            Which::Text => o.text_ink = ink,
-            _ => o.line_ink = ink,
+        b.options.update(|o| match o.sample_mut(tool) {
+            Some(i) => i.ink = ink.to_owned(),
+            None => o.pen_ink = ink,
         })
     };
     (now, On::from(pick))
 }
 
 fn hue(b: Bench, tool: Which) -> (Signal<&'static str>, On<&'static str>) {
-    let slot = move |o: &mut Chosen, to: &'static str| {
-        let now = if tool == Which::Note { &mut o.note } else { &mut o.shape_hue };
-        // Bấm lại màu đang chọn là bỏ chọn.
-        *now = if *now == to { "" } else { to };
+    let read = move |o: &Chosen| match tool {
+        Which::Note => o.note,
+        _ if o.shape.hollow => "",
+        _ => o.shape.hue.map_or("", |h| h.as_str()),
     };
-    let now = calc(move || b.options.with(|o| if tool == Which::Note { o.note } else { o.shape_hue }));
-    (now, On::from(move |to: &'static str| b.options.update(|o| slot(o, to))))
+    let pick = move |to: &'static str| {
+        b.options.update(|o| {
+            // Bấm lại màu đang chọn là bỏ chọn.
+            let to = if read(o) == to { "" } else { to };
+            if tool == Which::Note {
+                o.note = to;
+            } else {
+                (o.shape.hue, o.shape.hollow) = (Hue::parse(to), false);
+            }
+        })
+    };
+    (calc(move || b.options.with(read)), On::from(pick))
+}
+
+/// Nút nền trắng của hình.
+fn white(b: Bench, phone: bool) -> impl IntoView {
+    let on = calc(move || b.options.with(|o| o.shape.hue.is_none() && !o.shape.hollow));
+    let press = move |_| b.options.update(|o| (o.shape.hue, o.shape.hollow) = (None, false));
+    view! { <InkDot phone=phone ink="#ffffff" on=on on_press=press /> }
 }
 
 #[component]
@@ -184,22 +216,31 @@ pub fn Options() -> impl IntoView {
     let bar = move || {
         let k = kit.get();
         let ((ink, on_ink), (hue, on_hue)) = (ink(b, k.tool), hue(b, k.tool));
-        let white = move |_| b.options.update(|o| o.shape_hue = "");
         view! {
             <div style="animation: bz-rise .16s ease">
                 <FloatBar label=k.label point="down" tip=tip>
                     {buttons(b, k.kinds)}
+                    {buttons(b, k.more)}
                     {(!k.sizes.is_empty()).then(|| view! { <BarLine />{buttons(b, k.sizes)} })}
                     {(!k.kinds.is_empty() && (k.inks || k.hues)).then(|| view! { <BarLine /> })}
                     {k.inks.then(|| view! { <InkRow ink=ink on_pick=on_ink /> })}
-                    {k.white.then(|| view! { <InkDot ink="#ffffff" on=calc(move || hue.get().is_empty()) on_press=white /> })}
+                    {k.white.then(|| white(b, false))}
                     {k.hues.then(|| view! { <span style="padding: 0 5px"><ColorPick hue=hue on_pick=on_hue /></span> })}
                 </FloatBar>
             </div>
         }
     };
-    let stacked = Memo::new(move |_| slim(b, kit.get()));
-    view! { <div data-ui="" style=place>{move || if stacked.get() { view! { <OptionsPhone /> }.into_any() } else { bar().into_any() }}</div> }
+    // `None` là vòng sticker. Vòng đó tự đổi dáng, nên không được dựng lại khi bề ngang của nó đổi.
+    let stacked = Memo::new(move |_| (b.tool.get() != Which::Stamp).then(|| slim(b, kit.get())));
+    view! {
+        <div data-ui="" style=place>
+            <StyleAbove />
+            {move || match stacked.get() {
+                Some(false) => bar().into_any(),
+                _ => view! { <OptionsPhone /> }.into_any(),
+            }}
+        </div>
+    }
 }
 
 #[component]
@@ -207,30 +248,31 @@ pub fn OptionsPhone() -> impl IntoView {
     let b = Bench::here();
     let kit = Memo::new(move |_| kit(b));
     let tip = calc(move || format!("left: {}px", stand_of(b, kit.get()).1));
-    move || {
+    let place = move || format!("position: relative; left: {}px", if b.phone { stand_of(b, kit.get()).0 } else { 0.0 });
+    let bar = move || {
         let k = kit.get();
         let ((ink, on_ink), (hue, on_hue)) = (ink(b, k.tool), hue(b, k.tool));
-        let white = move |_| b.options.update(|o| o.shape_hue = "");
         view! {
-            <div style=move || format!("position: relative; left: {}px", if b.phone { stand_of(b, k).0 } else { 0.0 })>
-                <FloatBar label=k.label phone=true wide=k.wide_phone point="down" tip=tip>
-                    {(!k.kinds.is_empty()).then(|| view! {
-                        <div style="display: flex; align-items: center; justify-content: space-between">
-                            {buttons(b, k.kinds)}
-                            {(!k.sizes.is_empty()).then(|| view! { <BarLine />{buttons(b, k.sizes)} })}
-                        </div>
-                    })}
-                    {k.inks.then(|| view! { <InkRow phone=true ink=ink on_pick=on_ink /> })}
-                    {k.hues.then(|| view! {
-                        <div style="min-height: 44px; display: flex; align-items: center; justify-content: space-around">
-                            {k.white.then(|| view! { <InkDot phone=true ink="#ffffff" on=calc(move || hue.get().is_empty()) on_press=white /> })}
-                            <ColorPick phone=true hue=hue on_pick=on_hue />
-                        </div>
-                    })}
-                </FloatBar>
-            </div>
+            <FloatBar label=k.label phone=true wide=calc(move || phone_wide(b, k)) point="down" tip=tip>
+                {(!k.kinds.is_empty()).then(|| view! {
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between">
+                        {buttons(b, k.kinds)}
+                        {buttons(b, k.more)}
+                        {(!k.sizes.is_empty()).then(|| view! { <BarLine />{buttons(b, k.sizes)} })}
+                    </div>
+                })}
+                {k.inks.then(|| view! { <InkRow phone=true ink=ink on_pick=on_ink /> })}
+                {k.hues.then(|| view! {
+                    <div style="min-height: 44px; display: flex; align-items: center; justify-content: space-around">
+                        {k.white.then(|| white(b, true))}
+                        <ColorPick phone=true hue=hue on_pick=on_hue />
+                    </div>
+                })}
+            </FloatBar>
         }
-    }
+    };
+    let stamps = Memo::new(move |_| b.tool.get() == Which::Stamp);
+    view! { <div style=place>{move || if stamps.get() { view! { <StampWheel /> }.into_any() } else { bar().into_any() }}</div> }
 }
 
 #[component]
@@ -252,6 +294,7 @@ pub fn Tray() -> impl IntoView {
     });
     let held = Memo::new(move |_| match b.side.get() {
         Some(Side::Image) => Which::Image,
+        Some(Side::Shapes) => Which::Shape,
         Some(Side::Task) => Which::Task,
         _ => b.tool.get(),
     });
@@ -311,14 +354,14 @@ mod tests {
 
     #[test]
     fn the_bar_points_at_its_tool() {
-        // Mặt vẽ rộng 1092: khay 620 đứng giữa, bảy món dàn đều.
-        let mid = |n: f64| 236.0 + 18.0 + 39.0 + n * 506.0 / 6.0;
-        for (n, wide) in [(0, 540.0), (1, 230.0), (4, 380.0)] {
+        // Mặt vẽ rộng 1092: khay 700 đứng giữa, tám món dàn đều.
+        let mid = |n: f64| 196.0 + 18.0 + 39.0 + n * 586.0 / 7.0;
+        for (n, wide) in [(0, 540.0), (1, 230.0), (4, 444.0), (5, 240.0)] {
             let (left, tip) = stand(n, 1092.0, wide, false, 0.0);
             assert!((546.0 + left + tip + 12.0 - mid(n as f64)).abs() <= 1.0, "{n}: {left} {tip}");
         }
         // Thanh rộng hơn chỗ còn lại thì tựa vào mép, mũi nhọn vẫn chỉ đúng món.
-        assert_eq!(stand(0, 640.0, 540.0, false, 0.0), (-310.0, 45.0));
+        assert_eq!(stand(0, 640.0, 540.0, false, 0.0), (-310.0, 43.0));
     }
 
     #[test]
@@ -327,7 +370,7 @@ mod tests {
         let tip = |n: usize, slide: f64| stand(n, 360.0, 284.0, true, slide).1;
         assert_eq!(tip(2, 0.0), near(8.0 + 2.5 * one - 38.0 - 12.0));
         assert_eq!(tip(2, 40.0), tip(2, 0.0) - 40.0);
-        assert_eq!((tip(0, 90.0), tip(6, 0.0)), (14.0, 246.0));
+        assert_eq!((tip(0, 90.0), tip(7, 0.0)), (14.0, 246.0));
         // Bút ở sát mép trái: thanh dời sang trái cho mũi nhọn chỉ đúng giữa nó.
         let (left, tip) = stand(0, 360.0, 284.0, true, 0.0);
         assert_eq!((left, 38.0 + left + tip + 12.0), (-24.0, 8.0 + one / 2.0));
@@ -338,7 +381,7 @@ mod tests {
         for room in [372.0, 420.0, 560.0, 640.0, 1092.0] {
             let each = Which::ALL.map(|(_, art, _)| tool_wide(room, false, art));
             assert!(each.iter().sum::<f64>() + 2.0 * PAD <= tray_wide(room, false), "{room}");
-            assert!(each.iter().all(|one| *one >= 40.0), "{room}");
+            assert!(each.iter().all(|one| *one >= 33.0), "{room}");
         }
     }
 }

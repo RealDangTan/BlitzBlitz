@@ -8,8 +8,8 @@
 //! | `ops`, `boards` | Thao tác trên món, trên board và thư mục |
 //! | `gesture`, `draw`, `keys` | Chuột, ngón tay, nét vẽ, bàn phím |
 //! | `palm` | Có bút ở gần thì bỏ qua lòng bàn tay; đếm các ngón đang chạm |
-//! | `arrow`, `place` | Mũi tên bám vào hình; món mới kéo từ khay ra hay kéo cho đúng cỡ |
-//! | `canvas`, `bars`, `tray`, `dock`, `grid`, `side`, `task_side`, `menus`, `presets` | Từng vùng của màn hình |
+//! | `arrow`, `place`, `stamps` | Mũi tên bám vào hình; món mới kéo từ khay ra hay kéo cho đúng cỡ; sticker |
+//! | `canvas`, `bars`, `style_card`, `tray`, `dock`, `grid`, `side`, `task_side`, `menus`, `presets` | Từng vùng của màn hình |
 
 mod arrow;
 mod bars;
@@ -29,11 +29,13 @@ mod place;
 mod presets;
 mod scene;
 mod side;
+mod stamps;
 mod state;
+mod style_card;
 mod task_side;
 mod tray;
 
-pub use state::{Fit, Form, Lifted, OpenMenu, Options, Page, Shelf, Shot, Side, Size, Sketch, State, Tool};
+pub use state::{Fit, Form, Lifted, OpenMenu, Options, Page, Shelf, Shot, Side, Size, Sketch, State, Tool, Wheel};
 
 use crate::prelude::*;
 use bars::ViewTools;
@@ -131,9 +133,12 @@ pub fn BoardScreen(#[prop(optional)] corner: Option<fn(Signal<f64>) -> AnyView>)
 fn CanvasTop() -> impl IntoView {
     let b = Bench::here();
     let phone = b.phone;
-    // Mặt vẽ hẹp thì nhường chỗ cho các nút; tên board vẫn nằm trên mặt vẽ.
-    let title = calc(move || if b.cramped(680.0) { String::new() } else { b.now.with(|n| n.as_ref().map(name_of).unwrap_or_default()) });
-    let (any, saved) = (calc(move || !b.saved.with(|s| s.is_empty())), calc(move || b.saved.get() == t!("Đã lưu")));
+    let title = calc(move || b.now.with(|n| n.as_ref().map(name_of).unwrap_or_default()));
+    let naming = calc(move || b.naming.with(Option::is_some));
+    // Mặt vẽ hẹp thì chữ "Đã lưu" chỉ còn dấu tích, nhường chỗ cho tên board.
+    let wordy = calc(move || !b.cramped(700.0));
+    let saved = calc(move || b.saved.get() == t!("Đã lưu"));
+    let any = calc(move || saved.get() || wordy.get() && !b.saved.with(|s| s.is_empty()));
     let (steps, some) = (b.can, calc(move || b.now.with(Option::is_some)));
     let dim = |on: bool| if on { "opacity: 1" } else { "opacity: 0.38" };
     let (size, glyph, join) = if phone { (44.0, 23.0, "") } else { (42.0, 21.0, "margin-left: -8px; ") };
@@ -164,16 +169,18 @@ fn CanvasTop() -> impl IntoView {
         }
         view! {
             <Show when=yes!(any)>
-                <span role="status" style="display: flex; align-items: center; gap: 6px; margin-right: 6px; color: var(--ink-3); font-size: 14px; font-weight: 700">
+                <span role="status" aria-label=move || b.saved.get() style="display: flex; align-items: center; gap: 6px; margin-right: 6px; color: var(--ink-3); font-size: 14px; font-weight: 700">
                     <Show when=yes!(saved)>
                         <Icon icon="check" size=16.0 stroke="var(--green)" w=3.4 />
                     </Show>
-                    <span>{move || b.saved.get()}</span>
+                    <Show when=yes!(wordy)>
+                        <span>{move || b.saved.get()}</span>
+                    </Show>
                 </span>
             </Show>
             {undo()}
             <BarLine />
-            <Show when=move || some.get() && !b.cramped(620.0)>
+            <Show when=move || some.get() && !b.cramped(650.0)>
                 <IconButton icon="layout-dashboard" label=t!("Thêm mẫu") kind="box" size=44.0 glyph=20.0 on_press=move |_| b.open_presets() />
             </Show>
             <ViewTools />
@@ -182,7 +189,7 @@ fn CanvasTop() -> impl IntoView {
     };
     view! {
         <div>
-            <TopBar title=title compact=true phone=phone on_menu=if phone { On::from(move |_| b.nav.set(true)) } else { On::default() } on_fold=move |_| b.fold_dock()>
+            <TopBar title=title title_on=naming on_title=move |_| b.press_name() compact=true phone=phone on_menu=if phone { On::from(move |_| b.nav.set(true)) } else { On::default() } on_fold=move |_| b.fold_dock()>
                 {body()}
             </TopBar>
         </div>

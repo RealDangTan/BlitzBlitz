@@ -256,6 +256,31 @@ fn bubble_menu(s: State, e: &ev::MouseEvent, id: Id) {
     super::top::open_menu(s, e, b.name, items, 240.0);
 }
 
+/// Bấm chuột phải, hoặc giữ yên ngón tay, lên ghi chú hay ảnh.
+fn item_menu(s: State, e: &ev::MouseEvent, id: Id) {
+    // Ô đang gõ giữ menu cắt, dán của máy.
+    if s.skip.get_value() || s.busy() || closest(e, "input,textarea").is_some() {
+        return;
+    }
+    let Some(t) = s.scene.with_untracked(|x| x.thing(&id).cloned()) else { return };
+    // Ngón tay còn đặt trên màn: thôi chờ kéo, để nhích nhẹ không làm menu đóng lại.
+    s.let_go();
+    let item = |label: &str, icon: &str, f: fn(State, Id)| {
+        let id = id.clone();
+        MenuItem::new(label, icon, On::from(move |_| f(s, id.clone())))
+    };
+    let (name, items) = if t.note {
+        let me = id.clone();
+        let colors = MenuItem::colors(t!("Đổi màu"), t.hue, move |h: &'static str| s.paint_note(me.clone(), to_hue(h)));
+        let bin = item(t!("Xóa ghi chú"), "trash-2", |s, id| s.drop_item(id, true)).danger();
+        (t!("Ghi chú"), vec![item(t!("Sửa chữ"), "pencil", State::write_item), colors, item(t!("Nhân đôi"), "copy", State::double_note), bin])
+    } else {
+        let bin = item(t!("Xóa ảnh"), "trash-2", |s, id| s.drop_item(id, false)).danger();
+        (t!("Ảnh"), vec![item(t!("Sửa chú thích"), "pencil", State::write_item), bin])
+    };
+    super::top::open_menu(s, e, name.into(), items, 260.0);
+}
+
 /// Tên section. Bấm để đổi tên và màu, kéo để đổi chỗ.
 #[component]
 fn Pill(id: Id) -> impl IntoView {
@@ -332,15 +357,18 @@ fn Pinned(i: Signal<Thing>) -> impl IntoView {
             s.hover_item.set(None);
         }
     };
-    let press = move |_| {
-        s.tap(|| {
-            if !editing.get_untracked() {
-                s.keep_all_text();
-                s.edit_sec.set(None);
-                s.edit_item.set(Some(me()));
-            }
-        });
+    let press = move |_| s.tap(|| s.write_item(me()));
+    // Tờ giấy và dải màu của nó, theo mặt canvas.
+    let paints = Memo::new(move |_| s.plan.with(|p| p.items.get(&me()).map(|r| (*r, p.paints(r)))).unwrap_or_default());
+    let above = move || paints.with(|(r, bar)| bar.y < r.y);
+    let beside = move || {
+        let (r, bar) = paints.get();
+        // Tờ giấy tự dài theo chữ, nên đứng dưới thì tính từ mép dưới thật của nó.
+        let y = if above() { format!("top: {}px", bar.y - r.y) } else { format!("top: calc(100% + {}px)", bar.y - r.b()) };
+        format!("position: absolute; left: {}px; {y}; width: {}px; display: flex; justify-content: center; cursor: default", bar.x - r.x, bar.w)
     };
+    let point = calc(move || if above() { "down" } else { "up" });
+    let tip = calc(move || paints.with(|(r, bar)| format!("left: calc(50% + {}px)", r.cx() - bar.cx() - 10.0)));
     let on_size = On::from(move |(w, h): (f64, f64)| {
         let art = i.with_untracked(|i| i.art.clone());
         if w > 0.0 && s.ratios.with_untracked(|r| r.get(&art) != Some(&(h / w))) {
@@ -366,7 +394,7 @@ fn Pinned(i: Signal<Thing>) -> impl IntoView {
         s.grab(&e, Some(What::Size(me())));
     };
     view! {
-        <div data-move data-thing=at!(i.id) on:pointerdown=move |e| s.grab(&e, Some(What::Item(me()))) on:mouseenter=enter on:mouseleave=leave style=look>
+        <div data-move data-thing=at!(i.id) on:pointerdown=move |e| s.grab(&e, Some(What::Item(me()))) on:contextmenu=move |e| item_menu(s, &e, me()) on:mouseenter=enter on:mouseleave=leave style=look>
             <Show when=yes!(still)>
                 <div on:click=press>
                     <Sticky text=shown hue=sig!(i.hue) width=width height=height fixed=fixed tilt=sig!(i.tilt) font=16.0 />
@@ -374,6 +402,14 @@ fn Pinned(i: Signal<Thing>) -> impl IntoView {
             </Show>
             <Show when=yes!(write)>
                 <Sticky text=sig!(i.text) hue=sig!(i.hue) width=width height=tall fixed=fixed font=16.0 on_text=on_text on_remove=wipe />
+                // Chọn màu mà con trỏ vẫn ở trong tờ giấy, nên gõ tiếp được ngay và bàn phím không cụp xuống.
+                <div data-fixed on:mousedown=|e: ev::MouseEvent| e.prevent_default() style=beside>
+                    <div style="animation: bz-fade .16s ease">
+                        <FloatBar label=t!("Màu ghi chú") point=point tip=tip>
+                            <ColorPick hue=sig!(i.hue) on_pick=On::from(move |h| s.paint_note(me(), to_hue(h))) phone=finger />
+                        </FloatBar>
+                    </div>
+                </div>
             </Show>
             <Show when=move || !note>
                 <div on:click=press>

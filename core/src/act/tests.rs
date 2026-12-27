@@ -209,6 +209,75 @@ fn moving_the_start_keeps_the_length() {
 }
 
 #[test]
+fn hours_on_the_calendar_say_how_big_a_task_is() {
+    let long = |minutes| Effort::of_hours((Some(600), Some(600 + minutes)));
+    let sizes = [15, 30, 45, 120, 180, 300, 480, 600].map(|m| long(m).unwrap());
+    use Effort::{FullDay as D, HalfDay as F, Hour as H, Quarter as Q};
+    assert_eq!(sizes, [Q, Q, H, H, F, F, D, D]);
+    assert_eq!((long(0), Effort::of_hours((Some(600), None)), Effort::of_hours((None, Some(600)))), (None, None, None));
+
+    // Ba tiếng buổi chiều là việc nửa ngày, dù thêm sẵn giờ hay kéo cạnh sau.
+    let mut a = app();
+    let ready = a.add(Draft { time: Some(840), until: Some(1020), ..planned("Portfolio", 25) });
+    let pulled = a.add(Draft { time: Some(840), ..planned("Portfolio", 25) });
+    assert_eq!((a.task(&pulled).effort, a.task(&pulled).known_effort()), (Effort::Quarter, None));
+    a.edit(&pulled, Edit::Time(Some(840), Some(1020)));
+    for id in [&ready, &pulled] {
+        assert_eq!((a.task(id).known_effort(), a.task(id).effort_chosen), (Some(Effort::HalfDay), false));
+    }
+    a.edit(&pulled, Edit::Time(Some(840), Some(900)));
+    assert_eq!(a.task(&pulled).effort, Effort::Hour);
+    // Đưa về "chưa có ngày" thì việc vẫn to chừng đó.
+    a.edit(&pulled, Edit::Plan(None));
+    assert_eq!(a.task(&pulled).effort, Effort::Hour);
+    a.go(Action::Done { id: ready, on: None });
+    assert_eq!(progress::xp(a.data()), 160);
+}
+
+#[test]
+fn moving_a_dot_straight_up_leaves_its_effort_to_the_calendar() {
+    let mut a = app();
+    let id = a.add(Draft { time: Some(840), until: Some(1020), ..planned("Portfolio", 25) });
+    let place = |a: &mut App, effort| {
+        let edits = a.task(&id).on_map(Priority::High, effort, Spot { x: 0.6, y: 0.1 });
+        a.go(Action::Edit { ids: vec![id.clone()], edits });
+    };
+    place(&mut a, Effort::HalfDay);
+    a.edit(&id, Edit::Time(Some(840), Some(900)));
+    assert_eq!((a.task(&id).priority, a.task(&id).effort), (Priority::High, Effort::Hour));
+    // Dời sang cột khác là chọn tay.
+    place(&mut a, Effort::FullDay);
+    a.edit(&id, Edit::Time(Some(840), Some(1020)));
+    assert_eq!(a.task(&id).effort, Effort::FullDay);
+
+    let mut d = Draft { time: Some(840), until: Some(1020), ..Draft::default() };
+    d.put_on_map(Priority::High, Effort::HalfDay, Spot { x: 0.6, y: 0.1 });
+    assert_eq!((d.effort, d.known_effort()), (None, Some(Effort::HalfDay)));
+}
+
+#[test]
+fn an_effort_picked_by_hand_ignores_the_hours() {
+    let mut a = app();
+    let id = a.add(Draft { effort: Some(Effort::FullDay), time: Some(840), until: Some(900), ..planned("Portfolio", 25) });
+    a.edit(&id, Edit::Time(Some(840), Some(1020)));
+    assert_eq!(a.task(&id).effort, Effort::FullDay);
+    a.edit(&id, Edit::Effort(Effort::Quarter));
+    a.edit(&id, Edit::Time(Some(840), Some(960)));
+    assert_eq!(a.task(&id).effort, Effort::Quarter);
+}
+
+#[test]
+fn tasks_from_before_the_app_read_hours_are_put_right_once() {
+    let mut a = app();
+    let old = |id: &str| Task { id: id.into(), created: Some(1), title: id.into(), plan: Some(Plan::on(d(25))), time: Some(840), until: Some(1020), ..Task::default() };
+    let done = Task { done_at: Some(2), ..old("xong") };
+    a.ledger.commit(1, "cũ".into(), vec![Write::put(old("mở")), Write::put(done)]);
+    a.go(Action::Roll);
+    assert_eq!((a.task("mở").effort, a.task("mở").touched_at, a.task("xong").effort), (Effort::HalfDay, None, Effort::Quarter));
+    assert!(a.go(Action::Roll).0.changes.is_empty());
+}
+
+#[test]
 fn a_time_without_a_day_lands_on_the_next_time_it_comes() {
     let mut a = app();
     let (later, passed) = (a.add(named("Gọi mẹ")), a.add(named("Tưới cây")));

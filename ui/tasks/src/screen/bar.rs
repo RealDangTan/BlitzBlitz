@@ -247,7 +247,7 @@ pub fn AddBar() -> impl IntoView {
     let cover = "position: absolute; inset: 0; z-index: 5; width: 100%; padding: 0; border: 0; background: transparent; cursor: default";
     let (chosen_day, chosen_level) = (
         calc(move || x.counts() || s.draft.with(|d| d.plan.is_some())),
-        calc(move || !x.counts() && s.draft.with(|d| d.priority != Priority::None || d.effort.is_some())),
+        calc(move || !x.counts() && s.draft.with(|d| d.priority != Priority::None || d.known_effort().is_some())),
     );
     let doc = StoredValue::new(None::<DocHandle>);
     let write = move || {

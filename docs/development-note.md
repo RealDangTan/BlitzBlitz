@@ -90,7 +90,7 @@ Dành cho thread Khung và backend. Thiếu những thứ này thì sau không d
 |---|---|
 | Planned date | Một ngày hoặc một khoảng. Là ô "ngày" hiện có |
 | Deadline | Một ngày, tùy chọn, tách khỏi Planned date |
-| Effort do người chọn hay do mặc định | Gạt priority matrix, sửa tay, hoặc nói ra rồi bấm thêm là "người chọn" |
+| Effort do người chọn hay do mặc định | Gạt priority matrix sang cột khác, sửa tay, hoặc nói ra rồi bấm thêm là "người chọn". Không chọn mà task có giờ kết thúc thì Effort đọc ra từ độ dài, và được coi là đã biết |
 | Từng lần dời | Mỗi lần là một sự việc: từ ngày nào sang ngày nào, lúc nào. Số lần dời là đếm ra |
 | Từng lần Pick | Task nào, cho ngày nào |
 | Lần cuối đụng tới | Sửa nội dung, tick Sub-task, chạy Pomodoro, Pick. Chỉ mở ra xem hoặc nhận đồng bộ thì không tính |
@@ -189,7 +189,7 @@ Widget "Hôm nay" và "Habit hôm nay" dùng đúng các luật này.
 
 ### Effort mặc định
 
-Không chọn thì vẫn là 15 phút, nhưng app nhớ là chưa chọn. Khi tick một Task như vậy, thông báo xong việc có nút đổi Effort. Đổi thành nửa ngày trở lên thì được hỏi Result như bình thường.
+Không chọn và cũng chưa có giờ kết thúc thì vẫn là 15 phút, nhưng app nhớ là chưa chọn. Khi tick một Task như vậy, thông báo xong việc có nút đổi Effort. Đổi thành nửa ngày trở lên thì được hỏi Result như bình thường.
 
 ### T3. Cold task
 

@@ -5,7 +5,9 @@ use super::bench::Bench;
 use super::history::History;
 use super::scene::One;
 use crate::prelude::*;
+use crate::snap::Guide;
 use ::parts::TaskPop;
+use blitz_core::{shape, stamp};
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
@@ -19,18 +21,20 @@ pub enum Tool {
     Shape,
     Text,
     Arrow,
+    Stamp,
     Image,
     Task,
 }
 
 impl Tool {
-    /// Bảy món trong khay.
-    pub const ALL: [(Tool, &'static str, &'static str); 7] = [
+    /// Tám món trong khay.
+    pub const ALL: [(Tool, &'static str, &'static str); 8] = [
         (Tool::Pen, "pen", vi!("Bút")),
         (Tool::Note, "note", vi!("Ghi chú")),
         (Tool::Shape, "shape", vi!("Hình")),
         (Tool::Text, "text", vi!("Chữ")),
         (Tool::Arrow, "arrow", vi!("Mũi tên")),
+        (Tool::Stamp, "stamp", "Sticker"),
         (Tool::Image, "image", vi!("Ảnh")),
         (Tool::Task, "task", "Task"),
     ];
@@ -39,7 +43,7 @@ impl Tool {
         Tool::ALL.into_iter().find(|(_, w, _)| *w == word).map_or(Tool::Select, |(t, ..)| t)
     }
 
-    /// Công cụ có thanh tùy chọn: bút, ghi chú, hình, chữ, mũi tên.
+    /// Công cụ có thanh tùy chọn: bút, ghi chú, hình, chữ, mũi tên, sticker.
     pub fn has_options(self) -> bool {
         !matches!(self, Tool::Select | Tool::Image | Tool::Task)
     }
@@ -54,13 +58,34 @@ pub struct Options {
     pub thick: f64,
     /// Màu ghi chú. Trống là đổi màu lần lượt.
     pub note: &'static str,
-    pub shape: &'static str,
-    pub shape_hue: &'static str,
-    pub text_size: f64,
-    pub text_ink: &'static str,
-    pub hand: bool,
-    pub line: &'static str,
-    pub line_ink: &'static str,
+    /// Hình, chữ và mũi tên sắp đặt xuống sẽ mặc kiểu của ba món mẫu này, xem [`dress`]. Hình có `look` là `frame` thì đặt
+    /// xuống một khung gom đồ.
+    pub shape: BoardItem,
+    pub text: BoardItem,
+    pub arrow: BoardItem,
+    /// Sticker đang cầm.
+    pub stamp: &'static str,
+}
+
+impl Options {
+    /// Món mẫu của công cụ này.
+    pub fn sample(&self, tool: Tool) -> Option<&BoardItem> {
+        match tool {
+            Tool::Shape => Some(&self.shape),
+            Tool::Text => Some(&self.text),
+            Tool::Arrow => Some(&self.arrow),
+            _ => None,
+        }
+    }
+
+    pub fn sample_mut(&mut self, tool: Tool) -> Option<&mut BoardItem> {
+        match tool {
+            Tool::Shape => Some(&mut self.shape),
+            Tool::Text => Some(&mut self.text),
+            Tool::Arrow => Some(&mut self.arrow),
+            _ => None,
+        }
+    }
 }
 
 impl Default for Options {
@@ -70,22 +95,30 @@ impl Default for Options {
             pen_ink: INK,
             thick: 3.5,
             note: "",
-            shape: "round",
-            shape_hue: "",
-            text_size: 26.0,
-            text_ink: INK,
-            hand: false,
-            line: "curve",
-            line_ink: WIRE_INK,
+            shape: BoardItem { kind: ItemKind::Shape, look: shape::PLAIN.into(), ..BoardItem::default() },
+            text: BoardItem { kind: ItemKind::Text, size: HEADINGS[1].0, ink: INK.into(), ..BoardItem::default() },
+            arrow: BoardItem { kind: ItemKind::Arrow, look: "curve".into(), ink: WIRE_INK.into(), ..BoardItem::default() },
+            stamp: stamp::ALL[0].look,
         }
     }
 }
 
-/// Bảng đang mở. Điện thoại kéo nó lên từ đáy. Máy tính để ảnh ở bên phải, còn hai bảng về Task mở ngay trên mặt vẽ, xem
-/// `side::OpenCard`.
+/// Vòng chọn sticker: chưa mở, tám cái hay dùng xếp thành vòng, hay đủ cả bộ.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Wheel {
+    #[default]
+    Shut,
+    Ring,
+    All,
+}
+
+/// Bảng đang mở. Điện thoại kéo nó lên từ đáy. Máy tính để ảnh và thư viện hình ở bên phải, còn hai bảng về Task mở ngay
+/// trên mặt vẽ, xem `side::OpenCard`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Side {
     Image,
+    /// Thư viện hình.
+    Shapes,
     /// Gõ tên Task mới, hoặc chọn Task có sẵn, để đặt lên board.
     Task,
     /// Sửa Task có id này.
@@ -94,7 +127,12 @@ pub enum Side {
 
 impl Side {
     pub fn is_task(&self) -> bool {
-        !matches!(self, Side::Image)
+        !self.is_shelf()
+    }
+
+    /// Bảng để lấy đồ ra đặt lên board. Máy tính dành cho nó một cột bên phải.
+    pub fn is_shelf(&self) -> bool {
+        matches!(self, Side::Image | Side::Shapes)
     }
 }
 
@@ -229,9 +267,18 @@ pub struct State {
     pub naming: RwSignal<Option<String>>,
     /// Thanh của món đang chọn đang mở bảng màu.
     pub picking: RwSignal<bool>,
+    /// Bảng "Kiểu" của món đang chọn, hoặc của công cụ đang cầm, đang mở.
+    pub styling: RwSignal<bool>,
+    pub wheel: RwSignal<Wheel>,
+    /// Con trỏ trên mặt vẽ khi đang cầm sticker, tính từ góc mặt vẽ.
+    pub aim: RwSignal<Option<Spot>>,
+    /// Sticker vừa dán, để nó nảy lên một cái.
+    pub dabbed: RwSignal<Id>,
     pub sketch: RwSignal<Sketch>,
     /// Chỗ đầu mũi tên đang kéo sẽ bám vào nếu thả tay lúc này.
     pub hook: RwSignal<Option<Hook>>,
+    /// Những đường canh đang hiện khi kéo một món tới chỗ thẳng hàng.
+    pub guides: RwSignal<Vec<Guide>>,
     pub lifted: RwSignal<Option<Lifted>>,
     /// Đang kéo mặt vẽ.
     pub panning: RwSignal<bool>,
@@ -310,8 +357,13 @@ impl State {
             write: RwSignal::new(Id::new()),
             naming: RwSignal::new(None),
             picking: RwSignal::new(false),
+            styling: RwSignal::new(false),
+            wheel: RwSignal::new(Wheel::Shut),
+            aim: RwSignal::new(None),
+            dabbed: RwSignal::new(Id::new()),
             sketch: RwSignal::new(Sketch::None),
             hook: RwSignal::new(None),
+            guides: RwSignal::new(vec![]),
             lifted: RwSignal::new(None),
             panning: RwSignal::new(false),
             aimed: RwSignal::new(None),
@@ -390,9 +442,16 @@ impl State {
     pub fn let_go(self) {
         self.picked.set(vec![]);
         self.write.set(Id::new());
-        self.picking.set(false);
+        self.shut_cards();
         self.adding.set(false);
         self.sketch.set(Sketch::None);
+    }
+
+    /// Đóng bảng màu, bảng kiểu và vòng sticker.
+    pub fn shut_cards(self) {
+        self.picking.set(false);
+        self.styling.set(false);
+        self.wheel.set(Wheel::Shut);
     }
 }
 

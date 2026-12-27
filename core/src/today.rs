@@ -154,7 +154,7 @@ pub fn load(data: &Data, day: Day) -> Load {
             continue;
         }
         out.hours += t.effort.hours() / t.plan.map_or(1, |p| p.days()) as f64;
-        out.unsure |= !t.effort_chosen;
+        out.unsure |= t.known_effort().is_none();
         left += t.done_at.is_none() as usize;
     }
     out.full = out.hours > FULL_DAY_HOURS && left >= 2;

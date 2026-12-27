@@ -3,7 +3,7 @@
 use super::gesture::Watch;
 use super::history::History;
 use super::scene::{One, Scene};
-use super::state::{Fit, Page, Side, Size, Sketch, State, Tool};
+use super::state::{Fit, Page, Side, Size, Sketch, State, Tool, Wheel};
 use crate::dom::{element, focus};
 use crate::prelude::*;
 use blitz_core::id::Ctx;
@@ -242,7 +242,7 @@ impl Bench {
     }
 
     fn room_with(self, side: Option<&Side>, s: Size) -> f64 {
-        if matches!(side, Some(Side::Image | Side::Task)) {
+        if matches!(side, Some(Side::Image | Side::Shapes | Side::Task)) {
             return s.tall + TRAY - near(HALF * (s.tall + TRAY + TOP));
         }
         if !self.write.with_untracked(String::is_empty) {
@@ -257,22 +257,17 @@ impl Bench {
         self.peek_all().iter().filter(|t| !t.is_tied()).filter_map(|t| untrack(|| self.area(t))).collect()
     }
 
-    /// Chỗ mặt vẽ đứng khi vừa mở board: máy tính giữ yên góc trên trái và thu nhỏ khi cần, điện thoại thấy trọn mọi món.
+    /// Chỗ mặt vẽ đứng khi vừa mở board: máy tính giữ yên mép trái và thu nhỏ khi cần, điện thoại thấy trọn mọi món.
     pub fn home_view(self) -> Camera {
         let (s, solid) = (self.size.get_untracked(), self.solid());
         if !self.phone {
-            return Camera { zoom: fit_zoom(solid, s.w, s.h), ..Camera::default() };
+            return home(solid, s.w, s.h);
         }
         let low = if self.side.with_untracked(Option::is_some) { 0.0 } else { 50.0 };
-        seat(solid, Some(self.letters()), s.w, self.room() - low)
+        seat(solid, 14.0, s.w, self.room() - low)
     }
 
-    /// Số chữ của tên board đang mở, để chừa chỗ cho tên trên mặt vẽ.
-    pub fn letters(self) -> f64 {
-        self.now.with_untracked(|b| b.as_ref().map_or(0.0, |b| width_of(&b.name)))
-    }
-
-    /// Đưa mặt vẽ về chỗ thấy trọn mọi món và tên board, kể cả khi đã kéo đi rất xa.
+    /// Đưa mặt vẽ về chỗ thấy trọn mọi món, kể cả khi đã kéo đi rất xa.
     pub fn fit_all(self) {
         self.fit.set(Fit::Whole);
         self.refit();
@@ -283,7 +278,7 @@ impl Bench {
         let s = self.size.get_untracked();
         match self.fit.get_untracked() {
             Fit::Free => {}
-            Fit::Whole if !self.phone => self.camera.set(whole(self.solid(), self.letters(), s.w, s.h - 114.0)),
+            Fit::Whole if !self.phone => self.camera.set(whole(self.solid(), s.w, s.h - 114.0)),
             Fit::Home | Fit::Whole => self.camera.set(self.home_view()),
             Fit::On(id) => {
                 let one = self.peek(&id).and_then(|t| untrack(|| self.area(&t)));
@@ -291,7 +286,7 @@ impl Bench {
                     true => (s.w, self.room()),
                     false => (if s.w < CHAT_ROOM { s.w } else { s.w - CHAT }, s.h - 114.0),
                 };
-                self.camera.set(if one.is_some() { seat(one, None, w, room) } else { self.home_view() });
+                self.camera.set(if one.is_some() { seat(one, 26.0, w, room) } else { self.home_view() });
             }
         }
     }
@@ -343,7 +338,7 @@ impl Bench {
     pub fn show(self, id: &str) {
         let Some(t) = self.peek(id).filter(|t| !t.is_link()) else { return };
         let (cam, s) = (self.camera.get_untracked(), self.size.get_untracked());
-        let (r, z) = (t.rect(), cam.zoom / 100.0);
+        let (r, z) = (t.bounds(), cam.zoom / 100.0);
         if self.phone {
             // Nút bàn tay và cụm thu phóng nằm ngay trên thanh của món. Món đứng dưới chúng thì ngón tay không với tới góc
             // dưới để kéo cỡ.
@@ -455,8 +450,8 @@ impl Bench {
             self.side.set(Some(side));
             return;
         }
-        // Bảng ảnh chiếm một cột, nên danh sách board nhường chỗ cho nó. Bảng Task nằm trên mặt vẽ nên không cần.
-        match (self.has_shelf(), side == Side::Image) {
+        // Bảng ảnh và thư viện hình chiếm một cột, nên danh sách board nhường chỗ. Bảng Task nằm trên mặt vẽ nên không cần.
+        match (self.has_shelf(), side.is_shelf()) {
             (false, true) => {
                 self.had_dock.set(self.dock.get_untracked());
                 self.dock.set(false);
@@ -467,9 +462,9 @@ impl Bench {
         self.side.set(Some(side));
     }
 
-    /// Bảng ảnh đang mở.
+    /// Bảng ảnh hay thư viện hình đang mở.
     fn has_shelf(self) -> bool {
-        self.side.with_untracked(|s| *s == Some(Side::Image))
+        self.side.with_untracked(|s| s.as_ref().is_some_and(Side::is_shelf))
     }
 
     /// Máy tính đang mở bảng Task ngay trên mặt vẽ.
@@ -514,7 +509,8 @@ impl Bench {
         let tool = if again { Tool::Select } else { tool };
         self.hand.set(false);
         self.end_naming();
-        self.picking.set(false);
+        self.shut_cards();
+        self.aim.set(None);
         let panel = match tool {
             Tool::Image => Some(Side::Image),
             Tool::Task => Some(Side::Task),
@@ -527,6 +523,9 @@ impl Bench {
             return;
         }
         self.tool.set(tool);
+        if tool == Tool::Stamp {
+            self.wheel.set(Wheel::Ring);
+        }
         if open.is_some() {
             self.close_side();
         }
@@ -537,8 +536,13 @@ impl Bench {
 
     pub fn pick(self, ids: Vec<Id>) {
         self.flush();
-        self.picked.set(ids);
+        // Kéo hay bấm lại đúng món đang chọn thì bảng kiểu của nó vẫn mở.
+        let same = self.tool.get_untracked() == Tool::Select && self.picked.with_untracked(|p| *p == ids);
+        if !same {
+            self.shut_cards();
+        }
         self.picking.set(false);
+        self.picked.set(ids);
         self.adding.set(false);
         self.tool.set(Tool::Select);
     }
@@ -548,7 +552,7 @@ impl Bench {
         self.end_writing();
         self.picked.set(vec![id.to_owned()]);
         self.adding.set(false);
-        self.picking.set(false);
+        self.shut_cards();
         self.tool.set(Tool::Select);
         self.write.set(id.to_owned());
     }
@@ -575,9 +579,11 @@ impl Bench {
     /// Dừng cử chỉ đang dở.
     pub fn stop_drag(self) {
         self.unwatch();
+        self.never_mind("swell");
         self.sketch.set(Sketch::None);
         self.lifted.set(None);
         self.show_hook(None);
+        self.guides.set(vec![]);
     }
 
     /// Dừng cử chỉ đang dở, và trả các món đang theo tay về chỗ cũ.

@@ -81,7 +81,7 @@ pub fn fits(data: &Data, clock: &Clock, free: Effort) -> Vec<Task> {
     let mut out: Vec<(_, Task)> = data
         .live_tasks()
         .filter(|t| data.is_active(t) && t.effort <= free && !waits(t) && doing != Some(&t.id))
-        .map(|t| ((Reverse(t.effort), !t.effort_chosen, group(t)), t.clone()))
+        .map(|t| ((Reverse(t.effort), t.known_effort().is_none(), group(t)), t.clone()))
         .collect();
     out.sort_by(|(a, x), (b, y)| a.cmp(b).then_with(|| by_priority(x, y)));
     out.into_iter().map(|(_, t)| t).collect()
@@ -100,7 +100,7 @@ pub fn why(data: &Data, clock: &Clock, task: &Task, free: Effort) -> String {
     let place = if picked { t!("Trọng tâm").to_owned() } else { data.place_name(task) };
     let size = task.effort.label();
     // Effort chưa ai chọn thì chỉ là con số mặc định, không nói chắc được.
-    match task.effort == free && task.effort_chosen {
+    match task.known_effort() == Some(free) {
         true => t!("{place}, vừa đúng {size}", place, size),
         false => t!("{place}, khoảng {size}", place, size),
     }

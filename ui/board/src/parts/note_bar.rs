@@ -25,9 +25,17 @@ pub fn NoteBar(
     #[prop(into, optional)] phone: Signal<bool>,
     #[prop(into, default = 372.0.into())] wide: Signal<f64>,
     #[prop(into, optional)] on_more: On,
+    /// Món này có bảng "Kiểu", và bảng đó đang mở.
+    #[prop(into, optional)] styles: Signal<bool>,
+    #[prop(into, optional)] styling: Signal<bool>,
+    #[prop(into, optional)] on_style: On,
 ) -> impl IntoView {
     let desk = calc(move || !phone.get());
-    let paint = calc(move || color.get() || inks.get());
+    // Điện thoại không đủ chỗ cho cả hàng màu lẫn nút Kiểu. Màu cũng nằm trong bảng Kiểu, nên chỉ còn nút đó.
+    let short = calc(move || phone.get() && styles.get() && task.get() == "none");
+    let hues = calc(move || color.get() && !short.get());
+    let pens = calc(move || inks.get() && !short.get());
+    let paint = calc(move || hues.get() || pens.get());
     let make = calc(move || task.get() == "make");
     let open = calc(move || task.get() == "open");
     let two_rows = calc(move || task.get() != "none" && paint.get());
@@ -71,12 +79,16 @@ pub fn NoteBar(
                             <Button label=t!("Mở task") kind="soft" icon="link" on_press=on_open />
                             <BarLine />
                         </Show>
-                        <Show when=yes!(color)>
+                        <Show when=yes!(short)>
+                            <Button label=t!("Kiểu") kind="soft" icon="palette" on_press=on_style />
+                            <BarLine />
+                        </Show>
+                        <Show when=yes!(hues)>
                             <span style="flex: 1; min-width: 0; padding: 0 4px">
                                 <ColorPick phone=true hue=hue on_pick=on_hue />
                             </span>
                         </Show>
-                        <Show when=yes!(inks)>
+                        <Show when=yes!(pens)>
                             <span style="flex: 1; min-width: 0">
                                 <InkRow phone=true ink=ink on_pick=on_ink />
                             </span>
@@ -118,6 +130,9 @@ pub fn NoteBar(
                     <Show when=yes!(open)>
                         <Button label=t!("Mở task") kind="soft" icon="link" on_press=on_open />
                         <BarLine />
+                    </Show>
+                    <Show when=yes!(styles)>
+                        <OptButton art="style" label=t!("Kiểu") on=styling on_press=on_style />
                     </Show>
                     <IconButton icon="trash-2" label=t!("Xóa") kind="plain" size=42.0 glyph=21.0 on_press=on_remove />
                 </FloatBar>

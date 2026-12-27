@@ -2,8 +2,8 @@
 //! tên thành đường thẳng nối hai món.
 
 use super::Look;
-use super::paint::{Font, Ink, Pen, Text, oval, tone, var};
-use blitz_core::{BoardItem, Data, Hue, ItemKind, Task, note};
+use super::paint::{Font, Ink, Pen, Text, WHITE, oval, tone, var};
+use blitz_core::{BoardItem, Data, Hue, ItemKind, Task, note, shape, stamp};
 
 /// Rộng, cao của một món: theo bản ghi, hoặc cỡ mặc định của loại đó.
 fn size(i: &BoardItem) -> (f32, f32) {
@@ -19,6 +19,7 @@ fn size(i: &BoardItem) -> (f32, f32) {
         ItemKind::Ink => (0.0, 0.0),
         ItemKind::Arrow => (60.0, 60.0),
         ItemKind::Frame => (276.0, 220.0),
+        ItemKind::Stamp => (64.0, 64.0),
     };
     let or = |v: f64, other: f32| if v > 0.0 { v as f32 } else { other };
     (or(i.w, w), or(i.h, h))
@@ -33,8 +34,18 @@ fn ink(code: &str, other: &str) -> Ink {
         "#2560f0" => var("--blue"),
         "#1f8a56" => var("--green"),
         "#7a3fd1" => var("--violet"),
-        code => code.strip_prefix('#').and_then(|c| u32::from_str_radix(c, 16).ok()).map_or(var("--ink"), Ink::both),
+        code => plain(code).unwrap_or(var("--ink")),
     }
+}
+
+/// Đúng mã màu này ở cả bản sáng lẫn bản tối. Trống là không có màu.
+fn plain(code: &str) -> Option<Ink> {
+    code.strip_prefix('#').and_then(|c| u32::from_str_radix(c, 16).ok()).map(Ink::both)
+}
+
+/// Góc xoay thật của món. Ghi chú chỉ nghiêng cho vui.
+fn turn(i: &BoardItem) -> f32 {
+    if matches!(i.kind, ItemKind::Shape | ItemKind::Image | ItemKind::Text | ItemKind::Stamp) { i.tilt as f32 } else { 0.0 }
 }
 
 /// Gạch ngang thay cho chữ, dài ngắn theo từng dòng của giấy.
@@ -84,6 +95,9 @@ pub fn draw(look: &Look, pen: &mut Pen, board: &str, w: f32, h: f32) {
     pen.block([0.0, 0.0, w, h], 0.0, var("--page"));
     let edges = solid().map(|i| {
         let ((x, y), (w, h)) = ((i.x as f32, i.y as f32), size(i));
+        let (sin, cos) = turn(i).to_radians().sin_cos();
+        let (wide, high) = ((w * cos).abs() + (h * sin).abs(), (w * sin).abs() + (h * cos).abs());
+        let (x, y, w, h) = (x + (w - wide) / 2.0, y + (h - high) / 2.0, wide, high);
         let tab = if i.kind == ItemKind::Frame { 22.0 } else { 0.0 };
         [x, y - tab, x + w, y + h + 6.0]
     });
@@ -158,20 +172,32 @@ fn one(look: &Look, pen: &mut Pen, i: &BoardItem, task: Option<&Task>, thin: f32
         }
         ItemKind::Shape => {
             let (line, fill) = match i.hue {
-                Some(hue) => (tone(hue, "--hink"), tone(hue, "--face")),
+                Some(hue) => (tone(hue, if i.hollow { "--edge" } else { "--hink" }), tone(hue, "--face")),
                 None => (var("--ink-2"), var("--paper")),
             };
-            match i.look.as_str() {
-                "oval" => pen.path(oval(x + w / 2.0, y + h / 2.0, w / 2.0, h / 2.0), Some(fill), Some(line), thin),
-                "diamond" => {
-                    let (a, b) = (w / 2.0, h / 2.0);
-                    pen.path(format!("M{} {y}l{a} {b}l-{a} {b}l-{a} -{b}z", x + a), Some(fill), Some(line), thin);
+            let (fill, rim) = ((!i.hollow).then_some(fill), if i.ink.is_empty() { line } else { ink(&i.ink, "") });
+            let (look, wide, high) = (shape::known(&i.look), f64::from(w), f64::from(h));
+            match shape::icon(look) {
+                Some(icon) => {
+                    let [left, top, side] = <[f64; 3]>::from(shape::glyph(wide, high)).map(|v| v as f32);
+                    pen.icon(icon, x + left, y + top, side, fill, rim, thin * 24.0 / side);
                 }
-                look => pen.plate([x, y, w, h], if look == "rect" { 3.0 } else { 18.0 }, fill, line, thin, thin),
+                None => {
+                    let art = shape::outline(look, wide, high);
+                    let rim = Some(rim).filter(|_| i.line != "none");
+                    pen.push([0.0; 3], [x, y, 1.0], None);
+                    pen.path(art.edge, fill, rim, thin);
+                    if !art.lines.is_empty() {
+                        pen.path(art.lines, None, rim, thin);
+                    }
+                    pen.pop();
+                }
             }
-            let n = (w - 36.0).min(i.text.chars().count() as f32 * 8.6);
+            let [top, right, bottom, left] = shape::inset(look, wide, high).map(|v| v as f32);
+            let n = (w - left - right - 14.0).min(i.text.chars().count() as f32 * 8.6);
             if n > 0.0 {
-                pen.path(format!("M{} {}h{n}", x + (w - n) / 2.0, y + h / 2.0), None, Some(line.fade(0.7)), 7.5);
+                let (mid, y) = (x + (left + w - right) / 2.0, y + (top + h - bottom) / 2.0);
+                pen.path(format!("M{} {y}h{n}", mid - n / 2.0), None, Some(line.fade(0.7)), 7.5);
             }
         }
         ItemKind::Image => {
@@ -190,12 +216,24 @@ fn one(look: &Look, pen: &mut Pen, i: &BoardItem, task: Option<&Task>, thin: f32
         ItemKind::Text => {
             let size = if i.size > 0.0 { i.size as f32 } else { 26.0 };
             let rows = i.text.lines().count().max(1);
-            let font = if i.hand { Font::Hand } else { Font::Nunito };
+            // Widget không mang thêm phông: chữ bút lông thì mượn chữ viết tay, còn lại là phông của app.
+            let font = if i.hand || i.font == "marker" { Font::Hand } else { Font::Nunito };
             for (n, line) in i.text.lines().enumerate() {
                 let at = [x, y + n as f32 * size * 1.12, w.max(size), if rows > 1 { size * 1.12 } else { h }];
                 let rows = ((at[3] / (size * 1.12)) as usize).max(1);
                 pen.text(Text::new(at, line, font, size, size * 1.12, ink(&i.ink, "#23284a")).rows(rows));
             }
+        }
+        ItemKind::Stamp => {
+            let art = stamp::known(&i.look).art;
+            pen.push([0.0; 3], [x, y, w / stamp::GRID as f32], None);
+            for l in art {
+                pen.path(l.d, None, Some(WHITE), stamp::PAPER as f32);
+            }
+            for l in art {
+                pen.path(l.d, plain(l.fill), plain(l.line), l.wide as f32);
+            }
+            pen.pop();
         }
         ItemKind::Arrow => {}
     }

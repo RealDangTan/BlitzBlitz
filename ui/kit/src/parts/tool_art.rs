@@ -3,7 +3,7 @@ use crate::prelude::*;
 
 #[component]
 pub fn ToolArt(
-    #[prop(into, default = "pen".into())] art: Signal<&'static str>, // ["select","pen","note","shape","text","arrow","image","task","habit","section"]
+    #[prop(into, default = "pen".into())] art: Signal<&'static str>, // ["select","pen","note","shape","text","arrow","stamp","image","task","habit","section"]
 ) -> impl IntoView {
     view! {
         <div>
@@ -35,6 +35,9 @@ pub fn ToolArt(
                 </Show>
                 <Show when=move || art.get() == "arrow">
                     <svg aria-hidden="true" width="56" height="62" viewBox="0 0 56 62" style="display: block; overflow: visible" inner_html=include_str!("art/tool-art-is-arrow.svg") />
+                </Show>
+                <Show when=move || art.get() == "stamp">
+                    <svg aria-hidden="true" width="62" height="62" viewBox="0 0 62 62" style="display: block; overflow: visible" inner_html=include_str!("art/tool-art-is-stamp.svg") />
                 </Show>
                 <Show when=move || art.get() == "image">
                     <svg aria-hidden="true" width="60" height="62" viewBox="0 0 60 62" style="display: block; overflow: visible" inner_html=include_str!("art/tool-art-is-image.svg") />

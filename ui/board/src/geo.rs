@@ -60,13 +60,12 @@ pub struct Window {
 }
 
 /// Tìm chỗ trống gần giữa màn hình nhất cho từng món, theo cỡ của nó.
-pub fn open_spots(sizes: &[(f64, f64)], on: Window, title: f64, taken: impl IntoIterator<Item = Rect>) -> Vec<Spot> {
+pub fn open_spots(sizes: &[(f64, f64)], on: Window, taken: impl IntoIterator<Item = Rect>) -> Vec<Spot> {
     const GAP: f64 = 14.0;
     let (z, pan) = (on.view.zoom / 100.0, on.view.pan);
     let tall = on.h / z;
     let (x0, y0) = (-pan.x / z + GAP, -pan.y / z + GAP);
-    let mut full: Vec<Rect> = vec![Rect { x: 0.0, y: 0.0, w: 80.0 + title * 22.0, h: 104.0 }];
-    full.extend(taken);
+    let mut full: Vec<Rect> = taken.into_iter().collect();
     let mut out = vec![];
     for &(w, h) in sizes {
         let x1 = (on.w - pan.x) / z - GAP - w;
@@ -93,44 +92,62 @@ pub fn open_spots(sizes: &[(f64, f64)], on: Window, title: f64, taken: impl Into
     out
 }
 
+// ---- Xoay
+
+/// `p` nằm ở đâu sau khi xoay quanh `about` một góc `deg` độ, theo chiều kim đồng hồ.
+pub fn spin(p: Spot, about: Spot, deg: f64) -> Spot {
+    if deg == 0.0 {
+        return p;
+    }
+    let ((sin, cos), (x, y)) = (deg.to_radians().sin_cos(), (p.x - about.x, p.y - about.y));
+    Spot { x: about.x + x * cos - y * sin, y: about.y + x * sin + y * cos }
+}
+
+/// Khung thẳng nhỏ nhất bao quanh `r` đã xoay quanh tâm của nó.
+pub fn spun(r: &Rect, deg: f64) -> Rect {
+    if deg == 0.0 {
+        return *r;
+    }
+    let (sin, cos) = deg.to_radians().sin_cos();
+    let (w, h) = ((r.w * cos).abs() + (r.h * sin).abs(), (r.w * sin).abs() + (r.h * cos).abs());
+    Rect { x: r.cx() - w / 2.0, y: r.cy() - h / 2.0, w, h }
+}
+
+/// Đưa góc về khoảng từ -180 tới 180, không lấy số lẻ.
+pub fn tidy_turn(deg: f64) -> f64 {
+    let deg = near(deg).rem_euclid(360.0);
+    if deg > 180.0 { deg - 360.0 } else { deg }
+}
+
 // ---- Phóng to cho vừa
 
-/// Máy tính: cỡ lớn nhất, tới 100%, mà cả board vẫn lọt vào màn hình khi góc trên trái đứng yên.
-pub fn fit_zoom(items: impl IntoIterator<Item = Rect>, w: f64, h: f64) -> f64 {
-    let Some(all) = bound(items) else { return 100.0 };
-    (100.0 * (w / (all.r() + 22.0)).min((h - 114.0) / (all.b() + 8.0))).floor().clamp(20.0, 100.0)
-}
-
-/// Chỗ tên board chiếm trên mặt vẽ, khi tên dài `letters` chữ.
-fn name_box(letters: f64) -> Rect {
-    Rect { x: 48.0, y: 30.0, w: (letters * 17.0).max(110.0), h: 62.0 }
-}
-
-/// Máy tính: mọi món và tên board nằm giữa phần còn nhìn thấy, không phóng quá 100%. `title` là số chữ của tên.
-pub fn whole(items: impl IntoIterator<Item = Rect>, title: f64, w: f64, room: f64) -> Camera {
-    const EDGE: f64 = 26.0;
-    const LEAST: f64 = 20.0;
+/// Máy tính, vừa mở board: cỡ lớn nhất, tới 100%, mà cả board vẫn lọt vào màn hình khi mép trái đứng yên. Món trên cùng
+/// nằm thấp thì kéo mặt vẽ lên, để phía trên không trống một khoảng.
+pub fn home(items: impl IntoIterator<Item = Rect>, w: f64, h: f64) -> Camera {
+    const HEAD: f64 = 48.0;
     let Some(all) = bound(items) else { return Camera::default() };
-    let fit = |r: &Rect| (100.0 * ((w - 2.0 * EDGE) / r.w).min((room - 2.0 * EDGE) / r.h)).floor();
-    // Các món nằm quá xa tên thì bỏ tên ra. Gộp cả hai thì thu nhỏ hết mức vẫn chẳng thấy bên nào.
-    let all = bound([all, name_box(title)]).filter(|r| fit(r) >= LEAST).unwrap_or(all);
-    let zoom = fit(&all).clamp(LEAST, 100.0);
+    let up = (HEAD - all.y).min(0.0);
+    let zoom = (100.0 * (w / (all.r() + 22.0)).min((h - 114.0) / (all.b() + up + 8.0))).floor().clamp(20.0, 100.0);
+    Camera { zoom, pan: Spot { x: 0.0, y: near(up * zoom / 100.0) } }
+}
+
+/// Máy tính: mọi món nằm giữa phần còn nhìn thấy, không phóng quá 100%.
+pub fn whole(items: impl IntoIterator<Item = Rect>, w: f64, room: f64) -> Camera {
+    const EDGE: f64 = 26.0;
+    let Some(all) = bound(items) else { return Camera::default() };
+    let zoom = (100.0 * ((w - 2.0 * EDGE) / all.w).min((room - 2.0 * EDGE) / all.h)).floor().clamp(20.0, 100.0);
     let z = zoom / 100.0;
     Camera { zoom, pan: Spot { x: near(w / 2.0 - all.cx() * z), y: near(room / 2.0 - all.cy() * z) } }
 }
 
-/// Điện thoại: đặt mặt vẽ sao cho thấy trọn các món. `title` là số chữ của tên board, khi cần thấy cả tên.
-/// `room` là bề cao còn nhìn thấy.
-pub fn seat(items: impl IntoIterator<Item = Rect>, title: Option<f64>, w: f64, room: f64) -> Camera {
-    let name = title.map(name_box);
-    let Some(all) = bound(items.into_iter().chain(name)) else { return Camera::default() };
-    let edge = if title.is_some() { 14.0 } else { 26.0 };
+/// Điện thoại: đặt mặt vẽ sao cho thấy trọn các món. `edge` là khoảng chừa ở mép, `room` là bề cao còn nhìn thấy.
+pub fn seat(items: impl IntoIterator<Item = Rect>, edge: f64, w: f64, room: f64) -> Camera {
+    let Some(all) = bound(items) else { return Camera::default() };
     let (wide, tall) = (all.w, all.h + 6.0);
     let free = room - 2.0 * edge;
     let zoom = (100.0 * ((w - 2.0 * edge) / wide).min(free / tall)).floor().clamp(20.0, 100.0);
     let z = zoom / 100.0;
-    let mid = (w - wide * z) / 2.0;
-    let left = if title.is_some() && zoom == 100.0 { mid.min(18.0) } else { mid };
+    let left = (w - wide * z) / 2.0;
     let top = edge + if zoom < 100.0 { (free - tall * z).max(0.0) / 2.0 } else { 0.0 };
     Camera { zoom, pan: Spot { x: near(left - all.x * z), y: near(top - all.y * z) } }
 }
@@ -170,6 +187,17 @@ mod tests {
 
     const fn at(x: f64, y: f64, w: f64, h: f64) -> Rect {
         Rect { x, y, w, h }
+    }
+
+    #[test]
+    fn turning_keeps_the_middle_in_place() {
+        let (r, mid) = (at(0.0, 0.0, 100.0, 40.0), Spot { x: 50.0, y: 20.0 });
+        let p = spin(Spot { x: 100.0, y: 20.0 }, mid, 90.0);
+        assert!((p.x - 50.0).abs() < 1e-9 && (p.y - 70.0).abs() < 1e-9);
+        let s = spun(&r, 90.0);
+        assert!((s.x - 30.0).abs() < 1e-9 && (s.y + 30.0).abs() < 1e-9 && (s.w - 40.0).abs() < 1e-9);
+        assert_eq!(spun(&r, 0.0), r);
+        assert_eq!([0.4, 359.0, -181.0, 540.0].map(tidy_turn), [0.0, -1.0, 179.0, 180.0]);
     }
 
     fn thing(id: &str, kind: ItemKind, r: Rect) -> Thing {
@@ -214,7 +242,7 @@ mod tests {
         let on = Window { view: Camera::default(), w: 1000.0, h: 700.0 };
         let taken = [at(300.0, 200.0, 400.0, 300.0)];
         let sizes = [(220.0, 156.0), (165.0, 220.0), (220.0, 124.0)];
-        let spots = open_spots(&sizes, on, 10.0, taken);
+        let spots = open_spots(&sizes, on, taken);
         let rects: Vec<Rect> = spots.iter().zip(sizes).map(|(p, (w, h))| at(p.x, p.y, w, h)).collect();
         assert!(rects.iter().all(|r| !r.touches(&taken[0])));
         assert!(!rects[0].touches(&rects[1]) && !rects[1].touches(&rects[2]) && !rects[0].touches(&rects[2]));
@@ -230,28 +258,37 @@ mod tests {
     #[test]
     fn a_whole_board_fits_the_phone() {
         let items = [at(48.0, 136.0, 1000.0, 600.0)];
-        let v = seat(items, Some(20.0), 412.0, 574.0);
+        let v = seat(items, 14.0, 412.0, 574.0);
         let seen = items[0].seen(&v);
         assert!(seen.x >= 0.0 && seen.r() <= 412.0 && seen.y >= 0.0 && seen.b() <= 574.0, "{seen:?}");
-        assert_eq!(seat([], None, 412.0, 574.0), Camera::default());
+        assert_eq!(seat([], 26.0, 412.0, 574.0), Camera::default());
     }
 
     #[test]
-    fn everything_and_the_name_come_back_into_view() {
+    fn a_board_opens_with_its_top_item_near_the_top() {
+        let look = |y: f64| home([at(48.0, y, 1000.0, 600.0)], 1092.0, 838.0);
+        assert_eq!(look(136.0), Camera { zoom: 100.0, pan: Spot { x: 0.0, y: -88.0 } });
+        // Đã sát mép trên thì đứng yên.
+        assert_eq!(look(20.0), Camera::default());
+        assert_eq!(home([], 1092.0, 838.0), Camera::default());
+    }
+
+    #[test]
+    fn everything_comes_back_into_view() {
         let look = |items: [Rect; 2]| {
-            let v = whole(items, 20.0, 1092.0, 724.0);
+            let v = whole(items, 1092.0, 724.0);
             let seen = |r: Rect| {
                 let r = r.seen(&v);
                 r.x >= 0.0 && r.r() <= 1092.0 && r.y >= 0.0 && r.b() <= 724.0
             };
-            (v.zoom, items.into_iter().all(seen), seen(name_box(20.0)))
+            (v.zoom, items.into_iter().all(seen))
         };
         let main = at(48.0, 136.0, 1000.0, 600.0);
-        assert_eq!(look([main, at(300.0, 200.0, 100.0, 80.0)]), (95.0, true, true));
-        assert_eq!(look([main, at(-2400.0, -900.0, 300.0, 200.0)]), (30.0, true, true));
-        // Xa quá thì thấy món trước đã, và không phóng quá cỡ thật.
-        assert_eq!(look([at(9000.0, 3000.0, 100.0, 80.0), at(9200.0, 3000.0, 100.0, 80.0)]), (100.0, true, false));
-        assert_eq!(whole([], 20.0, 1092.0, 724.0), Camera::default());
+        assert_eq!(look([main, at(300.0, 200.0, 100.0, 80.0)]), (100.0, true));
+        assert_eq!(look([main, at(-2400.0, -900.0, 300.0, 200.0)]), (30.0, true));
+        // Ít món thì không phóng quá cỡ thật.
+        assert_eq!(look([at(9000.0, 3000.0, 100.0, 80.0), at(9200.0, 3000.0, 100.0, 80.0)]), (100.0, true));
+        assert_eq!(whole([], 1092.0, 724.0), Camera::default());
     }
 
     #[test]

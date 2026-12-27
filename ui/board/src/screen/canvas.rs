@@ -1,4 +1,4 @@
-//! Mặt vẽ: các món, mũi tên, tên board, và những thứ đang vẽ dở. Mỗi món tự theo dõi bản ghi của mình, nên kéo một
+//! Mặt vẽ: các món, mũi tên, và những thứ đang vẽ dở. Mỗi món tự theo dõi bản ghi của mình, nên kéo một
 //! món chỉ vẽ lại món đó và các mũi tên nối vào nó.
 //!
 //! Trong một closure vẽ, đọc `Memo` gốc trước rồi mới đọc `Memo` tính từ nó. Đọc ngược lại thì lần đổi nào chỉ chạm
@@ -6,17 +6,15 @@
 
 use ::parts::{Photo, real_size};
 use super::bars::{Bars, PhoneBars};
-use super::bench::{Bench, focus_when_shown, name_of};
+use super::bench::{Bench, focus_when_shown};
 use super::palm;
 use super::scene::One;
 use super::state::{Sketch, Tool};
 use crate::dom::on_resize;
 use crate::prelude::*;
-use blitz_core::Form;
+use blitz_core::{Form, stamp};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
-
-const TITLE: &str = "font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800";
 
 /// Đọc một điều từ một món. Món vừa bị xóa thì giữ bản cuối tới khi nó rời màn hình.
 fn of<T: Default + Send + Sync + 'static>(t: Memo<Option<One>>, f: impl Fn(&Thing) -> T + Send + Sync + 'static) -> Signal<T> {
@@ -92,6 +90,8 @@ pub fn CanvasView() -> impl IntoView {
             _ if b.hand.get() => "grab",
             Tool::Select => "default",
             Tool::Text => "text",
+            // Sticker đang cầm đi theo chuột, nên nó là con trỏ.
+            Tool::Stamp if b.aim.with(Option::is_some) => "none",
             _ => "crosshair",
         };
         format!("flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; background-color: var(--page); background-image: radial-gradient(var(--dot) 1.5px, transparent 1.6px); background-size: {cell}px {cell}px; background-position: {}px {}px; cursor: {cursor}", c.pan.x, c.pan.y)
@@ -100,8 +100,6 @@ pub fn CanvasView() -> impl IntoView {
         let c = b.camera.get();
         format!("position: absolute; left: 0; top: 0; width: 1092px; height: 836px; transform-origin: 0 0; transform: translate({}px, {}px) scale({})", c.pan.x, c.pan.y, c.zoom / 100.0)
     };
-    let named = calc(move || b.naming.with(Option::is_none));
-    let naming = calc(move || !named.get() && !b.phone);
     let draft = move || {
         let (d, ink, thick, fade) = match b.sketch.get() {
             Sketch::Ink { d, ink, thick, fade } => (d, ink, thick, fade),
@@ -117,12 +115,6 @@ pub fn CanvasView() -> impl IntoView {
         <style>"[data-busy=\"true\"],[data-busy=\"true\"] *{cursor:grabbing!important}"</style>
         <div node_ref=b.view data-busy=move || busy.get().to_string() on:pointerdown=move |e| b.down(e) on:pointermove=move |e| b.hover(&e) on:pointerleave=move |_| b.unhover() on:click=move |e| b.tap(e) on:dblclick=move |e| b.twice(e) on:dragover=move |e: ev::DragEvent| e.prevent_default() on:drop=move |e| b.dropped(e) on:contextmenu=move |e| b.right_click(e) style=ground>
             <div node_ref=b.world style=world>
-                <Show when=yes!(named)>
-                    <BoardTitle />
-                </Show>
-                <Show when=yes!(naming)>
-                    <NameField />
-                </Show>
                 <For each=move || wires.get() key=|id| id.clone() let:id>
                     <WireView id=id />
                 </For>
@@ -132,6 +124,7 @@ pub fn CanvasView() -> impl IntoView {
                 </For>
                 {draft}
                 <HookHint />
+                <Guides />
             </div>
             <Bars />
             <Show when=move || b.phone>
@@ -140,6 +133,7 @@ pub fn CanvasView() -> impl IntoView {
             <super::tray::Tray />
             <super::side::OpenCard />
             <super::tray::Ghost />
+            <super::stamps::HeldStamp />
         </div>
     }
 }
@@ -162,70 +156,17 @@ fn measure(b: Bench) {
     });
 }
 
-// ---- Tên board
-
-#[component]
-fn BoardTitle() -> impl IntoView {
-    let b = Bench::here();
-    let title = calc(move || b.now.with(|b| b.as_ref().map(name_of).unwrap_or_default()));
-    // Mặt vẽ thu nhỏ thì tên cũng nhỏ, nên trên điện thoại vùng bấm nới ra cho đủ to.
-    let pad = move || {
-        let p = near((23.0 - 2200.0 / b.camera.get().zoom).min(0.0));
-        format!("position: absolute; left: -12px; right: -12px; top: {p}px; bottom: {p}px")
-    };
-    let rename = move |_| {
-        if !b.moved.get_value() {
-            b.picked.set(vec![]);
-            b.naming.set(b.peek_board().map(|b| b.name));
-        }
-    };
-    view! {
-        <Show when=yes!(title)>
-            <div data-title="" on:click=rename title=t!("Đổi tên board") style=format!("position: absolute; left: 48px; top: 30px; width: max-content; font-size: 40px; {TITLE}; line-height: 1.15; white-space: nowrap; cursor: text")>
-                <span>{txt!(title)}</span>
-                <svg aria-hidden="true" viewBox="0 0 330 16" preserveAspectRatio="none" style="position: absolute; left: 2px; top: 48px; width: calc(100% - 13px); height: 16px; overflow: visible; pointer-events: none; fill: none; stroke: #ffd21f; stroke-width: 7; stroke-linecap: round">
-                    <path vector-effect="non-scaling-stroke" d="M5 10C80 2 200 3 325 8"></path>
-                </svg>
-                <Show when=move || b.phone>
-                    <span aria-hidden="true" style=pad></span>
-                </Show>
-            </div>
-        </Show>
-    }
-}
-
-/// Ô gõ tên board: trên mặt vẽ ở máy tính, sát mép trên ở điện thoại.
-#[component]
-pub fn NameField() -> impl IntoView {
-    let b = Bench::here();
-    let input = NodeRef::<html::Input>::new();
-    focus_when_shown(input);
-    let name = calc(move || b.naming.get().unwrap_or_default());
-    let look = move || {
-        let wide = (width_of(&name.get()) * 19.0 + 60.0).clamp(300.0, 700.0);
-        let (place, pad, size) = if b.phone {
-            ("width: 100%; height: 58px".to_owned(), 14, 28)
-        } else {
-            (format!("position: absolute; left: 32px; top: 20px; width: {wide}px; height: 64px"), 13, 40)
-        };
-        format!("{place}; box-sizing: border-box; padding: 0 {pad}px 2px; border: 3px solid var(--blue); border-radius: 18px; outline: 0; background: var(--paper); color: var(--ink); font-size: {size}px; {TITLE}; line-height: 1.15")
-    };
-    let key = move |e: ev::KeyboardEvent| {
-        if e.key() == "Enter" && !e.is_composing() {
-            b.end_naming();
-        }
-    };
-    view! { <input aria-label=t!("Tên board") placeholder=t!("Tên board") node_ref=input prop:value=move || name.get() on:input=move |e| b.named(event_target_value(&e)) on:keydown=key style=look /> }
-}
-
 // ---- Mũi tên
 
-fn wire_look(w: &Wire, id: &str, ink: &str, thick: f64) -> impl IntoView + use<> {
-    let (d, head) = (w.d.clone(), w.head.clone());
+/// `thick` là độ dày trên màn hình: mũi tên đang chọn dày hơn bản ghi một chút.
+fn wire_look(w: &Wire, id: &str, t: &Thing, ink: &str, thick: f64) -> impl IntoView + use<> {
+    let (d, head, nib) = (w.d.clone(), w.head.clone(), w.nib.clone());
+    let dash = dashes(&t.line, thick);
     view! {
         <svg aria-hidden="true" width="1" height="1" style=format!("position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; fill: none; stroke: {ink}; stroke-width: {thick}; stroke-linecap: round; stroke-linejoin: round")>
             <path data-item=id.to_owned() d=d.clone() style="stroke: transparent; stroke-width: 20; pointer-events: stroke; cursor: pointer"></path>
-            <path d=d></path>
+            <path d=d style=format!("stroke-dasharray: {dash}")></path>
+            <path d=nib></path>
             <path d=head style=format!("fill: {ink}; stroke-width: 1")></path>
         </svg>
     }
@@ -240,8 +181,9 @@ fn WireView(id: Id) -> impl IntoView {
     let path = Memo::new(move |_| t.with(|t| t.as_ref().and_then(|t| b.wire(t))));
     let ink = Memo::new(move |_| if on.get() { "var(--blue)".to_owned() } else { of(t, |t| pen(&t.ink_or(WIRE_INK)).to_owned()).get() });
     move || {
-        let thick = if on.get() { 5.0 } else { 3.0 };
-        path.with(|w| w.as_ref().map(|w| wire_look(w, &id, &ink.get(), thick)))
+        let t = t.get()?;
+        let thick = t.thick() + if on.get() { 2.0 } else { 0.0 };
+        path.with(|w| w.as_ref().map(|w| wire_look(w, &id, &t, &ink.get(), thick)))
     }
 }
 
@@ -251,7 +193,7 @@ fn DraftWire() -> impl IntoView {
     let b = Bench::here();
     move || {
         let Sketch::Wire(link) = b.sketch.get() else { return None };
-        b.wire(&link).map(|w| wire_look(&w, "draft", &link.ink_or(WIRE_INK), 3.0))
+        b.wire(&link).map(|w| wire_look(&w, "draft", &link, pen(&link.ink_or(WIRE_INK)), link.thick()))
     }
 }
 
@@ -275,6 +217,31 @@ fn HookHint() -> impl IntoView {
     }
 }
 
+/// Đường canh khi món đang kéo thẳng hàng với món khác, và hai vạch đo khi các món cách đều nhau. Nét mảnh như nhau ở mọi
+/// mức phóng.
+#[component]
+fn Guides() -> impl IntoView {
+    let b = Bench::here();
+    move || {
+        let one = 100.0 / b.camera.get().zoom;
+        b.guides.with(|all| {
+            (!all.is_empty()).then(|| {
+                let lines = all.iter().map(|g| {
+                    let (dx, dy) = if g.from.y == g.to.y { (0.0, 5.0 * one) } else { (5.0 * one, 0.0) };
+                    // Vạch đo khoảng cách có một gạch ngang ở mỗi đầu.
+                    let ends = [g.from, g.to].into_iter().filter(|_| g.gap).map(|p| format!("M{} {}L{} {}", p.x - dx, p.y - dy, p.x + dx, p.y + dy)).collect::<String>();
+                    view! { <path d=format!("M{} {}L{} {}{ends}", g.from.x, g.from.y, g.to.x, g.to.y)></path> }
+                });
+                view! {
+                    <svg aria-hidden="true" width="1" height="1" style=format!("position: absolute; left: 0; top: 0; z-index: 3; overflow: visible; pointer-events: none; fill: none; stroke: var(--red); stroke-width: {}", 1.5 * one)>
+                        {lines.collect_view()}
+                    </svg>
+                }
+            })
+        })
+    }
+}
+
 // ---- Một món
 
 #[component]
@@ -287,7 +254,7 @@ fn ItemView(id: Id) -> impl IntoView {
     let many = Memo::new(move |_| b.picked.with(|p| p.len() > 1 && p.contains(&all)));
     let writing = Memo::new(move |_| b.write.with(|w| *w == writer));
     let look = move || {
-        let (x, y, (w, h)) = t.with(|t| t.as_ref().map(|t| (t.x, t.y, t.size())).unwrap_or_default());
+        let (x, y, (w, h), turn) = t.with(|t| t.as_ref().map(|t| (t.x, t.y, t.size(), t.turn())).unwrap_or_default());
         let what = what.get();
         let cursor = if b.tool.get() == Tool::Select && !b.hand.get() { "grab" } else { "inherit" };
         let through = if what == What::Path { "; pointer-events: none" } else { "" };
@@ -302,21 +269,26 @@ fn ItemView(id: Id) -> impl IntoView {
             What::Note => rim("6px"),
             _ => rim("18px"),
         };
-        format!("position: absolute; left: {x}px; top: {y}px; width: {w}px; height: {h}px; cursor: {cursor}{through}; z-index: {z}{rim}")
+        let turned = if turn == 0.0 { String::new() } else { format!("; transform: rotate({turn}deg)") };
+        format!("position: absolute; left: {x}px; top: {y}px; width: {w}px; height: {h}px; cursor: {cursor}{through}; z-index: {z}{rim}{turned}")
     };
     let hue = of(t, |t| t.hue_word());
     let key = StoredValue::new(id.clone());
     let body = move || {
         let id = key.get_value();
         match what.get() {
-            What::Note | What::Box | What::Frame | What::Text if writing.get() => write_view(b, t, what.get_untracked(), id, on).into_any(),
+            What::Note | What::Box | What::Frame | What::Text if writing.get() => write_view(b, t, what.get_untracked(), id).into_any(),
             What::Note => {
                 let tilt = calc(move || if on.get() || many.get() { 0.0 } else { of(t, |t| t.tilt).get() });
                 // Có tên nơi để thì tờ giấy có ô tick, mà ghi chú thì không có chuyện xong.
                 let place = of(t, |t| t.task.as_ref().filter(|t| t.form == Form::Todo).map(|t| t.place.clone()).unwrap_or_default());
-                view! { <Sticky text=of(t, |t| t.words()) hue=hue tilt=tilt width=of(t, |t| t.size().0) height=of(t, |t| t.size().1) fixed=of(t, |t| t.fixed) place=place done=done_of(t) on_tick=move |_| b.tick(&id) /> }.into_any()
+                view! { <Sticky text=of(t, |t| t.words()) hue=hue tilt=tilt width=of(t, |t| t.size().0) height=of(t, |t| t.size().1) fixed=of(t, |t| t.fixed) place=place done=done_of(t) on_tick=move |_| b.tick(&id) {..} style=paper_font(t) /> }.into_any()
             }
-            What::Box => view! { <FlowBox text=of(t, |t| t.words()) hue=hue shape=of(t, |t| t.look_or("round")) height=of(t, |t| t.size().1) /> }.into_any(),
+            What::Box => view! { <FlowBox text=of(t, |t| t.words()) hue=hue shape=of(t, |t| t.shape()) width=of(t, |t| t.size().0) height=of(t, |t| t.size().1) skin=of(t, |t| Skin::read(t)) /> }.into_any(),
+            What::Stamp => {
+                let fresh = Memo::new(move |_| b.dabbed.with(|d| key.with_value(|id| d == id)));
+                view! { <super::stamps::Placed look=of(t, |t| stamp::known(&t.look).look) size=of(t, |t| t.size().0) fresh=fresh /> }.into_any()
+            }
             What::Frame => view! { <MoodFrame title=of(t, |t| t.words()) hue=hue height=of(t, |t| t.size().1) /> }.into_any(),
             What::Card => {
                 let linked = move |f: fn(&Linked) -> String| of(t, move |t| t.task.as_ref().map(f).unwrap_or_default());
@@ -333,7 +305,7 @@ fn ItemView(id: Id) -> impl IntoView {
             What::Dot => view! { <div style=move || format!("width: 44px; height: 44px; box-sizing: border-box; background: {}; border: 3px solid var(--paper); border-radius: 50%; box-shadow: 0 3px 0 #5fdd9d", of(t, |t| t.ink_or("var(--dot)")).get())></div> }.into_any(),
             What::Text => {
                 let words = of(t, |t| if t.text.is_empty() { t!("Gõ chữ").to_owned() } else { t.text.clone() });
-                view! { <div style=move || format!("white-space: pre-wrap; overflow-wrap: anywhere; {}", written(t, on))><span>{txt!(words)}</span></div> }.into_any()
+                view! { <div style=move || format!("white-space: pre-wrap; overflow-wrap: anywhere; {}", written(t))><span>{txt!(words)}</span></div> }.into_any()
             }
             What::Path => {
                 // Nét ngang hay dọc hẳn thì có một cạnh bằng 0, mà khối SVG có cạnh bằng 0 thì trình duyệt không vẽ gì trong đó.
@@ -362,23 +334,25 @@ fn done_of(t: Memo<Option<One>>) -> Signal<bool> {
     of(t, |t| t.task.as_ref().is_some_and(|t| t.done))
 }
 
-fn written(t: Memo<Option<One>>, flat: Memo<bool>) -> String {
-    t.with(|t| t.as_ref().map(|t| type_look(t, flat.get())).unwrap_or_default())
+fn written(t: Memo<Option<One>>) -> String {
+    t.with(|t| t.as_ref().map(|t| type_look(t)).unwrap_or_default())
 }
 
 /// Kiểu chữ của một món chữ.
-pub fn type_look(t: &Thing, flat: bool) -> String {
-    let font = match t.hand {
-        true => format!("font-family: 'Patrick Hand', 'Segoe Print', cursive; font-weight: 400; line-height: {}", if t.item.size > 24.0 { 1.1 } else { 1.2 }),
-        false => "font-weight: 800; line-height: 1.2".to_owned(),
-    };
+pub fn type_look(t: &Thing) -> String {
     let ink = if t.hue.is_some() { "var(--hink)".to_owned() } else { pen(&t.ink_or(INK)).to_owned() };
-    format!("{font}; font-size: {}px; color: {ink}; transform: rotate({}deg)", t.item.size, if flat { 0.0 } else { t.tilt })
+    format!("{}; color: {ink}", Font::of(t).look(t.item.size))
+}
+
+/// Phông của tờ giấy. Phông chỉ có một độ đậm thì để nguyên, không cho trình duyệt tự tô đậm thêm.
+fn paper_font(t: Memo<Option<One>>) -> impl Fn() -> String + Clone + Send + Sync + 'static {
+    let look = of(t, |t| format!("font-family: {}; font-synthesis: none", Font::of(t).css));
+    move || look.get()
 }
 
 /// Món đang được gõ. Chữ trong ô là của riêng ô này tới khi gõ xong: bản ghi về giữa chừng không đè lên, và bộ gõ
 /// tiếng Việt không bị ngắt.
-fn write_view(b: Bench, t: Memo<Option<One>>, what: What, id: Id, on: Memo<bool>) -> impl IntoView {
+fn write_view(b: Bench, t: Memo<Option<One>>, what: What, id: Id) -> impl IntoView {
     b.words.set(b.peek(&id).map(|t| t.words()).unwrap_or_default());
     let (text, on_text, on_blur) = (b.words, b.on_words, b.on_leave);
     let hue = of(t, |t| t.hue_word());
@@ -389,12 +363,12 @@ fn write_view(b: Bench, t: Memo<Option<One>>, what: What, id: Id, on: Memo<bool>
     match what {
         What::Note => {
             let place = of(t, |t| t.task.as_ref().map(|t| t.place.clone()).unwrap_or_default());
-            view! { <Sticky text=text hue=hue tilt=0.0 width=of(t, |t| t.size().0) height=height fixed=of(t, |t| t.fixed) place=place done=done_of(t) input_ref=area on_text=on_text on_blur=on_blur /> }.into_any()
+            view! { <Sticky text=text hue=hue tilt=0.0 width=of(t, |t| t.size().0) height=height fixed=of(t, |t| t.fixed) place=place done=done_of(t) input_ref=area on_text=on_text on_blur=on_blur {..} style=paper_font(t) /> }.into_any()
         }
-        What::Box => view! { <FlowBox text=text hue=hue shape=of(t, |t| t.look_or("round")) height=height input_ref=line on_text=on_text on_blur=on_blur /> }.into_any(),
+        What::Box => view! { <FlowBox text=text hue=hue shape=of(t, |t| t.shape()) width=of(t, |t| t.size().0) height=height skin=of(t, |t| Skin::read(t)) input_ref=line on_text=on_text on_blur=on_blur /> }.into_any(),
         What::Frame => view! { <MoodFrame title=text hue=hue height=height input_ref=line on_text=on_text on_blur=on_blur /> }.into_any(),
         _ => {
-            let look = move || format!("display: block; width: 100%; height: 100%; box-sizing: border-box; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; overflow-wrap: anywhere; background: transparent; font-family: inherit; {}", written(t, on));
+            let look = move || format!("display: block; width: 100%; height: 100%; box-sizing: border-box; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; overflow-wrap: anywhere; background: transparent; {}", written(t));
             view! { <textarea aria-label=t!("Chữ") placeholder=t!("Gõ chữ") node_ref=area prop:value=move || text.get() on:input=fire!(on_text) on:blur=fire!(on_blur) style=look></textarea> }.into_any()
         }
     }

@@ -6,7 +6,7 @@ use super::pomo::{Host, Panel, PomoPanel};
 use super::rows::note_height;
 use super::state::{State, Thing};
 use super::tuck::{Seat, Tab};
-use super::{Feed, widget};
+use super::Feed;
 use crate::prelude::*;
 use blitz_core::model::Habit;
 use blitz_core::wire::{Size, WidgetKind};
@@ -344,13 +344,8 @@ pub fn stowed(s: State) -> Signal<Vec<Stowed>> {
     })
 }
 
-/// Widget này đang ghim ngoài desktop không. Vừa nhấc khỏi thanh thì coi như đã ghim, để nút ghim sáng lên ngay trong lúc
-/// kéo.
+/// Widget này đang ghim ngoài desktop không. Vừa kéo ra khỏi thanh thì coi như đã ghim, để nút ghim sáng lên ngay trong
+/// lúc kéo.
 pub fn is_pinned(s: State, kind: WidgetKind) -> Signal<bool> {
-    calc(move || s.widget(kind).desk || s.carry.with(|c| c.as_ref().is_some_and(|c| c.thing == Thing::Widget(kind))))
-}
-
-/// Widget này có mặt trong thanh không.
-pub fn in_bar(s: State, kind: WidgetKind) -> Signal<bool> {
-    calc(move || s.app.local.with(|l| widget(l, kind)).on && s.widget(kind).bar)
+    calc(move || s.widget(kind).desk || s.carry.with(|c| c.as_ref().is_some_and(|c| c.thing == Thing::Widget(kind) && !c.inside())))
 }

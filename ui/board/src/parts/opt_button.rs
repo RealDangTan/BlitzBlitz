@@ -3,23 +3,15 @@ use crate::prelude::*;
 
 #[component]
 pub fn OptButton(
-    #[prop(into, default = "pen".into())] art: Signal<&'static str>, // ["pen","marker","eraser","thin","mid","thick","round","rect","oval","diamond","frame","curve","straight","elbow","small","medium","large","hand"]
+    #[prop(into, default = "pen".into())] art: Signal<&'static str>, // ["pen","marker","eraser","thin","mid","thick","round","rect","oval","diamond","frame","curve","straight","elbow","small","medium","large","more","style"]
     #[prop(into, default = "Bút".into())] label: Signal<String>,
     #[prop(into, default = true.into())] on: Signal<bool>,
     #[prop(into, optional)] on_press: On,
 ) -> impl IntoView {
-    let skin = calc(move || {
-        if on.get() {
-            "box-sizing: border-box; background: var(--sky); border: 2px solid #4cc3ff; border-bottom: 4px solid #4cc3ff; border-radius: 13px"
-        } else {
-            "background: transparent; border: 0; border-radius: 13px"
-        }
-    });
-    let ink = calc(move || if on.get() { "var(--blue-2)" } else { "var(--ink-2)" });
     let is = move |name: &'static str| move || art.get() == name;
     view! {
         <div>
-            <button type="button" on:click=fire!(on_press) aria-label=at!(label) title=at!(label) aria-pressed=at!(on) style=css!("flex: none; width: 44px; height: 44px; padding: 0; {}; display: flex; align-items: center; justify-content: center; color: {}; cursor: pointer", skin, ink)>
+            <PickBox label=label on=on on_press=on_press>
                 <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" style="display: block; overflow: visible">
                     <Show when=is("pen")>
                         <g>
@@ -119,15 +111,23 @@ pub fn OptButton(
                             </text>
                         </g>
                     </Show>
-                    <Show when=is("hand")>
-                        <g>
-                            <text x={"13"} y="21" text-anchor="middle" style="fill: currentColor; font: 400 25px 'Patrick Hand', cursive">
-                                "Aa"
-                            </text>
+                    <Show when=is("more")>
+                        <g style="fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.400">
+                            <path d={"M7.500 3L12 11H3z"} />
+                            <circle cx={"19"} cy="7" r="4.200" />
+                            <rect x={"3.500"} y="15" width="8" height="8" rx="2" />
+                            <path d={"M19 15v8M15 19h8"} />
+                        </g>
+                    </Show>
+                    <Show when=is("style")>
+                        <g style="fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.400">
+                            <path d={"M3 7h6M15 7h8M3 19h10M19 19h4"} />
+                            <circle cx={"12"} cy="7" r="3" />
+                            <circle cx={"16"} cy="19" r="3" />
                         </g>
                     </Show>
                 </svg>
-            </button>
+            </PickBox>
         </div>
     }
 }

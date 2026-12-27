@@ -690,6 +690,19 @@ impl State {
         self.new_pins(vec![HabitPin { hue, tilt: [-3.0, 3.0, -2.0][k % 3], w: 178.0, h: 110.0, ..HabitPin::default() }], at, true);
     }
 
+    /// Thêm một tờ y như vậy ngay cạnh.
+    pub(crate) fn double_note(self, id: Id) {
+        self.clear_hands();
+        let Some(pin) = self.app.peek(|d| d.habit_pins.get(&id).cloned()) else { return };
+        // Chữ vừa gõ có thể chưa kịp lưu.
+        let text = self.scene.with_untracked(|s| s.thing(&id).map(|t| t.text.clone())).unwrap_or_default();
+        let at = self.plan.with_untracked(|p| {
+            let r = p.items.get(&id).filter(|_| p.placed)?;
+            Some(center(&p.free(Rect { x: r.r() + 14.0, ..*r })))
+        });
+        self.new_pins(vec![HabitPin { id: Id::new(), created: None, text, ..pin }], at, false);
+    }
+
     /// Chọn ảnh từ máy, rồi viết được chú thích ngay.
     pub(crate) fn new_photos(self, at: Option<Xy>) {
         self.clear_hands();
@@ -759,6 +772,23 @@ impl State {
             Some(String::new())
         };
         self.place(put, |_| {});
+    }
+
+    pub(crate) fn paint_note(self, id: Id, hue: Hue) {
+        let make = move |d: &Data| {
+            let p = d.habit_pins.get(&id).filter(|p| p.hue != hue)?;
+            Some(Action::Save(vec![HabitPin { hue, ..p.clone() }.into()]))
+        };
+        self.change(make, |_| String::new());
+    }
+
+    /// Mở ghi chú, hay chú thích của ảnh, ra gõ.
+    pub(crate) fn write_item(self, id: Id) {
+        if self.edit_item.with_untracked(|x| x.as_ref() != Some(&id)) {
+            self.keep_all_text();
+            self.edit_sec.set(None);
+            self.edit_item.set(Some(id));
+        }
     }
 
     pub(crate) fn drop_item(self, id: Id, note: bool) {

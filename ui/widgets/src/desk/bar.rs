@@ -1,8 +1,9 @@
 //! Góc nóng và thanh widget.
 
 use super::isle::PetGame;
-use super::more::MoreInBar;
-use super::pins::{habit_dots, in_bar, is_pinned, pomo_task, stowed, today_rows};
+use super::more::InBar;
+use super::order::BarCard;
+use super::pins::{habit_dots, is_pinned, pomo_task, stowed, today_rows};
 use super::pomo::{Host, Panel, PomoPanel};
 use super::place::corner_look;
 use super::rows::date_text;
@@ -63,9 +64,15 @@ pub fn BarHost() -> impl IntoView {
     let pinned = move |kind: WidgetKind| is_pinned(s, kind);
     let pin = move |kind: WidgetKind| move |_: ev::MouseEvent| s.toggle_pin(kind);
     let take = move |kind: WidgetKind| move |e: ev::PointerEvent| s.lift(Thing::Widget(kind), true, e);
-    let (has_today, has_pomo, has_habit, has_note) =
-        (in_bar(s, WidgetKind::Today), in_bar(s, WidgetKind::Pomo), in_bar(s, WidgetKind::Habit), in_bar(s, WidgetKind::Note));
-    let has_isle = in_bar(s, WidgetKind::Isle);
+    let list = Memo::new(move |_| {
+        s.app.local.with(|l| {
+            let mine = |kind: &WidgetKind| {
+                let w = l.widget(*kind);
+                w.on && w.bar
+            };
+            l.bar.line().into_iter().filter(mine).collect::<Vec<_>>()
+        })
+    });
 
     let resting = s.app.memo(|d, _| d.pomo_now().is_some_and(|p| !p.kind.is_work()));
     // Cho chơi lúc nào cũng được thì trò chơi nằm sẵn trong thanh. Còn không thì chỉ có trong giờ nghỉ, khi bấm mời.
@@ -103,34 +110,41 @@ pub fn BarHost() -> impl IntoView {
 
     let opened = move |panel: Panel| calc(move || s.panel.get() == Some((Host::Bar, panel)));
     let (picking, more) = (opened(Panel::Tasks), opened(Panel::More));
+    let card = move |kind: WidgetKind| match kind {
+        WidgetKind::Isle => view! { <PetGame pinned=pinned(kind) on_pin=pin(kind) on_grab=take(kind) /> }.into_any(),
+        WidgetKind::Today => view! {
+            <TodayWidget tasks=today_rows(s, f.tasks) pinned=pinned(kind) value=s.text on_text=On::from(move |t| s.text.set(t))
+                on_key=move |e| s.add(s.text, e) on_pin=pin(kind) on_grab=take(kind) />
+        }
+        .into_any(),
+        WidgetKind::Pomo => view! {
+            <PomoWidget mode=sig!(p.mode) on=sig!(p.on) clock=sig!(p.clock) value=sig!(p.value) task=task round=sig!(p.round)
+                gaming=gaming pinned=pinned(kind) on_play=move |_| s.play() on_rest=move |_| s.next_round() on_work=move |_| s.next_round()
+                on_task=move |_| s.toggle_panel(Host::Bar, Panel::Tasks) on_more=move |_| s.toggle_panel(Host::Bar, Panel::More)
+                picking=picking more=more on_game=play on_pin=pin(kind) on_grab=take(kind)>
+                <PomoPanel host=Host::Bar room=f64::MAX />
+            </PomoWidget>
+        }
+        .into_any(),
+        WidgetKind::Game => view! {
+            <Show when=yes!(game)>
+                <JumpGame on_close=quit sound=sound on_grab=take(kind) />
+            </Show>
+        }
+        .into_any(),
+        WidgetKind::Habit => view! { <HabitWidget habits=habit_dots(s, f.habits) pinned=pinned(kind) on_pin=pin(kind) on_grab=take(kind) /> }.into_any(),
+        WidgetKind::Note => view! { <NoteTray notes=stowed(s) on_add=move |_| s.new_note() on_grab=take(kind) /> }.into_any(),
+        other => view! { <InBar kind=other /> }.into_any(),
+    };
     view! {
         <div data-bar-host node_ref=s.bar style=look>
             <WidgetBar date=date right=right keep=keep on_keep=move |_| s.app.set_local(|l| l.bar.keep = !l.bar.keep) on_settings=move |_| s.open_main(Go::Settings("widget".into()))>
-                <Show when=yes!(has_isle)>
-                    <PetGame pinned=pinned(WidgetKind::Isle) on_pin=pin(WidgetKind::Isle) on_grab=take(WidgetKind::Isle) />
-                </Show>
-                <Show when=yes!(has_today)>
-                    <TodayWidget tasks=today_rows(s, f.tasks) pinned=pinned(WidgetKind::Today) value=s.text on_text=On::from(move |t| s.text.set(t))
-                        on_key=move |e| s.add(s.text, e) on_pin=pin(WidgetKind::Today) on_grab=take(WidgetKind::Today) />
-                </Show>
-                <Show when=yes!(has_pomo)>
-                    <PomoWidget mode=sig!(p.mode) on=sig!(p.on) clock=sig!(p.clock) value=sig!(p.value) task=task round=sig!(p.round)
-                        gaming=gaming pinned=pinned(WidgetKind::Pomo) on_play=move |_| s.play() on_rest=move |_| s.next_round() on_work=move |_| s.next_round()
-                        on_task=move |_| s.toggle_panel(Host::Bar, Panel::Tasks) on_more=move |_| s.toggle_panel(Host::Bar, Panel::More)
-                        picking=picking more=more on_game=play on_pin=pin(WidgetKind::Pomo) on_grab=take(WidgetKind::Pomo)>
-                        <PomoPanel host=Host::Bar room=f64::MAX />
-                    </PomoWidget>
-                </Show>
-                <Show when=yes!(game)>
-                    <JumpGame on_close=quit sound=sound />
-                </Show>
-                <Show when=yes!(has_habit)>
-                    <HabitWidget habits=habit_dots(s, f.habits) pinned=pinned(WidgetKind::Habit) on_pin=pin(WidgetKind::Habit) on_grab=take(WidgetKind::Habit) />
-                </Show>
-                <MoreInBar />
-                <Show when=yes!(has_note)>
-                    <NoteTray notes=stowed(s) on_add=move |_| s.new_note() />
-                </Show>
+                <Each list=list key=|_, kind| *kind let:kind>
+                    {
+                        let kind = kind.get_untracked();
+                        view! { <BarCard kind=kind>{card(kind)}</BarCard> }
+                    }
+                </Each>
             </WidgetBar>
         </div>
     }

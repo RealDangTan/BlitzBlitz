@@ -16,7 +16,7 @@ fn after(t: &Task, edits: &[Edit]) -> Task {
         match e {
             Edit::Title(x) => t.title = x,
             Edit::Priority(x) => t.priority = x,
-            Edit::Effort(x) => t.effort = x,
+            Edit::Effort(x) => (t.effort, t.effort_chosen) = (x, true),
             Edit::Plan(None) => (t.plan, t.time, t.until, t.repeat) = (None, None, None, None),
             Edit::Plan(x) => t.plan = x,
             Edit::Time(a, b) => (t.time, t.until) = retime((t.time, t.until), (a, b)),
@@ -29,6 +29,7 @@ fn after(t: &Task, edits: &[Edit]) -> Task {
             Edit::Form(_) | Edit::Hue(_) | Edit::Count(_) | Edit::Loud(_) => {}
         }
     }
+    t.settle_effort();
     t
 }
 
@@ -67,7 +68,7 @@ fn new_row(d: &Data, today: Day, x: &Draft) -> ChatRow {
         Some(place),
         x.deadline.and_then(|x| bit("alarm-clock", t!("hạn {}", fmt::date(x, today)))),
         (x.priority != Priority::None).then(|| bit("flag", x.priority.label().into())).flatten(),
-        x.effort.filter(|e| *e != Effort::Quarter).and_then(|e| bit("clock", e.label().into())),
+        x.known_effort().filter(|e| *e != Effort::Quarter).and_then(|e| bit("clock", e.label().into())),
     ];
     ChatRow { title: x.title.clone(), bits: bits.into_iter().flatten().collect(), ..ChatRow::default() }
 }

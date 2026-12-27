@@ -7,6 +7,7 @@ use super::scene::One;
 use super::state::{Fit, Side, Sketch, Tool};
 use crate::dom::element;
 use crate::prelude::*;
+use crate::snap;
 use std::cell::Cell;
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -60,6 +61,7 @@ impl Bench {
                 go(&e);
             }
             self.rest();
+            self.guides.set(vec![]);
             end(&e, moved);
         };
         self.watch(vec![f.id], step, done);
@@ -92,10 +94,10 @@ impl Bench {
     }
 
     pub fn down(self, e: ev::PointerEvent) {
-        // Dời mặt vẽ thì bắt đầu từ trên tên board hay khung chọn cũng được.
+        // Dời mặt vẽ thì bắt đầu từ trên khung chọn cũng được.
         let pan = matches!(e.button(), 1 | 2);
         let on_grip = || element(e.target()).and_then(|t| t.closest("[data-grip],[data-port]").ok().flatten()).is_some();
-        let off = if pan { on_ui(&e, "") && !on_grip() } else { on_ui(&e, ",[data-title],button") };
+        let off = if pan { on_ui(&e, "") && !on_grip() } else { on_ui(&e, ",button") };
         if off {
             return;
         }
@@ -153,8 +155,43 @@ impl Bench {
             Tool::Select if self.touch => self.press_touch(finger),
             Tool::Select => self.press(finger, e.shift_key()),
             Tool::Note | Tool::Shape | Tool::Text => self.stretch(finger, tool),
+            Tool::Stamp => self.dab(finger),
             Tool::Image | Tool::Task => {}
         }
+    }
+
+    // ---- Hút thẳng hàng
+
+    /// Khung của những món đang nhìn thấy, trừ `but`, để món đang kéo canh theo. Nét vẽ tay thì không ai canh theo.
+    pub fn others(self, but: &HashSet<Id>) -> Vec<Rect> {
+        let (cam, s) = (self.camera.get_untracked(), self.size.get_untracked());
+        let view = Rect { x: 0.0, y: 0.0, w: s.w, h: s.h };
+        let solid = |t: &One| !matches!(t.what(), What::Link | What::Path) && !but.contains(&t.id);
+        self.peek_all().iter().filter(|t| solid(t)).map(|t| t.bounds()).filter(|r| view.touches(&r.seen(&cam))).collect()
+    }
+
+    /// Phải dời `r` thêm bao nhiêu để nó thẳng hàng với món ở gần. Giữ Ctrl thì không hút.
+    pub fn tug(self, r: &Rect, others: &[Rect], by: &str, e: &ev::PointerEvent) -> (f64, f64) {
+        if e.ctrl_key() || e.meta_key() {
+            return (0.0, 0.0);
+        }
+        snap::pull(r, others, self.reach(if self.touch { 9.0 } else { 6.0 }), by)
+    }
+
+    /// Hiện các đường canh của món đang đứng ở `r`.
+    pub fn line_up(self, r: &Rect, others: &[Rect], by: &str, e: &ev::PointerEvent) {
+        let now = if e.ctrl_key() || e.meta_key() { vec![] } else { snap::guides(r, others, by) };
+        if self.guides.with_untracked(|old| *old != now) {
+            self.guides.set(now);
+        }
+    }
+
+    /// Món đang dời, sau khi hút vào chỗ thẳng hàng.
+    pub fn snapped(self, t: &Thing, others: &[Rect], e: &ev::PointerEvent) -> Thing {
+        let (x, y) = self.tug(&t.bounds(), others, snap::ALL, e);
+        let now = changed(t, |i| shift(i, x, y));
+        self.line_up(&now.bounds(), others, snap::ALL, e);
+        now
     }
 
     // ---- Kéo mặt vẽ
@@ -255,13 +292,23 @@ impl Bench {
         let start = self.spot(f.x, f.y);
         let ids: HashSet<Id> = from.iter().map(|t| t.id.clone()).collect();
         let alone = Cell::new((self.touch && group.len() < 2).then(|| group.clone()));
+        // Cả nhóm hút như một khối. Mũi tên thả tự do thì đi theo, không tự canh.
+        let block = bound(group.iter().filter_map(|id| self.peek(id)).filter(|t| !t.is_link()).map(|t| t.bounds()));
+        let others = self.others(&ids);
         let go = move |e: &ev::PointerEvent| {
             let now = self.spot_of(e);
             self.never_mind("hold");
             if let Some(one) = alone.take() {
                 self.pick(one);
             }
-            self.show_all(from.iter().map(|t| changed(t, |i| shift(i, now.x - start.x, now.y - start.y))));
+            let (mut x, mut y) = (now.x - start.x, now.y - start.y);
+            if let Some(r) = block {
+                let at = |x: f64, y: f64| Rect { x: r.x + x, y: r.y + y, ..r };
+                let (dx, dy) = self.tug(&at(x, y), &others, snap::ALL, e);
+                (x, y) = (x + dx, y + dy);
+                self.line_up(&at(x, y), &others, snap::ALL, e);
+            }
+            self.show_all(from.iter().map(|t| changed(t, |i| shift(i, x, y))));
         };
         self.held.set_value(ids.clone());
         self.follow(f, go, move |_, moved| {
@@ -283,7 +330,7 @@ impl Bench {
     fn sweep(self, f: Finger, had: Vec<Id>, still: Option<Box<dyn FnOnce()>>) {
         let from = self.spot(f.x, f.y);
         self.picked.set(vec![]);
-        self.picking.set(false);
+        self.shut_cards();
         self.adding.set(false);
         self.follow(
             f,
@@ -406,7 +453,7 @@ impl Bench {
                 "r" => Spot { x: 1.0, y: 0.5 },
                 _ => Spot { x: 0.5, y: 1.0 },
             };
-            let draft = BoardItem { from: Some(id.clone()), a: Some(a), b: Some(p), look: "curve".into(), ink: WIRE_INK.into(), ..self.fresh(ItemKind::Arrow, 0.0, 0.0) };
+            let draft = self.styled(Tool::Arrow, BoardItem { from: Some(id.clone()), a: Some(a), b: Some(p), ..self.fresh(ItemKind::Arrow, 0.0, 0.0) });
             self.pull_from(f, Thing { item: draft, task: None }, move |b| b.next(&id, side.chars().next().unwrap_or('b')));
             return;
         }
@@ -417,9 +464,23 @@ impl Bench {
         }
         let id = t.id.clone();
         let frame = t.what() == What::Frame;
+        let others = self.others(&HashSet::from([id.clone()]));
         let go = move |e: &ev::PointerEvent| {
             let q = self.spot_of(e);
-            self.hold(self.reshaped(&t, &corner, q.x - p.x, q.y - p.y));
+            if corner == "turn" {
+                self.hold(turned(&t, p, q, e.shift_key(), e.ctrl_key() || e.meta_key()));
+                return;
+            }
+            let pull = spin(Spot { x: q.x - p.x, y: q.y - p.y }, Spot::default(), -t.turn());
+            // Món đang nghiêng thì các cạnh của nó không thẳng hàng với ai được.
+            if t.turn() != 0.0 {
+                self.hold(self.reshaped(&t, &corner, pull.x, pull.y));
+                return;
+            }
+            let (x, y) = snug(&t, &corner, pull, |r| self.tug(r, &others, &corner, e));
+            let now = self.reshaped(&t, &corner, x, y);
+            self.line_up(&now.rect(), &others, &corner, e);
+            self.hold(now);
         };
         self.follow(f, go, move |_, moved| {
             self.held.set_value(HashSet::new());
@@ -433,24 +494,25 @@ impl Bench {
         });
     }
 
-    /// Món chữ sau khi kéo thì đo lại chữ, rồi giữ yên mép ở phía bên kia.
+    /// Món chữ sau khi kéo thì đo lại chữ, rồi giữ yên mép ở phía bên kia. `dx` và `dy` tính theo chiều của món, khi món
+    /// đang nghiêng.
     fn reshaped(self, t: &Thing, grip: &str, dx: f64, dy: f64) -> Thing {
-        let now = self.fit_text(resized(t, grip, dx, dy), f64::INFINITY);
-        if now.what() != What::Text {
-            return now;
+        let mut now = self.fit_text(resized(t, grip, dx, dy), f64::INFINITY);
+        if now.what() == What::Text {
+            let (r, (w, h)) = (t.rect(), now.size());
+            now = changed(&now, |i| {
+                i.x = if grip.contains('w') { r.r() - w } else { r.x };
+                i.y = if grip.contains('n') { r.b() - h } else { r.y };
+            });
         }
-        let (r, (w, h)) = (t.rect(), now.size());
-        changed(&now, |i| {
-            i.x = if grip.contains('w') { r.r() - w } else { r.x };
-            i.y = if grip.contains('n') { r.b() - h } else { r.y };
-        })
+        anchored(t, &now)
     }
 
     // ---- Bấm
 
-    /// Bấm hai lần: gõ chữ, hoặc mở Task của thẻ. Đang cầm Bút thì đó là hai dấu chấm.
+    /// Bấm hai lần: gõ chữ, hoặc mở Task của thẻ. Đang cầm Bút hay sticker thì đó là hai dấu chấm, hai cái sticker.
     pub fn twice(self, e: ev::MouseEvent) {
-        if on_ui(&e, ",button") || self.tool.get_untracked() == Tool::Pen {
+        if on_ui(&e, ",button") || matches!(self.tool.get_untracked(), Tool::Pen | Tool::Stamp) {
             return;
         }
         if let Some(t) = self.under_of(&e) {
@@ -482,6 +544,7 @@ impl Bench {
         if let Some(item) = dragged {
             match &item.task {
                 Some(task) => self.place_task(task, Some(p)),
+                None if item.kind == ItemKind::Shape => self.add_shape(&item.look, Some(p)),
                 None => self.picture(item, p, on),
             }
             return;
@@ -513,8 +576,8 @@ fn toggled(mut list: Vec<Id>, id: &str) -> Vec<Id> {
     list
 }
 
-/// Rung nhẹ một cái, để biết đã giữ đủ lâu.
-fn buzz() {
+/// Rung nhẹ một cái, để biết đã giữ đủ lâu, hay vừa dán xong một sticker.
+pub fn buzz() {
     let Ok(nav) = js_sys::Reflect::get(&window(), &"navigator".into()) else { return };
     let vibrate = js_sys::Reflect::get(&nav, &"vibrate".into()).ok().and_then(|f| f.dyn_into::<js_sys::Function>().ok());
     if let Some(f) = vibrate {
@@ -531,7 +594,7 @@ fn swept(all: &[One], m: &Rect) -> Vec<Id> {
     let hit = |t: &One| match t.what() {
         What::Frame => false,
         What::Link => !t.is_tied() && wire_of(t, &get).is_some_and(|w| m.holds(&w.span)),
-        _ => m.touches(&t.rect()),
+        _ => m.touches(&t.bounds()),
     };
     let hit: Vec<Id> = all.iter().filter(|t| !inside(t) && hit(t)).map(|t| t.id.clone()).collect();
     full.iter().cloned().chain(hit).collect()
@@ -544,11 +607,61 @@ pub fn least(what: What) -> (f64, f64) {
         What::Box => (90.0, 48.0),
         What::Frame => (150.0, 110.0),
         What::Pic => (50.0, 50.0),
+        What::Stamp => (24.0, 24.0),
         _ => (50.0, 20.0),
     }
 }
 
-/// Đổi cỡ bằng cách kéo một góc (`nw`, `ne`, `sw`, `se`) hoặc một cạnh (`n`, `e`, `s`, `w`). Kéo góc của ảnh và chữ thì giữ
+/// Kéo góc của món này thì giữ nguyên tỉ lệ.
+fn keeps_shape(what: What) -> bool {
+    matches!(what, What::Pic | What::Text | What::Stamp)
+}
+
+/// Xoay `t` theo tay, từ `p` tới `q`. Gần thẳng hay gần chéo thì dừng đúng ở đó, trừ khi `free`. `steps` là mỗi nấc 15 độ.
+fn turned(t: &Thing, p: Spot, q: Spot, steps: bool, free: bool) -> Thing {
+    let r = t.rect();
+    let angle = |s: Spot| (s.y - r.cy()).atan2(s.x - r.cx()).to_degrees();
+    let deg = t.turn() + angle(q) - angle(p);
+    let to = |step: f64| (deg / step).round() * step;
+    let deg = match steps {
+        true => to(15.0),
+        false if !free && (deg - to(45.0)).abs() < 4.0 => to(45.0),
+        false => deg,
+    };
+    changed(t, |i| i.tilt = tidy_turn(deg))
+}
+
+/// `now` là `t` sau khi đổi cỡ như khi chưa xoay. Món đang nghiêng thì phải dời thêm, để góc bên kia đứng yên trên board:
+/// đổi cỡ làm tâm chạy đi, mà món lại xoay quanh tâm.
+fn anchored(t: &Thing, now: &Thing) -> Thing {
+    if t.turn() == 0.0 {
+        return now.clone();
+    }
+    let (old, r) = (t.rect(), now.rect());
+    let mid = spin(Spot { x: r.cx(), y: r.cy() }, Spot { x: old.cx(), y: old.cy() }, t.turn());
+    let fine = |v: f64| (v * 10.0).round() / 10.0;
+    changed(now, |i| (i.x, i.y) = (fine(mid.x - r.w / 2.0), fine(mid.y - r.h / 2.0)))
+}
+
+/// Kéo góc hay cạnh `corner` đi `by`, rồi hút nó vào chỗ thẳng hàng. `tug` cho biết khung đang thấy còn phải nới bao nhiêu.
+/// Món giữ tỉ lệ thì chỉ một chiều được hút, chiều kia đi theo tỉ lệ.
+fn snug(t: &Thing, corner: &str, by: Spot, tug: impl Fn(&Rect) -> (f64, f64)) -> (f64, f64) {
+    let (old, r) = (t.rect(), resized(t, corner, by.x, by.y).rect());
+    let (dx, dy) = tug(&r);
+    if dx == 0.0 && dy == 0.0 {
+        return (by.x, by.y);
+    }
+    let x = if corner.contains('w') { r.x - old.x } else { r.r() - old.r() } + dx;
+    let y = if corner.contains('n') { r.y - old.y } else { r.b() - old.b() } + dy;
+    if !keeps_shape(t.what()) || corner.len() < 2 {
+        return (x, y);
+    }
+    // `resized` lấy chiều nào kéo xa hơn, nên chiều không hút thì coi như kéo vào hết cỡ.
+    let none = |minus: char| if corner.contains(minus) { f64::MAX } else { f64::MIN };
+    if dy == 0.0 || (dx != 0.0 && dx.abs() <= dy.abs()) { (x, none('n')) } else { (none('w'), y) }
+}
+
+/// Đổi cỡ bằng cách kéo một góc (`nw`, `ne`, `sw`, `se`) hoặc một cạnh (`n`, `e`, `s`, `w`). Kéo góc của ảnh, chữ và sticker thì giữ
 /// nguyên tỉ lệ; kéo cạnh của chữ thì chỉ đổi bề ngang. Ghi chú đã kéo bề cao thì giữ đúng cỡ đó, không tự dài ra theo chữ.
 fn resized(t: &Thing, corner: &str, dx: f64, dy: f64) -> Thing {
     let r = t.rect();
@@ -557,7 +670,7 @@ fn resized(t: &Thing, corner: &str, dx: f64, dy: f64) -> Thing {
     let (w, h) = (r.w + pull('e', 'w', dx), r.h + pull('s', 'n', dy));
     let side = corner.len() < 2;
     let (wide, tall) = (corner.contains(['e', 'w']), corner.contains(['n', 's']));
-    let (w, h) = if matches!(t.what(), What::Pic | What::Text) && !side {
+    let (w, h) = if keeps_shape(t.what()) && !side {
         // Món vốn đã nhỏ hơn cỡ tối thiểu thì không bung ra khi vừa chạm vào góc.
         let least = (least.0 / r.w).max(least.1 / r.h).min(1.0);
         let k = (w / r.w).max(h / r.h).max(least);
@@ -568,7 +681,8 @@ fn resized(t: &Thing, corner: &str, dx: f64, dy: f64) -> Thing {
     let what = t.what();
     changed(t, |i| {
         i.fixed |= (what == What::Note && tall) || (what == What::Text && side);
-        if i.size > 0.0 && !side {
+        // Chỉ món chữ to nhỏ theo khung. Cỡ chữ trong hình thì người dùng tự chọn.
+        if what == What::Text && i.size > 0.0 && !side {
             i.size = near(i.size * w / r.w * 10.0) / 10.0;
         }
         if wide {
@@ -613,6 +727,44 @@ mod tests {
     fn words_grow_with_their_box() {
         let t = changed(&thing("a", ItemKind::Text, 0.0, 200.0), |i| i.size = 26.0);
         assert_eq!(resized(&t, "se", 200.0, 0.0).item.size, 52.0);
+    }
+
+    #[test]
+    fn a_turned_item_grows_from_the_far_corner() {
+        let t = changed(&thing("a", ItemKind::Shape, 0.0, 200.0), |i| i.tilt = 90.0);
+        // Góc trên trái của hình, sau khi xoay một phần tư vòng, nằm ở trên bên phải.
+        let far = |t: &Thing| {
+            let r = t.rect();
+            let p = spin(Spot { x: r.x, y: r.y }, Spot { x: r.cx(), y: r.cy() }, t.turn());
+            (near(p.x), near(p.y))
+        };
+        let now = anchored(&t, &resized(&t, "se", 60.0, 40.0));
+        assert_eq!((now.w, now.h, far(&now)), (260.0, 140.0, far(&t)));
+    }
+
+    #[test]
+    fn turning_stops_at_straight_and_at_steps() {
+        let t = thing("a", ItemKind::Shape, 0.0, 100.0);
+        let to = |x: f64, y: f64, steps, free| turned(&t, Spot { x: 50.0, y: 0.0 }, Spot { x, y }, steps, free).tilt;
+        assert_eq!(to(100.0, 50.0, false, false), 90.0);
+        assert_eq!((to(52.0, 0.0, false, false), to(52.0, 0.0, false, true)), (0.0, 2.0));
+        assert_eq!(to(70.0, 0.0, true, false), 15.0);
+    }
+
+    #[test]
+    fn a_dragged_corner_stops_in_line() {
+        let shape = thing("a", ItemKind::Shape, 0.0, 200.0);
+        assert_eq!(snug(&shape, "se", Spot { x: 40.0, y: 10.0 }, |_| (3.0, 0.0)), (43.0, 10.0));
+        // Ảnh giữ tỉ lệ: mép phải vào đúng chỗ, bề cao đi theo.
+        let pic = thing("b", ItemKind::Image, 0.0, 200.0);
+        let (x, y) = snug(&pic, "se", Spot { x: 40.0, y: 10.0 }, |_| (-20.0, 0.0));
+        assert_eq!(resized(&pic, "se", x, y).size(), (220.0, 110.0));
+    }
+
+    #[test]
+    fn letters_in_a_shape_keep_their_size() {
+        let t = changed(&thing("a", ItemKind::Shape, 0.0, 200.0), |i| i.size = 24.0);
+        assert_eq!(resized(&t, "se", 200.0, 100.0).item.size, 24.0);
     }
 
     #[test]

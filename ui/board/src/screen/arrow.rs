@@ -19,7 +19,7 @@ impl Bench {
 
     /// Khung của một món. Của mũi tên là khung quanh đường đi của nó.
     pub fn area(self, t: &Thing) -> Option<Rect> {
-        if t.is_link() { self.wire(t).map(|w| w.span) } else { Some(t.rect()) }
+        if t.is_link() { self.wire(t).map(|w| w.span) } else { Some(t.bounds()) }
     }
 
     pub fn show_hook(self, hook: Option<Hook>) {
@@ -29,7 +29,7 @@ impl Bench {
     }
 
     /// Bao nhiêu điểm trên board thì bằng `px` điểm trên màn hình.
-    fn reach(self, px: f64) -> f64 {
+    pub fn reach(self, px: f64) -> f64 {
         px * 100.0 / self.camera.get_untracked().zoom
     }
 
@@ -39,8 +39,12 @@ impl Bench {
         hook(&self.peek_all(), p, self.reach(if self.touch { 22.0 } else { 14.0 }), |t| t.is_link() && leans(&t.id, link, &get))
     }
 
-    /// Cầm mũi tên mà đưa chuột qua: cho thấy trước mũi tên sẽ bắt đầu từ đâu.
+    /// Cầm mũi tên mà đưa chuột qua: cho thấy trước mũi tên sẽ bắt đầu từ đâu. Cầm sticker thì sticker đi theo chuột.
     pub fn hover(self, e: &ev::PointerEvent) {
+        if self.tool.get_untracked() == Tool::Stamp {
+            self.aim_stamp(e);
+            return;
+        }
         if self.tool.get_untracked() != Tool::Arrow || self.drag.with_value(Option::is_some) || e.pointer_type() == "touch" {
             return;
         }
@@ -52,6 +56,7 @@ impl Bench {
     pub fn unhover(self) {
         if self.drag.with_value(Option::is_none) {
             self.show_hook(None);
+            self.aim.set(None);
         }
     }
 
@@ -85,9 +90,8 @@ impl Bench {
     /// Kéo một mũi tên ra bằng công cụ Mũi tên.
     pub fn pull(self, f: Finger) {
         self.flush();
-        let (look, ink) = self.options.with_untracked(|o| (o.line, o.line_ink));
         let p = self.spot(f.x, f.y);
-        let draft = BoardItem { b: Some(p), look: look.into(), ink: ink.into(), ..self.fresh(ItemKind::Arrow, 0.0, 0.0) };
+        let draft = self.styled(Tool::Arrow, BoardItem { b: Some(p), ..self.fresh(ItemKind::Arrow, 0.0, 0.0) });
         self.pull_from(f, self.tied(&Thing { item: draft, task: None }, true, p), |_| {});
     }
 
@@ -108,7 +112,7 @@ impl Bench {
                 let Some(w) = untrack(|| self.wire(&now)).filter(|_| e.type_() != "pointercancel") else { return };
                 // Thả ngay trong món vừa kéo ra là đổi ý.
                 let home = now.from.as_ref().filter(|_| now.to.is_none()).and_then(|id| self.peek(id));
-                let back = home.is_some_and(|t| !t.is_link() && t.rect().holds(&Rect::point(w.tip)));
+                let back = home.is_some_and(|t| !t.is_link() && t.bounds().holds(&Rect::point(w.tip)));
                 if !back && (w.tip.x - w.tail.x).hypot(w.tip.y - w.tail.y) > SHORT {
                     self.put(vec![now.item], false);
                 }

@@ -1,8 +1,11 @@
 //! Hình thu nhỏ của một board: mọi món rút lại thành vài nét, chữ nhỏ quá thì thành gạch ngang.
 
-use crate::geo::{Rect, bound, near, num};
+use crate::geo::{Rect, bound, near, num, spun};
+use crate::style::{self, Font, Skin};
 use crate::thing::{INK, Thing, WIRE_INK, What, pen, picture_url, plain, width_of};
 use crate::wire::{Wire, wire_of};
+use blitz_core::{shape, stamp};
+use kit::parts::icons;
 
 /// Một nét của hình thu nhỏ.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -63,10 +66,6 @@ fn rounded(x: f64, y: f64, w: f64, h: f64, r: f64) -> String {
     )
 }
 
-fn oval(x: f64, y: f64, w: f64, h: f64) -> String {
-    format!("M{x} {}a{} {} 0 1 0 {w} 0a{} {} 0 1 0 -{w} 0z", y + h / 2.0, w / 2.0, h / 2.0, w / 2.0, h / 2.0)
-}
-
 /// Ngắt chữ thành dòng, mỗi dòng nhiều nhất `n` chữ.
 fn wrap(text: &str, n: f64) -> Vec<String> {
     let mut out = vec![];
@@ -97,6 +96,21 @@ fn mark(t: &Thing, r: &Rect, d: String, fill: &str, line: &str, wide: f64, fade:
     Mark { d, hue: t.hue_word(), turn, look: format!("fill: {fill}; stroke: {line}{width}{fade}") }
 }
 
+impl Mark {
+    /// Nét vẽ từ gốc tọa độ, phóng `k` lần rồi đặt vào chỗ `x`, `y`.
+    fn put(self, x: f64, y: f64, k: f64) -> Mark {
+        Mark { turn: format!("{} translate({} {}) scale({})", self.turn, round(x), round(y), near(k * 1000.0) / 1000.0).trim_start().to_owned(), ..self }
+    }
+
+    /// Nét đứt hay chấm, khi nét dày `wide`.
+    fn dashed(self, line: &str, wide: f64) -> Mark {
+        match style::dashes(line, wide).as_str() {
+            "none" => self,
+            gaps => Mark { look: format!("{}; stroke-dasharray: {gaps}", self.look), ..self },
+        }
+    }
+}
+
 pub fn mini(all: &[Thing]) -> Mini {
     let rect = |t: &Thing| {
         let (w, h) = t.size();
@@ -113,6 +127,7 @@ pub fn mini(all: &[Thing]) -> Mini {
     let wires: Vec<(&Thing, Wire)> = all.iter().filter(|t| t.is_link()).filter_map(|l| Some((l, wire_of(l, &get)?))).collect();
     let around = solid.iter().map(|(t, r)| {
         let tab = if t.what() == What::Frame { 22.0 } else { 0.0 };
+        let r = spun(r, t.turn());
         Rect::edges(r.x, r.y - tab, r.r(), r.b() + 6.0)
     });
     let threads = wires.iter().map(|(_, w)| w.span);
@@ -127,7 +142,7 @@ pub fn mini(all: &[Thing]) -> Mini {
     let thin = (1.3 * px).max(3.0);
     let mut out = Mini { view: [x0, y0, wide, tall].map(|v| round(v).to_string()).join(" "), ..Mini::default() };
     for (l, w) in &wires {
-        out.under.push(mark(&Thing::default(), &w.span, w.d.clone(), "none", pen(&l.ink_or(WIRE_INK)), thin, 1.0));
+        out.under.push(mark(&Thing::default(), &w.span, w.d.clone(), "none", pen(&l.ink_or(WIRE_INK)), thin, 1.0).dashed(&l.line, thin));
     }
     for (t, r) in &solid {
         draw(t, r, px, &mut out);
@@ -139,11 +154,12 @@ pub fn mini(all: &[Thing]) -> Mini {
                 slot: art.is_empty(),
                 round: if art == "sketch" { 0.0 } else { 5.0 },
                 at: format!(
-                    "left: {}; top: {}; width: {}; height: {}",
+                    "left: {}; top: {}; width: {}; height: {}{}",
                     percent((r.x - x0) / wide),
                     percent((r.y - y0) / tall),
                     percent(r.w / wide),
-                    percent(r.h / tall)
+                    percent(r.h / tall),
+                    if t.turn() == 0.0 { String::new() } else { format!("; transform: rotate({}deg)", t.turn()) }
                 ),
                 url: url.unwrap_or_default(),
                 art,
@@ -199,20 +215,39 @@ fn draw(t: &Thing, r: &Rect, px: f64, out: &mut Mini) {
             }
         }
         What::Box => {
-            let (ink, face) = if t.hue.is_some() { ("var(--hink)", "var(--face)") } else { (pen(WIRE_INK), "var(--paper)") };
-            let shape = match t.look_or("round") {
-                "rect" => rounded(x, y, w, h, 3.0),
-                "oval" => oval(x, y, w, h),
-                "diamond" => {
-                    let (a, b) = (w / 2.0, h / 2.0);
-                    format!("M{} {y}l{a} {b}l-{a} {b}l-{a} -{b}z", x + a)
-                }
-                _ => rounded(x, y, w, h, 18.0),
+            let (look, skin) = (t.shape(), Skin::read(t));
+            let (ink, face) = match (t.hue, skin.hollow) {
+                (None, _) => (pen(WIRE_INK), "var(--paper)"),
+                (_, true) => ("var(--edge)", "none"),
+                _ => ("var(--hink)", "var(--face)"),
             };
-            over.push(mark(t, r, shape, face, ink, thin, 1.0));
-            let n = (w - 36.0).min(width_of(&t.text) * 8.6);
+            let face = if skin.hollow { "none" } else { face };
+            let rim = match (skin.line, skin.ink.is_empty()) {
+                ("none", _) => "none",
+                (_, true) => ink,
+                _ => pen(&skin.ink),
+            };
+            match shape::icon(look) {
+                Some(icon) => {
+                    let (gx, gy, side) = shape::glyph(w, h);
+                    let k = side / 24.0;
+                    for (d, open) in icons::paths(icon) {
+                        over.push(mark(t, r, (*d).into(), if *open { "none" } else { face }, rim, thin / k, 1.0).put(x + gx, y + gy, k));
+                    }
+                }
+                None => {
+                    let art = shape::outline(look, w, h);
+                    over.push(mark(t, r, art.edge, face, rim, thin, 1.0).dashed(skin.line, thin).put(x, y, 1.0));
+                    if !art.lines.is_empty() {
+                        over.push(mark(t, r, art.lines, "none", rim, thin, 1.0).put(x, y, 1.0));
+                    }
+                }
+            }
+            let [top, right, bottom, left] = shape::inset(look, w, h);
+            let n = (w - left - right - 14.0).min(width_of(&t.text) * 8.6);
             if n > 0.0 {
-                over.push(mark(t, r, format!("M{} {}h{}", round(x + (w - n) / 2.0), y + h / 2.0, round(n)), "none", ink, 7.5, 0.7));
+                let (mid, y) = (x + (left + w - right) / 2.0, y + (top + h - bottom) / 2.0);
+                over.push(mark(t, r, format!("M{} {}h{}", round(mid - n / 2.0), round(y), round(n)), "none", ink, 7.5, 0.7));
             }
         }
         What::Card => {
@@ -229,6 +264,16 @@ fn draw(t: &Thing, r: &Rect, px: f64, out: &mut Mini) {
         }
         What::Path => over.push(mark(t, r, t.path.clone(), "none", pen(&t.ink_or(INK)), t.thick().max(1.4 * px), 1.0)),
         What::Text => text(t, r, px, out),
+        What::Stamp => {
+            let art = stamp::known(&t.look).art;
+            for l in art {
+                over.push(mark(t, r, l.d.into(), "none", "#ffffff", stamp::PAPER, 1.0).put(x, y, w / stamp::GRID));
+            }
+            for l in art {
+                let or = |colour: &'static str| if colour.is_empty() { "none" } else { colour };
+                over.push(mark(t, r, l.d.into(), or(l.fill), or(l.line), l.wide, 1.0).put(x, y, w / stamp::GRID));
+            }
+        }
         What::Pic | What::Link => {}
     }
 }
@@ -236,20 +281,21 @@ fn draw(t: &Thing, r: &Rect, px: f64, out: &mut Mini) {
 /// Chữ đủ to thì viết thật, nhỏ quá thì gạch ngang; chữ viết tay thì gợn sóng.
 fn text(t: &Thing, r: &Rect, px: f64, out: &mut Mini) {
     let size = if t.item.size > 0.0 { t.item.size } else { 26.0 };
-    let ink = pen(&t.ink_or(INK)).to_owned();
+    let (ink, font) = (pen(&t.ink_or(INK)).to_owned(), Font::of(t));
+    let by_hand = matches!(font.key, "hand" | "marker");
     let n = (r.w / (size * 0.37)).floor().max(4.0);
     for (i, line) in wrap(&t.text, n).into_iter().enumerate() {
         let i = i as f64;
         if size / px >= 13.0 {
-            let font = if t.hand { format!("400 {size}px 'Patrick Hand', 'Segoe Print', cursive") } else { format!("800 {size}px Nunito, sans-serif") };
             let y = round(r.y + size * 0.86 + i * size * 1.12);
-            out.words.push(Line { text: line, x: r.x, y, look: format!("fill: {ink}; font: {font}") });
+            let turn = if t.turn() == 0.0 { String::new() } else { format!("; transform: rotate({}deg); transform-origin: {}px {}px", t.turn(), round(r.cx()), round(r.cy())) };
+            out.words.push(Line { text: line, x: r.x, y, look: format!("fill: {ink}; font: {} {size}px {}{turn}", font.weight, font.css) });
             continue;
         }
         let k = near(width_of(&line) * size * 0.37 / 16.0).max(1.0);
-        let run = if t.hand { format!("q4 -9 8 0t8 0{}", "t8 0".repeat(2 * k as usize - 2)) } else { format!("h{}", 16.0 * k) };
+        let run = if by_hand { format!("q4 -9 8 0t8 0{}", "t8 0".repeat(2 * k as usize - 2)) } else { format!("h{}", 16.0 * k) };
         let d = format!("M{} {}{run}", r.x, round(r.y + size * 0.6 + i * size * 1.12));
-        out.over.push(mark(t, r, d, "none", &ink, size * if t.hand { 0.15 } else { 0.28 }, 0.85));
+        out.over.push(mark(t, r, d, "none", &ink, size * if by_hand { 0.15 } else { 0.28 }, 0.85));
     }
 }
 
@@ -280,6 +326,25 @@ mod tests {
     fn a_flat_stroke_stays_flat() {
         let line = Thing { item: BoardItem { kind: ItemKind::Ink, w: 300.0, path: "M0 0L300 0".into(), ..BoardItem::default() }, task: None };
         assert_eq!(mini(&[line]).view, "-160 -190.7 620 387.5");
+    }
+
+    #[test]
+    fn a_turned_shape_is_drawn_where_it_stands() {
+        let item = BoardItem { kind: ItemKind::Shape, x: 40.0, y: 50.0, w: 200.0, h: 80.0, tilt: 90.0, look: "cylinder".into(), line: "dash".into(), ..BoardItem::default() };
+        let m = mini(&[Thing { item: item.clone(), task: None }]);
+        assert_eq!(m.over[0].turn, "rotate(90 140 90) translate(40 50) scale(1)");
+        assert!(m.over[0].look.contains("stroke-dasharray") && m.over.len() == 2);
+        // Bỏ viền thì chỉ còn nền.
+        let bare = mini(&[Thing { item: BoardItem { line: "none".into(), ..item }, task: None }]);
+        assert!(bare.over[0].look.ends_with("stroke: none"));
+    }
+
+    #[test]
+    fn a_stamp_lies_on_its_white_paper() {
+        let item = BoardItem { kind: ItemKind::Stamp, look: "heart".into(), ..BoardItem::default() };
+        let m = mini(&[Thing { item, task: None }]);
+        assert_eq!(m.over.len(), 2 * stamp::known("heart").art.len());
+        assert!(m.over[0].look.contains("#ffffff") && m.over[0].turn.ends_with("scale(2.667)"));
     }
 
     #[test]

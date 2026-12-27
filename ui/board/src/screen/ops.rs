@@ -21,6 +21,7 @@ fn called(w: What) -> &'static str {
         What::Box => t!("ô"),
         What::Text => t!("chữ"),
         What::Dot => t!("màu"),
+        What::Stamp => "sticker",
     }
 }
 
@@ -28,6 +29,14 @@ impl Bench {
     /// Món mới trên board này, nằm trên cùng.
     pub fn fresh(self, kind: ItemKind, x: f64, y: f64) -> BoardItem {
         BoardItem { id: self.new_id(), created: Some(self.app.now().now), board: self.board_id(), kind, x, y, ..BoardItem::default() }
+    }
+
+    /// Món mới mặc kiểu mà người dùng đã chọn cho công cụ này.
+    pub fn styled(self, tool: Tool, item: BoardItem) -> BoardItem {
+        self.options.with_untracked(|o| match o.sample(tool) {
+            Some(sample) => dress(sample, item),
+            None => item,
+        })
     }
 
     fn thing(self, item: BoardItem) -> Thing {
@@ -50,7 +59,7 @@ impl Bench {
         self.rehome(|t| t.id == first);
         self.picked.set(vec![first.clone()]);
         self.adding.set(false);
-        self.picking.set(false);
+        self.shut_cards();
         self.tool.set(Tool::Select);
         if write {
             // Gõ ngay sau khi đặt thì chữ và món là một bước hoàn tác.
@@ -84,6 +93,24 @@ impl Bench {
         let next: Vec<Thing> = ids.iter().filter_map(|id| self.peek(id)).map(|t| changed(&t, &f)).collect();
         self.show_all(next);
         self.commit(ids.to_vec(), vec![], |_, _| {});
+    }
+
+    /// Đổi kiểu của món đang chọn, hoặc của công cụ đang cầm.
+    pub fn restyle(self, f: impl Fn(&mut BoardItem)) {
+        let tool = self.tool.get_untracked();
+        if tool != Tool::Select {
+            self.options.update(|o| {
+                if let Some(i) = o.sample_mut(tool) {
+                    f(i);
+                }
+            });
+            return;
+        }
+        self.flush();
+        let Some(t) = self.peek_sel().and_then(|id| self.peek(&id)) else { return };
+        // Chữ đổi phông hay đổi cỡ thì khung của món chữ phải đo lại.
+        self.show_as(self.fit_text(changed(&t, f), f64::INFINITY));
+        self.commit([t.id.clone()], vec![], |_, _| {});
     }
 
     /// Các món đang chọn, cùng mọi thứ nằm trong những khung đang chọn.
@@ -124,7 +151,7 @@ impl Bench {
         let Some(home) = self.root.get_untracked().filter(|_| t.what() == What::Text) else { return t };
         let words = if t.text.is_empty() { t!("Gõ chữ") } else { &t.text };
         let most = if t.fixed { t.w } else { (t.item.size * 22.0).min(room) };
-        let Some((w, h)) = text_size(&home, words, &type_look(&t, true), most) else { return t };
+        let Some((w, h)) = text_size(&home, words, &type_look(&t), most) else { return t };
         changed(&t, |i| {
             // Chừa chỗ cho con trỏ đứng sau chữ cuối.
             i.w = if i.fixed { i.w } else { w + 6.0 };
@@ -232,8 +259,8 @@ impl Bench {
 
     /// Chỗ trống gần giữa màn hình cho từng món, theo cỡ của nó.
     pub fn open_spots(self, sizes: &[(f64, f64)]) -> Vec<Spot> {
-        let taken: Vec<Rect> = self.peek_all().iter().filter(|t| !t.is_link()).map(|t| t.rect()).collect();
-        open_spots(sizes, self.window(), self.letters(), taken)
+        let taken: Vec<Rect> = self.peek_all().iter().filter(|t| !t.is_link()).map(|t| t.bounds()).collect();
+        open_spots(sizes, self.window(), taken)
     }
 
     pub fn open_task(self, id: &str) {
@@ -385,7 +412,7 @@ impl Bench {
     /// Bấm một chấm quanh món: thêm ô kế tiếp và nối lại.
     pub fn next(self, id: &str, side: char) {
         let Some(t) = self.peek(id) else { return };
-        let (r, note) = (t.rect(), t.what() == What::Note);
+        let (r, note) = (t.bounds(), t.what() == What::Note);
         let (w, h) = if note { NOTE } else { BOX };
         let (x, y) = match side {
             'r' => (r.r() + 62.0, near(r.cy() - h / 2.0)),
@@ -394,7 +421,7 @@ impl Bench {
         };
         let kind = if note { ItemKind::Note } else { ItemKind::Shape };
         let new = BoardItem { w, hue: t.hue.filter(|_| note), ..self.fresh(kind, x, y) };
-        let link = BoardItem { from: Some(id.to_owned()), to: Some(new.id.clone()), look: "curve".into(), ink: WIRE_INK.into(), ..self.fresh(ItemKind::Arrow, 0.0, 0.0) };
+        let link = self.styled(Tool::Arrow, BoardItem { from: Some(id.to_owned()), to: Some(new.id.clone()), ..self.fresh(ItemKind::Arrow, 0.0, 0.0) });
         self.put(vec![new, link], true);
     }
 
@@ -508,7 +535,7 @@ impl Bench {
         self.presets.set(true);
     }
 
-    /// Đặt một mẫu lên board, thành một bước hoàn tác. Board trống thì mẫu nằm ngay dưới tên board, còn không thì nằm bên
+    /// Đặt một mẫu lên board, thành một bước hoàn tác. Board trống thì mẫu nằm ở góc trên trái, còn không thì nằm bên
     /// phải mọi thứ đang có.
     pub fn use_preset(self, preset: &Preset) {
         self.presets.set(false);
@@ -519,7 +546,7 @@ impl Bench {
             return;
         }
         let had = bound(self.solid());
-        let (x, y) = had.map_or((48.0, 140.0), |r| (r.r() + 160.0, r.y));
+        let (x, y) = had.map_or((48.0, 48.0), |r| (r.r() + 160.0, r.y));
         let list: Vec<Thing> = preset.items.iter().map(|t| self.fit_text(changed(t, |i| shift(i, x, y)), t.w)).collect();
         let made = copies(&list, 0.0, &self.board_id(), self.top(), || self.new_id());
         let ids: Vec<Id> = made.iter().map(|i| i.id.clone()).collect();
@@ -535,7 +562,7 @@ impl Bench {
         // Board đã có đồ thì chỉ nhìn vào mẫu vừa đặt, để chữ còn đọc được. Điện thoại chừa thêm chỗ cho cụm thu phóng.
         let low = if self.phone { 50.0 } else { 0.0 };
         let Window { w, h, .. } = self.window();
-        self.camera.set(seat(list.iter().filter(|t| !t.is_link()).map(|t| t.rect()), None, w, h - low));
+        self.camera.set(seat(list.iter().filter(|t| !t.is_link()).map(|t| t.rect()), 26.0, w, h - low));
     }
 }
 

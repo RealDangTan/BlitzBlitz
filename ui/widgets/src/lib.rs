@@ -6,6 +6,7 @@
 //! | `parts/` | Component nhỏ, mỗi file một file cùng tên trên bản vẽ |
 //! | `desk/place.rs` | Phép tính thuần: đổi tọa độ, cửa sổ nào vẽ widget nào, giữ widget trong màn |
 //! | `desk/rows.rs` | Phép tính thuần: chữ và danh sách lấy từ dữ liệu |
+//! | `desk/order.rs` | Xếp lại chỗ các widget trong thanh: kéo lên xuống, menu chuột phải |
 //! | `desk/tuck.rs` | Thứ nép vào mép màn hình: khi nào chỉ ló cái tai, khi nào trượt hẳn ra |
 //! | `desk/pomo.rs` | Đồng hồ Pomodoro: chọn việc, độ dài, chuông; dùng chung cho thanh và đồng hồ ghim |
 //! | `desk/isle.rs` | Đảo nhỏ, trò nuôi thú: khung và trạng thái; từng trang ở `desk/isle/` |

@@ -25,7 +25,7 @@ impl State {
                     let next = r.next.map(|d| t!(". Lần tới: {}", fmt::day(d, today))).unwrap_or_default();
                     self.app.say_undo(t!("Xong rồi, đã cất vào Archive{}{next}", r.reward(), next), r.batch);
                     let no = self.app.said.with_untracked(|x| x.as_ref().map(|x| x.no));
-                    self.just.set(no.filter(|_| !t.effort_chosen).map(|no| (no, t.id)));
+                    self.just.set(no.filter(|_| t.known_effort().is_none()).map(|no| (no, t.id)));
                     self.ask_soon();
                 }
                 Err(e) => self.app.say(e.0),

@@ -170,6 +170,7 @@ impl Ui {
             Line::new(t!("Mở được trên"), [screens]),
             ruled(Line::new(t!("Giữ chuột ở góc"), [wait]).note(t!("Lướt ngang qua thì không mở"))),
             ruled(Line::new(full, [skip]).note(t!("Như lúc xem phim, chơi game, thuyết trình"))),
+            ruled(Line::new(t!("Thứ tự trong thanh"), Vec::<Ctl>::new()).note(t!("Mở thanh, nắm đầu một widget rồi kéo lên xuống. Bấm chuột phải vào nó cũng dời được"))),
         ]
     }
 

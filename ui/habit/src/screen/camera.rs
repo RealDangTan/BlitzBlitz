@@ -3,7 +3,7 @@
 use crate::plan::{GHOST, LEAST, Window, Xy};
 use crate::prelude::*;
 use blitz_core::Spot;
-use kit::geo::{Camera, Rect};
+use kit::geo::{Camera, Rect, bound};
 
 const FLY_MS: u64 = 450;
 /// Nhịp trượt trong lúc bay.
@@ -125,7 +125,11 @@ impl State {
         let (item, sec, sel) = (self.edit_item.get(), self.edit_sec.get(), self.sel.get());
         let making = self.form.with(Option::is_some);
         self.plan.with(|p| match (item, sec, sel) {
-            (Some(id), ..) => p.items.get(&id).map(|r| (Aim::Typing(id), Rect { x: r.x - 20.0, y: r.y - 20.0, w: r.w + 40.0, h: r.h + 54.0 })),
+            (Some(id), ..) => p.items.get(&id).and_then(|r| {
+                let paper = Rect { x: r.x - 20.0, y: r.y - 20.0, w: r.w + 40.0, h: r.h + 54.0 };
+                let paints = self.scene.with(|s| s.thing(&id).is_some_and(|t| t.note)).then(|| p.paints(r));
+                Some((Aim::Typing(id), bound([paper].into_iter().chain(paints))?))
+            }),
             // Dưới tên là bảng màu.
             (_, Some(id), _) => p.pills.get(&id).map(|r| (Aim::Typing(id), Rect { x: r.cx() - 172.0, y: r.y, w: 344.0, h: 120.0 })),
             _ if self.phone => None,

@@ -1,6 +1,6 @@
-//! Các bảng của màn Board: lấy ảnh, đặt một Task xuống, và sửa một Task.
+//! Các bảng của màn Board: lấy ảnh, lấy hình từ thư viện, đặt một Task xuống, và sửa một Task.
 //!
-//! | Máy | Ảnh | Hai bảng về Task |
+//! | Máy | Ảnh và thư viện hình | Hai bảng về Task |
 //! |---|---|---|
 //! | Máy tính | Một cột bên phải, [`SideView`] | Ngay trên mặt vẽ, tại chỗ của thẻ, [`OpenCard`] |
 //! | Điện thoại | Kéo lên từ đáy, [`SideView`] | Như ảnh, riêng khung sửa Task là cả trang |
@@ -14,6 +14,7 @@ use super::task_side::TaskDetail;
 use crate::prelude::*;
 use ::parts::TaskPop;
 use blitz_core::fmt::{self, fold};
+use blitz_core::shape;
 use blitz_core::wire::{FileKind, Go};
 use kit::bridge::api;
 use std::cmp::Ordering;
@@ -25,9 +26,15 @@ const MOST: usize = 120;
 fn open_kind(b: Bench) -> Memo<Option<&'static str>> {
     Memo::new(move |_| match b.side.get()? {
         Side::Image => Some("image"),
+        Side::Shapes => Some("shapes"),
         Side::Task => Some("task"),
         Side::Detail(id) => b.card_of(&id).map(|_| "detail"),
     })
+}
+
+/// Bảng để lấy đồ ra, có cột riêng trên máy tính.
+fn is_shelf(kind: &str) -> bool {
+    matches!(kind, "image" | "shapes")
 }
 
 #[component]
@@ -39,7 +46,7 @@ pub fn SideView() -> impl IntoView {
             b.close_side();
         }
     });
-    let kind = Memo::new(move |_| open.get().filter(|k| b.phone || *k == "image"));
+    let kind = Memo::new(move |_| open.get().filter(|k| b.phone || is_shelf(k)));
     let shown = calc(move || kind.with(Option::is_some));
     // Cửa sổ nhỏ thì bảng hẹp lại, để mặt vẽ còn đủ chỗ cho khay công cụ.
     let wide = Memo::new(move |_| match b.span.get() {
@@ -71,7 +78,7 @@ fn unfold(at: Spot, (wide, tall): (f64, f64), (w, h): (f64, f64)) -> Rect {
 pub fn OpenCard() -> impl IntoView {
     let b = Bench::here();
     let open = open_kind(b);
-    let kind = Memo::new(move |_| open.get().filter(|k| !b.phone && *k != "image"));
+    let kind = Memo::new(move |_| open.get().filter(|k| !b.phone && !is_shelf(k)));
     let shown = calc(move || kind.with(Option::is_some));
     // Task mới đang được ghi thì chưa có thẻ. Trong lúc đó bảng đứng yên chỗ cũ.
     let corner = Memo::new(move |old: Option<&Spot>| {
@@ -102,12 +109,15 @@ fn panel(b: Bench, kind: &'static str) -> impl IntoView {
     let phone = b.phone;
     let title = match kind {
         "image" => t!("Thêm ảnh"),
+        "shapes" => t!("Thư viện hình"),
         "task" => t!("Đặt task lên board"),
         _ => t!("Task trên board"),
     };
     let foot = match (kind, phone) {
         ("image", true) => t!("Chạm để đặt lên board, file trên máy vẫn ở chỗ cũ"),
         ("image", false) => t!("Bấm hoặc kéo lên board, file trên máy vẫn ở chỗ cũ"),
+        ("shapes", true) => t!("Chạm để đặt hình lên board"),
+        ("shapes", false) => t!("Bấm hoặc kéo hình lên board"),
         ("task", true) => t!("Chạm để đặt task lên board"),
         ("task", false) => t!("Gõ tên rồi Enter để tạo task mới, hoặc bấm một task có sẵn"),
         _ => "",
@@ -124,11 +134,12 @@ fn panel(b: Bench, kind: &'static str) -> impl IntoView {
     };
     let body = move || match kind {
         "image" => view! { <ImageSide /> }.into_any(),
+        "shapes" => view! { <ShapesSide /> }.into_any(),
         "task" => view! { <TaskSide /> }.into_any(),
         _ => view! { <TaskDetail /> }.into_any(),
     };
     // Trên mặt vẽ thì bảng đã có viền quanh, nên vạch bên trái của nó giấu dưới viền đó.
-    let look = if phone || kind == "image" { "height: 100%" } else { "height: 100%; margin-left: -2px" };
+    let look = if phone || is_shelf(kind) { "height: 100%" } else { "height: 100%; margin-left: -2px" };
     view! {
         <SidePanel phone=phone tall=if phone { sheet_height() } else { String::new() } title=title bare=kind == "detail" foot=foot link=link on_link=visit on_close=move |_| b.close_side() {..} style=look>
             {body()}
@@ -321,6 +332,53 @@ pub fn see_chip(b: Bench) {
     }
 }
 
+// ---- Thư viện hình
+
+/// Những ngăn còn hình khớp với chữ đang tìm. Tên ngăn cũng tính, để gõ "sơ đồ" thì ra cả ngăn đó.
+fn shelves(q: &str) -> Vec<(&'static str, Vec<(&'static str, &'static str)>)> {
+    let fits = |name: &'static str| fold(t!(name)).contains(q);
+    let pick = |(shelf, rows): &(&'static str, &'static [(&'static str, &'static str)])| {
+        let all = fits(shelf);
+        (*shelf, rows.iter().copied().filter(|(_, name)| all || fits(name)).collect::<Vec<_>>())
+    };
+    shape::LIBRARY.iter().map(pick).filter(|(_, rows)| !rows.is_empty()).collect()
+}
+
+#[component]
+fn ShapesSide() -> impl IntoView {
+    let b = Bench::here();
+    let q = calc(move || b.side_q.with(|q| q.trim().to_owned()));
+    let found = Memo::new(move |_| shelves(&fold(&q.get())));
+    let none = calc(move || if found.with(Vec::is_empty) { t!("Không có hình nào tên “{}”", q.get()) } else { String::new() });
+    let tile = move |(look, name): (&'static str, &'static str)| {
+        let on = calc(move || b.options.with(|o| o.shape.look == look));
+        let skin = move || if on.get() { "background: var(--sky); border-color: #4cc3ff" } else { "background: var(--paper); border-color: var(--line-2)" };
+        let grab = move |e: ev::DragEvent| carry(b, &e, BoardItem { kind: ItemKind::Shape, look: look.into(), ..BoardItem::default() });
+        view! {
+            <button type="button" data-pick=look draggable=can_drag(b) aria-pressed=at!(on) on:click=move |_| b.add_shape(look, None) on:dragstart=grab on:dragend=move |_| b.dragged.set_value(None)
+                style=move || format!("min-width: 0; min-height: 92px; padding: 10px 4px 8px; box-sizing: border-box; border: 2px solid; border-bottom-width: 4px; border-radius: 16px; {}; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; cursor: pointer", skin())>
+                <ShapeArt look=look />
+                <span>{t!(name)}</span>
+            </button>
+        }
+    };
+    let shelf = move |(name, rows): (&'static str, Vec<(&'static str, &'static str)>)| {
+        view! {
+            <section aria-label=t!(name)>
+                <h3 style="margin: 4px 0 8px; font-size: 18px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.2">{t!(name)}</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px">
+                    {rows.into_iter().map(tile).collect_view()}
+                </div>
+            </section>
+        }
+    };
+    view! {
+        <SearchField hint=t!("Tìm hình") value=b.side_q on_text=move |q: String| b.side_q.set(q) />
+        {say_none(none, "6px 2px")}
+        {move || found.get().into_iter().map(shelf).collect_view()}
+    }
+}
+
 // ---- Task
 
 #[derive(Clone, Debug, PartialEq)]
@@ -489,6 +547,15 @@ mod tests {
         assert_eq!(list[0].rows.iter().map(|r| r.title.as_str()).collect::<Vec<_>>(), ["trước", "sau", "chưa có ngày", "thấp"]);
         assert!(groups(&d, on(1), "khong co").is_empty());
         assert_eq!(groups(&d, on(1), "thap")[0].rows.len(), 1);
+    }
+
+    #[test]
+    fn shapes_are_found_by_name_or_by_shelf() {
+        assert_eq!(shelves("").len(), shape::LIBRARY.len());
+        let (shelf, rows) = &shape::LIBRARY[0];
+        assert_eq!(shelves(&fold(rows[1].1))[0].1.iter().filter(|r| r.0 == rows[1].0).count(), 1);
+        assert_eq!(shelves(&fold(shelf))[0].1.len(), rows.len());
+        assert!(shelves("khong co hinh nay").is_empty());
     }
 
     #[test]

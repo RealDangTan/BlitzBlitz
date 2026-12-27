@@ -78,6 +78,9 @@ label[data-caption] :is(input,textarea):focus{outline:3px solid var(--blue)!impo
 @keyframes bz-slide{from{transform:translateX(48px);opacity:.2}}
 @keyframes bz-rise{from{transform:translateY(14px) scale(.96);opacity:.2}}
 @keyframes bz-drop{from{transform:translateY(-14px) scale(.96);opacity:.2}}
+@keyframes bz-dab{0%{transform:scale(1.75) rotate(-14deg);opacity:0}45%{transform:scale(.84) rotate(4deg);opacity:1}70%{transform:scale(1.1) rotate(-2deg)}}
+@keyframes bz-burst{0%{transform:scale(.4);opacity:0}30%{opacity:1}100%{transform:scale(1.12);opacity:0}}
+@keyframes bz-wheel{from{transform:translateY(50px) scale(.3) rotate(-50deg);opacity:0}}
 @keyframes bz-strike{from{text-decoration-color:transparent}}
 @keyframes bz-tick{0%{transform:scale(.5)}55%{transform:scale(1.25)}}
 @keyframes bz-jump-a{0%{transform:none}18%{transform:scale(1.14,.82)}42%{transform:translateY(-34px) scale(.92,1.1) rotate(-8deg)}62%{transform:translateY(-10px) rotate(6deg)}76%{transform:scale(1.12,.86)}90%{transform:scale(.97,1.04)}}

@@ -81,7 +81,7 @@ _Tránh_: hủy, thất bại, thùng rác
 _Tránh_: độ khó, XP
 
 **Effort**:
-Công sức một **Task** cần, theo 4 mức: 15 phút, 1 tiếng, nửa ngày hoặc cả ngày.
+Công sức một **Task** cần, theo 4 mức: 15 phút, 1 tiếng, nửa ngày hoặc cả ngày. Người dùng chọn, hoặc app đọc ra từ độ dài trên lịch.
 _Tránh_: priority, độ quan trọng
 
 **Tag**:
@@ -253,6 +253,14 @@ _Tránh_: ghi chú, log
 **Board**:
 Một mặt vẽ tự do để nghĩ ý tưởng. Một ghi chú trên board có thể trở thành **Task**, và tick ở đâu thì nơi kia cũng xong.
 _Tránh_: canvas, Kanban, file board
+
+**Stamp**:
+Một hình dán nhỏ có sẵn của app, đóng lên **Board** để khen, đánh dấu hay thả cảm xúc. Trên màn hình gọi là "Sticker".
+_Tránh_: icon, emoji, con dấu
+
+**Shape library**:
+Các hình có sẵn của app để đặt lên **Board**, chia nhóm: cơ bản, sơ đồ luồng, kỹ thuật, công việc. Trên màn hình gọi là "Thư viện hình".
+_Tránh_: Preset (là cả một mẫu board), bộ icon
 
 **Preset**:
 Một mẫu có sẵn của app để đặt lên **Board**, như persona hay customer journey: đủ khung, ghi chú và nội dung ví dụ. Đặt xong thì mọi thứ là món bình thường của Board. Trên màn hình gọi là "mẫu".

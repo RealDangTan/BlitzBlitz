@@ -24,6 +24,14 @@ Mẫu nằm ở `board/src/preset/`, mỗi mẫu một file JSON. Không cần v
 
 Các bài test trong `preset/mod.rs` soát mọi mẫu: đọc được file, mũi tên trỏ đúng chỗ, không món nào đè nhau hay tràn khỏi khung.
 
+## Thêm hình hay sticker cho Board
+
+- Hình: thêm một dòng `look` và tên vào `LIBRARY` trong `core/src/shape.rs`, rồi một nhánh vào `outline` cùng file. Hình là icon có sẵn trong app thì `look` viết `icon:<tên icon>`, không cần nhánh.
+- Sticker: thêm một `Stamp` vào bảng trong `core/src/stamp.rs`, vẽ trên lưới 24 × 24. Tám cái đầu là vòng chọn nhanh. Viền giấy trắng do nơi vẽ tự thêm.
+- Dịch tên trong `core/src/en.tsv`. Hình thu nhỏ của board và widget tự vẽ theo.
+
+Phông của Board nằm ở `FONTS` trong `board/src/style.rs`, file chữ ở `app/assets/fonts` kèm giấy phép. Phông mới phải đủ dấu tiếng Việt. Chỗ hút thẳng hàng tính ở `board/src/snap.rs`.
+
 ## Bản vẽ là chuẩn
 
 Mỗi component ứng với một file `.dc.html` cùng tên trên bản vẽ. Chuỗi `style`, tên `keyframes`, thời lượng, thứ tự thẻ và chữ được chép nguyên văn. Màn mới hoặc đổi luồng lớn thì vẽ trước rồi mới code.
@@ -85,6 +93,16 @@ Cũng ngày 26/12/2026, phần nói để thêm task chuyển hẳn vào thanh A
 Ngày 27/12/2026: thẻ báo bản mới (`UpdateCard`) và nhóm "Bản cập nhật" của trang Chung, cùng ở `settings/src/update.rs`, chỉ có trong code. Xem thử trên bản demo bằng tin giả: `dispatchEvent(new CustomEvent('blitz', { detail: '{"event":"update","body":{"now":"1.2.0","stage":"ready","fresh":{"version":"1.3.0","notes":[{"vi":"…","en":"…"}],"bytes":11739760,"page":""}}}' }))`.
 
 Ngày 27/12/2026, sửa cả code lẫn `.tools/design/`: `FolderPick` đang chọn mà có thư mục con thì dấu tích đứng trước mũi tên, không chồng lên nó. Chưa gửi lên mạng, chưa chạy `same.mjs`.
+
+Cũng ngày 27/12/2026, sửa cả code lẫn `.tools/design/`: `TopBar` có thêm `onTitle` và `titleOn` để tên bấm được; `BoardScreen` bỏ tên in trên mặt vẽ, ô đổi tên và chỗ để board mở ra dưới tên ở thanh trên. Chưa gửi lên mạng, chưa chạy `same.mjs`.
+
+Cũng ngày 27/12/2026, sửa cả code lẫn `.tools/design/`: `HabitScreen` có dải sáu màu đứng cạnh ghi chú đang viết, và menu chuột phải cho ghi chú và ảnh. Chưa gửi lên mạng, chưa chạy `same.mjs`.
+
+Cũng ngày 27/12/2026, sửa cả code lẫn `.tools/design/`: trong `TasksScreen`, Effort đi theo độ dài trên lịch khi người dùng chưa tự chọn, nên chấm trên ma trận, chip và hình tròn của thanh Add task cũng đổi theo. Luật nằm ở `Task::settle_effort` và `Draft::known_effort` trong `core`; màn hình không tự tính lại. Chưa gửi lên mạng, chưa chạy `same.mjs`.
+
+Cũng ngày 27/12/2026, sửa cả code lẫn `.tools/design/`: trong `WidgetScreen`, các thẻ trên thanh kéo lên xuống để xếp chỗ và có menu chuột phải; `NoteTray`, `JumpGame` có thêm `onGrab`; `SettingsScreen` có dòng "Thứ tự trong thanh". Trong code, mỗi thẻ nằm trong một `BarCard` ở `widgets/src/desk/order.rs`, phần tự cuộn dùng `roll` của `kit/src/sort.rs`. Chưa gửi lên mạng, chưa chạy `same.mjs`.
+
+Cũng ngày 27/12/2026, các thứ sau của Board mới chỉ có trong code, chưa sửa trên bản vẽ: món Sticker trên khay (`ToolArt` có thêm `stamp`), vòng chọn sticker (`StampWheel`), hình của sticker và của thư viện (`StampArt`, `ShapeArt`), bảng Thư viện hình (`ShapesSide`), bảng Kiểu (`StyleCard`, `PickBox`) cùng nút Kiểu trên `NoteBar`, núm xoay của `SelectFrame`, đường kẻ lúc hút thẳng hàng (`Guides`), ba hiệu ứng `bz-dab`, `bz-burst`, `bz-wheel` trong `bz.css`. Sáu icon `cpu`, `database`, `git-branch`, `server`, `square-terminal`, `wifi` thêm tay vào `icons.rs`, chưa có trong bảng của `Icon.dc.html`, nên sinh lại file đó thì phải thêm chúng vào bảng trước.
 
 Riêng `app/assets/bz.css` là bản sao của `bz.css` trên bản vẽ.
 
