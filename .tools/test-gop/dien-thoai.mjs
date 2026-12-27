@@ -273,6 +273,30 @@ await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
 });
 
 /** Bấm icon đúng một lần rồi chỉ nhìn: mấy giây sau thì app đứng trên cùng và ở yên đó. */
+await part('Sticker, tên Board và ghi chú Habit trên điện thoại', async () => {
+  await join(); await wait(1500); await greet();
+  // Chỗ của một phần tử trên màn thật.
+  const cho = async (js) => { const r = await run(`(() => { const e = ${js}; if (!e) return null; const b = e.getBoundingClientRect(); return [(b.x + b.width / 2) * devicePixelRatio, (b.y + b.height / 2) * devicePixelRatio, b.width, b.x, b.y]; })()`); return r && r.map((v) => Math.round(v)); };
+  const giu = (r, ms) => sh(`input touchscreen swipe ${r[0]} ${r[1]} ${r[0]} ${r[1]} ${ms}`);
+  await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await drawer(); await wait(900); await click('/^Board mới$/'); } await wait(1800); shot('16-board');
+  const o = `document.querySelector('input[aria-label="Tên board"]')`; if (!(await run(`!!${o}`))) await tapAt(`[...document.querySelectorAll('button[aria-expanded]')].find((e) => e.getClientRects().length && e.getBoundingClientRect().y < 80)`); await wait(1200); shot('16-ten');
+  ok('ô đổi tên mở', await run(`!!${o}`)); for (let i = 0; i < 2 && (await run(`!!${o}`)); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1300); } ok('Back đóng ô đổi tên, app còn mở', !(await run(`!!${o}`)) && front().includes(APP), front());
+  await run(`[...document.querySelectorAll('[role="toolbar"] button')].find((e) => /Sticker/.test(e.innerText))?.scrollIntoView({ inline: 'center' })`); await wait(500);
+  ok('cầm được Sticker', await tapAt(`[...document.querySelectorAll('[role="toolbar"] button')].find((e) => /Sticker/.test(e.innerText))`)); await wait(1000); shot('16-vong');
+  await tapAt(`document.querySelectorAll('button[data-stamp][aria-pressed]')[1]`); await wait(800);
+  const so = () => run(`document.querySelectorAll('div[data-item] [role="img"]').length`), [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number), n = await so();
+  sh(`input tap ${w * 0.3 | 0} ${h * 0.35 | 0}`); await wait(900); sh(`input tap ${w * 0.6 | 0} ${h * 0.35 | 0}`); await wait(900); ok('chạm hai lần dán hai sticker', (await so()) === n + 2, `${n} → ${await so()}`);
+  sh(`input touchscreen swipe ${w * 0.4 | 0} ${h * 0.5 | 0} ${w * 0.4 | 0} ${h * 0.5 | 0} 1800`); await wait(1000); shot('16-dan'); const rong = await run(`[...document.querySelectorAll('div[data-item]:has([role="img"])')].map((e) => Math.round(e.getBoundingClientRect().width))`); ok('giữ lâu thì sticker to', rong.at(-1) > rong[0] * 2, `${rong}`);
+  await call('act', { action: { save: [{ kind: 'habit_pin', body: { id: 'ghim-thu', created: Date.now(), text: 'Ghi chu thu', hue: 'yellow', x: 0, y: 0, w: 178, h: 110 } }] } }); await tabAt(1); await wait(1800); shot('16-habit');
+  const to = `document.querySelector('[data-thing="ghim-thu"]')`, menu = `[...document.querySelectorAll('[role="menu"], [role="dialog"]')].some((e) => /Nhân đôi/.test(e.innerText))`; const r = await cho(to); ok('thấy ghi chú trên màn Habit', !!r, `${r}`); if (!r) return;
+  giu(r, 900); await wait(900); shot('16-giu'); ok('giữ yên thì menu mở và ở lại', await run(menu)); sh('input keyevent KEYCODE_BACK'); await wait(900); ok('Back đóng menu, app còn mở', !(await run(menu)) && front().includes(APP), front());
+  const a = await cho(to); sh(`input touchscreen draganddrop ${a[0]} ${a[1]} ${a[0] + 120} ${a[1] + 160} 900`); await wait(1200); const c = await cho(to); shot('16-keo'); console.log('kéo ghi chú:', `${a} → ${c}, menu ${await run(menu)}`);
+  if (await run(menu)) { sh('input keyevent KEYCODE_BACK'); await wait(800); }
+});
+await part('Effort theo giờ trên lịch', async () => {
+  await join(); const d = new Date(), ngay = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+  for (const [title, until, e] of [['Gio ngan', 555, '15m'], ['Gio vua', 600, '1h'], ['Gio dai', 720, 'half'], ['Gio ca ngay', 1020, 'day']]) { await call('act', { action: { add: { title, plan: { start: ngay, end: ngay }, time: 540, until } } }); await wait(400); const s = (await stored(title)).join(''); ok(`${title}: Effort ${e}`, e === '15m' ? !/"effort":"(1h|half|day)"/.test(s) : s.includes(`"effort":"${e}"`), s.slice(0, 200)); }
+});
 await part('Thoát bằng Back rồi mở lại', async () => {
   await join(); await wait(2000);
   for (const gap of [0, 0, 3, 3, 12, 12]) {
