@@ -389,9 +389,14 @@ if (process.env.CAP_NHAT) await part('tự cập nhật', async () => {
   await click('/^Cập nhật$/'); await till(() => /settings/i.test(front())); await wait(1500); const nut = nodes().find((n) => /Allow from this source/i.test(n.say)); if (nut) sh(`input tap ${(nut.b[0] + nut.b[2]) >> 1} ${(nut.b[1] + nut.b[3]) >> 1}`); await wait(2000); ok('bật quyền', /allow/.test(sh(`appops get ${APP} REQUEST_INSTALL_PACKAGES`)), sh(`appops get ${APP} REQUEST_INSTALL_PACKAGES`).trim()); if (/settings/i.test(front())) sh('input keyevent KEYCODE_BACK'); await wait(3000);
   // Có máy tắt app ngay lúc bật quyền: mở lại rồi bấm lần nữa.
   if (!pid() || (opened() && !(await until(`/Đang cài/.test(${the})`, 2000).catch(() => false)))) { console.log('phải bấm lại sau khi bật quyền'); await join(); await until(`${the}.includes('Cập nhật')`, 20000); await click('/^Cập nhật$/'); }
-  ok('Android hỏi lần đầu', await till(() => /installer/i.test(front()), 40000), front()); await wait(1500); shot('16-android-hoi'); console.log('hộp hỏi:', man()); ok('bấm Hủy', await press('Cancel')); await wait(3000);
-  await join(false); ok('hủy: vẫn bản cũ, app còn mở, thẻ còn nút', ban() !== mot[0] && opened() && (await until(`${the}.includes('Cập nhật')`)), `${ban()} | ${front()}`); shot('16-huy');
-  await click('/^Cập nhật$/'); await till(() => /installer/i.test(front()), 40000); await wait(1500); ok('bấm Cài', (await press('Update')) || (await press('Install'))); ok('lên bản một', await till(() => ban() === mot[0], 90000), ban()); await wait(5000); console.log('sau khi cài:', front(), pid() || 'app đã tắt'); shot('16-xong-mot');
+  // Từ Android 12, app tự cập nhật chính nó thì Android cài luôn. Máy nào vẫn hỏi thì thử cả nút Hủy rồi mới Cài.
+  await till(() => /installer/i.test(front()) || ban() === mot[0], 60000); const hoiDau = /installer/i.test(front()); console.log('Android có hỏi lần đầu không:', hoiDau);
+  if (hoiDau) {
+    await wait(1500); shot('16-android-hoi'); console.log('hộp hỏi:', man()); ok('bấm Hủy', await press('Cancel')); await wait(3000);
+    await join(false); ok('hủy: vẫn bản cũ, app còn mở, thẻ còn nút', ban() !== mot[0] && opened() && (await until(`${the}.includes('Cập nhật')`)), `${ban()} | ${front()}`); shot('16-huy');
+    await click('/^Cập nhật$/'); await till(() => /installer/i.test(front()), 40000); await wait(1500); ok('bấm Cài', (await press('Update')) || (await press('Install')));
+  }
+  ok('lên bản một', await till(() => ban() === mot[0], 90000), ban()); await wait(5000); console.log('sau khi cài:', front(), pid() || 'app đã tắt'); shot('16-xong-mot');
   await join(); ok('mở lại: dữ liệu còn', (await stored('Viec truoc cap nhat')).length > 0); ok('mở lại: không mời bản đang dùng', !(await run(the)));
   // Lần hai không được hỏi nữa, và lời nhắc đặt trước khi cài vẫn phải tới dù không ai mở app.
   state.version = hai[0]; state.files.android = hai[1]; ok('thấy bản hai', (await hoi()) === 'true' && (await until(`${the}.includes('${hai[0]}')`)), await run(the));
