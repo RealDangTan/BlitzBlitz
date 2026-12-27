@@ -265,7 +265,7 @@ await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
   ok('cầm được Bút', await tapAt(`[...document.querySelectorAll('[role="toolbar"][aria-label="Công cụ vẽ"] button')].find((e) => /Bút/.test(e.innerText))`)); await wait(900); shot('7-board');
   const strokes = () => run(`document.querySelectorAll('div[data-item] svg[aria-hidden] path + path').length`), eye = () => run(`document.querySelector('[data-busy]').firstElementChild.style.cssText`);
   const only = () => run(`document.querySelector('button[aria-label="Chỉ vẽ bằng bút"]')?.getAttribute('aria-pressed') === 'true'`);
-  const [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number), x = w * 0.25 | 0, X = w * 0.75 | 0, y = h * 0.4 | 0;
+  const [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number), x = w * 0.25 | 0, X = w * 0.75 | 0, y = h * 0.2 | 0; // trên lời chào, vì các thẻ mẫu của board trống nhận cú chạm
   const n = await strokes(); sh(`input stylus swipe ${x} ${y} ${X} ${y + 60} 500`); await wait(1200); shot('7-but');
   ok('bút vẽ được', (await strokes()) === n + 1, `${n} → ${await strokes()}`); ok('gặp bút thì tự bật Chỉ vẽ bằng bút', await only());
   const e = await eye(); sh(`input touchscreen swipe ${x} ${y + 200} ${X} ${y + 260} 500`); await wait(1200); shot('7-ngon');
@@ -285,7 +285,7 @@ await part('Sticker, tên Board và ghi chú Habit trên điện thoại', async
   ok('cầm được Sticker', await tapAt(`[...document.querySelectorAll('[role="toolbar"] button')].find((e) => /Sticker/.test(e.innerText))`)); await wait(1000); shot('16-vong');
   await tapAt(`document.querySelectorAll('button[data-stamp][aria-pressed]')[1]`); await wait(800);
   const so = () => run(`document.querySelectorAll('div[data-item] [role="img"]').length`), [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number), n = await so();
-  sh(`input tap ${w * 0.3 | 0} ${h * 0.35 | 0}`); await wait(900); sh(`input tap ${w * 0.6 | 0} ${h * 0.35 | 0}`); await wait(900); ok('chạm hai lần dán hai sticker', (await so()) === n + 2, `${n} → ${await so()}`);
+  sh(`input tap ${w * 0.3 | 0} ${h * 0.2 | 0}`); await wait(900); sh(`input tap ${w * 0.6 | 0} ${h * 0.2 | 0}`); await wait(900); ok('chạm hai lần dán hai sticker', (await so()) === n + 2, `${n} → ${await so()}`);
   sh(`input touchscreen swipe ${w * 0.4 | 0} ${h * 0.5 | 0} ${w * 0.4 | 0} ${h * 0.5 | 0} 1800`); await wait(1000); shot('16-dan'); const rong = await run(`[...document.querySelectorAll('div[data-item]:has([role="img"])')].map((e) => Math.round(e.getBoundingClientRect().width))`); ok('giữ lâu thì sticker to', rong.at(-1) > rong[0] * 2, `${rong}`);
   await call('act', { action: { save: [{ kind: 'habit_pin', body: { id: 'ghim-thu', created: Date.now(), text: 'Ghi chu thu', hue: 'yellow', x: 0, y: 0, w: 178, h: 110 } }] } }); await tabAt(1); await wait(1800); shot('16-habit');
   const to = `document.querySelector('[data-thing="ghim-thu"]')`, menu = `[...document.querySelectorAll('[role="menu"], [role="dialog"]')].some((e) => /Nhân đôi/.test(e.innerText))`; const r = await cho(to); ok('thấy ghi chú trên màn Habit', !!r, `${r}`); if (!r) return;
