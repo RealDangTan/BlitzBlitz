@@ -363,7 +363,7 @@ fn write_view(b: Bench, t: Memo<Option<One>>, what: What, id: Id) -> impl IntoVi
     match what {
         What::Note => {
             let place = of(t, |t| t.task.as_ref().map(|t| t.place.clone()).unwrap_or_default());
-            view! { <Sticky text=text hue=hue tilt=0.0 width=of(t, |t| t.size().0) height=height fixed=of(t, |t| t.fixed) place=place done=done_of(t) input_ref=area on_text=on_text on_blur=on_blur {..} style=paper_font(t) /> }.into_any()
+            view! { <Sticky text=text hue=hue tilt=0.0 width=of(t, |t| t.size().0) height=height input_ref=area on_text=on_text on_blur=on_blur fixed=of(t, |t| t.fixed) place=place done=done_of(t) {..} style=paper_font(t) /> }.into_any()
         }
         What::Box => view! { <FlowBox text=text hue=hue shape=of(t, |t| t.shape()) width=of(t, |t| t.size().0) height=height skin=of(t, |t| Skin::read(t)) input_ref=line on_text=on_text on_blur=on_blur /> }.into_any(),
         What::Frame => view! { <MoodFrame title=text hue=hue height=height input_ref=line on_text=on_text on_blur=on_blur /> }.into_any(),

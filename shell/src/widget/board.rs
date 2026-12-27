@@ -184,7 +184,7 @@ fn one(look: &Look, pen: &mut Pen, i: &BoardItem, task: Option<&Task>, thin: f32
                 }
                 None => {
                     let art = shape::outline(look, wide, high);
-                    let rim = Some(rim).filter(|_| i.line != "none");
+                    let rim = (i.line != "none").then_some(rim);
                     pen.push([0.0; 3], [x, y, 1.0], None);
                     pen.path(art.edge, fill, rim, thin);
                     if !art.lines.is_empty() {
