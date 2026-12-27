@@ -82,7 +82,7 @@ Setting up sync takes one sitting and no credit card. The steps are in [server/R
 Type a line, press Enter, done. Add a date, a reminder, a repeat, a deadline, tags, sub-tasks or photos only when the task needs them.
 
 - **Four ways to look at the same list:** List, Kanban, Priority Matrix and Calendar.
-- **Sticky notes and countdowns** sit next to your tasks. There are 18 countdown card styles, and they understand the lunar calendar too.
+- **Sticky notes and countdowns** sit next to your tasks. There are 29 countdown card styles, and they understand the lunar calendar too.
 - **Reminders that reach you.** On PC, a small card pops up on the desktop. On Android, the notification has Done, 10 minutes and 1 hour buttons that work even when the app is closed.
 
 <table>
@@ -220,7 +220,7 @@ XP follows the time you put in, so splitting a task into ten pieces earns nothin
 <td width="50%" valign="top">
 <img src="docs/anh/gifts.webp" alt="The level-up path with gifts at each level">
 <h4>Gifts as you level up</h4>
-Covers, countdown cards, outfits, eggs and widgets, almost every level up to 30.
+Wallpapers, app icons, covers, countdown cards, outfits, eggs and widgets. There is something at every level up to 70.
 </td>
 <td width="50%" valign="top">
 <img src="docs/anh/achievements.webp" alt="An achievement shelf with medals">
@@ -239,7 +239,7 @@ Four of them are secret. Put your favorites on the shelf on your Profile.
 
 Your work also feeds a pet. Finished tasks give energy, energy buys treats, and treats help it grow. How you look after it decides what it grows into.
 
-- **8 species**, 30 foods, 26 things to wear
+- **14 species**, 30 foods, 45 things to wear
 - **6 short games**, and you can't lose any of them
 - **44 rare moments** to catch it in
 - **It never gets sick, dies or leaves**, even if you're away for a month
@@ -260,7 +260,7 @@ Where they all live together. Decorate it, or send them out to explore.
 <td width="50%" valign="top">
 <img src="docs/anh/shop.webp" alt="The Shop, with a dwarf apple tree on stage and three discounted items">
 <h4>A shop that takes no money</h4>
-Furniture for the isle and 30 desktop widgets, paid for with coins you earn in the app. Nothing here is sold for real money.
+Desktop widgets, wallpapers, app icons, outfits and furniture for the isle, paid for with coins. Everyone who finishes work earns them, pet or no pet. Nothing here is sold for real money.
 </td>
 </tr>
 </table>
@@ -315,7 +315,7 @@ Everything above works without AI. Connect one on your PC or your Android phone,
 <td width="50%" valign="top">
 <img src="docs/anh/voice.webp" alt="A spoken sentence turned into a task with folder, date, time, priority and effort filled in">
 <h4>Say it</h4>
-"Tomorrow at three, call the client, urgent, probably an hour." You check the result, then add it. On PC, speech becomes text right on the machine by default. On Android it goes through the API you choose, which usually costs money, so it's off until you turn it on.
+"Tomorrow at three, call the client, urgent, probably an hour." Say it straight into the Add task bar, and the date, time and priority fill in by themselves. Name two things and you get two tasks. You check the result, then add it. On PC, speech becomes text right on the machine by default. On Android it goes through the API you choose, which usually costs money, so it's off until you turn it on.
 </td>
 <td width="50%" valign="top">
 <img src="docs/anh/zet-chat.webp" alt="Zét chat proposes moving two tasks to tomorrow and waits for a click on Do it">
@@ -343,7 +343,7 @@ To switch to English, open Settings, then General.
 
 ## Under the hood
 
-About 124,000 lines of Rust, from the XP rules to every button on screen. It uses the web view already on your system instead of shipping a browser, which is why the installer stays small.
+About 128,000 lines of Rust, from the XP rules to every button on screen. It uses the web view already on your system instead of shipping a browser, which is why the installer stays small.
 
 ```mermaid
 flowchart LR
