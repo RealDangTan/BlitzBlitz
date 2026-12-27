@@ -1,0 +1,48 @@
+// node ba-may.mjs [exe cũ] <exe>: ba app thật ghép với nhau. Trả lời lời nhắc ở máy nào thì thẻ ở hai máy kia cũng phải tự cất,
+// dù trả lời bằng nút nào. Có exe cũ thì máy B chạy bản đó, như lúc người dùng mới cập nhật một máy. Khoảng 5 phút.
+import { app } from '../pw/real.mjs';
+import { ROOT } from '../pw/lib.mjs';
+import { start } from '../../server/test/dev.mjs';
+import { rm } from 'node:fs/promises';
+const exe = process.argv.at(-1), cu = process.argv.length > 3 ? process.argv[2] : exe;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let bad = 0;
+const ok = (name, good, more = '') => { if (!good) bad++; console.log(good ? 'đạt ' : 'HỎNG', '|', name, '|', more); };
+const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(200)) { const r = await f(); if (r) return r; } return null; };
+const NAMES = ['A', 'B', 'C'], dir = (n) => `${ROOT}/.tools/tmp/ba-${n}`;
+const server = await start();
+const apps = await Promise.all(NAMES.map((n, i) => app({ exe: n === 'B' ? cu : exe, data: dir(n), port: 9440 + i })));
+try {
+  const m = await Promise.all(apps.map(async (a) => ({ main: await a.page('main'), desk: await a.page('desk-0') })));
+  const call = async (p, cmd, args = {}) => { const r = await p.evaluate(([c, x]) => window.__TAURI__.core.invoke(c, x).then((v) => ({ v: v ?? null }), (e) => ({ e: JSON.stringify(e) })), [cmd, args]); if (r.e) ok(cmd, false, r.e.slice(0, 300)); return r.v; };
+  const card = (d) => d.locator('[role=alertdialog]').first().innerText({ timeout: 400 }).catch(() => '');
+  const press = (d, name) => d.locator('[role=alertdialog]').first().getByRole('button', { name, exact: true }).first().click({ timeout: 4000 });
+  await wait(1500);
+  for (const { main } of m) { await main.locator('input').first().fill('An'); await main.getByText('Tiếp', { exact: true }).click(); await main.getByText('Vào BlitzBlitz').click(); await wait(500); }
+  await call(m[0].main, 'pair_first', { server: `http://127.0.0.1:${server.port}` });
+  for (const i of [1, 2]) await call(m[i].main, 'pair_join', { code: (await call(m[0].main, 'pair_code')).text });
+  ok('đã ghép ba máy', await until(async () => (await call(m[0].main, 'pairing'))?.devices?.length === 3));
+  const min = (t) => t.getHours() * 60 + t.getMinutes();
+  /** Hẹn ở máy `from`, đợi thẻ hiện ở cả ba, trả lời ở máy `who`, rồi xem hai máy kia. */
+  const round = async (title, make, from, who, how) => {
+    const at = new Date(Math.ceil((Date.now() + 25000) / 60000) * 60000);
+    await call(m[from].main, 'act', { action: make(title, min(at)) });
+    const all = await until(async () => (await Promise.all(m.map((x) => card(x.desk)))).every((t) => t.includes(title)), +at - Date.now() + 15000);
+    ok(`${title}: thẻ hiện ở cả ba máy`, all, (await Promise.all(m.map((x) => card(x.desk)))).map((t) => t.includes(title)).join(', '));
+    if (title.startsWith('Đóng')) console.log('các nút:', await m[who].desk.locator('[role=alertdialog] button').evaluateAll((l) => l.map((b) => b.getAttribute('aria-label') || b.innerText)));
+    await how(m[who].desk); const t0 = Date.now();
+    for (const i of [0, 1, 2]) { const y = await until(async () => !(await card(m[i].desk)).includes(title), 8000); ok(`${title}: thẻ ở máy ${NAMES[i]} đã cất`, y, y ? `sau ${Date.now() - t0} ms` : await card(m[i].desk)); }
+    await wait(1500); ok(`${title}: không hiện lại`, !(await Promise.all(m.map((x) => card(x.desk)))).join('').includes(title));
+  };
+  const task = (title, time) => ({ add: { title, time } });
+  const habit = (goal) => (name, time) => ({ save: [{ kind: 'habit', body: { id: name.replace(/\W/g, ''), created: Date.now() - 86400000, name, daily_goal: goal, cue: { time: goal > 1 ? [time, (time + 180) % 1440] : [time] } } }] });
+  await round('Xong ở A', task, 0, 0, (d) => press(d, 'Xong'));
+  await round('Xong ở B', task, 0, 1, (d) => press(d, 'Xong'));
+  await round('Đóng ở C', task, 1, 2, (d) => press(d, 'Đóng'));
+  await round('Uống nước', habit(1), 0, 2, (d) => press(d, 'Xong'));
+  await round('Đi bộ hai lần', habit(2), 2, 0, (d) => press(d, 'Đóng'));
+  await round('Báo lại ở B', task, 0, 1, async (d) => { await press(d, 'Báo lại'); await wait(600); await d.getByText(/^\d+ phút/).first().click(); });
+} catch (e) { ok('chạy hết bài', false, String(e).slice(0, 500)); for (const [i, a] of apps.entries()) for (const p of a.pages()) await p.screenshot({ path: `${ROOT}/.tools/tmp/ba-loi-${NAMES[i]}-${await a.label(p)}.png` }).catch(() => {}); }
+await Promise.all(apps.map((a) => a.close())); await server.stop().catch(() => {}); await wait(800);
+for (const n of NAMES) await rm(dir(n), { recursive: true, force: true }).catch(() => {});
+console.log(bad ? `${bad} chỗ hỏng` : 'ĐẠT HẾT'); process.exit(bad ? 1 : 0);

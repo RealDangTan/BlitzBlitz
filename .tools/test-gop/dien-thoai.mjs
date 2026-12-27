@@ -156,6 +156,33 @@ if (process.env.MAY_BAN) await part('ghép với máy khác, app đã đóng', a
   } finally { pc.kill(); await server.stop().catch(() => {}); }
 });
 
+// Tấm nhắc đang nằm trước mắt cũng phải tự đóng khi máy khác trả lời, dù thông báo của nó còn hay đã mất.
+if (process.env.MAY_BAN) await part('tấm nhắc tự đóng khi máy khác trả lời', async () => {
+  const { start } = await import('../../server/test/dev.mjs'); const { spawn } = await import('node:child_process');
+  const server = await start(); adb('reverse', `tcp:${server.port}`, `tcp:${server.port}`);
+  const pc = spawn(process.env.MAY_BAN, [`127.0.0.1:${server.port}`], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const lines = []; let rest = ''; pc.stdout.on('data', (d) => { rest += d; const l = rest.split('\n'); rest = l.pop(); lines.push(...l); });
+  const said = async () => { for (let i = 0; i < 100 && !lines.length; i++) await wait(100); return lines.shift() ?? ''; };
+  const tell = (...w) => pc.stdin.write(w.join('\t') + '\n');
+  const later = () => new Date(Math.ceil((Date.now() + 25000) / 60000) * 60000);
+  const give = (title, t) => tell('add', title, `${t.getFullYear()}-${two(t.getMonth() + 1)}-${two(t.getDate())}`, t.getHours() * 60 + t.getMinutes());
+  const till = async (f, ms = 12000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await f()) return ((Date.now() - t0) / 1000).toFixed(1); await wait(400); } return null; };
+  const seen = async (title) => { let l; for (let i = 0; i < 5; i++) { l = nodes().map((n) => n.say); if (l.some((s) => s.includes(title))) return true; await wait(600); } return false; };
+  const gone = async (name, title) => { tell('heard', title); const t = await till(() => !sheet()); ok(`${name}: trả lời ở PC thì tấm tự đóng`, t !== null, t ? `sau ${t}s` : front()); if (t === null) shot(`15-${title.replace(/ /g, '-')}`); const n = await till(() => !note(title)); ok(`${name}: thông báo cũng mất`, n !== null); };
+  try {
+    await join(); await greet(); await call('pair_join', { code: await said() }); await wait(4000);
+    let at = later(); give('Tam tu hien', at); await wait(2000); home(); ok('có thông báo', (await came(+at, 'Tam tu hien')) !== null); await till(sheet); ok('tấm tự hiện', sheet(), front()); await gone('tấm tự hiện', 'Tam tu hien');
+    // Bấm vào thông báo thì Android gỡ thông báo đó, và tấm nhắc mở ra.
+    at = later(); give('Tam mo tu thong bao', at); home(); await wait(1200); sh('am start -a android.settings.SETTINGS'); ok('có thông báo', (await came(+at, 'Tam mo tu thong bao')) !== null); await wait(6000);
+    sh('cmd statusbar expand-notifications'); await wait(1500); const b = nodes().find((n) => n.say.includes('Tam mo tu thong bao')); if (b) sh(`input tap ${(b.b[0] + b.b[2]) >> 1} ${(b.b[1] + b.b[3]) >> 1}`); await till(sheet);
+    ok('bấm thông báo thì tấm mở', sheet(), front()); console.log('thông báo còn trên thanh:', !!note('Tam mo tu thong bao')); await gone('tấm mở từ thông báo', 'Tam mo tu thong bao'); if (sheet()) await press('Đóng'); home();
+    at = later(); give('Tam luc khoa', at); await wait(1500); sh('input keyevent KEYCODE_SLEEP'); ok('có thông báo', (await came(+at, 'Tam luc khoa')) !== null); await till(sheet); ok('tấm hiện trên màn khóa', sheet(), front()); await gone('màn khóa', 'Tam luc khoa'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard'); await wait(1500);
+    // Hai việc cùng giờ: trả lời một thì tấm còn lại ở lại, trả lời nốt thì đóng.
+    at = later(); give('Tam mot', at); await wait(300); give('Tam hai', at); home(); ok('có hai thông báo', (await came(+at, 'Tam mot')) !== null && (await came(+at, 'Tam hai')) !== null); await till(sheet); await wait(1500);
+    tell('heard', 'Tam mot'); await till(() => !note('Tam mot')); await wait(1000); ok('hai việc: tấm chuyển sang việc còn lại', sheet() && (await seen('Tam hai') || !!note('Tam hai')), front()); shot('15-hai-viec'); await gone('hai việc', 'Tam hai');
+  } finally { pc.kill(); await server.stop().catch(() => {}); }
+});
+
 /** Bấm nút đầu tiên đang thấy có đúng chữ này. */
 const tapAt = async (js) => { const at = await run(`(() => { const e = ${js}; if (!e) return null; const r = e.getBoundingClientRect(); return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio]; })()`); if (at) sh(`input tap ${at[0] | 0} ${at[1] | 0}`); return !!at; };
 /** Chạm thật: Android bỏ qua lịch sử của những trang mở ra mà không có cú chạm nào, nên bấm bằng lệnh thì nút Back sai. */
