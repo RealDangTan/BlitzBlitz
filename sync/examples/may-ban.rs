@@ -22,7 +22,8 @@ fn main() {
     for line in std::io::stdin().lock().lines() {
         let line = line.unwrap();
         let words: Vec<&str> = line.split('\t').collect();
-        let find = |title: &str| me.data().tasks.values().find(|t| t.title == title).cloned();
+        // Phần chạy lại có việc cũ trùng tên, điện thoại mang sang: lấy việc mới nhất.
+        let find = |title: &str| me.data().tasks.values().filter(|t| t.title == title).max_by_key(|t| t.created).cloned();
         match words[..] {
             ["add", title, day, minute] => me.write(vec![Write::put(Task {
                 id: format!("pc-{}", now()),
@@ -55,7 +56,7 @@ fn main() {
                 ..Habit::default()
             })]),
             ["hheard", name] => {
-                let habit = me.data().habits.values().find(|h| h.name == name).cloned();
+                let habit = me.data().habits.values().filter(|h| h.name == name).max_by_key(|h| h.created).cloned();
                 if let Some(h) = habit {
                     me.write(vec![Write::put(Habit { heard: Some(now()), ..h })]);
                 }
@@ -63,7 +64,7 @@ fn main() {
             ["nudge", name, at] => {
                 let at = at.parse().unwrap();
                 let data = me.data();
-                if let Some(h) = data.habits.values().find(|h| h.name == name) {
+                if let Some(h) = data.habits.values().filter(|h| h.name == name).max_by_key(|h| h.created) {
                     // Giờ của máy chạy thử là giờ Việt Nam, ngày mới bắt đầu lúc 4 giờ.
                     let day = blitz_core::Clock { now: at, ..blitz_core::Clock::new(at, 420) }.today();
                     me.write(vec![Write::put(Nudge { id: blitz_core::nudge::id(&h.id, day), created: Some(at), habit: h.id.clone(), day, at })]);
