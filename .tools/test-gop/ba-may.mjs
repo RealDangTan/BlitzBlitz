@@ -29,6 +29,11 @@ try {
     await call(m[from].main, 'act', { action: make(title, min(at)) });
     const all = await until(async () => (await Promise.all(m.map((x) => card(x.desk)))).every((t) => t.includes(title)), +at - Date.now() + 15000);
     ok(`${title}: thẻ hiện ở cả ba máy`, all, (await Promise.all(m.map((x) => card(x.desk)))).map((t) => t.includes(title)).join(', '));
+    if (!all) {
+      // Máy nào thiếu thẻ: nó chưa nhận được dữ liệu, hay nhận rồi mà không báo?
+      for (const [i, x] of m.entries()) { const o = await call(x.main, 'open'), l = (o?.stored ?? []).filter((r) => JSON.stringify(r).includes(title)); console.log(`máy ${NAMES[i]}, ${new Date().toTimeString().slice(0, 8)}: ${l.length} bản ghi | ${JSON.stringify(l).slice(0, 700)}`); console.log(`máy ${NAMES[i]} ghép:`, JSON.stringify(await call(x.main, 'pairing')).replace(/[\w-]+\.workers\.dev/g, '…').slice(0, 300)); }
+      const tre = await until(async () => (await Promise.all(m.map((x) => card(x.desk)))).every((t) => t.includes(title)), 60000); console.log('đợi thêm một phút:', tre ? 'đã hiện đủ, chỉ là chậm' : 'vẫn thiếu'); if (!tre) { for (const x of m) if ((await card(x.desk)).includes(title)) { await press(x.desk, 'Đóng'); break; } await wait(3000); return; }
+    }
     if (title.startsWith('Đóng')) console.log('các nút:', await m[who].desk.locator('[role=alertdialog] button').evaluateAll((l) => l.map((b) => b.getAttribute('aria-label') || b.innerText)));
     await how(m[who].desk); const t0 = Date.now();
     for (const i of [0, 1, 2]) { const y = await until(async () => !(await card(m[i].desk)).includes(title), 8000); ok(`${title}: thẻ ở máy ${NAMES[i]} đã cất`, y, y ? `sau ${Date.now() - t0} ms` : await card(m[i].desk)); }
