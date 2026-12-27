@@ -16,7 +16,7 @@ try {
   const m = await Promise.all(apps.map(async (a) => ({ main: await a.page('main'), desk: await a.page('desk-0') })));
   const call = async (p, cmd, args = {}) => { const r = await p.evaluate(([c, x]) => window.__TAURI__.core.invoke(c, x).then((v) => ({ v: v ?? null }), (e) => ({ e: JSON.stringify(e) })), [cmd, args]); if (r.e) ok(cmd, false, r.e.slice(0, 300)); return r.v; };
   const card = (d) => d.locator('[role=alertdialog]').first().innerText({ timeout: 400 }).catch(() => '');
-  const press = (d, name) => d.locator('[role=alertdialog]').first().getByRole('button', { name, exact: true }).first().click({ timeout: 4000 });
+  const press = (d, name) => d.locator('[role=alertdialog]').first().getByRole('button', name === 'Đóng' ? { name: /^Đóng, chưa đổi gì/ } : { name, exact: true }).first().click({ timeout: 4000 });
   await wait(1500);
   for (const { main } of m) { await main.locator('input').first().fill('An'); await main.getByText('Tiếp', { exact: true }).click(); await main.getByText('Vào BlitzBlitz').click(); await wait(500); }
   await call(m[0].main, 'pair_first', { server: `http://127.0.0.1:${server.port}` });

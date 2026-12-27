@@ -156,6 +156,21 @@ if (process.env.MAY_BAN) await part('ghép với máy khác, app đã đóng', a
   } finally { pc.kill(); await server.stop().catch(() => {}); }
 });
 
+/** Bấm nút đầu tiên đang thấy có đúng chữ này. */
+const tapAt = async (js) => { const at = await run(`(() => { const e = ${js}; if (!e) return null; const r = e.getBoundingClientRect(); return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio]; })()`); if (at) sh(`input tap ${at[0] | 0} ${at[1] | 0}`); return !!at; };
+/** Chạm thật: Android bỏ qua lịch sử của những trang mở ra mà không có cú chạm nào, nên bấm bằng lệnh thì nút Back sai. */
+const click = (re) => tapAt(`[...document.querySelectorAll('button, a')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && r.y >= 0 && ${re}.test((e.getAttribute('aria-label') || e.innerText || '').trim()); })`);
+const tabAt = (i) => tapAt(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')[${i}]`);
+const until = async (js, ms = 8000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(300)) if (await run(js).catch(() => false)) return true; return false; };
+/** Nút ba gạch ở góc trái trên, mở ngăn kéo. */
+const drawer = () => tapAt(`[...document.querySelectorAll('button')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && r.x < 30 && r.y < 110; })`);
+/** Qua màn chào của lần mở đầu. */
+const greet = async () => {
+  for (let i = 0; i < 6 && (await run(`/Mình là Zét|Bạn tên là gì/.test(document.body.innerText) || !document.querySelector('nav[aria-label="Màn chính"]')`)); i++) {
+    await run(`(() => { const i = [...document.querySelectorAll('input:not([type=file])')].find((e) => e.getClientRects().length); if (i) { i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'An'); i.dispatchEvent(new Event('input', { bubbles: true })); } })()`);
+    await wait(300); await click('/^(Tiếp|Bỏ qua|Để sau|Bắt đầu|Vào|Xong)/'); await wait(900);
+  }
+};
 // Tấm nhắc đang nằm trước mắt cũng phải tự đóng khi máy khác trả lời, dù thông báo của nó còn hay đã mất.
 if (process.env.MAY_BAN) await part('tấm nhắc tự đóng khi máy khác trả lời', async () => {
   const { start } = await import('../../server/test/dev.mjs'); const { spawn } = await import('node:child_process');
@@ -183,21 +198,6 @@ if (process.env.MAY_BAN) await part('tấm nhắc tự đóng khi máy khác tr�
   } finally { pc.kill(); await server.stop().catch(() => {}); }
 });
 
-/** Bấm nút đầu tiên đang thấy có đúng chữ này. */
-const tapAt = async (js) => { const at = await run(`(() => { const e = ${js}; if (!e) return null; const r = e.getBoundingClientRect(); return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio]; })()`); if (at) sh(`input tap ${at[0] | 0} ${at[1] | 0}`); return !!at; };
-/** Chạm thật: Android bỏ qua lịch sử của những trang mở ra mà không có cú chạm nào, nên bấm bằng lệnh thì nút Back sai. */
-const click = (re) => tapAt(`[...document.querySelectorAll('button, a')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && r.y >= 0 && ${re}.test((e.getAttribute('aria-label') || e.innerText || '').trim()); })`);
-const tabAt = (i) => tapAt(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')[${i}]`);
-const until = async (js, ms = 8000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(300)) if (await run(js).catch(() => false)) return true; return false; };
-/** Nút ba gạch ở góc trái trên, mở ngăn kéo. */
-const drawer = () => tapAt(`[...document.querySelectorAll('button')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && r.x < 30 && r.y < 110; })`);
-/** Qua màn chào của lần mở đầu. */
-const greet = async () => {
-  for (let i = 0; i < 6 && (await run(`/Mình là Zét|Bạn tên là gì/.test(document.body.innerText) || !document.querySelector('nav[aria-label="Màn chính"]')`)); i++) {
-    await run(`(() => { const i = [...document.querySelectorAll('input:not([type=file])')].find((e) => e.getClientRects().length); if (i) { i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'An'); i.dispatchEvent(new Event('input', { bubbles: true })); } })()`);
-    await wait(300); await click('/^(Tiếp|Bỏ qua|Để sau|Bắt đầu|Vào|Xong)/'); await wait(900);
-  }
-};
 await part('Đảo nhỏ mở trong app', async () => {
   await join(); await wait(1500); await greet(); shot('6-qua-chao');
   await call('act', { action: { isle: { start: { sp: 'rua-reu' } } } }); await wait(1500);
