@@ -12,10 +12,11 @@ const phim = (k) => ps(`Add-Type -A System.Windows.Forms; [Windows.Forms.SendKey
 let a, m, d;
 const mo = async (keep) => { a = await start({ exe, data, port: keep ? 9471 : 9470, keep }); m = a.m; d = await a.page('desk-0'); d.setDefaultTimeout(5000); d.on('pageerror', (e) => a.errs.push(String(e).slice(0, 300))); };
 const btn = (n, p = d) => p.getByRole('button', { name: n, exact: typeof n === 'string' }).first(), codes = async () => (await local(m)).codes;
-const them = async () => { if (!(await btn(/chọn ảnh/).isVisible().catch(() => false))) await btn('Thêm tài khoản').click(); await until(() => btn(/chọn ảnh/).isVisible()); };
+const them = async () => { if (!(await btn(/chọn ảnh/).isVisible().catch(() => false))) await btn('Thêm tài khoản').click(); await until(() => btn(/chọn ảnh/).isVisible()); await wait(500); }; // form tự đặt con trỏ sau 60 ms, gõ trước lúc đó thì Enter rơi vào nút chọn ảnh
 const khoa = async (key, name = '') => { await them(); const o = d.locator('input[maxlength="4000"]'); await o.fill(key); await d.locator('input[maxlength="60"]').fill(name); await o.press('Enter'); await wait(900); };
 const dong = async () => { for (const n of ['Xong', 'Đóng']) if (await btn(n).isVisible().catch(() => false)) await btn(n).click(); await wait(400); };
 const xoa = async (ten) => { await btn(`Tùy chọn của ${ten}`).click(); await btn('Xóa').click(); await wait(300); };
+setTimeout(() => { ok('chạy hết trong 7 phút', false, 'bài thử bị kẹt'); end(); }, 420000);
 const k0 = kho();
 await part('Thêm, xem, chép', async () => {
   await mo(false); await turn(m, (l) => { const w = l.widgets.find((x) => x.kind === 'codes'); w.on = true; w.desk = true; w.fold = false; });
