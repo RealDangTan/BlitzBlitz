@@ -16,6 +16,7 @@ use std::collections::HashMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex};
+use tauri::http::HeaderMap;
 use tauri::ipc::{InvokeBody, Request};
 use tauri::{State, WebviewWindow};
 
@@ -240,7 +241,23 @@ fn plain_name(name: &str) -> Result<String, Oops> {
 
 /// Tên và các byte của một lệnh gửi thẳng byte.
 pub fn raw(request: &Request<'_>) -> Result<(String, Vec<u8>), Oops> {
-    unpack(request.body(), request.headers().get("x-name").and_then(|v| v.to_str().ok()))
+    unpack(request.body(), sent_name(request.headers()))
+}
+
+/// Như [`raw`], cho lệnh mà người dùng được để trống tên.
+#[cfg(desktop)]
+pub fn raw_or_unnamed(request: &Request<'_>) -> Result<(String, Vec<u8>), Oops> {
+    unpack(request.body(), Some(name_or_blank(request.headers())))
+}
+
+fn sent_name(headers: &HeaderMap) -> Option<&str> {
+    headers.get("x-name")?.to_str().ok()
+}
+
+/// Trên Windows, header trống không tới được đây, nên tên để trống thành ra không có tên.
+#[cfg(desktop)]
+fn name_or_blank(headers: &HeaderMap) -> &str {
+    sent_name(headers).unwrap_or_default()
 }
 
 /// Có ba cách các byte tới được đây, tùy đường mà Tauri đi:
@@ -479,6 +496,19 @@ mod tests {
         assert!(unpack(&roads[0], None).is_err());
         for bad in [serde_json::json!({}), serde_json::json!({ "base64": "a" }), serde_json::json!([1, 256]), serde_json::json!([1, "2"])] {
             assert!(unpack(&InvokeBody::Json(bad.clone()), name).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn only_a_command_that_allows_it_runs_without_a_name() {
+        let body = InvokeBody::Raw(vec![1, 2, 3]);
+        let mut headers = HeaderMap::new();
+        assert!(unpack(&body, sent_name(&headers)).is_err());
+        assert_eq!(unpack(&body, Some(name_or_blank(&headers))).unwrap(), (String::new(), vec![1, 2, 3]));
+        for (sent, name) in [("", ""), ("T%C3%AAn%20g%C3%B5", "Tên gõ")] {
+            headers.insert("x-name", sent.parse().unwrap());
+            assert_eq!(unpack(&body, sent_name(&headers)).unwrap().0, name);
+            assert_eq!(unpack(&body, Some(name_or_blank(&headers))).unwrap().0, name);
         }
     }
 

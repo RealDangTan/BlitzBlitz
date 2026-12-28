@@ -4,7 +4,7 @@
 //! riêng mã QR để chép sang máy khác có khóa bên trong, nên phải qua Windows Hello mới lấy được. Không ghi khóa, link hay
 //! mã vào log và câu báo lỗi.
 
-use crate::commands::{Me, away, raw};
+use crate::commands::{Me, away, raw_or_unnamed};
 use crate::{Shell, vault};
 use blitz_core::otp::{self, Found, Otp};
 use blitz_core::wire::{CodeAccount, CodeNow, CodesAdded, Event, Oops};
@@ -86,7 +86,7 @@ pub async fn otp_add(shell: Me<'_>, name: String, text: String) -> Result<CodesA
 /// QR không ghi tên.
 #[tauri::command]
 pub async fn otp_photo(shell: Me<'_>, request: Request<'_>) -> Result<CodesAdded, Oops> {
-    let (name, bytes) = raw(&request)?;
+    let (name, bytes) = raw_or_unnamed(&request)?;
     let me = shell.inner().clone();
     away(move || {
         let mut all = Found { list: vec![], skipped: 0, parts: 0 };

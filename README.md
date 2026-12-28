@@ -267,7 +267,7 @@ Desktop widgets, wallpapers, app icons, outfits and furniture for the isle, paid
 
 ## On your desktop
 
-39 widgets you can pin straight to the Windows desktop. Nine are there from the start, and the rest come from the Shop or from leveling up.
+41 widgets you can pin straight to the Windows desktop. Eleven are there from the start, and the rest come from the Shop or from leveling up.
 
 <table>
 <tr>
@@ -304,7 +304,7 @@ All four parts, on Android phones and tablets. A tablet held upright uses the ph
 
 <img src="docs/anh/phone-home.webp" alt="Home screen widgets, a reminder on the lock screen, the Today list, and dark mode" width="100%">
 
-13 home screen widgets, reminders you can answer from the lock screen, and light and dark themes. The app speaks English and Vietnamese.
+14 home screen widgets, reminders you can answer from the lock screen, and light and dark themes. The app speaks English and Vietnamese.
 
 ## AI, only if you want it
 
