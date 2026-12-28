@@ -165,10 +165,13 @@ const until = async (js, ms = 8000) => { for (const e = Date.now() + ms; Date.no
 /** Nút ba gạch ở góc trái trên, mở ngăn kéo. */
 const drawer = () => tapAt(`[...document.querySelectorAll('button')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && r.x < 30 && r.y < 110; })`);
 /** Qua màn chào của lần mở đầu. */
+/** Hộp "isn't responding" của app khác (máy ảo chậm) che cả màn: bấm Wait cho nó đi. Hộp của chính app thì để nguyên, vì đó là lỗi thật. */
+const gat = async () => { for (let i = 0; i < 4 && /Application Not Responding/.test(sh('dumpsys window windows')); i++) { const n = nodes(), minh = n.some((x) => /BlitzBlitz.*(isn't responding|không phản hồi)/i.test(x.say)); if (minh) { ok('app không bị treo', false, 'Android báo BlitzBlitz không phản hồi'); return; } const w = n.find((x) => /^Wait$/.test(x.say)); if (!w) return; console.log('MÁY ẢO: gạt hộp', n.map((x) => x.say).find((x) => /responding/.test(x))); sh(`input tap ${(w.b[0] + w.b[2]) >> 1} ${(w.b[1] + w.b[3]) >> 1}`); await wait(1500); } };
 const greet = async () => {
+  await gat();
   for (let i = 0; i < 6 && (await run(`/Mình là Zét|Bạn tên là gì/.test(document.body.innerText) || !document.querySelector('nav[aria-label="Màn chính"]')`)); i++) {
     await run(`(() => { const i = [...document.querySelectorAll('input:not([type=file])')].find((e) => e.getClientRects().length); if (i) { i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'An'); i.dispatchEvent(new Event('input', { bubbles: true })); } })()`);
-    await wait(300); await click('/^(Tiếp|Bỏ qua|Để sau|Bắt đầu|Vào|Xong)/'); await wait(900);
+    await wait(300); await gat(); await click('/^(Tiếp|Bỏ qua|Để sau|Bắt đầu|Vào|Xong)/'); await wait(900);
   }
 };
 // Tấm nhắc đang nằm trước mắt cũng phải tự đóng khi máy khác trả lời, dù thông báo của nó còn hay đã mất.
@@ -466,7 +469,7 @@ if (process.env.CAP_NHAT) await part('tự cập nhật', async () => {
   const man = () => nodes().map((n) => n.say).filter(Boolean).join(' / ').slice(0, 300);
   await join(); await greet(); console.log('đang cài', ban()); let r = await hoi(); ok('tin sai chữ ký: từ chối', /lỗi.*chữ ký/.test(r) && !(await run(the)), r);
   state.lech = false; state.hong = true; r = await hoi(); ok('file hỏng: không nhận', !/sẵn sàng cài/.test(await run(the)), r); state.hong = false;
-  r = await hoi(); console.log('hỏi lại:', r, '|', (await run(the)).replace(/\n/g, ' / ')); if (!/sẵn sàng cài/.test(await run(the))) console.log('mạng máy ảo tính tiền theo dung lượng nên chưa tải sẵn'); ok('thẻ báo hiện', await until(`${the}.includes('${mot[0]}')`)); shot('16-the');
+  await gat(); r = await hoi(); console.log('hỏi lại:', r, '|', (await run(the)).replace(/\n/g, ' / ')); if (!/sẵn sàng cài/.test(await run(the))) console.log('mạng máy ảo tính tiền theo dung lượng nên chưa tải sẵn'); ok('thẻ báo hiện', await until(`${the}.includes('${mot[0]}')`)); shot('16-the');
   await call('act', { action: { add: { title: 'Viec truoc cap nhat' } } });
   await click('/^Cập nhật$/'); ok('lần đầu: mở trang quyền cài ứng dụng', await till(() => /settings/i.test(front())), front()); await wait(1500); shot('16-quyen'); sh('input keyevent KEYCODE_BACK'); await wait(2500);
   ok('không cho quyền: app còn mở, có câu báo', opened() && (await until(`/bật quyền/.test(document.body.innerText)`)), front()); shot('16-khong-cho'); ok('thẻ vẫn còn để bấm lại', await until(`${the}.includes('Cập nhật')`)); await wait(6000);
