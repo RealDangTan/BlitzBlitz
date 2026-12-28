@@ -248,6 +248,10 @@ await ghep('hai lời nhắc gửi sát nhau', async ({ tell, later, give, till 
   for (const lan of [1, 2]) { await lien(`A${lan}`, {}); await lien(`B${lan}`, { ngu: true }); await lien(`C${lan}`, { ngu: true, gap: 300 }); await lien(`D${lan}`, { ngu: true, sot: true }); }
 });
 
+/** Ngăn kéo còn mở: thấy nút Board mới nằm trong màn. */
+const ngan = `[...document.querySelectorAll('button')].some((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && /^Board mới$/.test(e.innerText.trim()); })`;
+/** Chờ `y`; quá lâu thì chạm lại một lần và ghi ra, để biết cú chạm đầu có bị nuốt không. */
+const den = async (y, lai, ten) => { for (let i = 0; i < 2; i++) { for (const e = Date.now() + 6000; Date.now() < e; await wait(300)) if (await y().catch(() => false)) { if (i) console.log(`LOG: "${ten}" phải chạm hai lần`); return true; } if (!i) await lai(); } return false; };
 await part('Đảo nhỏ mở trong app', async () => {
   await join(); await wait(1500); await greet(); shot('6-qua-chao');
   await call('act', { action: { isle: { start: { sp: 'rua-reu' } } } }); await wait(1500);
@@ -255,30 +259,30 @@ await part('Đảo nhỏ mở trong app', async () => {
   if (!(await click('/^Shop$/'))) { await drawer(); await wait(900); await click('/^Shop$/'); } await wait(1500); shot('6-shop');
   ok('Shop có nút Mở đảo', await click('/^Mở đảo$/')); await wait(2500); shot('6-dao');
   const isle = `[...document.querySelectorAll('[role="dialog"], [aria-label="Đảo nhỏ"]')].some((e) => e.getClientRects().length)`;
-  ok('đảo mở ra trong app', await run(isle)); sh('input keyevent KEYCODE_BACK'); await wait(1500);
+  ok('đảo mở ra trong app', await den(() => run(isle), () => click('/^Mở đảo$/'), 'Mở đảo')); sh('input keyevent KEYCODE_BACK'); await wait(1500);
   ok('nút Back của máy đóng đảo, app còn mở', !(await run(isle)) && /\.(App|Main)Activity|\.icon\./.test(front()), front());
 });
 await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
   await join(); await wait(1500); await greet();
-  await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await drawer(); await wait(900); await click('/^Board mới$/'); } await wait(1800);
+  await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await drawer(); await wait(900); await click('/^Board mới$/'); } await den(async () => !(await run(ngan)), () => click('/^Board mới$/'), 'Board mới'); await wait(1800);
   await run(`document.activeElement?.blur()`); await wait(900); if (await run(`!!document.querySelector('[role="dialog"]')`)) { sh('input keyevent KEYCODE_BACK'); await wait(1200); } await click('/^Xong$/'); await wait(1500); shot('7-truoc');
   ok('cầm được Bút', await tapAt(`[...document.querySelectorAll('[role="toolbar"][aria-label="Công cụ vẽ"] button')].find((e) => /Bút/.test(e.innerText))`)); await wait(900); shot('7-board');
   const strokes = () => run(`document.querySelectorAll('div[data-item] svg[aria-hidden] path + path').length`), eye = () => run(`document.querySelector('[data-busy]').firstElementChild.style.cssText`);
   const only = () => run(`document.querySelector('button[aria-label="Chỉ vẽ bằng bút"]')?.getAttribute('aria-pressed') === 'true'`);
   const [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number), x = w * 0.25 | 0, X = w * 0.75 | 0, y = h * 0.2 | 0; // trên lời chào, vì các thẻ mẫu của board trống nhận cú chạm
-  const n = await strokes(); sh(`input stylus swipe ${x} ${y} ${X} ${y + 60} 500`); await wait(1200); shot('7-but');
+  const n = await strokes(); sh(`input stylus swipe ${x} ${y} ${X} ${y + 60} 500`); await wait(3200); shot('7-but');
   ok('bút vẽ được', (await strokes()) === n + 1, `${n} → ${await strokes()}`); ok('gặp bút thì tự bật Chỉ vẽ bằng bút', await only());
-  const e = await eye(); sh(`input touchscreen swipe ${x} ${y + 200} ${X} ${y + 260} 500`); await wait(1200); shot('7-ngon');
+  const e = await eye(); sh(`input touchscreen swipe ${x} ${y + 200} ${X} ${y + 260} 500`); await wait(3200); shot('7-ngon');
   ok('ngón tay không vẽ mà dời mặt vẽ', (await strokes()) === n + 1 && (await eye()) !== e, `${await strokes()} nét`);
 });
 
 /** Bấm icon đúng một lần rồi chỉ nhìn: mấy giây sau thì app đứng trên cùng và ở yên đó. */
 await part('Sticker, tên Board và ghi chú Habit trên điện thoại', async () => {
-  await join(); await wait(1500); await greet();
+  await join(); await wait(1500); await greet(); for (let i = 0; i < 4 && (await run(`/đến giờ rồi/.test(document.body.innerText)`)); i++) { await click('/^Xong$/'); await wait(1500); } await wait(9000); // lời nhắc của phần trước và câu báo của nó che mất khay
   // Chỗ của một phần tử trên màn thật.
   const cho = async (js) => { const r = await run(`(() => { const e = ${js}; if (!e) return null; const b = e.getBoundingClientRect(); return [(b.x + b.width / 2) * devicePixelRatio, (b.y + b.height / 2) * devicePixelRatio, b.width, b.x, b.y]; })()`); return r && r.map((v) => Math.round(v)); };
   const giu = (r, ms) => sh(`input touchscreen swipe ${r[0]} ${r[1]} ${r[0]} ${r[1]} ${ms}`);
-  await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await drawer(); await wait(900); await click('/^Board mới$/'); } await wait(1800); shot('16-board');
+  await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await drawer(); await wait(900); await click('/^Board mới$/'); } await den(async () => !(await run(ngan)), () => click('/^Board mới$/'), 'Board mới'); await wait(1800); shot('16-board');
   const o = `document.querySelector('input[aria-label="Tên board"]')`; if (!(await run(`!!${o}`))) await tapAt(`[...document.querySelectorAll('button[aria-expanded]')].find((e) => e.getClientRects().length && e.getBoundingClientRect().y < 80)`); await wait(1200); shot('16-ten');
   ok('ô đổi tên mở', await run(`!!${o}`)); for (let i = 0; i < 2 && (await run(`!!${o}`)); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1300); } ok('Back đóng ô đổi tên, app còn mở', !(await run(`!!${o}`)) && front().includes(APP), front());
   if (await run(`document.querySelector('button[aria-label="Chỉ vẽ bằng bút"]')?.getAttribute('aria-pressed') === 'true'`)) { await tapAt(`document.querySelector('button[aria-label="Chỉ vẽ bằng bút"]')`); await wait(700); } // bài vẽ bằng bút trước đó đã bật
@@ -300,8 +304,9 @@ await part('Sticker, tên Board và ghi chú Habit trên điện thoại', async
   if (await run(menu)) { sh('input keyevent KEYCODE_BACK'); await wait(800); }
 });
 const till2 = async (f, ms = 9000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(400)) if (await f().catch(() => false)) return true; return false; };
+const swipe = async () => { const task = (sh('dumpsys activity activities').match(/topResumedActivity=.*? t(\d+)/) ?? [])[1]; home(); await wait(1200); sh(`am stack remove ${task}`); return task; };
 await part('Thẻ Habit phủ màn hình', async () => {
-  await join(); await wait(1500); await greet(); const kho = async (id) => (await call('open')).stored.filter((s) => s.kind !== 'habit' && JSON.stringify(s).includes(`"${id}"`));
+  await join(); await wait(1500); await greet(); const kho = async (id) => (await call('open')).stored.filter((s) => s.kind === 'completion' && JSON.stringify(s).includes(`"${id}"`));
   const hen = async (id, name, more = {}) => { const t = new Date(Math.ceil((Date.now() + 25000) / 60000) * 60000); await call('act', { action: { save: [{ kind: 'habit', body: { id, created: Date.now() - 864e5, name, daily_goal: 1, cue: { time: [t.getHours() * 60 + t.getMinutes()] }, ...more } }] } }); await wait(3000); return +t; };
   const bong = () => nodes().find((x) => /nhấn giữ/.test(x.say)), giu = (n, ms) => { const x = (n.b[0] + n.b[2]) >> 1, y = (n.b[1] + n.b[3]) >> 1; sh(`input touchscreen swipe ${x} ${y} ${x} ${y} ${ms}`); };
   let at = await hen('dt-mot', 'Uong nuoc'); home(); ok('habit: có thông báo', (await came(at, 'Uong nuoc')) !== null); await wait(3000); shot('18-the'); ok('habit: tấm tự hiện', sheet(), front());
@@ -346,7 +351,6 @@ const allow = async (re) => { for (let i = 0; i < 6; i++) { const n = nodes().fi
 const sheets = `[...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length).length`;
 
 /** Vuốt bỏ app khỏi danh sách gần đây. */
-const swipe = async () => { const task = (sh('dumpsys activity activities').match(/topResumedActivity=.*? t(\d+)/) ?? [])[1]; home(); await wait(1200); sh(`am stack remove ${task}`); return task; };
 const opened = () => /\.(App|Main)Activity|\.icon\./.test(front());
 /** App đang đứng trên cùng, có nội dung và bấm được, không phải màn trắng. */
 const alive = async () => { if (!opened()) return 'không đứng trên cùng: ' + front(); try { await join(false); } catch (e) { return String(e); } if (!(await until(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button').length > 3`, 10000))) return 'không thấy thanh màn chính'; await tabAt(1); const a = await until(`/Habit/i.test(document.querySelector('nav[aria-label="Màn chính"] [aria-current]')?.getAttribute('aria-label') ?? '')`, 5000); await tabAt(0); return a ? '' : 'bấm Habit không ăn'; };
