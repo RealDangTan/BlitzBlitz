@@ -133,7 +133,7 @@ pub fn DueFull() -> impl IntoView {
     let all = State::here().app.due_card();
     let card = Memo::new(move |_| all.get().filter(|c| c.what == Due::Habit));
     let key = due_key(card);
-    covers().then(|| move || key.get().map(|_| view! { <HabitDueCard card=card full=true /> }))
+    covers().then_some(move || key.get().map(|_| view! { <HabitDueCard card=card full=true /> }))
 }
 
 /// Zét cầm thẻ nhắc, cho những màn không có Zét ở góc.

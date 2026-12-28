@@ -260,7 +260,8 @@ pub fn FlashPin() -> impl IntoView {
                                         </Show>
                                     </span>
                                     <span aria-hidden="true" style=format!("{SIDE}; background: var(--tint); transform: rotateY(180deg)")>
-                                        <span style=css!("max-width: 100%; max-height: 100%; overflow: hidden auto; scrollbar-width: thin; font: 800 {}px/1.25 'Baloo 2', Nunito, sans-serif; overflow-wrap: anywhere", wide)>
+                                        // Baloo 2 cao hơn dòng chữ. Thiếu lề trên dưới thì chữ ngắn cũng có thanh cuộn, và chữ hoa bị xén dấu.
+                                        <span style=css!("box-sizing: border-box; max-width: 100%; max-height: 100%; padding: .2em 0; overflow: hidden auto; scrollbar-width: thin; font: 800 {}px/1.25 'Baloo 2', Nunito, sans-serif; overflow-wrap: anywhere", wide)>
                                             {txt!(c.back)}
                                         </span>
                                     </span>

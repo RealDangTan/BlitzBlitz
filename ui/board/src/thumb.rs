@@ -366,7 +366,8 @@ mod tests {
 
     #[test]
     fn a_cropped_picture_shows_only_what_is_kept() {
-        let item = BoardItem { kind: ItemKind::Image, w: 100.0, h: 60.0, media: Some("m".into()), ..BoardItem::default() };
+        // Ảnh vẽ sẵn: ảnh thật thì phải hỏi trình duyệt địa chỉ, mà bài thử chạy ngoài trình duyệt.
+        let item = BoardItem { kind: ItemKind::Image, w: 100.0, h: 60.0, look: "sea".into(), ..BoardItem::default() };
         assert_eq!(mini(&[Thing { item: item.clone(), task: None }]).pics[0].part, "center / cover");
         let cut = BoardItem { crop: Some(Crop { x: 0.25, y: 0.0, w: 0.5, h: 1.0 }), ..item };
         assert_eq!(mini(&[Thing { item: cut, task: None }]).pics[0].part, "50% 0% / 200% 100%");

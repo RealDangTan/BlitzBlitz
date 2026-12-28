@@ -82,7 +82,7 @@ fn leaked(v: &Value, or: &'static str) -> &'static str {
 
 fn options(set: &Value) -> Options {
     let (base, pen) = (Options::default(), &set["opt"]["pen"]);
-    Options { pen: leaked(&pen["kind"], base.pen), pen_ink: leaked(&pen["ink"], base.pen_ink), thick: pen["thick"].as_f64().unwrap_or(base.thick), ..base }
+    Options { pen: leaked(&pen["kind"], base.pen), pen_ink: pen["ink"].as_str().map_or(base.pen_ink, str::to_owned), thick: pen["thick"].as_f64().unwrap_or(base.thick), ..base }
 }
 
 pub fn show(p: &Props) -> AnyView {
