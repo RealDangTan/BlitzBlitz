@@ -47,7 +47,7 @@ await Promise.all([
   await press(da, 'Xong'); await gone(db, 'Xong ở A', 'máy B'); await wait(1500);
   ok('Xong ở A: chỉ tính một lần, ở cả hai máy', (await count(pa, 'Xong ở A')) === 1 && (await count(pb, 'Xong ở A')) === 1, `${await count(pa, 'Xong ở A')}, ${await count(pb, 'Xong ở A')}`);
   at = next(); await act(pa, { save: [{ kind: 'habit', body: { id: 'nuoc', created: Date.now() - 86400000, name: 'Uống nước', daily_goal: 1, cue: { time: [min(at)] } } }] }); await both('Uống nước', at);
-  await press(db, 'Xong'); await gone(da, 'Uống nước', 'máy A'); await wait(1500);
+  { const b = await db.getByRole('button', { name: /nhấn giữ để ghi/ }).first().boundingBox(); await db.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await db.mouse.down(); await wait(1200); await db.mouse.up(); } await gone(da, 'Uống nước', 'máy A'); await wait(1500);
   const n = (await all(pa)).filter((x) => x.kind === 'completion' && x.fields.of === 'nuoc').length; ok('Uống nước: chỉ tính một lần', n === 1, n);
  }),
  pair(3, async ({ server, pa, pb, da, db, act, card, press, next, min, both, gone }) => {

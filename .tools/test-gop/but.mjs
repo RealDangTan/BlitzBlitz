@@ -14,7 +14,7 @@ const run = async (name, size, query, steps, local = null) => {
   const touch = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
   const t = {
     p, ok, shot, pen, touch,
-    strokes: () => p.locator('div[data-item] svg[aria-hidden] path + path').evaluateAll((l) => l.map((e) => e.getTotalLength())),
+    strokes: async () => { await wait(1700); return p.locator('div[data-item] svg[aria-hidden] path + path').evaluateAll((l) => l.map((e) => e.getTotalLength())); }, // nét vừa viết nghỉ 1,5 giây mới thành món trên board
     notes: () => p.locator('div[data-item]').count(),
     eye: () => p.evaluate(() => document.querySelector('[data-busy]').firstElementChild.style.cssText),
     only: () => p.getByRole('button', { name: 'Chỉ vẽ bằng bút' }).first(),
@@ -50,7 +50,7 @@ const flow = (W, H, x, y) => async (t) => {
   // Tay chạm trước, bút tới sau.
   await wait(500); await touch('touchStart', [x + 100, y + 120]); await touch('touchMove', [x + 104, y + 124]); await wait(80); e = await t.eye(); await t.penLine(x, y + 70, x + L, y + 70, async () => touch('touchMove', [x + 40, y + 150])); ok('bút giành chỗ: mặt vẽ thôi dời', (await t.eye()) === e, [e, await t.eye()]); await touch('touchEnd'); await wait(200); ok('bút giành chỗ: có nét', (await t.strokes()).length === 6, (await t.strokes()).length);
   // Nét thẳng tuyệt đối và chấm nhỏ phải thấy được trên màn, không chỉ có trong trang: svg cao 0 thì trình duyệt không vẽ.
-  const seen = () => p.locator('div[data-item] svg[aria-hidden]').evaluateAll((l) => l.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).length);
+  const seen = async () => { await wait(1700); return p.locator('div[data-item] svg[aria-hidden]').evaluateAll((l) => l.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).length); };
   ok('nét ngang thẳng vẫn hiện', (await seen()) === 6, await seen()); await wait(400);
   await t.penLine(x + 20, y - 20, x + 20, y + 10); ok('nét dọc thẳng vẫn hiện', (await seen()) === 7, await seen());
   await pen('mousePressed', x + 50, y - 20); await wait(40); await pen('mouseReleased', x + 50, y - 20); await wait(400); ok('chấm một cái bằng bút thì có dấu chấm', (await seen()) === 8, await seen());
