@@ -47,6 +47,7 @@ await part('Đọc ảnh mã QR', async () => {
   await them(); await dan(`${ROOT}/.tools/test-gop/qr-khac.png`); ok('mã QR khác loại thì nói rõ', await until(async () => /không phải mã xác thực/.test(await text(d)), 8000), await nay()); await a.shot('ma-qr-khac', d);
   await dan(QR); ok('đọc được ảnh mã QR', await co(), await nay()); await a.shot('ma-qr', d); await bo();
 });
+await part('Đọc ảnh khi có gõ tên', async () => { await them(); await d.getByPlaceholder('Mã QR thường có sẵn tên').fill('Ten go'); await dan(QR); ok('có gõ tên: đọc được ảnh', await until(async () => (await codes()).length === 2, 8000), [await codes(), await nay()]); const x = (await codes()).find((c) => c.issuer !== 'Dai'); await dong(); if (x) { await xoa(x.issuer || x.name); await btn('Xóa hẳn').click(); await until(async () => (await codes()).length === 1); } });
 await part('Chọn file ảnh', async () => {
   await them(); const c = d.waitForEvent('filechooser', { timeout: 5000 }); await btn(/chọn ảnh/).click(); const h = await c; console.log('hộp chọn file mở, nhiều file:', h.isMultiple()); await h.setFiles(QR); console.log('file đã đưa vào:', await h.element().evaluate((e) => [e.files.length, e.files[0]?.size])); ok('thêm bằng file ảnh', await co(), await nay()); await a.shot('ma-file', d); await bo();
 });
