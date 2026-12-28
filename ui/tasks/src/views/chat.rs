@@ -1,5 +1,5 @@
-//! Khung chat với Zét. Zét chỉ đề nghị; bấm "Làm đi" thì app mới ghi, và trả lại như cũ được. Riêng hình vẽ trên Board
-//! thì vẽ luôn, vì nó không đụng tới thứ gì đang có và Hoàn tác được ngay trong khung chat.
+//! Khung chat với Zét. Zét chỉ đề nghị; bấm "Làm đi" thì app mới ghi, và trả lại như cũ được. Riêng trên Board thì Zét vẽ
+//! và viết chữ luôn, vì Hoàn tác được ngay trong khung chat.
 use super::offer::{asks_today, call_rows, calls_said, due, note_down, rows, said, today_text};
 use super::past::{forget, next_id, open_saved, past_lines, save, start_new, turn_panel};
 use super::trace::{trace_lines, trace_now, trace_spent};
@@ -70,7 +70,7 @@ fn on_board(s: State) -> bool {
 fn hello(s: State) -> Msg {
     let hint = |h: &'static str| Hint { label: t!(h).into(), ..Hint::default() };
     if s.app.board.with(Option::is_some) && !s.offline.get() {
-        let text = t!("Chào bạn! Kể cho mình các bước, mình vẽ lên Board luôn nhé.").into();
+        let text = t!("Chào bạn! Mình vẽ sơ đồ, điền mẫu hay viết lại chữ trên Board giúp bạn được. Có link thì gửi mình đọc luôn nhé.").into();
         return Msg { id: HELLO, text, hints: DRAW_HINTS.map(hint).into(), ..Msg::default() };
     }
     let (n, first) = s.app.with(|d| {
@@ -152,7 +152,7 @@ fn tell(s: State, text: String, hint: Option<Hint>) {
     }
     feel_net(s);
     let wait = s.chat.with_untracked(|l| l.iter().rev().find(|m| m.plan.as_ref().is_some_and(|p| p.state == OfferState::Ask)).map(|m| m.id));
-    push(s, Msg { me: true, text: said.clone(), ..Msg::default() });
+    push(s, Msg { me: true, text: said.clone(), board: s.app.board.get_untracked(), ..Msg::default() });
     if hint.is_none() {
         s.chat_text.set(String::new());
     }
@@ -181,7 +181,7 @@ fn tell(s: State, text: String, hint: Option<Hint>) {
     if let Some(last) = turns.last_mut() {
         last.text = asked;
     }
-    ask(s, turns, vec![]);
+    ask(s, turns, sent_from(s, u32::MAX), vec![]);
 }
 
 /// Cuộc trò chuyện từ đầu tới tin `id`, không kể tin chào.
@@ -190,18 +190,22 @@ fn turns_to(s: State, id: u32) -> Vec<Turn> {
     s.chat.with_untracked(|l| l.iter().filter(|m| m.id != HELLO && m.id <= id).map(turn).collect())
 }
 
-/// Gửi cho AI. `calls` là những lần dùng công cụ ngoài mà người dùng vừa cho phép.
-fn ask(s: State, turns: Vec<Turn>, calls: Vec<LinkCall>) {
+/// Màn Board nơi người dùng gửi câu gần nhất tính tới tin `id`.
+fn sent_from(s: State, id: u32) -> Option<Id> {
+    s.chat.with_untracked(|l| l.iter().rev().find(|m| m.me && m.id <= id).and_then(|m| m.board.clone()))
+}
+
+/// Gửi cho AI. `board` là nơi câu này được gửi, `calls` là những lần dùng công cụ ngoài mà người dùng vừa cho phép.
+fn ask(s: State, turns: Vec<Turn>, board: Option<Id>, calls: Vec<LinkCall>) {
     s.chat_busy.set(true);
     // Cú nhảy đang dở không được cắt ngang điệu chờ.
     s.never("mood");
     s.mood.set("dance");
-    let board = s.app.board.get_untracked().filter(|id| !id.is_empty());
     spawn_local(async move {
         let got = api::ai_chat(&turns, board.as_deref(), &calls).await;
         s.mood.set("idle");
         match got {
-            Ok(answer) => take(s, answer).await,
+            Ok(answer) => take(s, answer, board.is_some()).await,
             Err(e) => reply(s, e.0),
         }
         // Còn bận cho tới khi câu trả lời nằm trong khung, kẻo đổi cuộc giữa chừng thì nó rơi sang cuộc khác.
@@ -209,25 +213,37 @@ fn ask(s: State, turns: Vec<Turn>, calls: Vec<LinkCall>) {
     });
 }
 
-/// Nhận câu trả lời. Hình vẽ thì vẽ ngay rồi mới báo; việc khác và công cụ ngoài thì đợi "Làm đi".
-async fn take(s: State, answer: Answer) {
+/// Nhận câu trả lời. Hình vẽ và chữ trên Board thì ghi ngay rồi mới báo; việc khác và công cụ ngoài thì đợi "Làm đi". `from_board` là câu hỏi
+/// được gửi từ màn Board.
+async fn take(s: State, answer: Answer, from_board: bool) {
     let Answer { say, actions, now, calls, tasks } = answer;
     if now.is_empty() {
         return offer(s, say, tasks, actions, calls);
     }
+    let drew = now.iter().any(|a| matches!(a, Action::Draw { .. }));
     let (rows, said) = s.app.peek(|d| (rows(d, s.today(), &now), said(d, s.today(), &now)));
     let done = match s.app.act(Action::Many(now.clone())).await {
         Ok(done) => done,
         Err(e) => return reply(s, e.0),
     };
-    let drew = Offer { state: OfferState::Done, actions: now, rows, said, batch: done.batch, ..Offer::default() };
-    push(s, Msg { text: say, ids: tasks, plan: Some(drew), ..Msg::default() });
+    let made = Offer { state: OfferState::Done, actions: now, rows, said, batch: done.batch, ..Offer::default() };
+    push(s, Msg { text: say, ids: tasks, plan: Some(made), ..Msg::default() });
     if !actions.is_empty() || !calls.is_empty() {
         offer(s, t!("Còn phần này bạn xem rồi bấm Làm đi nhé.").into(), vec![], actions, calls);
     }
     s.react("jump");
     if let Some((id, show)) = done.drawn.last().cloned() {
-        s.app.go.set(Some(Go::Board { id, show }));
+        let here = s.app.board.with_untracked(|b| b.as_ref() == Some(&id));
+        let go = Go::Board { id, show };
+        if !drew && here {
+            // Chữ đổi ngay trước mắt, nên mặt vẽ đứng yên.
+        } else if from_board && (!drew || !on_board(s)) {
+            // Đã rời đi trong lúc đợi thì không kéo người dùng về, họ bấm Xem khi muốn.
+            let text = if drew { t!("Mình vẽ xong rồi, bạn xem trên Board nhé.") } else { t!("Mình viết xong rồi, bạn xem trên Board nhé.") };
+            s.app.say_button(text, t!("Xem"), move |()| s.app.go.set(Some(go.clone())));
+        } else {
+            s.app.go.set(Some(go));
+        }
     }
 }
 
@@ -276,7 +292,7 @@ fn agree(s: State, id: u32) {
         }
     });
     if plan.actions.is_empty() {
-        return ask(s, turns_to(s, id), plan.calls);
+        return ask(s, turns_to(s, id), sent_from(s, id), plan.calls);
     }
     spawn_local(async move {
         let reply = match s.app.act(Action::Many(plan.actions)).await {
@@ -296,7 +312,7 @@ fn agree(s: State, id: u32) {
         s.app.say_button(plan.said, t!("Hoàn tác"), move |()| take_back(s, id, batch.clone()));
         s.react("jump");
         if !plan.calls.is_empty() && s.chat.with_untracked(|l| l.iter().any(|m| m.id == id)) {
-            ask(s, turns_to(s, id), plan.calls);
+            ask(s, turns_to(s, id), sent_from(s, id), plan.calls);
         }
         if let Some(task) = reply.made.first().cloned().or(first).filter(|_| !on_board(s)) {
             s.light(task.clone());

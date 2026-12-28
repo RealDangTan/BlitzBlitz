@@ -1,5 +1,5 @@
 //! Thẻ nhắc trong cửa sổ chính. Màn Tasks hiện nó cạnh Zét của mình ([`super::talk::TalkBox`]), màn khác thì khung app
-//! đặt thêm một Zét nhỏ ở góc ([`DueCorner`]). Trên PC thẻ thường hiện ngoài desktop, nên ở đây chỉ có khi người dùng đã
+//! đặt thêm một Zét nhỏ ở góc ([`DueCorner`]). Lời nhắc Habit trên điện thoại thì phủ cả màn hình ([`DueFull`]). Trên PC thẻ thường hiện ngoài desktop, nên ở đây chỉ có khi người dùng đã
 //! tắt việc đó ([`App::due_inside`]).
 use crate::prelude::*;
 use blitz_core::act::Later;
@@ -8,8 +8,26 @@ use blitz_core::remind::{Card, What as Due};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::Closure;
 
-/// Thẻ nhắc rộng bao nhiêu trên máy tính.
-pub const WIDE: i32 = 300;
+/// Thẻ nhắc rộng bao nhiêu trên máy tính. Thẻ của Habit có bong bóng và chỗ kể nhật ký nên rộng hơn.
+pub fn wide(card: Memo<Option<Card>>) -> i32 {
+    if card.with(is_habit) { HABIT_POP } else { 300 }
+}
+
+fn is_habit(card: &Option<Card>) -> bool {
+    card.as_ref().is_some_and(|c| c.what == Due::Habit)
+}
+
+/// Lời nhắc Habit có phủ cả màn hình không.
+fn covers() -> bool {
+    let frame = Frame::here();
+    frame.touch || frame.phone
+}
+
+/// Lời nhắc nằm trong thẻ cạnh Zét: mọi lời nhắc, trừ những cái đang ở [`DueFull`].
+pub fn corner_card(app: App) -> Memo<Option<Card>> {
+    let (card, covers) = (app.due_card(), covers());
+    Memo::new(move |_| card.get().filter(|c| !covers || c.what != Due::Habit))
+}
 
 /// Gọi một lần cho cả cửa sổ chính. Phím ` đóng thẻ đang hiện, kể cả khi con trỏ nằm trong ô chữ; lúc đó dấu ấy không
 /// được rơi vào ô.
@@ -43,12 +61,14 @@ pub fn due_key(card: Memo<Option<Card>>) -> Memo<Option<(Id, Millis)>> {
     Memo::new(move |_| card.with(|c| c.as_ref().map(|c| (c.id.clone(), c.at))))
 }
 
-/// Thẻ nhắc đã nối với dữ liệu.
+/// Thẻ nhắc đã nối với dữ liệu. Đổi sang lời nhắc khác thì dựng lại, xem [`due_key`].
 #[component]
 pub fn DueCard(card: Memo<Option<Card>>, tail: Signal<f64>) -> impl IntoView {
+    if card.with_untracked(is_habit) {
+        return view! { <HabitDueCard card=card tail=tail /> }.into_any();
+    }
     let s = State::here();
     let read = move |f: fn(&Card) -> String| calc(move || card.with(|c| c.as_ref().map(f).unwrap_or_default()));
-    let hue = calc(move || card.with(|c| c.as_ref().and_then(|c| c.icon.as_ref()).map_or("sky", |(_, hue)| hue.as_str())));
     let more = calc(move || card.with(|c| c.as_ref().map_or(0, |c| c.more)));
     let seen = calc(move || card.with(|c| c.as_ref().is_some_and(|c| !c.tick)));
     // Trả lời xong thì thẻ của lời nhắc này đi ngay, không đợi phần nền.
@@ -68,16 +88,59 @@ pub fn DueCard(card: Memo<Option<Card>>, tail: Signal<f64>) -> impl IntoView {
         }
     });
     view! {
-        <ReminderCard title=read(|c| c.title.clone()) line=read(|c| c.line.clone()) icon=read(|c| c.icon.as_ref().map(|i| i.0.clone()).unwrap_or_default())
-            hue=hue seen=seen more=more tail=tail keys=!Frame::here().touch phone=Frame::here().touch on_open=move |_| open() on_done=move |_| done() on_close=move |_| close() on_later=later />
+        <ReminderCard title=read(|c| c.title.clone()) line=read(|c| c.line.clone())
+            seen=seen more=more tail=tail keys=!Frame::here().touch phone=Frame::here().touch on_open=move |_| open() on_done=move |_| done() on_close=move |_| close() on_later=later />
     }
+    .into_any()
+}
+
+#[component]
+fn HabitDueCard(card: Memo<Option<Card>>, #[prop(into, optional)] tail: Signal<f64>, #[prop(optional)] full: bool) -> impl IntoView {
+    let s = State::here();
+    let Some(c) = card.get_untracked() else { return ().into_any() };
+    let h = HabitDue::new(s.app, c.clone(), true);
+    let more = calc(move || card.with(|c| c.as_ref().map_or(0, |c| c.more)));
+    let (line, id, go) = (c.line.clone(), c.id.clone(), c.go());
+    let hold = On::from(move |()| {
+        // Dòng của Habit này trong Today đứng yên một lát rồi mới đi.
+        s.keep(id.clone());
+        s.react("jump");
+        h.win();
+    });
+    let open = On::from(move |_: ev::MouseEvent| {
+        h.close();
+        s.app.go.set(Some(go.clone()));
+    });
+    let later = On::from(move |to: Later| {
+        h.close();
+        s.answer_later(c.clone(), to);
+    });
+    if full {
+        back_closes(move |()| h.close());
+    }
+    view! {
+        <HabitPop d=h.face line=line step=h.step prize=h.prize feel=h.feel text=h.text more=more tail=tail full=full keys=!Frame::here().touch
+            on_hold=hold on_open=open on_close=move |_| h.close() on_later=later on_feel=On::from(move |n| h.feel.set(n)) on_text=On::from(move |t| h.text.set(t))
+            on_save=On::from(move |()| h.close()) on_skip=move |_| h.skip() />
+    }
+    .into_any()
+}
+
+/// Lời nhắc Habit trên điện thoại, phủ cả màn hình. Khung app đặt một lần, trên mọi màn, nên đổi màn hay xoay máy thì
+/// phần đang kể vẫn còn.
+#[component]
+pub fn DueFull() -> impl IntoView {
+    let all = State::here().app.due_card();
+    let card = Memo::new(move |_| all.get().filter(|c| c.what == Due::Habit));
+    let key = due_key(card);
+    covers().then(|| move || key.get().map(|_| view! { <HabitDueCard card=card full=true /> }))
 }
 
 /// Zét cầm thẻ nhắc, cho những màn không có Zét ở góc.
 #[component]
 pub fn DueCorner() -> impl IntoView {
     let s = State::here();
-    let card = s.app.due_card();
+    let card = corner_card(s.app);
     let key = due_key(card);
     let on = calc(move || key.with(Option::is_some));
     let close = move |_: ev::MouseEvent| {
@@ -91,7 +154,7 @@ pub fn DueCorner() -> impl IntoView {
     view! {
         <Show when=yes!(on)>
             <div data-phone=s.phone.then_some("") style=format!("position: fixed; right: 0; bottom: {bottom}; z-index: 56; pointer-events: none")>
-                <ZetTalk phone=s.phone compact=true mood="wave" bubble=WIDE on_zet=close>
+                <ZetTalk phone=s.phone compact=true mood="wave" bubble=calc(move || wide(card)) on_zet=close>
                     {move || key.get().map(|_| view! { <DueCard card=card tail=tail /> })}
                 </ZetTalk>
             </div>
@@ -101,12 +164,8 @@ pub fn DueCorner() -> impl IntoView {
 
 impl State {
     fn answer_done(self, c: Card) {
-        if !c.tick {
-            return;
-        }
-        match c.what {
-            Due::Task => self.finish(&c.id, None),
-            Due::Habit => self.press_habit(&c.id),
+        if c.tick {
+            self.finish(&c.id, None);
         }
     }
 

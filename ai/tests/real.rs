@@ -5,7 +5,7 @@
 use blitz_ai::{Around, Stop, Tool, chat, drafts, status};
 use blitz_core::act::{Action, Draft, Edit};
 use blitz_core::wire::{AiLogin, AiTool, Oops, Turn};
-use blitz_core::{Clock, Data, Day, Folder, Plan, Priority, Record, Tag, Task, fmt};
+use blitz_core::{Board, BoardItem, Clock, Data, Day, Folder, ItemKind, Plan, Priority, Record, Tag, Task, fmt};
 use std::time::Instant;
 
 fn d(s: &str) -> Day {
@@ -75,6 +75,38 @@ fn claude_offers_to_move_the_task_that_was_named() {
     move_a_task(AiTool::Claude);
 }
 
+/// Đúng câu người dùng nhắn từ Board ngày 27/12/2026 mà Zét chỉ chào lại, không vẽ.
+#[test]
+#[ignore = "gọi Claude thật"]
+fn claude_draws_a_roadmap_asked_from_the_board() {
+    let turns = [Turn { mine: true, text: "xây lộ trình học hsk để thi được đến hsk4".into() }];
+    let around = Around { board: Some(""), ..ALONE };
+    let got = chat(&tool(AiTool::Claude), &turns, &data(), &clock(), &around, &Stop::new()).unwrap();
+    println!("{got:#?}");
+    let [Action::Draw { flow, board: None }] = &got.now[..] else { panic!("phải vẽ đúng một sơ đồ") };
+    assert!(flow.steps.len() >= 4 && got.actions.is_empty());
+}
+
+/// Đúng câu người dùng nhắn ngày 27/12/2026 mà Zét từ chối: đọc một link rồi điền mẫu persona đang mở. Trang là chữ giả, để
+/// test không cần mạng.
+#[test]
+#[ignore = "gọi Claude thật"]
+fn claude_fills_the_open_template_from_a_link() {
+    let mut data = data();
+    data.put(Board { id: "b".into(), created: Some(1), name: "Brainstorming".into(), ..Board::default() }.into());
+    let texts = [("khung", ItemKind::Frame, "Hồ sơ"), ("ten", ItemKind::Text, "Minh Anh, 27 tuổi"), ("nghe", ItemKind::Note, "Ở cùng bạn, đi làm 9 giờ, về 18 giờ"),
+        ("dau", ItemKind::Note, "Quá nhiều quán, không biết tin quán nào"), ("muon", ItemKind::Note, "Quyết món trong một phút")];
+    for (z, (id, kind, text)) in texts.into_iter().enumerate() {
+        data.put(BoardItem { id: id.into(), created: Some(1), board: "b".into(), kind, z: z as f64, text: text.into(), ..BoardItem::default() }.into());
+    }
+    let read = |_: &str| Ok("# BlitzBlitz\nApp quản lý công việc cá nhân, xong việc thật thì lên level thật. Dành cho người hay ôm nhiều việc và dễ nản.".to_owned());
+    let turns = [Turn { mine: true, text: "https://github.com/RealDangTan/BlitzBlitz đọc readme từ repo này và hoàn thành persona trên board hiện tại".into() }];
+    let got = chat(&tool(AiTool::Claude), &turns, &data, &clock(), &Around { board: Some("b"), read: &read, ..ALONE }, &Stop::new()).unwrap();
+    println!("{got:#?}");
+    let Some(Action::Rewrite { texts, .. }) = got.now.first() else { panic!("phải viết lại chữ trên board") };
+    assert!(texts.len() >= 3 && got.actions.is_empty());
+}
+
 #[test]
 #[ignore = "gọi Codex thật"]
 fn codex_draws_a_flow_with_a_choice_in_it() {
@@ -88,7 +120,7 @@ fn claude_draws_a_flow_with_a_choice_in_it() {
 }
 
 /// Không mở board nào, không nối hệ thống nào.
-const ALONE: Around = Around { board: None, links: &[], agreed: &[], use_tool: &|_| Err(Oops(String::new())) };
+const ALONE: Around = Around { board: None, links: &[], agreed: &[], use_tool: &|_| Err(Oops(String::new())), read: &|_| Err(String::new()) };
 
 fn draw_a_flow(kind: AiTool) {
     let turns = [Turn { mine: true, text: "Vẽ user flow đăng nhập, sai mật khẩu thì quay lại bước nhập".into() }];

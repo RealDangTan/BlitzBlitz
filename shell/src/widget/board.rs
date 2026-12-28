@@ -3,6 +3,7 @@
 
 use super::Look;
 use super::paint::{Font, Ink, Pen, Text, WHITE, oval, tone, var};
+use blitz_core::paint::Paint;
 use blitz_core::{BoardItem, Data, Hue, ItemKind, Task, note, shape, stamp};
 
 /// Rộng, cao của một món: theo bản ghi, hoặc cỡ mặc định của loại đó.
@@ -141,7 +142,8 @@ fn end(data: &Data, id: &Option<blitz_core::Id>, at: Option<blitz_core::Spot>) -
 
 fn one(look: &Look, pen: &mut Pen, i: &BoardItem, task: Option<&Task>, thin: f32) {
     let ((x, y), (w, h)) = ((i.x as f32, i.y as f32), size(i));
-    let hue = |name| tone(i.hue.unwrap_or(Hue::Yellow), name);
+    let own = Paint::read(&i.paint);
+    let hue = |name: &str| own.map_or_else(|| tone(i.hue.unwrap_or(Hue::Yellow), name), |p| p.tone(name).into());
     pen.push([i.tilt as f32, x + w / 2.0, y + h / 2.0], [0.0, 0.0, 1.0], None);
     match i.kind {
         ItemKind::Frame => {
@@ -172,7 +174,7 @@ fn one(look: &Look, pen: &mut Pen, i: &BoardItem, task: Option<&Task>, thin: f32
         }
         ItemKind::Shape => {
             let (line, fill) = match i.hue {
-                Some(hue) => (tone(hue, if i.hollow { "--edge" } else { "--hink" }), tone(hue, "--face")),
+                Some(_) => (hue(if i.hollow { "--edge" } else { "--hink" }), hue("--face")),
                 None => (var("--ink-2"), var("--paper")),
             };
             let (fill, rim) = ((!i.hollow).then_some(fill), if i.ink.is_empty() { line } else { ink(&i.ink, "") });
@@ -183,7 +185,7 @@ fn one(look: &Look, pen: &mut Pen, i: &BoardItem, task: Option<&Task>, thin: f32
                     pen.icon(icon, x + left, y + top, side, fill, rim, thin * 24.0 / side);
                 }
                 None => {
-                    let art = shape::outline(look, wide, high);
+                    let art = shape::outline(look, wide, high, i.raw);
                     let rim = (i.line != "none").then_some(rim);
                     pen.push([0.0; 3], [x, y, 1.0], None);
                     pen.path(art.edge, fill, rim, thin);
@@ -203,7 +205,14 @@ fn one(look: &Look, pen: &mut Pen, i: &BoardItem, task: Option<&Task>, thin: f32
         ItemKind::Image => {
             pen.block([x, y, w, h], 5.0, var("--line"));
             if let Some(file) = i.media.as_deref().and_then(|id| look.file(id)) {
-                pen.image([x, y, w, h], 5.0, file);
+                match i.cropped() {
+                    Some(c) => {
+                        pen.push([0.0; 3], [0.0, 0.0, 1.0], Some([x, y, w, h, 5.0]));
+                        pen.image(c.whole([x, y, w, h].map(f64::from)).map(|v| v as f32), 0.0, file);
+                        pen.pop();
+                    }
+                    None => pen.image([x, y, w, h], 5.0, file),
+                }
             }
         }
         ItemKind::Ink => {

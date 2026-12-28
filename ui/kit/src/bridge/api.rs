@@ -98,7 +98,7 @@ pub async fn quick(text: &str) -> Got<Draft> {
     call("quick", json!({ "text": text })).await
 }
 
-/// `board` là board đang mở, để AI vẽ vào đúng chỗ. `calls` là những lần dùng công cụ ngoài mà người dùng vừa cho phép.
+/// `board` là board đang mở lúc gửi, để AI vẽ vào đúng chỗ; `Some("")` là ở màn Board mà chưa mở board nào. `calls` là những lần dùng công cụ ngoài mà người dùng vừa cho phép.
 pub async fn ai_chat(turns: &[Turn], board: Option<&str>, calls: &[LinkCall]) -> Got<Plan> {
     call("ai_chat", json!({ "turns": turns, "board": board, "calls": calls })).await
 }

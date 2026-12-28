@@ -1,48 +1,30 @@
-//! Lời kể của một ngày làm Habit: sức hôm đó và vài dòng chữ. Bản vẽ chưa có phần này.
+//! Lời kể của một ngày làm Habit: sức hôm đó và vài dòng chữ.
 use crate::prelude::*;
+use blitz_core::feel;
 use blitz_core::rules::FEELS;
+use kit::view::{Word, closest, half_typed};
 
 const TITLE: &str = "font-size: 18px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15";
-
-/// Tên và màu của từng mức sức. Nói về pin còn hay hết, không nói làm giỏi hay dở. 0 là không chọn.
-fn feel_name(feel: u8) -> &'static str {
-    ["", t!("Cạn"), t!("Hơi mệt"), t!("Bình thường"), t!("Khỏe"), t!("Căng tràn")][usize::from(feel.min(FEELS))]
-}
-
-fn feel_hue(feel: u8) -> &'static str {
-    ["gray", "coral", "yellow", "sky", "mint", "grape"][usize::from(feel.min(FEELS))]
-}
 
 /// Cục pin có mặt: đầy tới đâu thì tươi tới đó.
 #[component]
 fn FeelArt(#[prop(into)] feel: Signal<u8>, size: f64) -> impl IntoView {
-    let hue = calc(move || feel_hue(feel.get()));
-    let fill = calc(move || [0, 8, 14, 20, 26, 32][usize::from(feel.get().min(FEELS))]);
+    let hue = calc(move || feel::hue(feel.get()).as_str());
+    let fill = calc(move || feel::fill(feel.get()));
     let top = calc(move || 42 - fill.get());
-    let eyes = calc(move || match feel.get() {
-        0 | 1 => "M12 25h5M23 25h5",
-        2 => "M12 24q2.5 2.5 5 0M23 24q2.5 2.5 5 0",
-        3 | 4 => "M14.5 23v1.5M25.5 23v1.5",
-        _ => "M12 25q2.5-4 5 0M23 25q2.5-4 5 0",
-    });
-    let mouth = calc(move || match feel.get() {
-        0 | 1 => "M18.5 32.5h3",
-        2 => "M16.5 32.5q1.75-2 3.5 0t3.5 0",
-        3 => "M16.5 31.5q3.5 1.5 7 0",
-        4 => "M15.5 30q4.5 5.5 9 0",
-        _ => "M15 30h10a5 5 0 0 1-10 0z",
-    });
+    let eyes = calc(move || feel::eyes(feel.get()));
+    let mouth = calc(move || feel::mouth(feel.get()));
     let over = calc(move || feel.get() == FEELS);
     let lips = calc(move || if over.get() { "var(--hink)" } else { "none" });
     view! {
         <svg aria-hidden="true" data-hue=at!(hue) width=size height=size * 1.2 viewBox="0 0 40 48" style="flex: none; display: block; overflow: visible; fill: none; stroke: var(--hink); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round">
-            <path d={"M15 6V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2z"} style="fill: var(--edge); stroke: var(--edge)" />
+            <path d=feel::CAP style="fill: var(--edge); stroke: var(--edge)" />
             <rect x={"5"} y={"6"} width="30" height="40" rx="10" style="fill: #ffffff; stroke: var(--edge); stroke-width: 3" />
             <rect x={"8.5"} y=at!(top) width="23" height=at!(fill) rx="6.5" style="fill: var(--face); stroke: none; transition: height .3s ease, y .3s ease" />
             <path d=at!(eyes) />
             <path d=at!(mouth) style=css!("fill: {}", lips) />
             <Show when=yes!(over)>
-                <path d={"M2 4-1-1M38 4l3-5M-1 11h-4M41 11h4"} style="stroke: var(--edge)" />
+                <path d=feel::SPARKS style="stroke: var(--edge)" />
             </Show>
         </svg>
     }
@@ -63,8 +45,8 @@ fn FeelPick(#[prop(into)] feel: Signal<u8>, #[prop(into)] label: Signal<&'static
         e.prevent_default();
         on_pick.call(to);
         let group = closest(&e, "[role=\"radiogroup\"]");
-        if let Some(el) = group.and_then(|g| g.query_selector(&format!("[data-feel=\"{to}\"]")).ok().flatten()) {
-            focus_end(&el);
+        if let Some(el) = group.and_then(|g| crate::dom::all(&g, &format!("[data-feel=\"{to}\"]")).into_iter().next()) {
+            crate::dom::focus(&el);
         }
     };
     let one = move |n: u8| {
@@ -73,10 +55,10 @@ fn FeelPick(#[prop(into)] feel: Signal<u8>, #[prop(into)] label: Signal<&'static
         let stop = calc(move || if feel.get().max(1) == n { 0 } else { -1 });
         let look = calc(move || if on.get() { "background: var(--tint); border-color: var(--edge); color: var(--tink)" } else { "background: var(--paper); border-color: var(--line); color: var(--ink-2)" });
         view! {
-            <button type="button" role="radio" data-feel=n data-hue=feel_hue(n) aria-checked=at!(on) tabindex=at!(stop) on:keydown=move |e| key(e, n) on:click=move |_| on_pick.call(if on.get_untracked() { 0 } else { n })
+            <button type="button" role="radio" data-feel=n data-hue=feel::hue(n).as_str() aria-checked=at!(on) tabindex=at!(stop) on:keydown=move |e| key(e, n) on:click=move |_| on_pick.call(if on.get_untracked() { 0 } else { n })
                 style=css!("flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 11px 2px 8px; border-style: solid; border-width: 2px 2px 5px; border-radius: 14px; {}; display: flex; flex-direction: column; align-items: center; gap: 7px; font: 800 13px/1.15 Nunito, sans-serif; text-align: center; text-wrap: balance; cursor: pointer", look)>
                 <FeelArt feel=n size=34.0 />
-                <span style="flex: 1; display: flex; align-items: center">{feel_name(n)}</span>
+                <span style="flex: 1; display: flex; align-items: center">{feel::name(n)}</span>
             </button>
         }
     };
@@ -100,7 +82,7 @@ pub struct LogView {
     pub old: bool,
 }
 
-/// Ruột của thẻ kể lại. Khung ngoài (thẻ nổi hay tấm trượt) là của màn.
+/// Ruột của thẻ kể lại. Khung ngoài (thẻ nổi, tấm trượt hay thẻ nhắc) là của nơi gọi.
 #[component]
 pub fn HabitLogForm(
     #[prop(into)] d: Signal<LogView>,
@@ -116,6 +98,8 @@ pub fn HabitLogForm(
     #[prop(into)] on_drop: On,
     #[prop(optional)] text_ref: NodeRef<html::Textarea>,
     #[prop(into, optional)] phone: Signal<bool>,
+    /// Chỗ gọi đã nói rõ là habit nào, ngày nào, nên bỏ phần đầu.
+    #[prop(optional)] bare: bool,
 ) -> impl IntoView {
     let desk = calc(move || !phone.get());
     let feel_label = calc(move || if d.with(|d| d.now) { t!("Sức hôm nay") } else { t!("Sức hôm đó") });
@@ -136,7 +120,7 @@ pub fn HabitLogForm(
     view! {
         <div>
             <div data-hue=at!(d.hue) on:keydown=key style="display: flex; flex-direction: column; gap: 16px">
-                <div style="display: flex; align-items: center; gap: 12px">
+                <div style=if bare { "display: none" } else { "display: flex; align-items: center; gap: 12px" }>
                     <span aria-hidden="true" style="flex: none; width: 50px; height: 50px; border-radius: 50%; background: var(--face); box-shadow: inset 0 -5px 0 var(--edge); padding-bottom: 3px; box-sizing: border-box; display: flex; align-items: center; justify-content: center">
                         <Icon icon=sig!(d.icon) size=27.0 fill="#ffffff" stroke="var(--hink)" w=2.0 />
                     </span>
@@ -212,7 +196,7 @@ pub fn HabitLogs(
                                 <span>{txt!(r.date)}</span>
                             </span>
                             <span style="flex: none; font-size: 14px; color: var(--ink-3)">
-                                {move || feel_name(r.with(|r| r.feel))}
+                                {move || feel::name(r.with(|r| r.feel))}
                             </span>
                         </button>
                         <Show when=yes!(r.text)>

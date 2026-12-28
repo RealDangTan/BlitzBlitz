@@ -293,8 +293,11 @@ fn wanted(shell: &Shell, screens: &[Monitor], main: Option<&Monitor>) -> BTreeMa
         let corner = local.bar.on && (primary || local.bar.all_screens);
         let here = |top: bool| pins.iter().any(|((x, y), t)| *t == top && screen.holds(*x, *y));
         let place = Place { screen, area, scale: m.scale_factor() * text_scale(), primary, low: false, corner };
-        if primary || corner || here(true) {
-            out.insert(format!("desk-{number}"), place);
+        let label = format!("desk-{number}");
+        // Thẻ nhắc của Habit còn ở lại một lát sau khi đã ghi, để ăn mừng và kể nhật ký.
+        let card = lock(&shell.desks.list).get(&label).is_some_and(|d| d.card);
+        if primary || corner || card || here(true) {
+            out.insert(label, place);
         }
         if here(false) || (primary && homeless_low) {
             out.insert(format!("desk-low-{number}"), Place { low: true, corner: false, ..place });

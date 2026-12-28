@@ -204,11 +204,18 @@ impl Bench {
         if k.is_finite() && k > 0.0 { k } else { 1.0 }
     }
 
-    /// Một điểm trên màn hình nằm ở đâu trên board. Đo thẳng từ trang nên đúng ở mọi mức phóng to của máy.
+    /// Góc trên trái của board nằm ở đâu trên màn hình, và board đang to gấp mấy lần. Đo thẳng từ trang nên đúng ở mọi mức
+    /// phóng to của máy.
+    pub fn corner(self) -> Option<(Spot, f64)> {
+        let el = self.world.get_untracked()?;
+        let r = el.get_bounding_client_rect();
+        Some((Spot { x: r.left(), y: r.top() }, self.scale(&el)))
+    }
+
+    /// Một điểm trên màn hình nằm ở đâu trên board.
     pub fn spot(self, x: f64, y: f64) -> Spot {
-        let Some(el) = self.world.get_untracked() else { return Spot::default() };
-        let (r, k) = (el.get_bounding_client_rect(), self.scale(&el));
-        Spot { x: near((x - r.left()) / k), y: near((y - r.top()) / k) }
+        let Some((o, k)) = self.corner() else { return Spot::default() };
+        Spot { x: near((x - o.x) / k), y: near((y - o.y) / k) }
     }
 
     pub fn spot_of(self, e: &web_sys::MouseEvent) -> Spot {
@@ -269,6 +276,7 @@ impl Bench {
 
     /// Đưa mặt vẽ về chỗ thấy trọn mọi món, kể cả khi đã kéo đi rất xa.
     pub fn fit_all(self) {
+        self.dry();
         self.fit.set(Fit::Whole);
         self.refit();
     }
@@ -321,6 +329,24 @@ impl Bench {
         let at = at.unwrap_or(Spot { x: s.w / 2.0, y: tall / 2.0 });
         let zoom = zoom.clamp(LEAST_ZOOM, 200.0);
         self.camera.update(|c| *c = c.zoomed(zoom, at));
+        self.fit.set(Fit::Free);
+    }
+
+    /// Phóng to hay thu nhỏ một nấc, dừng ở số chẵn chục.
+    pub fn zoom_step(self, up: bool) {
+        let z = self.camera.get_untracked().zoom / 10.0;
+        self.zoom_to(if up { z.floor() + 1.0 } else { z.ceil() - 1.0 } * 10.0, None);
+    }
+
+    /// Đưa các món đang chọn vào giữa màn, thấy trọn.
+    pub fn fit_picked(self) {
+        let picked = self.picked.get_untracked();
+        let all: Vec<Rect> = picked.iter().filter_map(|id| self.peek(id)).filter_map(|t| untrack(|| self.area(&t))).collect();
+        if all.is_empty() {
+            return;
+        }
+        let Window { w, h, .. } = self.window();
+        self.camera.set(whole(all, w, h));
         self.fit.set(Fit::Free);
     }
 
@@ -534,6 +560,16 @@ impl Bench {
         }
     }
 
+    /// Cầm công cụ Hình với đúng hình này. Đang cầm hình khác thì chỉ đổi hình; bấm lại đúng hình đang cầm là thả ra.
+    pub fn take_shape(self, look: &'static str) {
+        let holding = self.tool.get_untracked() == Tool::Shape && !self.hand.get_untracked();
+        let same = self.options.with_untracked(|o| o.shape.look == look);
+        self.options.update(|o| o.shape.look = look.into());
+        if !holding || same {
+            self.take_tool(Tool::Shape);
+        }
+    }
+
     pub fn pick(self, ids: Vec<Id>) {
         self.flush();
         // Kéo hay bấm lại đúng món đang chọn thì bảng kiểu của nó vẫn mở.
@@ -589,6 +625,11 @@ impl Bench {
     /// Dừng cử chỉ đang dở, và trả các món đang theo tay về chỗ cũ.
     pub fn drop_drag(self) {
         self.stop_drag();
+        self.put_back();
+    }
+
+    /// Các món đang theo tay về lại như trước khi kéo. Món mới thì biến mất.
+    pub fn put_back(self) {
         let held = self.held.try_update_value(std::mem::take).unwrap_or_default();
         held.iter().for_each(|id| self.forget(id));
     }

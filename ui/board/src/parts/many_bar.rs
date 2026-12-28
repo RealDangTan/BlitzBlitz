@@ -1,5 +1,6 @@
 //! Từ ManyBar.dc.html của bản vẽ.
 use crate::prelude::*;
+use crate::screen::keys::{Cmd, DEL};
 
 #[component]
 pub fn ManyBar(
@@ -102,10 +103,10 @@ pub fn ManyBar(
                         </span>
                         <BarLine />
                     </Show>
-                    <Button label=t!("Gom vào khung") kind="soft" icon="group" on_press=on_gather />
-                    <IconButton icon="layout-grid" label=t!("Xếp ngay ngắn") kind="plain" size=42.0 glyph=21.0 on_press=on_tidy />
-                    <IconButton icon="copy" label=t!("Nhân đôi") kind="plain" size=42.0 glyph=21.0 on_press=on_copy />
-                    <IconButton icon="trash-2" label=t!("Xóa") kind="plain" size=42.0 glyph=21.0 on_press=on_remove />
+                    <Button label=t!("Gom vào khung") kind="soft" icon="group" on_press={on_gather} {..} data-keys=Cmd::Gather.keys() />
+                    <IconButton icon="layout-grid" label=t!("Xếp ngay ngắn") kind="plain" size=42.0 glyph=21.0 on_press={on_tidy} {..} data-keys=Cmd::Tidy.keys() />
+                    <IconButton icon="copy" label=t!("Nhân đôi") kind="plain" size=42.0 glyph=21.0 on_press={on_copy} {..} data-keys=Cmd::Double.keys() />
+                    <IconButton icon="trash-2" label=t!("Xóa") kind="plain" size=42.0 glyph=21.0 on_press={on_remove} {..} data-keys=DEL />
                 </FloatBar>
             </Show>
         </div>

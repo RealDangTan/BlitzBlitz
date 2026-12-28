@@ -4,9 +4,10 @@
 use super::bench::Bench;
 use super::state::Tool;
 use crate::prelude::*;
+use blitz_core::shape;
 
 /// Bề ngang của bảng.
-pub const WIDE: f64 = 330.0;
+pub const WIDE: f64 = 346.0;
 /// Bảng đứng cách món chừng này, để chừa các chấm nối ở hai bên.
 const APART: f64 = 54.0;
 /// Khay và thanh nằm dưới bảng chiếm nhiều nhất chừng này.
@@ -81,7 +82,7 @@ pub fn StyleCard() -> impl IntoView {
     let what = Memo::new(move |_| now.with(|n| n.as_ref().map(|(what, _)| *what)));
     move || {
         let rows = match what.get()? {
-            What::Box => view! { {paper(b, now)}{border(b, now)}{fonts(b, now)}{letters(b, now, &LETTERS)} }.into_any(),
+            What::Box => view! { {form(b, now)}{paper(b, now)}{border(b, now)}{fonts(b, now)}{letters(b, now, &LETTERS)} }.into_any(),
             What::Text => view! { {inks(b, now, t!("Màu chữ"))}{fonts(b, now)}{letters(b, now, &HEADINGS)} }.into_any(),
             What::Link => view! { {inks(b, now, t!("Màu"))}{route(b, now)}{ends(b, now)} }.into_any(),
             _ => fonts(b, now).into_any(),
@@ -107,20 +108,60 @@ fn ink_of(now: Now) -> Signal<String> {
 
 // ---- Hình
 
+const FORMS: [(bool, &str); 2] = [(false, vi!("Nổi khối")), (true, vi!("Hình trơn"))];
+
+/// Hình kiểu của app, có đáy dày và góc bo, hay hình trơn. Icon chỉ có nét nên không có gì để chọn ở đây.
+fn form(b: Bench, now: Now) -> impl IntoView {
+    let solid = is(now, |i| shape::icon(&i.look).is_none());
+    let one = move |(raw, label): (bool, &'static str)| {
+        view! {
+            <div style="width: 50%">
+                <PickBox label=t!(label) on=is(now, move |i| i.raw == raw) wide="100%" on_press=move |_| b.restyle(|i| i.raw = raw)>
+                    <span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800">{form_art(raw)}{t!(label)}</span>
+                </PickBox>
+            </div>
+        }
+    };
+    view! {
+        <Show when=yes!(solid)>
+            {group(t!("Dáng hình"), FORMS.map(one).collect_view())}
+        </Show>
+    }
+}
+
+fn form_art(raw: bool) -> AnyView {
+    if raw {
+        return icon(view! { <path d="M3.5 5.5H22.5V20.5H3.5Z" style="stroke-linejoin: miter"></path> }).into_any();
+    }
+    let block = "M8.5 4H17.5A5 5 0 0 1 22.5 9V14A5 5 0 0 1 17.5 19H8.5A5 5 0 0 1 3.5 14V9A5 5 0 0 1 8.5 4Z";
+    icon(view! { <path d=block transform="translate(0 3)" style="fill: currentColor"></path><path d=block style="fill: var(--paper)"></path> }).into_any()
+}
+
 fn paper(b: Bench, now: Now) -> impl IntoView {
-    let hue = calc(move || now.with(|n| n.as_ref().filter(|(_, i)| !i.hollow).and_then(|(_, i)| i.hue).map_or("", |h| h.as_str())));
+    let worn = Memo::new(move |_| now.with(|n| n.as_ref().filter(|(_, i)| !i.hollow && i.hue.is_some()).map(|(_, i)| washed(i)).unwrap_or_default()));
+    let (hue, own) = (calc(move || worn.get().0), calc(move || worn.get().1));
     // Không nền thì màu đã chọn vẫn còn, để viền và chữ giữ màu đó.
     let none = move |_| b.restyle(|i| i.hollow = !i.hollow);
-    let white = move |_| b.restyle(|i| (i.hollow, i.hue) = (false, None));
-    let pick = move |word: &'static str| b.restyle(|i| (i.hollow, i.hue) = (false, Hue::parse(word)));
+    let paint = move |hue: Option<Hue>| {
+        b.restyle(|i| {
+            i.hollow = false;
+            wash(i, hue);
+        })
+    };
+    let on_own = move |code: String| {
+        b.repaint(|i| {
+            i.hollow = false;
+            wash_own(i, &code);
+        })
+    };
     group(
         t!("Nền"),
         view! {
-            <PickBox label=t!("Không nền") on=is(now, |i| i.hollow) wide="40px" on_press=none>
+            <PickBox label=t!("Không nền") on=is(now, |i| i.hollow) wide="36px" on_press=none>
                 {icon(view! { <circle cx="13" cy="13" r="9.5"></circle><path d="M6.500 19.500L19.500 6.500"></path> })}
             </PickBox>
-            <InkDot ink="#ffffff" on=is(now, |i| !i.hollow && i.hue.is_none()) on_press=white />
-            <span style="padding-left: 5px"><ColorPick hue=hue on_pick=pick /></span>
+            <InkDot ink="#ffffff" on=is(now, |i| !i.hollow && i.hue.is_none()) on_press=move |_| paint(None) />
+            <span style="padding-left: 5px"><ColorPick hue=hue on_pick=move |word: &'static str| paint(Hue::parse(word)) own=own on_own=on_own /></span>
         },
     )
 }
@@ -146,8 +187,11 @@ fn border(b: Bench, now: Now) -> impl IntoView {
             </PickBox>
         }
     };
-    // Bấm lại màu đang chọn thì viền về theo màu của hình.
-    let pick = move |ink: &'static str| b.restyle(|i| i.ink = if i.ink == ink { String::new() } else { ink.to_owned() });
+    // Bấm lại màu có sẵn đang chọn thì viền về theo màu của hình.
+    let pick = move |ink: String| {
+        let ready = INKS.iter().any(|(c, _)| *c == ink);
+        b.repaint(|i| i.ink = if ready && i.ink == ink { String::new() } else { ink.clone() });
+    };
     group(
         t!("Viền"),
         view! {
@@ -178,7 +222,7 @@ fn thick_art(size: f64) -> impl IntoView {
 // ---- Chữ
 
 fn inks(b: Bench, now: Now, label: &'static str) -> impl IntoView {
-    let pick = move |ink: &'static str| b.restyle(|i| (i.ink, i.hue) = (ink.to_owned(), None));
+    let pick = move |ink: String| b.repaint(|i| (i.ink, i.hue) = (ink.clone(), None));
     group(label, view! { <div style="width: 100%"><InkRow phone=true ink=ink_of(now) on_pick=pick /></div> })
 }
 
@@ -278,8 +322,8 @@ mod tests {
         let at = |x: f64, y: f64| beside(Rect { x, y, w: 150.0, h: 64.0 }, 380.0, view);
         assert_eq!(at(200.0, 100.0), Spot { x: 404.0, y: 100.0 });
         // Hết chỗ bên phải thì sang trái, và không chìm xuống dưới khay.
-        assert_eq!(at(800.0, 700.0), Spot { x: 416.0, y: 342.0 });
+        assert_eq!(at(800.0, 700.0), Spot { x: 400.0, y: 342.0 });
         // Món to choán cả mặt vẽ thì bảng nằm ở mép phải.
-        assert_eq!(beside(Rect { x: 40.0, y: -50.0, w: 1000.0, h: 900.0 }, 380.0, view), Spot { x: 750.0, y: 12.0 });
+        assert_eq!(beside(Rect { x: 40.0, y: -50.0, w: 1000.0, h: 900.0 }, 380.0, view), Spot { x: 734.0, y: 12.0 });
     }
 }

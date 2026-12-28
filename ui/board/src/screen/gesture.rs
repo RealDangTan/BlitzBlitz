@@ -8,7 +8,7 @@ use super::state::{Fit, Side, Sketch, Tool};
 use crate::dom::element;
 use crate::prelude::*;
 use crate::snap;
-use std::cell::Cell;
+use std::cell::{Cell, OnceCell};
 use std::collections::HashSet;
 use std::rc::Rc;
 use wasm_bindgen::JsCast;
@@ -99,6 +99,8 @@ impl Bench {
         let on_grip = || element(e.target()).and_then(|t| t.closest("[data-grip],[data-port]").ok().flatten()).is_some();
         let off = if pan { on_ui(&e, "") && !on_grip() } else { on_ui(&e, ",button") };
         if off {
+            // Bấm nút hay menu là đã ngừng viết, và nút đó có thể cần tới các nét vừa viết.
+            self.dry();
             return;
         }
         let (x, y) = at(&e);
@@ -273,6 +275,10 @@ impl Bench {
             self.pick(toggled(picked, &t.id));
             return;
         }
+        if self.is_cropping() && picked.contains(&t.id) {
+            self.slide(f, t);
+            return;
+        }
         let group = if picked.len() > 1 && picked.contains(&t.id) { picked } else { vec![t.id.clone()] };
         self.pick(group.clone());
         // Mũi tên đã bám cả hai đầu thì đứng yên, trừ khi đang kéo cả nhóm.
@@ -287,28 +293,44 @@ impl Bench {
     }
 
     /// Kéo các món. Không kéo mà chỉ bấm thì gọi `tapped`, với giá trị "đang chọn nhiều món".
+    ///
+    /// Giữ Alt thì các món đứng yên, còn bản chép của chúng đi theo chuột. Nhấn hay nhả Alt giữa chừng đều được, thả chuột
+    /// lúc nào thì tính theo lúc đó.
     fn drag_items(self, f: Finger, group: Vec<Id>, tapped: impl FnOnce(bool) + 'static) {
         let from = self.with_inside(&group);
+        let pack = self.bundle(&group);
         let start = self.spot(f.x, f.y);
         let ids: HashSet<Id> = from.iter().map(|t| t.id.clone()).collect();
         let alone = Cell::new((self.touch && group.len() < 2).then(|| group.clone()));
         // Cả nhóm hút như một khối. Mũi tên thả tự do thì đi theo, không tự canh.
-        let block = bound(group.iter().filter_map(|id| self.peek(id)).filter(|t| !t.is_link()).map(|t| t.bounds()));
+        let own: Vec<Rect> = group.iter().filter_map(|id| self.peek(id)).filter(|t| !t.is_link()).map(|t| t.bounds()).collect();
+        let block = bound(own.iter().copied());
         let others = self.others(&ids);
+        // Bản chép canh theo được cả bản gốc.
+        let around = [others.clone(), own].concat();
+        let twins: Rc<OnceCell<Vec<Thing>>> = Rc::default();
+        let copying = Rc::new(Cell::new(false));
+        let (made, copied, home) = (twins.clone(), copying.clone(), ids.clone());
         let go = move |e: &ev::PointerEvent| {
             let now = self.spot_of(e);
             self.never_mind("hold");
             if let Some(one) = alone.take() {
                 self.pick(one);
             }
+            let copy = e.alt_key() && !self.touch;
+            let (list, others) = if copy { (made.get_or_init(|| self.twins(&pack, 0.0)), &around) } else { (&from, &others) };
+            if copied.replace(copy) != copy {
+                self.put_back();
+                self.held.set_value(if copy { list.iter().map(|t| t.id.clone()).collect() } else { home.clone() });
+            }
             let (mut x, mut y) = (now.x - start.x, now.y - start.y);
             if let Some(r) = block {
                 let at = |x: f64, y: f64| Rect { x: r.x + x, y: r.y + y, ..r };
-                let (dx, dy) = self.tug(&at(x, y), &others, snap::ALL, e);
+                let (dx, dy) = self.tug(&at(x, y), others, snap::ALL, e);
                 (x, y) = (x + dx, y + dy);
-                self.line_up(&at(x, y), &others, snap::ALL, e);
+                self.line_up(&at(x, y), others, snap::ALL, e);
             }
-            self.show_all(from.iter().map(|t| changed(t, |i| shift(i, x, y))));
+            self.show_all(list.iter().map(|t| changed(t, |i| shift(i, x, y))));
         };
         self.held.set_value(ids.clone());
         self.follow(f, go, move |_, moved| {
@@ -316,6 +338,10 @@ impl Bench {
             self.never_mind("hold");
             if !moved {
                 tapped(group.len() > 1);
+                return;
+            }
+            if let Some(made) = twins.get().filter(|_| copying.get()) {
+                self.keep_twins(made);
                 return;
             }
             self.rehome(|t| ids.contains(&t.id));
@@ -355,6 +381,10 @@ impl Bench {
     fn press_touch(self, f: Finger) {
         self.flush();
         let hit = self.under(f.x, f.y);
+        if let Some(t) = hit.clone().filter(|t| self.is_cropping() && self.peek_sel().as_ref() == Some(&t.id)) {
+            self.slide(f, t);
+            return;
+        }
         let item = hit.clone();
         self.later("hold", HOLD, move || {
             if self.moved.get_value() || self.drag.with_value(Option::is_none) {
@@ -464,6 +494,8 @@ impl Bench {
         }
         let id = t.id.clone();
         let frame = t.what() == What::Frame;
+        // Cạnh của ảnh chỉ để cắt. Góc thì bình thường đổi cỡ, giữ Ctrl hay đang ở chế độ cắt mới là cắt.
+        let cuts = t.is_photo() && corner != "turn" && (corner.len() < 2 || e.ctrl_key() || e.meta_key() || self.is_cropping());
         let others = self.others(&HashSet::from([id.clone()]));
         let go = move |e: &ev::PointerEvent| {
             let q = self.spot_of(e);
@@ -472,6 +504,10 @@ impl Bench {
                 return;
             }
             let pull = spin(Spot { x: q.x - p.x, y: q.y - p.y }, Spot::default(), -t.turn());
+            if cuts {
+                self.hold(self.cut(&t, &corner, pull));
+                return;
+            }
             // Món đang nghiêng thì các cạnh của nó không thẳng hàng với ai được.
             if t.turn() != 0.0 {
                 self.hold(self.reshaped(&t, &corner, pull.x, pull.y));
@@ -510,7 +546,7 @@ impl Bench {
 
     // ---- Bấm
 
-    /// Bấm hai lần: gõ chữ, hoặc mở Task của thẻ. Đang cầm Bút hay sticker thì đó là hai dấu chấm, hai cái sticker.
+    /// Bấm hai lần: gõ chữ, cắt ảnh, hoặc mở Task của thẻ. Đang cầm Bút hay sticker thì đó là hai dấu chấm, hai cái sticker.
     pub fn twice(self, e: ev::MouseEvent) {
         if on_ui(&e, ",button") || matches!(self.tool.get_untracked(), Tool::Pen | Tool::Stamp) {
             return;
@@ -520,12 +556,14 @@ impl Bench {
         }
     }
 
-    /// Vào sửa một món: gõ chữ, hoặc mở Task của thẻ. Trả về `false` khi món này không có gì để sửa.
+    /// Vào sửa một món: gõ chữ, cắt ảnh, hoặc mở Task của thẻ. Trả về `false` khi món này không có gì để sửa.
     pub fn enter(self, t: &Thing) -> bool {
         if t.takes_words() {
             self.write_on(&t.id);
         } else if t.what() == What::Card {
             self.open_task(&t.id);
+        } else if t.is_photo() {
+            self.start_crop(&t.id);
         } else {
             return false;
         }
@@ -578,11 +616,7 @@ fn toggled(mut list: Vec<Id>, id: &str) -> Vec<Id> {
 
 /// Rung nhẹ một cái, để biết đã giữ đủ lâu, hay vừa dán xong một sticker.
 pub fn buzz() {
-    let Ok(nav) = js_sys::Reflect::get(&window(), &"navigator".into()) else { return };
-    let vibrate = js_sys::Reflect::get(&nav, &"vibrate".into()).ok().and_then(|f| f.dyn_into::<js_sys::Function>().ok());
-    if let Some(f) = vibrate {
-        let _ = f.call1(&nav, &12.into());
-    }
+    kit::view::buzz(&[12]);
 }
 
 /// Món nào nằm trong khung quét. Khung mood chỉ được chọn khi quét trọn cả khung, và khi đó đồ bên trong đi theo nó. Mũi
@@ -633,7 +667,7 @@ fn turned(t: &Thing, p: Spot, q: Spot, steps: bool, free: bool) -> Thing {
 
 /// `now` là `t` sau khi đổi cỡ như khi chưa xoay. Món đang nghiêng thì phải dời thêm, để góc bên kia đứng yên trên board:
 /// đổi cỡ làm tâm chạy đi, mà món lại xoay quanh tâm.
-fn anchored(t: &Thing, now: &Thing) -> Thing {
+pub fn anchored(t: &Thing, now: &Thing) -> Thing {
     if t.turn() == 0.0 {
         return now.clone();
     }

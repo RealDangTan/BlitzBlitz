@@ -15,6 +15,6 @@ mod state;
 pub mod views;
 
 pub use self::parts::*;
-pub use screen::{Anchor, Card, CarriedLine, Column, DueCorner, SCROLLER, TasksScreen, WideRow, fade, first_seat, listen_due, places, room, seat_lives, seat_name};
+pub use screen::{Anchor, Card, CarriedLine, Column, DueCorner, DueFull, SCROLLER, TasksScreen, WideRow, fade, first_seat, listen_due, places, room, seat_lives, seat_name};
 pub use state::*;
 pub use views::BoardZet;

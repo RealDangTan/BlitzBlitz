@@ -18,6 +18,8 @@ App nháp là app Windows thật, có dữ liệu riêng trong `.tools/live/data
 | Giao diện trong `ui/` | 20–45 giây, tự tải lại và về đúng màn đang xem |
 | `core`, `shell` và phần nền | Lâu hơn, app tự đóng rồi mở lại |
 
+Chạy app với `BLITZ_DATA` riêng thì Flashcard không tự lấy từ trên mạng, trừ khi đặt thêm `BLITZ_WORDS=net`. Bản nháp đã đặt sẵn.
+
 Xem bản điện thoại: để bản nháp chạy, mở `http://127.0.0.1:4180/?sample&phone` trong trình duyệt. Thay `phone` bằng `tablet` để xem bản tablet; kéo cửa sổ rộng hơn cao thì ra bố cục máy tính, cao hơn rộng thì ra bố cục điện thoại.
 
 ### Bảng chỉnh animation

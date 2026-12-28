@@ -6,6 +6,8 @@ pub fn SelectFrame(
     #[prop(into, default = true.into())] grips: Signal<bool>,
     /// Những cạnh kéo được: `n`, `e`, `s`, `w`. Chỉ có cạnh trái và phải thì hiện tay kéo, vì đó là cách duy nhất để đổi bề ngang.
     #[prop(into, default = "nesw".into())] sides: Signal<&'static str>,
+    /// Kéo cạnh là cắt ảnh: cạnh nào cũng hiện tay kéo.
+    #[prop(into, optional)] cuts: Signal<bool>,
     #[prop(into, default = "rb".into())] ports: Signal<String>,
     #[prop(into, default = "180px".into())] w: Signal<String>,
     #[prop(into, default = "110px".into())] h: Signal<String>,
@@ -24,15 +26,15 @@ pub fn SelectFrame(
     let has = move |side: char| calc(move || ports.with(|p| p.contains(side)));
     let (left, right, below) = (has('l'), has('r'), has('b'));
     let thick = size(28.0, 16.0);
-    let pill = calc(move || !sides.get().contains('n'));
+    let pill = calc(move || cuts.get() || !sides.get().contains('n'));
     let side = move |(key, place, way): (&'static str, &'static str, &'static str)| {
         let on = calc(move || sides.get().contains(key));
-        let long = if way == "ew" { "width" } else { "height" };
+        let (long, size) = if way == "ew" { ("width", "width: 10px; height: 20px") } else { ("height", "width: 20px; height: 10px") };
         view! {
             <Show when=yes!(on)>
                 <span data-grip=key aria-hidden="true" style=move || format!("position: absolute; {place}: -{}px; {long}: {}px; display: flex; align-items: center; justify-content: center; cursor: {way}-resize; pointer-events: auto; touch-action: none", thick.get() / 2.0 + 1.5, thick.get())>
                     <Show when=yes!(pill)>
-                        <span style="width: 10px; height: 20px; box-sizing: border-box; background: var(--paper); border: 3px solid var(--blue); border-radius: 6px" />
+                        <span style=format!("{size}; box-sizing: border-box; background: var(--paper); border: 3px solid var(--blue); border-radius: 6px") />
                     </Show>
                 </span>
             </Show>

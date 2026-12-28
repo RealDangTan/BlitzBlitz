@@ -21,9 +21,14 @@ impl Bench {
         let o = self.options.get_untracked();
         let n = self.peek_all().len();
         let item = match tool {
-            Tool::Note => BoardItem { hue: Hue::parse(o.note).filter(|_| !o.note.is_empty()).or(Some(NOTE_HUES[n % 6])), tilt: NOTE_TILTS[n % 4], ..self.fresh(ItemKind::Note, p.x - 73.0, p.y - 40.0) },
+            Tool::Note => {
+                let hue = Hue::parse(o.note).filter(|_| !o.note.is_empty()).or(Some(NOTE_HUES[n % 6]));
+                let mut note = BoardItem { hue, tilt: NOTE_TILTS[n % 4], ..self.fresh(ItemKind::Note, p.x - 73.0, p.y - 40.0) };
+                wash_own(&mut note, &o.note_own);
+                note
+            }
             Tool::Shape if o.shape.look == "frame" => {
-                BoardItem { w: 320.0, h: 240.0, hue: o.shape.hue.or(Some(Hue::Mint)), ..self.fresh(ItemKind::Frame, p.x - 160.0, p.y - 30.0) }
+                BoardItem { w: 320.0, h: 240.0, hue: o.shape.hue.or(Some(Hue::Mint)), paint: o.shape.paint.clone(), ..self.fresh(ItemKind::Frame, p.x - 160.0, p.y - 30.0) }
             }
             Tool::Shape => {
                 let (w, h) = shape::size(&o.shape.look);

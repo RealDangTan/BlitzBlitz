@@ -1,21 +1,22 @@
 //! Thẻ nhắc trên desktop: một pop-up nhỏ nảy lên ở góc phải dưới, không kèm Zét. Cầm vào nó thì kéo đi đâu cũng được,
-//! kể cả sang màn hình khác. Lời nhắc sau lại nảy lên ở góc.
+//! kể cả sang màn hình khác. Lời nhắc sau lại nảy lên ở góc. Lời nhắc của Habit thì là [`HabitPop`]: nhấn giữ bong bóng để
+//! ghi, và kể nhật ký ngay trong đó.
 
 use super::place::EDGE;
 use super::state::{State, card_spot, point};
 use super::zet::near;
 use crate::prelude::*;
-use ::parts::ReminderCard;
+use ::parts::{HABIT_POP, HabitPop, ReminderCard};
 use blitz_core::act::Later;
-use blitz_core::remind::Card;
+use blitz_core::remind::{Card, What};
 use std::cell::Cell;
 use std::rc::Rc;
 use wasm_bindgen::JsCast;
 
 type Point = (f64, f64);
 
-/// Thẻ rộng bao nhiêu, và cao chừng nào khi tên dài hai dòng.
-const CARD: Point = (300.0, 150.0);
+/// Thẻ của việc rộng bao nhiêu.
+const WIDE: f64 = 300.0;
 
 #[component]
 pub fn DuePop() -> impl IntoView {
@@ -31,21 +32,23 @@ pub fn DuePop() -> impl IntoView {
 #[component]
 fn Due(#[prop(into)] c: Signal<Card>) -> impl IntoView {
     let s = State::here();
+    let habit = c.with_untracked(|c| c.what == What::Habit);
+    let wide = if habit { f64::from(HABIT_POP) } else { WIDE };
     let carried = RwSignal::new(None::<Point>);
-    // Góc trên trái của thẻ, khi người dùng đang kéo hay đã kéo nó đi.
-    let free = Memo::new(move |_| {
-        carried.get().or_else(|| {
-            let spot = s.app.local.with(|l| c.with(|c| card_spot(l, c)));
-            spot.map(|p| s.stage.get().to_ui(p))
-        })
+    // Góc trên trái của thẻ, khi người dùng đang kéo hay đã kéo nó đi. Habit vừa ghi xong thì máy quên chỗ đã kéo tới, vì
+    // lời nhắc đã hết hạn, nhưng thẻ còn đang ăn mừng thì vẫn đứng yên ở đó.
+    let free = Memo::new(move |was: Option<&Option<Point>>| {
+        let spot = || s.app.local.with(|l| c.with(|c| card_spot(l, c))).map(|p| s.stage.get().to_ui(p));
+        let stay = || was.copied().flatten().filter(|_| s.app.won.with(Option::is_some));
+        carried.get().or_else(spot).or_else(stay)
     });
     // Thẻ đã kéo nằm trong một cột cao hết màn, sau một khoảng đệm co lại được: thả sát đáy hay thẻ cao thêm thì khoảng
     // đệm ngắn đi, thẻ không lọt ra ngoài. Chưa kéo thì ở góc phải dưới, còn đang mở Inbox thì nằm cạnh khung đó.
     let look = calc(move || {
-        let column = format!("position: absolute; top: 0; width: {}px; display: flex; flex-direction: column; pointer-events: none; z-index: 45", CARD.0);
+        let column = format!("position: absolute; top: 0; width: {wide}px; display: flex; flex-direction: column; pointer-events: none; z-index: 45");
         match (free.get(), s.inbox_at()) {
-            (Some((x, _)), _) => format!("{column}; bottom: 0; left: max(0px, min({x}px, calc(100% - {}px)))", CARD.0),
-            (None, Some((inbox, wide))) => near(s, s.stage.get().next_to(inbox, wide, CARD.0), CARD.0),
+            (Some((x, _)), _) => format!("{column}; bottom: 0; left: max(0px, min({x}px, calc(100% - {wide}px)))"),
+            (None, Some((inbox, room))) => near(s, s.stage.get().next_to(inbox, room, wide), wide),
             (None, None) => format!("{column}; bottom: {}px; right: {EDGE}px; justify-content: flex-end", s.floor.get().max(0.0) + EDGE),
         }
     });
@@ -53,8 +56,8 @@ fn Due(#[prop(into)] c: Signal<Card>) -> impl IntoView {
     let grab = move |e: ev::PointerEvent| {
         let target = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok());
         let inside = |what: &str| target.as_ref().and_then(|t| t.closest(what).ok().flatten());
-        // Nút thì để bấm, trừ nút tên việc (`data-grab`): bấm thì mở, kéo thì dời thẻ.
-        if e.button() != 0 || (inside("button").is_some() && inside("[data-grab]").is_none()) {
+        // Nút thì để bấm, trừ nút tên việc (`data-grab`): bấm thì mở, kéo thì dời thẻ. Ô nhật ký thì để gõ.
+        if e.button() != 0 || inside("textarea").is_some() || (inside("button").is_some() && inside("[data-grab]").is_none()) {
             return;
         }
         let Some(card) = inside("[data-pop]") else { return };
@@ -65,7 +68,7 @@ fn Due(#[prop(into)] c: Signal<Card>) -> impl IntoView {
         s.held.set(true);
         let to = move |p: Point| {
             let stage = s.stage.get_untracked();
-            ((corner.0 + p.0 - from.0).min(stage.w() - CARD.0).max(0.0), (corner.1 + p.1 - from.1).min(stage.h() - tall).max(0.0))
+            ((corner.0 + p.0 - from.0).min(stage.w() - wide).max(0.0), (corner.1 + p.1 - from.1).min(stage.h() - tall).max(0.0))
         };
         let last = Rc::new(Cell::new(from));
         let seen = last.clone();
@@ -91,14 +94,14 @@ fn Due(#[prop(into)] c: Signal<Card>) -> impl IntoView {
             }
             // Bị hệ thống ngắt giữa chừng thì trình duyệt báo chuột ở (0, 0).
             let p = if v.type_() == "pointercancel" { last.get() } else { point(&v) };
-            let spot = s.stage.get_untracked().drop_at(p, to(p), CARD.0);
+            let spot = s.stage.get_untracked().drop_at(p, to(p), wide);
             s.app.set_local(|l| l.card_at = Some((key.0, key.1, spot)));
             carried.try_set(None);
             s.rest_hand();
         });
     };
     let now = move || c.get_untracked();
-    let open = move |_: ev::MouseEvent| {
+    let open = On::from(move |_: ev::MouseEvent| {
         // Cú bấm mà trình duyệt gửi ngay sau khi thả thì không tính.
         if s.moved.get_value() {
             return;
@@ -106,17 +109,50 @@ fn Due(#[prop(into)] c: Signal<Card>) -> impl IntoView {
         let c = now();
         s.end_due(&c.id);
         s.open_main(c.go());
-    };
+    });
     let later = On::from(move |to: Later| s.due_later(now(), to));
-    let icon = calc(move || c.with(|c| c.icon.as_ref().map(|i| i.0.clone()).unwrap_or_default()));
-    let hue = calc(move || c.with(|c| c.icon.as_ref().map_or("sky", |i| i.1.as_str())));
+    let card = if habit { view! { <Habit c=c open=open later=later /> }.into_any() } else { view! { <Todo c=c open=open later=later /> }.into_any() };
     view! {
         <div style=look>
             <div style=room />
             <div class="hit" data-pop on:pointerdown=grab style="flex: none; pointer-events: auto; cursor: grab; animation: wg-rise .3s cubic-bezier(.2,.7,.3,1.4) both">
-                <ReminderCard title=sig!(c.title) line=sig!(c.line) icon=icon hue=hue seen=calc(move || !c.with(|c| c.tick)) more=sig!(c.more) tail=0.0
-                    on_open=open on_done=move |_| s.due_done(&now()) on_close=move |_| s.end_due(&now().id) on_later=later />
+                {card}
             </div>
         </div>
+    }
+}
+
+/// Thẻ của một Habit. Thẻ tự ăn mừng rồi, nên ghi xong không báo thêm câu nào ở góc.
+#[component]
+fn Habit(c: Signal<Card>, open: On, later: On<Later>) -> impl IntoView {
+    let s = State::here();
+    let h = HabitDue::new(s.app, c.get_untracked(), false);
+    // Gõ nhật ký thì cửa sổ này đã mượn bàn phím của app đang dùng, xong thì trả lại.
+    let typed = StoredValue::new(false);
+    on_cleanup(move || {
+        if typed.get_value() && bridge::is_native() {
+            spawn_local(async {
+                let _ = api::give_back().await;
+            });
+        }
+    });
+    let text = On::from(move |t: String| {
+        typed.set_value(true);
+        h.text.set(t);
+    });
+    view! {
+        <HabitPop d=h.face line=sig!(c.line) step=h.step prize=h.prize feel=h.feel text=h.text more=sig!(c.more) keys=true
+            on_hold=move |()| h.win() on_open=open on_close=move |_| h.close() on_later=later on_feel=On::from(move |n| h.feel.set(n)) on_text=text
+            on_save=On::from(move |()| h.close()) on_skip=move |_| h.skip() />
+    }
+}
+
+#[component]
+fn Todo(c: Signal<Card>, open: On, later: On<Later>) -> impl IntoView {
+    let s = State::here();
+    let now = move || c.get_untracked();
+    view! {
+        <ReminderCard title=sig!(c.title) line=sig!(c.line) seen=calc(move || !c.with(|c| c.tick)) more=sig!(c.more) tail=0.0
+            on_open=open on_done=move |_| s.due_done(&now()) on_close=move |_| s.end_due(&now().id) on_later=later />
     }
 }

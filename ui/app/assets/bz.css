@@ -121,6 +121,14 @@ label[data-caption] :is(input,textarea):focus{outline:3px solid var(--blue)!impo
 @keyframes got-ring{from{transform:scale(.2);opacity:.9}to{transform:scale(1.9);opacity:0}}
 @keyframes got-drop{0%{transform:translateY(-110vh) rotate(0)}100%{transform:none}}
 @keyframes got-up{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+/* Thẻ nhắc của Habit (HabitPop): đốm sáng bay vào, giấy bắn ra, bong bóng rung, vòng sóng, chớp vàng, vòng vàng khép lại */
+@keyframes hold-in{from{transform:rotate(var(--a)) translateX(var(--r1)) scale(.5);opacity:0}30%{opacity:1}to{transform:rotate(var(--a)) translateX(var(--r0)) scale(1.1);opacity:0}}
+@keyframes hold-out{0%{transform:rotate(var(--a)) translateX(var(--r0)) scale(.3);opacity:1}70%{opacity:1}100%{transform:rotate(var(--a)) translateX(var(--r1)) rotate(var(--z)) scale(.5);opacity:0}}
+@keyframes hold-shake{0%,100%{translate:0 0}25%{translate:-2px 1px}50%{translate:2px -1px}75%{translate:-1px -2px}}
+@keyframes hold-ring{from{transform:scale(1);opacity:.95}to{transform:scale(2.4);opacity:0;border-width:1px}}
+@keyframes hold-flash{from{opacity:.85}to{opacity:0}}
+@keyframes hold-arc{from{stroke-dasharray:0 200}to{stroke-dasharray:100 200}}
+@keyframes hold-beat{0%{transform:scale(.96);opacity:.7}70%,100%{transform:scale(1.32);opacity:0}}
 @keyframes bob{from{translate:0 -2px}to{translate:0 2px}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 [data-mood="happy"]{translate:0 -12px;rotate:-7deg;animation:bz-jump-a .72s ease}

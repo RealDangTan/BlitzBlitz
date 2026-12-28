@@ -8,6 +8,7 @@
 //! | `ops`, `boards` | Thao tác trên món, trên board và thư mục |
 //! | `gesture`, `draw`, `keys` | Chuột, ngón tay, nét vẽ, bàn phím |
 //! | `palm` | Có bút ở gần thì bỏ qua lòng bàn tay; đếm các ngón đang chạm |
+//! | `crop` | Cắt ảnh: giữ Ctrl kéo cạnh, hoặc bấm đúp |
 //! | `arrow`, `place`, `stamps` | Mũi tên bám vào hình; món mới kéo từ khay ra hay kéo cho đúng cỡ; sticker |
 //! | `canvas`, `bars`, `style_card`, `tray`, `dock`, `grid`, `side`, `task_side`, `menus`, `presets` | Từng vùng của màn hình |
 
@@ -16,12 +17,13 @@ mod bars;
 mod bench;
 mod boards;
 mod canvas;
+mod crop;
 mod dock;
 mod draw;
 mod gesture;
 mod grid;
 mod history;
-mod keys;
+pub(crate) mod keys;
 mod menus;
 mod ops;
 mod palm;
@@ -35,12 +37,14 @@ mod style_card;
 mod task_side;
 mod tray;
 
+pub use keys::{KeyGroup, key_guide};
 pub use state::{Fit, Form, Lifted, OpenMenu, Options, Page, Shelf, Shot, Side, Size, Sketch, State, Tool, Wheel};
 
 use crate::prelude::*;
 use bars::ViewTools;
 use bench::{Bench, name_of};
 use blitz_core::wire::Go;
+use keys::Cmd;
 
 const TOAST_MS: u64 = 7000;
 /// Mặt vẽ hẹp hơn chừng này thì góc của Zét đứng trên khay công cụ thay vì đứng cạnh.
@@ -145,10 +149,10 @@ fn CanvasTop() -> impl IntoView {
     let undo = move || {
         view! {
             <span style=move || format!("display: flex; {}", dim(steps.get().0))>
-                <IconButton icon="undo-2" label=t!("Hoàn tác") kind="plain" size=size glyph=glyph on_press=move |_| b.back() />
+                <IconButton icon="undo-2" label=t!("Hoàn tác") kind="plain" size=size glyph=glyph on_press=move |_| b.back() {..} data-keys=Cmd::Undo.keys() />
             </span>
             <span style=move || format!("display: flex; {join}{}", dim(steps.get().1))>
-                <IconButton icon="redo-2" label=t!("Làm lại") kind="plain" size=size glyph=glyph on_press=move |_| b.forth() />
+                <IconButton icon="redo-2" label=t!("Làm lại") kind="plain" size=size glyph=glyph on_press=move |_| b.forth() {..} data-keys=Cmd::Redo.keys() />
             </span>
         }
     };

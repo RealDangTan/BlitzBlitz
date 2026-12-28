@@ -135,7 +135,11 @@ fn Main(touch: bool) -> impl IntoView {
     let (tasks, habit, profile) = (tasks::State::new(), habit::State::new(), profile::State::new());
     provide_context(board::State::new());
     provide_context(settings::State::new());
+    provide_context(tasks);
     tasks::listen_due(app);
+    if !touch {
+        kit::keys::watch_alt();
+    }
 
     // Phần nền hoặc màn khác nhờ mở một chỗ. Màn nhận được thì tự xử lý phần còn lại rồi xóa lời nhờ.
     Effect::new(move |_| {
@@ -196,7 +200,7 @@ fn Main(touch: bool) -> impl IntoView {
             "settings" => view! { <settings::SettingsScreen /> }.into_any(),
             _ => view! { <tasks::TasksScreen /> }.into_any(),
         };
-        // Màn Tasks tự hiện thẻ nhắc cạnh Zét của nó.
+        // Màn Tasks tự hiện thẻ nhắc cạnh Zét của nó. Lời nhắc Habit trên điện thoại thì ở `DueFull` bên dưới.
         let screen = if now == "tasks" { screen } else { (screen, view! { <tasks::DueCorner /> }).into_any() };
         // Hai kiểu khác nhau, để xoay máy là dựng màn mới hẳn chứ không vá bố cục này thành bố cục kia.
         if phone { screen } else { (screen, ()).into_any() }
@@ -208,6 +212,7 @@ fn Main(touch: bool) -> impl IntoView {
         </Show>
         <Show when=move || known.get()>
             <settings::UpdateCard phone=layout />
+            <tasks::DueFull />
         </Show>
     }
 }

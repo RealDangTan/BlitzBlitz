@@ -23,7 +23,18 @@ MCP là cách chung để các hệ thống AI dùng công cụ của nhau. Ngư
 
 Cả hai chiều dùng chung một cách vẽ, ở `core/src/flow.rs`. AI chỉ kể có những bước nào và bước nào dẫn tới bước nào; app tính chỗ đứng của từng ô. Nhờ vậy model yếu cũng vẽ được hình ngay ngắn.
 
-Vẽ sơ đồ là việc duy nhất Zét làm mà không đợi "Làm đi", vì nó chỉ thêm vào chỗ trống và hoàn tác được. Thêm, sửa hay tick task vẫn phải đợi (người dùng chốt 25/12/2026).
+Thứ Zét ghi lên Board là việc duy nhất không đợi "Làm đi", vì người dùng thấy ngay và hoàn tác được bằng một nút: vẽ sơ đồ mới, và từ 27/12/2026 là viết lại chữ của những món đang có (`Action::Rewrite`). AI chỉ sửa được món mà app đã gửi trọn chữ cho nó; ghi chú quá dài và thẻ Task thì chỉ để đọc. Nó không dời hay xóa món được. Thêm, sửa hay tick task vẫn phải đợi (người dùng chốt 25/12/2026).
+
+Mỗi câu nhớ nó được gửi từ màn Board nào (`Msg::board`). Câu gửi từ Board dùng lời nhắc riêng (`board_prompt` trong `ai/src/chat.rs`): chỉ có luật vẽ, board đang mở, ngày hôm nay và cuộc nói chuyện. Việc, thư mục, nhãn, Habit, lịch và công cụ ngoài không được gửi. Khi câu hỏi đụng tới những thứ đó thì AI trả `need_tasks`, và app hỏi lại một lần bằng lời nhắc đầy đủ. Trước 27/12/2026 mọi màn dùng chung lời nhắc đầy đủ, nên "xây lộ trình học" gửi từ Board bị hiểu là chuyện xếp việc. Cái giá là hỏi về việc ngay trên Board thì phải gọi AI hai lần.
+
+## Zét đọc link người dùng gửi
+
+Link nằm trong lời người dùng thì app tự đọc (`ai/src/page.rs`) rồi đưa chữ của trang vào lời nhắc, cách này chạy được với mọi model (27/12/2026). AI không tự mở trang nào: nếu được mở, một trang có chữ độc có thể xui nó mở tiếp một địa chỉ khác để mang dữ liệu của người dùng ra ngoài.
+
+- Mỗi lượt đọc nhiều nhất hai link, ở câu gần nhất có link.
+- Trang trong máy hay trong mạng nhà thì không đọc, kể cả khi một trang ngoài chuyển sang đó.
+- Đã đọc một trang thì lượt đó mọi công cụ của hệ thống ngoài đều phải hỏi người dùng trước, theo cùng luật với kết quả công cụ.
+- App xét địa chỉ của máy chủ rồi mới nối tới, và lúc nối thì hỏi lại địa chỉ một lần nữa. Một tên miền cố ý đổi địa chỉ giữa hai lần đó vẫn lọt qua được; chấp nhận vì link do chính người dùng gửi.
 
 ## Phiên bản giao thức
 

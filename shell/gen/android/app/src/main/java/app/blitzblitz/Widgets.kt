@@ -32,7 +32,11 @@ object Core {
 
   external fun ask(dir: String, ask: String): String?
 
-  external fun go(to: String, ready: Boolean)
+  /** Một màn mới vừa được dựng, trang của nó chưa nạp: các lần [go] sau đây đợi tới khi trang nghe được. */
+  external fun renew()
+
+  /** Mở app ở đúng chỗ này. */
+  external fun go(to: String)
 
   /** Năm hàm sau là của `Keep.kt`. Đợi được dữ liệu mới gọi xong, nên không gọi từ luồng giao diện, trừ [stir]. */
   external fun keep(dir: String): Boolean
@@ -83,6 +87,7 @@ class BoardWidget : Widget()
 class PhotoWidget : Widget()
 class CountWidget : Widget()
 class PetWidget : Widget()
+class FlashWidget : Widget()
 
 /**
  * Rust quyết định vẽ gì và bấm vào đâu thì làm gì. Ở đây chỉ hỏi Rust, đưa hình lên màn hình chính, và nhờ Android gọi lại
@@ -109,6 +114,7 @@ object Widgets {
     "photo" to PhotoWidget::class.java,
     "count" to CountWidget::class.java,
     "pet" to PetWidget::class.java,
+    "flash" to FlashWidget::class.java,
   )
 
   private class Slot(val id: Int, val kind: String, val sizes: List<SizeF>)
@@ -143,6 +149,9 @@ object Widgets {
     }
     then(reply)
   }
+
+  /** Làm một việc khác ở luồng của widget, để luồng giao diện được rảnh. */
+  fun aside(job: () -> Unit) = run(null, job)
 
   /** Các habit để chọn: id và tên. */
   fun habits(context: Context, then: (List<Pair<String, String>>) -> Unit) = ask(context, JSONObject().put("habits", true)) { reply ->

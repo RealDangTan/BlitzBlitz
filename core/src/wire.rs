@@ -581,6 +581,8 @@ pub enum WidgetKind {
     Strip,
     /// Khung ảnh.
     Photo,
+    /// Flashcard học từ mỗi ngày.
+    Flash,
 }
 
 /// Nhóm của widget trong Cài đặt.
@@ -621,7 +623,7 @@ impl WidgetGroup {
 }
 
 impl WidgetKind {
-    pub const ALL: [WidgetKind; 39] = [
+    pub const ALL: [WidgetKind; 40] = [
         WidgetKind::Note,
         WidgetKind::Today,
         WidgetKind::Pomo,
@@ -662,6 +664,7 @@ impl WidgetKind {
         // Thêm sau thì đứng cuối: chỗ mặc định trên desktop tính theo thứ tự ở đây.
         WidgetKind::Week,
         WidgetKind::Dice,
+        WidgetKind::Flash,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -705,6 +708,7 @@ impl WidgetKind {
             WidgetKind::Weeks => "weeks",
             WidgetKind::Strip => "strip",
             WidgetKind::Photo => "photo",
+            WidgetKind::Flash => "flash",
         }
     }
 
@@ -750,6 +754,7 @@ impl WidgetKind {
             WidgetKind::Weeks => t!("Đời theo tuần"),
             WidgetKind::Strip => t!("Đảo nhỏ ở mép dưới"),
             WidgetKind::Photo => t!("Khung ảnh"),
+            WidgetKind::Flash => "Flashcard",
         }
     }
 
@@ -795,6 +800,7 @@ impl WidgetKind {
             WidgetKind::Weeks => ("layers", Hue::Coral),
             WidgetKind::Strip => ("tree-palm", Hue::Mint),
             WidgetKind::Photo => ("image", Hue::Yellow),
+            WidgetKind::Flash => ("languages", Hue::Mint),
         }
     }
 
@@ -834,7 +840,7 @@ impl WidgetKind {
             | WidgetKind::Close
             | WidgetKind::Year
             | WidgetKind::Weeks => WidgetGroup::Proud,
-            WidgetKind::Strip | WidgetKind::Photo => WidgetGroup::Fun,
+            WidgetKind::Strip | WidgetKind::Photo | WidgetKind::Flash => WidgetGroup::Fun,
         }
     }
 
@@ -1413,7 +1419,7 @@ pub struct Tracing {
 pub struct Plan {
     pub say: String,
     pub actions: Vec<Action>,
-    /// Làm luôn rồi mới báo, kèm nút Hoàn tác. Chỉ có hình vẽ trên Board, vì nó không đụng tới thứ gì đang có.
+    /// Làm luôn rồi mới báo, kèm nút Hoàn tác. Chỉ có hình vẽ và chữ trên Board, nơi người dùng thấy ngay thứ vừa đổi.
     pub now: Vec<Action>,
     /// Công cụ của hệ thống ngoài mà Zét muốn dùng, cũng đợi đồng ý.
     pub calls: Vec<LinkCall>,

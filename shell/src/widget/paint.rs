@@ -22,6 +22,13 @@ impl Ink {
     }
 }
 
+impl From<(u32, u32)> for Ink {
+    /// Cặp `rrggbb` của bản sáng và bản tối.
+    fn from((day, night): (u32, u32)) -> Ink {
+        Ink(0xff00_0000 | day, 0xff00_0000 | night)
+    }
+}
+
 pub const WHITE: Ink = Ink::both(0xffffff);
 
 /// Nơi duy nhất giữ mọi màu của app.

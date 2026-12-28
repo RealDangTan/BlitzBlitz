@@ -84,7 +84,7 @@ pub fn TaskDock() -> impl IntoView {
     let top = "display: flex; flex-direction: column; gap: 8px";
     view! {
         <Dock label=t!("Thư mục task") phone=phone open=s.nav on_close=close>
-            <DockHeader title="Tasks" q=s.q on_search=On::from(move |q| s.q.set(q)) keys=if s.touch { "" } else { "Ctrl K" } search_ref=s.search />
+            <DockHeader title="Tasks" q=s.q on_search=On::from(move |q| s.q.set(q)) keys=calc(move || if s.touch { String::new() } else { app.local.with(|l| l.keys.find.clone()) }) search_ref=s.search />
             <div data-dock-list node_ref=list style="flex: 1; min-height: 0; overflow: auto; margin: -8px -14px 0; padding: 8px 14px 14px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent">
                 <div style=top>
                     <div>
@@ -214,7 +214,7 @@ fn FolderEditor() -> impl IntoView {
     }
 }
 
-/// Ctrl K: tới ô tìm.
+/// Phím “Tìm”: tới ô tìm.
 pub fn find(s: State) {
     s.menu.set(None);
     s.pop.set(Pop::Shut);

@@ -27,6 +27,7 @@ fn show(name: &str, p: &Props) -> Option<AnyView> {
         .into_any(),
         "InkDot" => view! { <InkDot ink=p.text("ink") on=p.flag("on") on_press=p.on("onPress") phone=phone /> }.into_any(),
         "InkRow" => view! { <InkRow ink=p.text("ink") on_pick=p.on("onPick") phone=phone /> }.into_any(),
+        "KeyGuide" => view! { <KeyGuide groups=board::key_guide()[1..].to_vec() /> }.into_any(),
         "LinkedTask" => view! {
             <LinkedTask title=p.text("title") folder=p.text("folder") priority=p.word("priority") done=p.flag("done") form={p.json::<Form>("form").unwrap_or_default()} hue=p.word("hue") icon=p.text("icon") when=p.text("when") rings=p.flag("rings") due=p.text("due") near=p.flag("near") steps=p.text("steps") tags=tags(&p) on_tick=p.on("onTick") />
         }

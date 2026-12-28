@@ -637,7 +637,6 @@ Phím tắt	Shortcuts
 AI và giọng nói	AI and voice
 Máy và sao lưu	Devices and backup
 Mở board {}	Open board {}
-Tên bước	Step name
 Tên ô	Box name
 Mực đen	Black ink
 Đỏ	Red
@@ -741,7 +740,21 @@ Mũi tên	Arrow
 Đổi tên khung	Rename frame
 Sửa chữ	Edit text
 Đưa lên trên	Bring forward
-Đưa xuống dưới	Send back
+Lên trên cùng	Bring to front
+Xuống dưới cùng	Send to back
+Sửa chữ, cắt ảnh, mở task	Edit text, crop picture, open task
+Kéo ra một bản sao	Drag out a copy
+Alt kéo	Alt drag
+Ctrl kéo	Ctrl drag
+Space kéo	Space drag
+Dời từng chút	Nudge
+Cắt	Cut
+Xem món đang chọn	Zoom to selection
+Về cỡ 100%	Zoom to 100%
+Dời mặt vẽ	Move around the canvas
+Kéo mà không hút thẳng hàng	Drag without snapping
+Mặt vẽ	Canvas
+Đưa xuống dưới	Send backward
 Bỏ khung, giữ đồ	Remove frame, keep contents
 Chọn thêm món khác	Select more items
 Món này	This item
@@ -904,6 +917,9 @@ Hình thoi	Diamond
 Vạch ngang	Bar
 Kiểu	Style
 Đổi kiểu	Change style
+Dáng hình	Shape look
+Nổi khối	Raised
+Hình trơn	Raw shape
 Nền	Fill
 Không nền	No fill
 Viền	Border
@@ -3965,7 +3981,7 @@ Gõ để tìm, hoặc dán đúng tên model	Type to search, or paste the exact
 Còn nữa. Gõ tên để thấy model khác	There are more. Type a name to see others
 Vẽ user flow đăng nhập	Draw a login user flow
 Vẽ quy trình duyệt bài viết	Draw an article approval process
-Chào bạn! Kể cho mình các bước, mình vẽ lên Board luôn nhé.	Hi! Tell me the steps and I'll draw them on the Board right away.
+Chào bạn! Mình vẽ sơ đồ, điền mẫu hay viết lại chữ trên Board giúp bạn được. Có link thì gửi mình đọc luôn nhé.	Hi! I can draw diagrams, fill in templates or rewrite text on your Board. Got a link? Send it and I'll read it.
 Còn phần này bạn xem rồi bấm Làm đi nhé.	There's a bit more here. Take a look, then press Do it.
 Đang mất mạng nên chưa gửi được. Có mạng thì bấm lại nhé.	You're offline, so it can't be sent yet. Press again once you're back online.
 Đợi mình trả lời xong câu này đã nhé.	Let me finish this answer first.
@@ -5207,3 +5223,69 @@ Cần tải {} MB	{} MB to download
 Có bản mới	A new version is out
 Có bản {}	Version {} is out
 Bản cập nhật	Updates
+Cắt ảnh	Crop image
+Lấy lại cả ảnh	Restore full image
+Màu tự chọn	Custom color
+Mình viết xong rồi, bạn xem trên Board nhé.	All written. Take a look on your Board.
+Mình chưa đổi được chữ nào trên Board. Bạn chỉ rõ chỗ cần viết giúp mình nhé?	I couldn't change any text on the Board. Could you tell me exactly which part to write?
+Viết lại {n} chỗ	Rewrite {n} {n:spot|spots}
+Đã viết lại {n} chỗ trên Board	Rewrote {n} {n:spot|spots} on the Board
+Quá đã!	So good!
+Đỉnh thật!	Brilliant!
+Tuyệt vời!	Wonderful!
+Hôm nay được {}/{} lần	{}/{} done today
+{n} ngày rồi	{n} {n:day|days} so far
+Nhấn giữ để ghi	Press and hold to log it
+{}, nhấn giữ để ghi	{}, press and hold to log it
+Giữ nguyên nhé…	Keep holding…
+Thẻ của tôi	My cards
+Tiếng Anh	English
+Tiếng Trung	Chinese
+Tiếng Nhật	Japanese
+Tiếng Hàn	Korean
+Tiếng Pháp	French
+Tiếng Đức	German
+Tiếng Tây Ban Nha	Spanish
+A1, mới bắt đầu	A1, just starting
+A2, giao tiếp cơ bản	A2, everyday basics
+B1, trung cấp	B1, intermediate
+B2, khá vững	B2, fairly confident
+Mỗi ngày vài từ mới. Bấm để chọn ngôn ngữ	A few new words a day. Tap to choose a language
+Chưa có thẻ nào. Viết thẻ trên máy tính nhé	No cards yet. Write one on your computer
+Đang lấy từ mới. Mở app khi có mạng nhé	Getting new words. Open the app while online
+Hôm nay học xong rồi	All done for today
+Học thêm	Learn more
+Chưa nhớ	Not yet
+Nhớ	Got it
+{}. Bấm để lật	{}. Tap to flip
+Lật thẻ	Flip
+Mỗi ngày vài từ mới, bấm để lật thẻ xem nghĩa.	A few new words a day. Tap to flip a card and see what it means.
+Mỗi ngày vài từ mới, bấm để lật thẻ xem nghĩa. Thẻ tự viết cũng được.	A few new words a day. Flip a card to see what it means. You can write your own too.
+Học gì	What to learn
+Trình độ	Level
+Chưa chọn	Not set
+Trình độ theo danh sách CEFR-J của Yukio Tono. Nghĩa từ Wiktionary, giấy phép CC BY-SA, qua kaikki.org. Từ tiếng Trung lọc theo danh sách HSK.	Levels follow the CEFR-J Wordlist by Yukio Tono. Meanings come from Wiktionary (CC BY-SA) via kaikki.org. Chinese words are filtered by an HSK list.
+Từ mới mỗi ngày	New words per day
+Nguồn từ	Word sources
+{} từ	{} {0:word|words}
+{} từ mỗi ngày	{} {0:word|words} a day
+Còn {} thẻ	{} {0:card|cards} left
+Bạn nhớ được {} thẻ.	You remembered {} {0:card|cards}.
+Đã xóa thẻ	Card deleted
+Thêm thẻ	Add a card
+Mỗi ngày vài từ mới	A few new words a day
+{} thẻ	{} {0:card|cards}
+đang đợi	waiting
+Chưa có thẻ nào	No cards yet
+Đang lấy từ mới	Getting new words
+Bạn muốn học gì?	What do you want to learn?
+Bớt một từ	One word fewer
+Thêm một từ	One more word
+Lần đầu cần có mạng. Sau đó app cất sẵn từ cho nhiều ngày, mất mạng vẫn học được.	You need to be online the first time. After that, the app keeps words ready for many days, so you can learn offline.
+Chưa có thẻ nào. Viết thẻ đầu tiên nhé?	No cards yet. Write your first one?
+Mặt trước	Front
+Từ hoặc câu hỏi	Word or question
+Mặt sau	Back
+Nghĩa hoặc câu trả lời	Meaning or answer
+Lưu thẻ	Save card
+Xóa thẻ {}	Delete card {}

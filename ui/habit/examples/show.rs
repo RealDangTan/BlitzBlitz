@@ -66,19 +66,6 @@ fn show(name: &str, p: &Props) -> Option<AnyView> {
             <SectionPill title=p.text("title") hue=p.word("hue") editing=p.flag("editing") nudge=p.num("nudge") can_drop=p.has("onDrop") on_press=p.on("onPress") phone=phone />
         }
         .into_any(),
-        "HabitLogForm" => {
-            let d = LogView { title: "Vẽ".into(), icon: "palette".into(), hue: "grape", date: "Hôm nay, 23/12".into(), now: true, old: false };
-            view! { <HabitLogForm d=d feel=p.num("feel") as u8 text=p.text("text") on_feel=On::default() on_text=On::default() on_save=On::default() on_skip=On::default() on_drop=On::default() phone=phone /> }.into_any()
-        }
-        "HabitLogs" => {
-            let row = |d, date: &str, feel, text: &str| LogRow { day: clamp_day(2026, 12, d), date: date.into(), feel, text: text.into() };
-            let rows = vec![
-                row(23, "Hôm nay, 23/12", 4, "Vẽ xong ba tư thế ngồi. **Nét dài** vui nhất."),
-                row(21, "Thứ Hai, 21/12", 2, "Tay còn cứng, mai thử:\n- khởi động năm phút\n- bút chì 4B"),
-                row(19, "Thứ Bảy, 19/12", 5, ""),
-            ];
-            view! { <HabitLogs rows=rows more=p.flag("more") on_open=On::default() on_more=On::default() /> }.into_any()
-        }
         "HabitLegend" => view! { <HabitLegend select=p.flag("select") /> }.into_any(),
         _ => return None,
     })

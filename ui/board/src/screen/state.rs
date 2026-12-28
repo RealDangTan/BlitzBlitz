@@ -54,10 +54,12 @@ impl Tool {
 pub struct Options {
     /// `pen`, `marker` hoặc `eraser`.
     pub pen: &'static str,
-    pub pen_ink: &'static str,
+    pub pen_ink: String,
     pub thick: f64,
     /// Màu ghi chú. Trống là đổi màu lần lượt.
     pub note: &'static str,
+    /// Màu tự chọn của ghi chú, thay cho `note`.
+    pub note_own: String,
     /// Hình, chữ và mũi tên sắp đặt xuống sẽ mặc kiểu của ba món mẫu này, xem [`dress`]. Hình có `look` là `frame` thì đặt
     /// xuống một khung gom đồ.
     pub shape: BoardItem,
@@ -92,9 +94,10 @@ impl Default for Options {
     fn default() -> Self {
         Options {
             pen: "pen",
-            pen_ink: INK,
+            pen_ink: INK.into(),
             thick: 3.5,
             note: "",
+            note_own: String::new(),
             shape: BoardItem { kind: ItemKind::Shape, look: shape::PLAIN.into(), ..BoardItem::default() },
             text: BoardItem { kind: ItemKind::Text, size: HEADINGS[1].0, ink: INK.into(), ..BoardItem::default() },
             arrow: BoardItem { kind: ItemKind::Arrow, look: "curve".into(), ink: WIRE_INK.into(), ..BoardItem::default() },
@@ -187,6 +190,7 @@ pub struct OpenMenu {
     pub label: String,
     pub x: f64,
     pub y: f64,
+    pub wide: f64,
     pub items: Vec<MenuItem>,
 }
 
@@ -269,6 +273,10 @@ pub struct State {
     pub picking: RwSignal<bool>,
     /// Bảng "Kiểu" của món đang chọn, hoặc của công cụ đang cầm, đang mở.
     pub styling: RwSignal<bool>,
+    /// Ảnh đang ở chế độ cắt. Hỏi qua `Bench::in_crop`, vì chỉ tính khi ảnh đó còn đang được chọn.
+    pub(super) cropping: RwSignal<Id>,
+    /// Đang giữ phím Ctrl (hoặc ⌘).
+    pub(super) ctrl: RwSignal<bool>,
     pub wheel: RwSignal<Wheel>,
     /// Con trỏ trên mặt vẽ khi đang cầm sticker, tính từ góc mặt vẽ.
     pub aim: RwSignal<Option<Spot>>,
@@ -299,7 +307,8 @@ pub struct State {
     pub shelves: RwSignal<Vec<Shelf>>,
     /// Món đang được kéo từ bảng bên ra mặt vẽ.
     pub dragged: StoredValue<Option<BoardItem>>,
-    /// Bề ngang và bề cao thật của những ảnh cũ đang nằm trong khung không đúng tỉ lệ, theo nguồn ảnh.
+    /// Bề ngang và bề cao thật của ảnh, theo nguồn ảnh. Chỉ đọc cho ảnh đang chọn, để cắt, và cho ảnh cũ đang nằm trong
+    /// khung không đúng tỉ lệ.
     pub(super) real: RwSignal<HashMap<String, (f64, f64)>>,
 
     /// Bảng chọn đang mở trong bảng chi tiết của Task, và Task đó vừa được sửa.
@@ -316,6 +325,8 @@ pub struct State {
 
     /// Bản tạm của những món vừa đổi mà phần nền chưa ghi xong. `None` là món vừa bị xóa.
     pub(super) shadow: RwSignal<HashMap<Id, Option<One>>>,
+    /// Các nét bút của lượt viết này, chưa vào danh sách món của board. Xem `Bench::dry`.
+    pub(super) wet: RwSignal<Vec<One>>,
     pub(super) history: History,
     /// Món đã copy và số lần đã dán, để mỗi lần dán lệch đi một chút.
     pub(super) clip: StoredValue<(Vec<Thing>, u32)>,
@@ -358,6 +369,8 @@ impl State {
             naming: RwSignal::new(None),
             picking: RwSignal::new(false),
             styling: RwSignal::new(false),
+            cropping: RwSignal::new(Id::new()),
+            ctrl: RwSignal::new(false),
             wheel: RwSignal::new(Wheel::Shut),
             aim: RwSignal::new(None),
             dabbed: RwSignal::new(Id::new()),
@@ -385,6 +398,7 @@ impl State {
             saved: RwSignal::new(""),
             can: RwSignal::new((false, false)),
             shadow: RwSignal::new(HashMap::new()),
+            wet: RwSignal::new(vec![]),
             history: History::new(),
             clip: StoredValue::new((vec![], 0)),
             timers: StoredValue::new(HashMap::new()),
@@ -447,10 +461,11 @@ impl State {
         self.sketch.set(Sketch::None);
     }
 
-    /// Đóng bảng màu, bảng kiểu và vòng sticker.
+    /// Đóng bảng màu, bảng kiểu và vòng sticker, thôi cắt ảnh.
     pub fn shut_cards(self) {
         self.picking.set(false);
         self.styling.set(false);
+        self.cropping.set(Id::new());
         self.wheel.set(Wheel::Shut);
     }
 }

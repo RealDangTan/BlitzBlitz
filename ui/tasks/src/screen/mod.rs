@@ -40,7 +40,7 @@ mod top;
 pub use board::{Column, SCROLLER, WideRow, fade, room};
 pub use cards::Card;
 pub use dropped::Drop;
-pub use due::{DueCorner, listen_due};
+pub use due::{DueCorner, DueFull, listen_due};
 pub use menus::Anchor;
 pub use pointer::{scroll_by, target_in};
 pub use ops::{first_seat, places, seat_lives, seat_name};
@@ -49,7 +49,7 @@ pub use today::CarriedLine;
 use crate::prelude::*;
 use crate::views::*;
 use blitz_core::list::Place;
-use blitz_core::wire::Go;
+use blitz_core::wire::{Go, Keys};
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::prelude::Closure;
 use show::focus;
@@ -189,8 +189,10 @@ fn hold_the_page(s: State) {
 /// Phím tắt của màn. Esc đóng từng thứ một, thứ mở sau đóng trước.
 pub fn keys(s: State, e: ev::KeyboardEvent) {
     let key = e.key();
-    let plain = !e.ctrl_key() && !e.meta_key() && !e.alt_key();
-    if (e.ctrl_key() || e.meta_key()) && !e.shift_key() && !e.alt_key() && key.eq_ignore_ascii_case("k") {
+    let now = kit::keys::pressed(&e);
+    // Phím do người dùng chọn trong Cài đặt.
+    let hit = |of: fn(&Keys) -> &str| now.as_deref().is_some_and(|now| s.app.local.with_untracked(|l| kit::keys::is(now, of(&l.keys))));
+    if hit(|k| &k.find) {
         e.prevent_default();
         dock::find(s);
         return;
@@ -202,7 +204,7 @@ pub fn keys(s: State, e: ev::KeyboardEvent) {
         return;
     }
     let typing = at.is_some_and(|a| matches!(a.tag_name().as_str(), "INPUT" | "TEXTAREA"));
-    if !typing && plain && key.eq_ignore_ascii_case("n") && s.ask.with_untracked(Option::is_none) {
+    if !typing && hit(|k| &k.inadd) && s.ask.with_untracked(Option::is_none) {
         e.prevent_default();
         s.focus_bar();
     }

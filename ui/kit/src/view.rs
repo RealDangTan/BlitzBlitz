@@ -176,6 +176,16 @@ pub fn off_button(e: &leptos::ev::MouseEvent) -> bool {
     on.is_connected() && on.closest("button,a").is_ok_and(|b| b.is_none())
 }
 
+/// Phần tử của sự kiện này, hoặc cha gần nhất của nó khớp với `find`.
+pub fn closest(e: &web_sys::Event, find: &str) -> Option<web_sys::Element> {
+    e.target()?.dyn_into::<web_sys::Element>().ok()?.closest(find).ok()?
+}
+
+/// Đang gõ dở một chữ có dấu (bộ gõ tiếng Việt), nên Enter và Esc là của bộ gõ.
+pub fn half_typed(e: &web_sys::KeyboardEvent) -> bool {
+    e.is_composing() || e.key_code() == 229
+}
+
 /// Như `&'static str`, viết qua tên này để serde không đòi mượn chữ từ JSON. Đi cùng [`word`].
 pub type Word = &'static str;
 
@@ -201,6 +211,16 @@ pub fn on_finish(run: &web_sys::Animation, f: impl FnOnce() + 'static) {
 pub fn calm_motion() -> bool {
     let ours = document().document_element().is_some_and(|e| e.has_attribute("data-calm"));
     ours || window().match_media("(prefers-reduced-motion: reduce)").ok().flatten().is_some_and(|m| m.matches())
+}
+
+/// Rung điện thoại: rung, nghỉ, rung…, mỗi số là số mili giây. Để trống là thôi rung. Máy không rung được thì không làm gì.
+pub fn buzz(beats: &[u32]) {
+    let Ok(nav) = js_sys::Reflect::get(&window(), &"navigator".into()) else { return };
+    let vibrate = js_sys::Reflect::get(&nav, &"vibrate".into()).ok().and_then(|f| f.dyn_into::<js_sys::Function>().ok());
+    if let Some(f) = vibrate {
+        let beats: js_sys::Array = beats.iter().map(|ms| wasm_bindgen::JsValue::from(*ms)).collect();
+        let _ = f.call1(&nav, &beats);
+    }
 }
 
 /// Đồng hồ để đo khoảng cách giữa hai lần bấm, tính bằng mili giây từ lúc mở trang.

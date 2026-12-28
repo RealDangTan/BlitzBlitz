@@ -53,7 +53,7 @@ If you want your PC and phone to match, you set up the sync server yourself, on 
 | Projects and the blocks on your Profile page | On this device | Still never sent |
 | Your original files | Read where they are, never moved or edited | Still never sent |
 
-The app goes online for three things, and you start each of them: your own sync server, the AI and tools you choose to connect, and a one-time download of the voice pack. Skip all three and it works the same with the network off.
+The app goes online for four things, and you start each of them: your own sync server, the AI and tools you choose to connect, a one-time download of the voice pack, and new words for the Flashcard widget once you pick a language. Skip all four and it works the same with the network off.
 
 <table>
 <tr>

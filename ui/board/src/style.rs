@@ -1,7 +1,8 @@
 //! Kiểu của một món: phông chữ, nét viền, nền, và hai đầu mũi tên. Bản ghi chỉ giữ tên ngắn; ở đây là danh sách để chọn,
 //! và cách đổi tên đó thành thứ để vẽ.
 
-use blitz_core::model::BoardItem;
+use blitz_core::model::{BoardItem, Hue, ItemKind};
+use blitz_core::paint::Paint;
 use blitz_core::{shape, vi};
 
 /// Một phông chữ trên board.
@@ -56,8 +57,48 @@ pub const HEADINGS: [(f64, &str); 4] = [(18.0, vi!("Chữ nhỏ")), (26.0, vi!("
 
 /// Món `i` mặc kiểu của `from`: hình, màu, viền, phông, nét và hai đầu. Chỗ đứng, cỡ khung và chữ của `i` giữ nguyên.
 pub fn dress(from: &BoardItem, i: BoardItem) -> BoardItem {
-    let BoardItem { look, hue, ink, line, rim, hollow, font, hand, size, start, end, .. } = from.clone();
-    BoardItem { look, hue, ink, line, rim, hollow, font, hand, size, start, end, ..i }
+    let BoardItem { look, hue, paint, ink, line, rim, hollow, raw, font, hand, size, start, end, .. } = from.clone();
+    BoardItem { look, hue, paint, ink, line, rim, hollow, raw, font, hand, size, start, end, ..i }
+}
+
+/// Chấm màu của Mood board. Nó là màu mẫu, nên màu của nó nằm thẳng trong `ink`.
+fn is_dot(i: &BoardItem) -> bool {
+    i.kind == ItemKind::Shape && i.look == "dot"
+}
+
+/// Tô món bằng một màu có sẵn. `None` là không màu.
+pub fn wash(i: &mut BoardItem, hue: Option<Hue>) {
+    match hue {
+        Some(hue) if is_dot(i) => i.ink = Paint::of(hue).code(),
+        _ => i.hue = hue,
+    }
+    i.paint.clear();
+}
+
+/// Tô món bằng màu tự chọn. Mã màu không đọc được thì giữ màu cũ.
+pub fn wash_own(i: &mut BoardItem, code: &str) {
+    let Some(paint) = Paint::read(code) else { return };
+    if is_dot(i) {
+        i.ink = paint.code();
+    } else {
+        (i.hue, i.paint) = (Some(paint.nearest()), paint.code());
+    }
+}
+
+/// Màu món đang mang, cho hàng chọn màu: tên màu có sẵn, hoặc `own` cùng mã của màu tự chọn.
+pub fn washed(i: &BoardItem) -> (&'static str, String) {
+    if is_dot(i) {
+        let ready = Hue::PICK.into_iter().find(|h| Paint::of(*h).code() == i.ink);
+        return match (ready, Paint::read(&i.ink)) {
+            (Some(hue), _) => (hue.as_str(), String::new()),
+            (None, Some(paint)) => ("own", paint.code()),
+            (None, None) => ("gray", String::new()),
+        };
+    }
+    match Paint::read(&i.paint) {
+        Some(paint) => ("own", paint.code()),
+        None => (i.hue.map_or("gray", |h| h.as_str()), String::new()),
+    }
 }
 
 fn line(word: &str) -> &'static str {
@@ -83,13 +124,15 @@ pub struct Skin {
     /// Màu viền `#rrggbb`. Trống thì theo màu của hình.
     pub ink: String,
     pub hollow: bool,
+    /// Hình trơn: phẳng, và góc nào cũng nhọn.
+    pub raw: bool,
     pub font: &'static Font,
     pub size: f64,
 }
 
 impl Default for Skin {
     fn default() -> Self {
-        Skin { line: "", rim: RIMS[1], ink: String::new(), hollow: false, font: &FONTS[0], size: LETTERS[1].0 }
+        Skin { line: "", rim: RIMS[1], ink: String::new(), hollow: false, raw: false, font: &FONTS[0], size: LETTERS[1].0 }
     }
 }
 
@@ -106,14 +149,20 @@ impl Skin {
             rim: if line == "none" { 0.0 } else { or(i.rim, RIMS[1]) },
             ink: i.ink.clone(),
             hollow: i.hollow,
+            raw: i.raw,
             font: Font::of(i),
             size: or(i.size, LETTERS[1].0),
         }
     }
 
-    /// Đáy dày như mọi nút của app. Hình viền đứt, không viền hay không nền thì phẳng.
+    /// Đáy dày như mọi nút của app. Hình trơn, hình viền đứt, không viền hay không nền thì phẳng.
     pub fn lip(&self) -> f64 {
-        if self.line.is_empty() && !self.hollow { 3.0 } else { 0.0 }
+        if self.line.is_empty() && !self.hollow && !self.raw { 3.0 } else { 0.0 }
+    }
+
+    /// `stroke-linejoin` của viền.
+    pub fn join(&self) -> &'static str {
+        if self.raw { "miter" } else { "round" }
     }
 }
 
@@ -152,7 +201,6 @@ impl Cap {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use blitz_core::model::ItemKind;
 
     #[test]
     fn a_font_is_kept_where_an_older_app_can_read_it() {
@@ -168,16 +216,44 @@ mod tests {
 
     #[test]
     fn dressing_keeps_the_place_and_the_words() {
-        let from = BoardItem { look: "star".into(), line: "dot".into(), font: "inter".into(), hollow: true, x: 9.0, text: "cũ".into(), ..BoardItem::default() };
+        let from = BoardItem { look: "star".into(), line: "dot".into(), font: "inter".into(), hollow: true, raw: true, x: 9.0, text: "cũ".into(), ..BoardItem::default() };
         let now = dress(&from, BoardItem { id: "a".into(), x: 1.0, w: 50.0, text: "mới".into(), ..BoardItem::default() });
         assert_eq!((now.id.as_str(), now.x, now.w, now.text.as_str()), ("a", 1.0, 50.0, "mới"));
-        assert_eq!((now.look.as_str(), now.line.as_str(), now.font.as_str(), now.hollow), ("star", "dot", "inter", true));
+        assert_eq!((now.look.as_str(), now.line.as_str(), now.font.as_str(), now.hollow, now.raw), ("star", "dot", "inter", true, true));
+    }
+
+    #[test]
+    fn a_free_colour_goes_away_with_a_ready_one() {
+        let mut i = BoardItem { hue: Some(Hue::Mint), ..BoardItem::default() };
+        wash_own(&mut i, "#1B3A2A");
+        assert_eq!((washed(&i), i.hue.is_some()), (("own", "#1b3a2a".into()), true));
+        wash_own(&mut i, "xanh");
+        assert_eq!(i.paint, "#1b3a2a");
+        assert_eq!(dress(&i, BoardItem::default()).paint, i.paint);
+        wash(&mut i, Some(Hue::Pink));
+        assert_eq!((washed(&i), i.paint.as_str()), (("pink", String::new()), ""));
+    }
+
+    #[test]
+    fn a_colour_dot_keeps_its_colour_as_ink() {
+        let mut i = BoardItem { kind: ItemKind::Shape, look: "dot".into(), ink: "#7a4b2a".into(), ..BoardItem::default() };
+        assert_eq!(washed(&i), ("own", "#7a4b2a".into()));
+        wash(&mut i, Some(Hue::Sky));
+        assert_eq!((i.ink.as_str(), i.hue, washed(&i)), ("#4cc3ff", None, ("sky", String::new())));
+        wash_own(&mut i, "#123456");
+        assert_eq!((i.ink.as_str(), i.paint.as_str()), ("#123456", ""));
     }
 
     #[test]
     fn a_shape_without_any_style_looks_as_before() {
         assert_eq!(Skin::read(&BoardItem::default()), Skin::default());
         assert_eq!(Skin::default().lip(), 3.0);
+    }
+
+    #[test]
+    fn a_raw_shape_is_flat_but_keeps_its_border() {
+        let skin = Skin::read(&BoardItem { raw: true, ..BoardItem::default() });
+        assert_eq!((skin.lip(), skin.join(), skin.rim), (0.0, "miter", RIMS[1]));
     }
 
     #[test]

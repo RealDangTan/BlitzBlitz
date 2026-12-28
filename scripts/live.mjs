@@ -102,7 +102,7 @@ async function shell() {
   fs.copyFileSync(at('target/debug/BlitzBlitz.exe'), exe);
 }
 function start() {
-  const me = spawn(exe, [], { env: { ...env, BLITZ_DATA: at('.tools/live/data'), BLITZ_PORT: process.env.BLITZ_PORT ?? '' }, stdio: 'ignore' });
+  const me = spawn(exe, [], { env: { ...env, BLITZ_DATA: at('.tools/live/data'), BLITZ_PORT: process.env.BLITZ_PORT ?? '', BLITZ_WORDS: process.env.BLITZ_WORDS ?? 'net' }, stdio: 'ignore' });
   app = me;
   me.on('exit', () => {
     if (app !== me) return;

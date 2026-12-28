@@ -101,7 +101,7 @@ fn flat_edge(t: &Thing) -> BezPath {
     match t.what() {
         What::Path => Affine::translate((r.x, r.y)) * BezPath::from_svg(&t.path).unwrap_or_default(),
         What::Dot => Ellipse::from_rect(all).to_path(FINE),
-        What::Box => Affine::translate((r.x, r.y)) * BezPath::from_svg(&shape::outline(t.shape(), r.w, r.h).edge).unwrap_or_default(),
+        What::Box => Affine::translate((r.x, r.y)) * BezPath::from_svg(&shape::outline(t.shape(), r.w, r.h, t.raw).edge).unwrap_or_default(),
         What::Stamp => round(0.3 * r.w),
         What::Text => all.to_path(FINE),
         What::Note => round(6.0),

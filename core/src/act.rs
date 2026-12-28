@@ -236,12 +236,16 @@ pub enum Action {
     Jot(Jot),
     /// Hũ quà.
     Jar(Saving),
+    /// Flashcard.
+    Deck(Dealing),
 
     // ---- Board và ghi chú dán
     /// Đưa một board hay một thư mục board lên cloud, hoặc để nó chỉ ở máy này. Thư mục thì kéo theo mọi board trong đó.
     Cloud { kind: Kind, id: Id, on: bool },
     /// Vẽ một sơ đồ vào chỗ trống của `board`, hoặc lên một board mới. Chỉ thêm món, không đụng món nào đang có.
     Draw { flow: Flow, board: Option<Id> },
+    /// Viết chữ mới vào những món đang có trên `board`: id của món, và toàn bộ chữ mới. Món vừa bị xóa thì bỏ qua.
+    Rewrite { board: Id, texts: Vec<(Id, String)> },
     /// Biến các ghi chú trên Board thành Task, mỗi ghi chú một Task.
     NotesToTasks { items: Vec<Id> },
     StickyToTask { id: Id },
@@ -308,7 +312,8 @@ pub struct Reply {
     pub batch: Id,
     /// Những bản ghi vừa được tạo, theo thứ tự.
     pub made: Vec<Id>,
-    /// Mỗi sơ đồ vừa vẽ: nằm trên board nào, và khung của nó là món nào.
+    /// Mỗi sơ đồ vừa vẽ: nằm trên board nào, và khung của nó là món nào. Viết lại chữ trên một board thì là món đầu tiên
+    /// vừa đổi.
     pub drawn: Vec<(Id, Id)>,
     /// XP vừa có và lý do, để nói "+40 XP, vì 1 tiếng".
     pub gains: Vec<(i64, String)>,
@@ -630,12 +635,14 @@ impl Run<'_> {
             Action::Pile(what) => self.piling(what),
             Action::Jot(what) => self.jot(what),
             Action::Jar(what) => self.saving(what),
+            Action::Deck(what) => self.dealing(what),
             Action::CloseDay { skipped } => {
                 self.asked(AskKind::Close, "", skipped);
                 Ok(())
             }
             Action::Cloud { kind, id, on } => self.cloud(kind, &id, on),
             Action::Draw { flow, board } => self.draw(&flow, board.as_deref()),
+            Action::Rewrite { board, texts } => self.rewrite(&board, texts),
             Action::NotesToTasks { items } => items.iter().try_for_each(|id| self.note_to_task(id)),
             Action::StickyToTask { id } => {
                 let s = self.data().stickies.get(&id).cloned().ok_or(Refused::Missing)?;
@@ -1743,6 +1750,7 @@ pub fn bin(data: &Data) -> Vec<(Record, Millis)> {
     out
 }
 
+mod dealing;
 mod draw;
 mod forms;
 mod jot;
@@ -1751,6 +1759,7 @@ mod piling;
 mod play;
 mod saving;
 mod winning;
+pub use dealing::Dealing;
 pub use jot::Jot;
 pub use main_edit::{MainEdit, Tile};
 pub use piling::Piling;

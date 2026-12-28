@@ -6,8 +6,10 @@ pub mod back;
 pub mod bridge;
 #[cfg(feature = "demo")]
 pub mod demo;
+pub mod due;
 pub mod each;
 pub mod geo;
+pub mod keys;
 pub mod motion;
 pub mod on;
 pub mod parts;

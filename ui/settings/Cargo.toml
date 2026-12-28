@@ -10,6 +10,7 @@ name = "settings"
 
 [dependencies]
 blitz-core.workspace = true
+board.workspace = true
 kit.workspace = true
 parts.workspace = true
 widgets.workspace = true

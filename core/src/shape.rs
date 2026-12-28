@@ -227,13 +227,16 @@ pub struct Outline {
     pub lines: String,
 }
 
-/// Đường nét của hình `look` khi nó rộng `w`, cao `h`.
-pub fn outline(look: &str, w: f64, h: f64) -> Outline {
+/// Đường nét của hình `look` khi nó rộng `w`, cao `h`. Hình trơn (`raw`) thì góc nào bo cho mềm cũng thành góc nhọn; cung
+/// vốn là dáng của hình, như hình tròn hay hai đầu viên thuốc, thì vẫn cong.
+pub fn outline(look: &str, w: f64, h: f64, raw: bool) -> Outline {
     let (w, h) = (w.max(1.0), h.max(1.0));
+    let soft = |r: f64| if raw { 0.0 } else { r };
+    let corners = |p: &[(f64, f64)], r: f64| corners(p, soft(r));
     let at = |all: &[(f64, f64)], round: f64| corners(&all.iter().map(|(x, y)| (x * w, y * h)).collect::<Vec<_>>(), round);
     let d = lean(w, h);
     let edge = match look {
-        "rect" | "process" | "store" => rounded(w, h, 5.0),
+        "rect" | "process" | "store" => rounded(w, h, soft(5.0)),
         "oval" | "sum" | "or" => oval(w, h),
         "diamond" => at(&[(0.5, 0.0), (1.0, 0.5), (0.5, 1.0), (0.0, 0.5)], 0.0),
         "triangle" => at(&[(0.5, 0.0), (1.0, 1.0), (0.0, 1.0)], 8.0),
@@ -244,17 +247,17 @@ pub fn outline(look: &str, w: f64, h: f64) -> Outline {
             let c = 0.29 * w.min(h);
             corners(&[(c, 0.0), (w - c, 0.0), (w, c), (w, h - c), (w - c, h), (c, h), (0.0, h - c), (0.0, c)], 5.0)
         }
-        "star" => star(w, h),
+        "star" => star(w, h, soft(5.0)),
         "heart" => curves(&HEART, w, h),
         "plus" => {
             let (a, b) = (0.32, 0.68);
             at(&[(a, 0.0), (b, 0.0), (b, a), (1.0, a), (1.0, b), (b, b), (b, 1.0), (a, 1.0), (a, b), (0.0, b), (0.0, a), (a, a)], 5.0)
         }
         "cloud" => curves(&CLOUD, w, h),
-        "bubble" => bubble(w, h),
-        "to-right" => arrow(w, h, false, true),
-        "to-left" => arrow(w, h, true, false),
-        "both-ways" => arrow(w, h, true, true),
+        "bubble" => bubble(w, h, soft(18.0)),
+        "to-right" => arrow(w, h, (false, true), soft(4.0)),
+        "to-left" => arrow(w, h, (true, false), soft(4.0)),
+        "both-ways" => arrow(w, h, (true, true), soft(4.0)),
         "pill" => rounded(w, h, h / 2.0),
         "lean-right" => corners(&[(d, 0.0), (w, 0.0), (w - d, h), (0.0, h)], 5.0),
         "lean-left" => corners(&[(0.0, 0.0), (w - d, 0.0), (w, h), (d, h)], 5.0),
@@ -293,7 +296,7 @@ pub fn outline(look: &str, w: f64, h: f64) -> Outline {
             Pen::at(p, 0.0).to('H', &[w - r]).arc(r, h / 2.0, 1, w - r, h).to('H', &[p]).to('L', &[0.0, h / 2.0]).close()
         }
         _ if icon(look).is_some() => rounded(w, h, 12.0),
-        _ => rounded(w, h, 18.0),
+        _ => rounded(w, h, soft(18.0)),
     };
     let lines = match look {
         "process" => Pen::at(rail(w), 0.0).to('V', &[h]).to('M', &[w - rail(w), 0.0]).to('V', &[h]).0,
@@ -390,6 +393,9 @@ impl Pen {
 }
 
 fn rounded(w: f64, h: f64, r: f64) -> String {
+    if r <= 0.0 {
+        return corners(&[(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)], 0.0);
+    }
     let q = r.min(w / 2.0).min(h / 2.0);
     Pen::at(q, 0.0).to('H', &[w - q]).arc(q, q, 1, w, q).to('V', &[h - q]).arc(q, q, 1, w - q, h).to('H', &[q]).arc(q, q, 1, 0.0, h - q).to('V', &[q]).arc(q, q, 1, q, 0.0).close()
 }
@@ -447,17 +453,17 @@ fn curves((start, all): &Curves, w: f64, h: f64) -> String {
     all.iter().fold(pen, |pen, [a, b, c]| pen.to('C', &[a.0 * w, a.1 * h, b.0 * w, b.1 * h, c.0 * w, c.1 * h])).close()
 }
 
-fn star(w: f64, h: f64) -> String {
+fn star(w: f64, h: f64, r: f64) -> String {
     use std::f64::consts::PI;
     let tip = |i: usize| {
         let (turn, long) = (PI * (i as f64 / 5.0 - 0.5), if i.is_multiple_of(2) { 1.0 } else { 0.52 });
         // Ngôi sao năm cánh không lấp đầy hình tròn quanh nó, nên giãn ra cho vừa khung.
         ((turn.cos() * long / 0.951 + 1.0) / 2.0 * w, (turn.sin() * long + 1.0) / 1.809 * h)
     };
-    corners(&(0..10).map(tip).collect::<Vec<_>>(), 5.0)
+    corners(&(0..10).map(tip).collect::<Vec<_>>(), r)
 }
 
-fn arrow(w: f64, h: f64, left: bool, right: bool) -> String {
+fn arrow(w: f64, h: f64, (left, right): (bool, bool), r: f64) -> String {
     let (d, a, b, mid) = (head(w, h), h * 0.22, h * 0.78, h / 2.0);
     let mut p = vec![];
     if left {
@@ -470,14 +476,17 @@ fn arrow(w: f64, h: f64, left: bool, right: bool) -> String {
     } else {
         p.extend([(w, a), (w, b)]);
     }
-    corners(&p, 4.0)
+    corners(&p, r)
 }
 
-fn bubble(w: f64, h: f64) -> String {
+fn bubble(w: f64, h: f64, r: f64) -> String {
     let b = h - tail(h);
-    let q = 18f64.min(w / 2.0).min(b / 2.0);
+    let q = r.min(w / 2.0).min(b / 2.0);
     let x = (w * 0.18).max(q);
     let wide = (w - q - x).clamp(0.0, 24.0);
+    if q <= 0.0 {
+        return corners(&[(0.0, 0.0), (w, 0.0), (w, b), (x + wide, b), (x, h), (x, b), (0.0, b)], 0.0);
+    }
     Pen::at(q, 0.0)
         .to('H', &[w - q])
         .arc(q, q, 1, w, q)
@@ -516,9 +525,11 @@ mod tests {
     fn every_outline_is_closed_and_leaves_room_for_words() {
         for (look, _) in all() {
             for (w, h) in [size(look), (40.0, 200.0), (300.0, 24.0)] {
-                let Outline { edge, lines } = outline(look, w, h);
-                assert!(edge.starts_with('M') && edge.ends_with('Z'), "{look}: {edge}");
-                assert!(!edge.contains("NaN") && !lines.contains("NaN"), "{look}: {edge} {lines}");
+                for raw in [false, true] {
+                    let Outline { edge, lines } = outline(look, w, h, raw);
+                    assert!(edge.starts_with('M') && edge.ends_with('Z'), "{look}: {edge}");
+                    assert!(!edge.contains("NaN") && !lines.contains("NaN"), "{look}: {edge} {lines}");
+                }
                 let [top, right, bottom, left] = inset(look, w, h);
                 assert!(top + bottom <= h.max(LABEL + 12.0) && (w < 100.0 || left + right < w), "{look} {w}x{h}");
             }
@@ -527,7 +538,19 @@ mod tests {
 
     #[test]
     fn the_old_shapes_keep_their_look() {
-        assert_eq!(outline("diamond", 100.0, 60.0).edge, "M50 0L100 30L50 60L0 30Z");
-        assert_eq!(outline("round", 150.0, 64.0).edge, "M18 0H132A18 18 0 0 1 150 18V46A18 18 0 0 1 132 64H18A18 18 0 0 1 0 46V18A18 18 0 0 1 18 0Z");
+        assert_eq!(outline("diamond", 100.0, 60.0, false).edge, "M50 0L100 30L50 60L0 30Z");
+        assert_eq!(outline("round", 150.0, 64.0, false).edge, "M18 0H132A18 18 0 0 1 150 18V46A18 18 0 0 1 132 64H18A18 18 0 0 1 0 46V18A18 18 0 0 1 18 0Z");
+    }
+
+    #[test]
+    fn a_raw_shape_has_sharp_corners_and_keeps_its_own_curves() {
+        let raw = |look: &str| outline(look, 150.0, 64.0, true).edge;
+        assert_eq!((raw("round"), raw("rect")), ("M0 0L150 0L150 64L0 64Z".into(), "M0 0L150 0L150 64L0 64Z".into()));
+        for look in ["triangle", "star", "hexagon", "plus", "bubble", "to-right", "folder", "card"] {
+            assert!(!raw(look).contains(['A', 'Q', 'C']), "{look}: {}", raw(look));
+        }
+        for look in ["oval", "pill", "heart", "cylinder"] {
+            assert_eq!(raw(look), outline(look, 150.0, 64.0, false).edge);
+        }
     }
 }

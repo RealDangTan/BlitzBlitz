@@ -1,6 +1,5 @@
 //! Khung của bản máy tính: danh sách trang bên trái, trang đang mở bên phải.
 
-use super::keys::ON_BOARD;
 use super::panels::PanelBody;
 use super::popups::{DeskPopups, SaidToast};
 use super::ui::{Card, Ui};
@@ -81,13 +80,13 @@ pub fn Desk(u: Ui, cards: Memo<Vec<Card>>) -> impl IntoView {
                             <h3 style="margin: 0 0 10px; font-size: 20px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15">
                                 {t!("Trên Board")}
                             </h3>
-                            <div class="set-board" style="box-sizing: border-box; background: var(--paper); border: 2px solid var(--line); border-bottom: 5px solid var(--line); border-radius: 22px; padding: 16px 20px 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 28px">
-                                {ON_BOARD.map(|(label, key)| view! {
-                                    <div style="display: flex; align-items: center; gap: 10px">
-                                        <span style="flex: 1; font: 800 16px/1.3 Nunito, sans-serif">
-                                            <span>{t!(label)}</span>
-                                        </span>
-                                        <KeyCap label=key />
+                            <div style="box-sizing: border-box; background: var(--paper); border: 2px solid var(--line); border-bottom: 5px solid var(--line); border-radius: 22px; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 22px">
+                                {board::key_guide().map(|(title, rows)| view! {
+                                    <div>
+                                        <h4 style="margin: 0 0 8px; font: 800 14px/1.4 Nunito, sans-serif; color: var(--ink-3)">{title}</h4>
+                                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px 36px">
+                                            {rows.into_iter().map(|(label, keys)| view! { <KeyRow label=label keys=keys /> }).collect_view()}
+                                        </div>
                                     </div>
                                 }).collect_view()}
                             </div>
@@ -101,6 +100,19 @@ pub fn Desk(u: Ui, cards: Memo<Vec<Card>>) -> impl IntoView {
             <SaidToast u=u />
         </main>
         <DeskPopups u=u />
+    }
+}
+
+/// Một phím tắt không đổi được: tên việc, rồi từng phím.
+#[component]
+fn KeyRow(label: &'static str, keys: &'static str) -> impl IntoView {
+    view! {
+        <div style="min-height: 36px; display: flex; align-items: center; gap: 10px">
+            <span style="flex: 1; min-width: 0; font: 800 16px/1.3 Nunito, sans-serif">{label}</span>
+            <span style="flex: none; display: flex; gap: 5px">
+                {keys.split(' ').map(|k| view! { <KeyCap label=k /> }).collect_view()}
+            </span>
+        </div>
     }
 }
 

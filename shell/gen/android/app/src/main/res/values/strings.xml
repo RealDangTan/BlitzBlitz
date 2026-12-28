@@ -29,5 +29,7 @@
     <string name="widget_count_about">Còn bao nhiêu ngày nữa. Bấm để xem ngày khác.</string>
     <string name="widget_pet">Nuôi thú</string>
     <string name="widget_pet_about">Cho ăn, vuốt ve, quét dọn và ru ngủ con thú của bạn ngay ngoài màn hình chính.</string>
+    <string name="widget_flash">Flashcard</string>
+    <string name="widget_flash_about">Mỗi ngày vài từ mới. Bấm để lật thẻ, nhớ hay chưa nhớ thì chọn ngay tại chỗ.</string>
     <string name="widget_habit_pick">Chọn habit cho widget này</string>
 </resources>

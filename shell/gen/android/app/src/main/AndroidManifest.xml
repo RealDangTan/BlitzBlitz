@@ -328,6 +328,7 @@
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:windowSoftInputMode="stateHidden|adjustResize"
             android:theme="@style/Theme.blitz_shell.Over" />
 
         <!-- Widget ở màn hình chính, xem Widgets.kt. Đổi tên lớp thì widget người dùng đã đặt sẽ mất. -->
@@ -479,6 +480,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_pet" />
+        </receiver>
+        <receiver
+            android:name=".FlashWidget"
+            android:exported="false"
+            android:label="@string/widget_flash">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_flash" />
         </receiver>
         <activity
             android:name=".HabitPick"

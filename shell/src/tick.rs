@@ -1,4 +1,5 @@
-//! Nhịp chạy nền, hai lần mỗi giây: nhắc giờ, Pomodoro hết giờ, sang ngày mới, sao lưu mỗi ngày, tìm bản mới.
+//! Nhịp chạy nền, hai lần mỗi giây: nhắc giờ, Pomodoro hết giờ, sang ngày mới, sao lưu mỗi ngày, tìm bản mới, lấy thêm từ cho
+//! Flashcard.
 
 use crate::{Shell, commands, lock};
 use blitz_core::act::{Action, pomo_over};
@@ -18,6 +19,8 @@ const SLEPT: Millis = 10_000;
 /// Vừa mở app hay vừa ngủ dậy thì đợi đồng bộ nhiều nhất chừng này rồi mới nhắc bù: lời nhắc đó có thể đã được trả lời
 /// trên máy khác.
 const CATCH_UP: Millis = 6_000;
+/// Cách bấy lâu thì xem Flashcard còn đủ từ không. Người dùng vừa chọn ngôn ngữ xong là đang ngồi đợi.
+const WORDS: Millis = 2_000;
 /// Kho ảnh nhỏ được chiếm tối đa.
 const THUMBS: u64 = 300_000_000;
 
@@ -44,6 +47,8 @@ struct Beat {
     today: Day,
     /// Lần dọn dẹp gần nhất từ khi mở app.
     cleaned: Option<Millis>,
+    /// Lần xem kho từ gần nhất.
+    stocked: Millis,
 }
 
 impl Beat {
@@ -51,7 +56,7 @@ impl Beat {
         let home = shell.home();
         let clock = home.clock();
         let reminded = home.store.get(REMINDED).ok().flatten().unwrap_or(clock.now).clamp(clock.now - LATE, clock.now);
-        Beat { reminded, saved: 0, last: clock.now, woke: clock.now, today: clock.today(), cleaned: None }
+        Beat { reminded, saved: 0, last: clock.now, woke: clock.now, today: clock.today(), cleaned: None, stocked: 0 }
     }
 
     fn once(&mut self, shell: &Shell) {
@@ -75,6 +80,10 @@ impl Beat {
         #[cfg(desktop)]
         crate::window::forget_hidden(shell);
         self.clean(shell, clock.now);
+        if !(0..WORDS).contains(&(clock.now - self.stocked)) {
+            self.stocked = clock.now;
+            crate::words::look(shell);
+        }
     }
 
     /// Có thể còn thiếu những gì máy khác làm lúc máy này tắt.

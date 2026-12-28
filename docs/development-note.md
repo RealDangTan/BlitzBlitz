@@ -230,7 +230,7 @@ Trên màn hình gọi là **"bản nhẹ cho ngày bận"**. Chữ "hai mức" 
 ### Nhật ký
 
 - Bật riêng cho từng Habit, mặc định tắt. Hợp với việc sáng tạo; uống nước thì không cần.
-- Hỏi khi một ngày vừa đủ Daily goal (thường là ngay lần ghi đầu tiên), kể cả ghi bù ngày cũ, nếu ngày đó chưa kể. Các lần sau trong ngày không hỏi nữa.
+- Hỏi khi một ngày vừa đủ Daily goal (thường là ngay lần ghi đầu tiên), kể cả ghi bù ngày cũ, nếu ngày đó chưa kể. Các lần sau trong ngày không hỏi nữa. Ghi từ thẻ nhắc thì kể ngay trong thẻ đó.
 - Hai ô, đều bỏ trống được: sức hôm nay (**5** mức) và một đoạn chữ Markdown. Trống cả hai thì không lưu gì.
 - Mỗi Habit mỗi ngày một lời kể, sửa lại được trong chi tiết Habit. Tắt Nhật ký thì lời đã viết vẫn còn; xóa hẳn Habit thì mất theo.
 - Không ảnh hưởng số lần, XP hay Weekly goal, và app không nhắc khi bỏ qua.

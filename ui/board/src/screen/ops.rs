@@ -25,6 +25,15 @@ fn called(w: What) -> &'static str {
     }
 }
 
+/// Đưa món sang lớp nào: một lớp lên hay xuống, hoặc tới tận cùng.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Layer {
+    Up,
+    Down,
+    Top,
+    Bottom,
+}
+
 impl Bench {
     /// Món mới trên board này, nằm trên cùng.
     pub fn fresh(self, kind: ItemKind, x: f64, y: f64) -> BoardItem {
@@ -111,6 +120,18 @@ impl Bench {
         // Chữ đổi phông hay đổi cỡ thì khung của món chữ phải đo lại.
         self.show_as(self.fit_text(changed(&t, f), f64::INFINITY));
         self.commit([t.id.clone()], vec![], |_, _| {});
+    }
+
+    /// Như [`Bench::restyle`], cho thứ đổi liên tục như lúc kéo trong bảng chọn màu: thấy ngay, còn ghi thì đợi tay dừng lại,
+    /// nên cả lần chọn là một bước hoàn tác.
+    pub fn repaint(self, f: impl Fn(&mut BoardItem)) {
+        if self.tool.get_untracked() != Tool::Select {
+            self.restyle(f);
+            return;
+        }
+        let Some(t) = self.peek_sel().and_then(|id| self.peek(&id)) else { return };
+        self.show_as(changed(&t, f));
+        self.commit_soon([t.id.clone()]);
     }
 
     /// Các món đang chọn, cùng mọi thứ nằm trong những khung đang chọn.
@@ -311,7 +332,7 @@ impl Bench {
     // ---- Nhân đôi, copy, dán
 
     /// Những món này, đồ trong khung của chúng, và mũi tên nối giữa chúng.
-    fn bundle(self, ids: &[Id]) -> Vec<Thing> {
+    pub fn bundle(self, ids: &[Id]) -> Vec<Thing> {
         bundled(&self.peek_all().iter().map(|t| &**t).collect::<Vec<_>>(), &self.with_inside(ids))
     }
 
@@ -345,11 +366,21 @@ impl Bench {
 
     fn place_copy(self, list: &[Thing], by: f64) {
         self.flush();
-        let (board, top) = (self.board_id(), self.top());
-        let made = copies(list, by, &board, top, || self.new_id());
-        let ids: Vec<Id> = made.iter().map(|i| i.id.clone()).collect();
-        let outer: Vec<Id> = made.iter().filter(|i| (i.kind != ItemKind::Arrow || i.from.is_none() || i.to.is_none()) && !i.frame.as_ref().is_some_and(|f| ids.contains(f))).map(|i| i.id.clone()).collect();
-        self.show_all(made.into_iter().map(|i| self.thing(i)));
+        let made = self.twins(list, by);
+        self.show_all(made.iter().cloned());
+        self.keep_twins(&made);
+    }
+
+    /// Bản chép của các món này, lệch đi `by` và nằm trên cùng. Chưa hiện ra và chưa lưu.
+    pub fn twins(self, list: &[Thing], by: f64) -> Vec<Thing> {
+        copies(list, by, &self.board_id(), self.top(), || self.new_id()).into_iter().map(|i| self.thing(i)).collect()
+    }
+
+    /// Các bản chép đã đứng đúng chỗ trên mặt vẽ: tìm khung cho chúng, chọn chúng, rồi lưu thành một bước.
+    pub fn keep_twins(self, made: &[Thing]) {
+        let ids: Vec<Id> = made.iter().map(|t| t.id.clone()).collect();
+        // Đồ trong khung được chép theo, và mũi tên nối giữa các bản chép, thì đi cùng chứ không được chọn riêng.
+        let outer: Vec<Id> = made.iter().filter(|t| !t.is_tied() && !t.frame.as_ref().is_some_and(|f| ids.contains(f))).map(|t| t.id.clone()).collect();
         self.rehome(|t| outer.contains(&t.id));
         self.pick(outer);
         self.commit(ids, vec![], |_, _| {});
@@ -357,13 +388,18 @@ impl Bench {
 
     // ---- Xếp lớp, gom, xếp ngay ngắn
 
-    pub fn order(self, id: &str, up: bool) {
+    /// Đưa các món này, cùng đồ trong khung của chúng, sang lớp khác.
+    pub fn order(self, ids: &[Id], to: Layer) {
         self.flush();
-        let group = self.with_inside(&[id.to_owned()]);
-        let ids: Vec<Id> = group.iter().map(|t| t.id.clone()).collect();
-        let edge = if up { self.top() } else { self.peek_all().first().map_or(0.0, |t| t.z) - group.len() as f64 };
-        self.show_all(group.iter().enumerate().map(|(i, t)| changed(t, |item| item.z = edge + i as f64)).collect::<Vec<_>>());
-        self.commit(ids, vec![], |_, _| {});
+        let all = self.peek_all();
+        let moving: HashSet<Id> = self.with_inside(ids).into_iter().map(|t| t.id.clone()).collect();
+        let seen: Vec<(&Thing, Option<Rect>)> = all.iter().map(|t| (&**t, untrack(|| self.area(t)))).collect();
+        let next = restack(&seen, &moving, to);
+        if next.is_empty() {
+            return;
+        }
+        self.show_all(next.iter().map(|(i, z)| changed(seen[*i].0, |item| item.z = *z)));
+        self.commit(next.iter().map(|(i, _)| all[*i].id.clone()).collect::<Vec<_>>(), vec![], |_, _| {});
     }
 
     /// Gom các món đang chọn vào một khung mới, nằm dưới cùng.
@@ -420,7 +456,8 @@ impl Bench {
             _ => (near(r.cx() - w / 2.0), r.b() + 62.0),
         };
         let kind = if note { ItemKind::Note } else { ItemKind::Shape };
-        let new = BoardItem { w, hue: t.hue.filter(|_| note), ..self.fresh(kind, x, y) };
+        let paint = if note { t.paint.clone() } else { String::new() };
+        let new = BoardItem { w, hue: t.hue.filter(|_| note), paint, raw: t.raw, ..self.fresh(kind, x, y) };
         let link = self.styled(Tool::Arrow, BoardItem { from: Some(id.to_owned()), to: Some(new.id.clone()), ..self.fresh(ItemKind::Arrow, 0.0, 0.0) });
         self.put(vec![new, link], true);
     }
@@ -454,8 +491,9 @@ impl Bench {
             // Ô của mood board giữ nguyên khung và ảnh lấp đầy nó. Ô hay ảnh đứng riêng thì khung theo tỉ lệ của ảnh mới.
             let alone = t.frame.is_none();
             let (w, h) = pic_size((pic.w, pic.h), r.w.max(r.h));
+            self.end_crop();
             self.alter(std::slice::from_ref(&id), |i| {
-                (i.look, i.media, i.file) = (pic.look.clone(), pic.media.clone(), pic.file.clone());
+                (i.look, i.media, i.file, i.crop) = (pic.look.clone(), pic.media.clone(), pic.file.clone(), None);
                 if alone {
                     (i.x, i.y, i.w, i.h) = (near(r.cx() - w / 2.0), near(r.cy() - h / 2.0), w, h);
                 }
@@ -592,6 +630,42 @@ pub fn shift(i: &mut BoardItem, x: f64, y: f64) {
     }
 }
 
+/// Lớp mới của những món đang dời, theo chỗ đứng của chúng trong `all`, vốn xếp từ dưới lên. Trống là không có gì đổi.
+///
+/// Lên hay xuống một lớp là bước qua món gần nhất đang chồng lên. Bước qua một món nằm ở xa thì mắt không thấy gì đổi, nên
+/// người dùng phải bấm mãi mới tới.
+fn restack(all: &[(&Thing, Option<Rect>)], moving: &HashSet<Id>, to: Layer) -> Vec<(usize, f64)> {
+    // Mặt vẽ luôn để khung dưới cùng, rồi tới mũi tên, rồi các món khác, nên chỉ so những món cùng loại với nhau.
+    let rank = |i: usize| match all[i].0.what() {
+        What::Frame => 0,
+        What::Link => 1,
+        _ => 2,
+    };
+    let meet = |a: usize, b: usize| rank(a) == rank(b) && all[a].1.zip(all[b].1).is_some_and(|(a, b)| a.touches(&b));
+    let z = |i: usize| all[i].0.z;
+    let (mine, rest): (Vec<usize>, Vec<usize>) = (0..all.len()).partition(|&i| moving.contains(&all[i].0.id));
+    let (Some(&low), Some(&high)) = (mine.first(), mine.last()) else { return vec![] };
+    let (n, last) = (mine.len(), all.len() - 1);
+    let room = n as f64 + 1.0;
+    // Những món phải dời, và khoảng lớp chúng chia nhau.
+    let (go, from, until): (Vec<usize>, f64, f64) = match to {
+        Layer::Top if low + n > last => return vec![],
+        Layer::Bottom if high + 1 == n => return vec![],
+        Layer::Top => (mine, z(last), z(last) + room),
+        Layer::Bottom => (mine, z(0) - room, z(0)),
+        Layer::Up => {
+            let Some(over) = rest.into_iter().find(|&o| mine.iter().any(|&m| m < o && meet(m, o))) else { return vec![] };
+            (mine.into_iter().filter(|&m| m < over).collect(), z(over), if over < last { z(over + 1) } else { z(over) + room })
+        }
+        Layer::Down => {
+            let Some(under) = rest.into_iter().rev().find(|&o| mine.iter().any(|&m| m > o && meet(m, o))) else { return vec![] };
+            (mine.into_iter().filter(|&m| m > under).collect(), if under > 0 { z(under - 1) } else { z(under) - room }, z(under))
+        }
+    };
+    let step = (until - from) / (go.len() as f64 + 1.0);
+    go.into_iter().enumerate().map(|(k, i)| (i, from + step * (k as f64 + 1.0))).collect()
+}
+
 /// Những món đã chọn, và mọi mũi tên chỉ nối giữa chúng, kể cả mũi tên bám vào mũi tên.
 fn bundled(all: &[&Thing], chosen: &[Thing]) -> Vec<Thing> {
     let own: HashSet<&Id> = chosen.iter().map(|t| &t.id).collect();
@@ -638,6 +712,36 @@ pub fn copies(list: &[Thing], by: f64, board: &str, z: f64, mut new_id: impl FnM
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_step_up_passes_only_the_nearest_item_in_the_way() {
+        let item = |id: &str, kind: ItemKind, x: f64, z: f64| {
+            let t = Thing { item: BoardItem { id: id.into(), kind, x, z, w: 100.0, h: 100.0, ..BoardItem::default() }, task: None };
+            let r = t.bounds();
+            (t, r)
+        };
+        let all = [
+            item("khung", ItemKind::Frame, 0.0, 0.0),
+            item("a", ItemKind::Shape, 0.0, 1.0),
+            item("xa", ItemKind::Shape, 900.0, 2.0),
+            item("b", ItemKind::Shape, 50.0, 3.0),
+            item("c", ItemKind::Shape, 60.0, 4.0),
+        ];
+        let seen: Vec<(&Thing, Option<Rect>)> = all.iter().map(|(t, r)| (t, Some(*r))).collect();
+        let go = |ids: &[&str], to: Layer| restack(&seen, &ids.iter().map(|id| Id::from(*id)).collect(), to);
+        // Bước qua "b", không dừng ở món nằm xa.
+        assert_eq!(go(&["a"], Layer::Up), [(1, 3.5)]);
+        assert_eq!(go(&["c"], Layer::Down), [(4, 2.5)]);
+        // Khung bên dưới không tính là vật cản, và món không chồng lên ai thì đứng yên.
+        assert_eq!((go(&["a"], Layer::Down), go(&["xa"], Layer::Up)), (vec![], vec![]));
+        // Cả nhóm giữ thứ tự với nhau. Món đã ở trên vật cản thì đứng yên.
+        assert_eq!(go(&["a", "b"], Layer::Up), [(1, 5.0), (3, 6.0)]);
+        assert_eq!(go(&["a", "c"], Layer::Up), [(1, 3.5)]);
+        assert_eq!(go(&["a", "b"], Layer::Top), [(1, 5.0), (3, 6.0)]);
+        assert_eq!(go(&["b", "c"], Layer::Bottom), [(3, -2.0), (4, -1.0)]);
+        // Đã ở tận cùng rồi thì không có gì để lưu.
+        assert_eq!((go(&["b", "c"], Layer::Top), go(&["khung"], Layer::Bottom)), (vec![], vec![]));
+    }
 
     #[test]
     fn copies_point_at_each_other_and_not_at_the_originals() {

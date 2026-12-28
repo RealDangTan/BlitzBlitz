@@ -23,7 +23,7 @@ pub fn ShapeArt(
         let (full_w, full_h) = shape::size(look);
         let k = ((w - ROOM) / full_w).min((h - ROOM) / full_h);
         let (w, h) = (full_w * k, full_h * k);
-        let art = shape::outline(look, w, h);
+        let art = shape::outline(look, w, h, false);
         let half = ROOM / 2.0;
         svg(format!("-{half} -{half} {} {}", w + ROOM, h + ROOM), view! { <path d=art.edge></path><path d=art.lines style="fill: none"></path> }.into_any())
     };

@@ -43,7 +43,7 @@ pub fn BoardDock() -> impl IntoView {
     };
     view! {
         <Dock label=t!("Danh sách board") phone=phone open=b.nav on_close=close>
-            <DockHeader title="Board" q=b.q on_search=On::from(move |q| b.q.set(q)) keys=if b.touch { "" } else { "Ctrl K" } search_ref=b.search sort_on=sorting on_sort=move |e| b.sort_menu(&e) />
+            <DockHeader title="Board" q=b.q on_search=On::from(move |q| b.q.set(q)) keys=calc(move || if b.touch { String::new() } else { b.app.local.with(|l| l.keys.find.clone()) }) search_ref=b.search sort_on=sorting on_sort=move |e| b.sort_menu(&e) />
             <div data-folders style="display: flex; flex-direction: column; gap: 2px">
                 <Each list=folders key=|_, f| f.id.clone() let:f>
                     {folder_row(b, folders, f)}

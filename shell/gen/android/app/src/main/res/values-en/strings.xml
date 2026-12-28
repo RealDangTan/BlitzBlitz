@@ -27,5 +27,7 @@
     <string name="widget_count_about">How many days to go. Tap for another countdown.</string>
     <string name="widget_pet">Your pet</string>
     <string name="widget_pet_about">Feed, stroke, sweep up after and tuck in your pet, right on your home screen.</string>
+    <string name="widget_flash">Flashcards</string>
+    <string name="widget_flash_about">A few new words a day. Tap to flip a card, then say if you knew it.</string>
     <string name="widget_habit_pick">Choose a habit for this widget</string>
 </resources>

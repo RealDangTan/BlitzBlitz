@@ -1,6 +1,7 @@
 //! Vài việc nhỏ với ô nhập và chỗ cuộn.
 
 use kit::view::calm_motion;
+pub use kit::view::{closest, half_typed};
 use leptos::ev::FocusEvent;
 use leptos::html;
 use leptos::prelude::*;
@@ -81,16 +82,6 @@ pub fn show_opened(block: NodeRef<html::Div>) {
 /// Khối đang bị phóng to hay thu nhỏ bao nhiêu lần, để đổi px trên màn hình thành px của khối.
 pub fn zoom_of(el: &HtmlElement) -> f64 {
     Some(el.get_bounding_client_rect().width() / f64::from(el.offset_width())).filter(|k| k.is_finite() && *k > 0.0).unwrap_or(1.0)
-}
-
-/// Phần tử của sự kiện này, hoặc cha gần nhất của nó khớp với `find`.
-pub fn closest(e: &web_sys::Event, find: &str) -> Option<Element> {
-    e.target()?.dyn_into::<Element>().ok()?.closest(find).ok()?
-}
-
-/// Đang gõ dở một chữ có dấu (bộ gõ tiếng Việt), nên Enter và Esc là của bộ gõ.
-pub fn half_typed(e: &web_sys::KeyboardEvent) -> bool {
-    e.is_composing() || e.key_code() == 229
 }
 
 /// Gọi `f` mỗi lần khối đổi cỡ, tới khi nơi gọi biến mất. Trình duyệt tự gọi lần đầu ngay sau khi khối hiện ra.

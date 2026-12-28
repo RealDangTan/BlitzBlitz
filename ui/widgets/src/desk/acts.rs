@@ -232,16 +232,17 @@ impl State {
         })
     }
 
+    /// Nút "Xong" trên thẻ của một việc. Habit thì ghi bằng cách nhấn giữ bong bóng.
     pub fn due_done(self, c: &Card) {
         self.end_due(&c.id);
         if !c.tick {
             return;
         }
-        match c.what {
-            What::Habit => self.press(&c.id),
-            What::Task if untrack(|| self.has_zet()) => self.flip(&c.id),
+        if untrack(|| self.has_zet()) {
+            self.flip(&c.id);
+        } else {
             // Zét đang tắt: thẻ đóng là hết, không để câu nào ở lại trên desktop.
-            What::Task => self.app.send(Action::Done { id: c.id.clone(), on: None }),
+            self.app.send(Action::Done { id: c.id.clone(), on: None });
         }
     }
 

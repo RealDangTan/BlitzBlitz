@@ -6,12 +6,14 @@
 
 mod api;
 mod chat;
+pub mod deck;
 mod draft;
 mod fetch;
 pub mod mcp;
 mod myself;
 mod names;
 mod net;
+pub mod page;
 mod quick;
 mod run;
 mod spoken;

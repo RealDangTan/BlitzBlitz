@@ -978,6 +978,8 @@ pub struct BoardItem {
     /// Món loại [`ItemKind::Task`] có màu là ghi chú đã thành Task, vẫn vẽ như tờ giấy; không màu là thẻ của một
     /// Task có sẵn.
     pub hue: Option<Hue>,
+    /// Màu tự chọn `#rrggbb`, thay cho `hue`. Khi đó `hue` là màu có sẵn gần nhất, cho những chỗ chỉ biết màu có sẵn.
+    pub paint: String,
     /// Màu mực `#rrggbb`: của nét, của chữ, và của viền với [`ItemKind::Shape`]. Trống là màu có sẵn của loại đó.
     pub ink: String,
     /// Độ dày với `Ink` và `Arrow`, cỡ chữ với các loại khác. 0 là cỡ có sẵn.
@@ -996,6 +998,8 @@ pub struct BoardItem {
     pub rim: f64,
     /// Hình không tô nền.
     pub hollow: bool,
+    /// Hình trơn: không có đáy dày, và góc nào cũng nhọn.
+    pub raw: bool,
     /// Đuôi và mũi của mũi tên: `none`, `arrow`, `triangle`, `circle`, `diamond`, `bar`. Trống là kiểu có sẵn: đuôi trơn,
     /// mũi tam giác.
     pub start: String,
@@ -1011,10 +1015,42 @@ pub struct BoardItem {
     pub media: Option<Id>,
     /// Ảnh lấy từ Linked folder: id Project và đường dẫn tương đối.
     pub file: Option<(Id, String)>,
+    /// Phần còn lại của ảnh sau khi cắt. Trống là cả tấm. Ảnh gốc không bao giờ bị sửa.
+    pub crop: Option<Crop>,
     /// Nằm trong khung nào.
     pub frame: Option<Id>,
     /// Ghi chú người dùng đã tự kéo cỡ: giữ đúng cỡ đó, chữ dài hơn thì cắt bớt.
     pub fixed: bool,
+}
+
+impl BoardItem {
+    /// Món mang chữ của riêng nó. Thẻ Task thì mang tên việc, chấm màu và nét bút thì không có chữ.
+    pub fn has_words(&self) -> bool {
+        matches!(self.kind, ItemKind::Note | ItemKind::Text | ItemKind::Frame) || self.kind == ItemKind::Shape && self.look != "dot"
+    }
+
+    /// Phần ảnh được giữ lại. `None` khi chưa cắt, hoặc khi số đo trong bản ghi không dùng được.
+    pub fn cropped(&self) -> Option<Crop> {
+        self.crop.filter(|c| self.kind == ItemKind::Image && c.w > 0.0 && c.h > 0.0)
+    }
+}
+
+/// Một phần của tấm ảnh, tính theo bề ngang và bề cao của cả tấm: 0 là mép trái hay mép trên, 1 là mép bên kia.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Crop {
+    pub x: f64,
+    pub y: f64,
+    pub w: f64,
+    pub h: f64,
+}
+
+impl Crop {
+    /// Phần này đang lấp đầy một khung (trái, trên, rộng, cao) thì cả tấm ảnh nằm ở đâu.
+    pub fn whole(&self, [x, y, w, h]: [f64; 4]) -> [f64; 4] {
+        let (wide, tall) = (w / self.w, h / self.h);
+        [x - self.x * wide, y - self.y * tall, wide, tall]
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -1270,6 +1306,119 @@ impl Default for LogLine {
     }
 }
 
+/// Thẻ học ngôn ngữ nào.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Tongue {
+    /// Thẻ người dùng tự viết. Trong [`Prefs::tongue`] thì nghĩa là chỉ dùng thẻ tự viết.
+    #[default]
+    Own,
+    En,
+    Zh,
+    Ja,
+    Ko,
+    Fr,
+    De,
+    Es,
+}
+
+impl Tongue {
+    /// Thứ tự lúc chọn.
+    pub const ALL: [Tongue; 8] = [Tongue::En, Tongue::Zh, Tongue::Ja, Tongue::Ko, Tongue::Fr, Tongue::De, Tongue::Es, Tongue::Own];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Tongue::Own => "own",
+            Tongue::En => "en",
+            Tongue::Zh => "zh",
+            Tongue::Ja => "ja",
+            Tongue::Ko => "ko",
+            Tongue::Fr => "fr",
+            Tongue::De => "de",
+            Tongue::Es => "es",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Tongue::Own => t!("Thẻ của tôi"),
+            Tongue::En => t!("Tiếng Anh"),
+            Tongue::Zh => t!("Tiếng Trung"),
+            Tongue::Ja => t!("Tiếng Nhật"),
+            Tongue::Ko => t!("Tiếng Hàn"),
+            Tongue::Fr => t!("Tiếng Pháp"),
+            Tongue::De => t!("Tiếng Đức"),
+            Tongue::Es => t!("Tiếng Tây Ban Nha"),
+        }
+    }
+}
+
+/// Trình độ của từ mới, theo khung CEFR.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WordLevel {
+    #[default]
+    A1,
+    A2,
+    B1,
+    B2,
+}
+
+impl WordLevel {
+    pub const ALL: [WordLevel; 4] = [WordLevel::A1, WordLevel::A2, WordLevel::B1, WordLevel::B2];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            WordLevel::A1 => "A1",
+            WordLevel::A2 => "A2",
+            WordLevel::B1 => "B1",
+            WordLevel::B2 => "B2",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            WordLevel::A1 => t!("A1, mới bắt đầu"),
+            WordLevel::A2 => t!("A2, giao tiếp cơ bản"),
+            WordLevel::B1 => t!("B1, trung cấp"),
+            WordLevel::B2 => t!("B2, khá vững"),
+        }
+    }
+}
+
+/// Một thẻ Flashcard. Từ lấy trên mạng thì id tính ra từ chính từ đó, nên hai máy cùng lấy vẫn chỉ có một thẻ, và máy lấy
+/// sau không xóa phần đã học ở máy trước.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Flashcard {
+    pub id: Id,
+    pub created: Option<Millis>,
+    pub tongue: Tongue,
+    /// Trình độ đang chọn lúc lấy từ này về.
+    pub level: WordLevel,
+    /// Chỗ của từ trong danh sách của nguồn. Từ nhỏ hơn thì học trước.
+    pub rank: u32,
+    pub front: String,
+    /// Cách đọc, hoặc giống của danh từ.
+    pub read: String,
+    pub back: String,
+    /// Ngày bắt đầu học. `None` là còn cất đó.
+    pub first: Option<Day>,
+    /// Ngày gặp lại. Đã học mà trống là đã thuộc.
+    pub due: Option<Day>,
+    /// Đã nhớ mấy lần liền, xem [`crate::rules::CARD_STEPS`].
+    pub step: u8,
+    /// Lần trả lời gần nhất.
+    pub at: Option<Millis>,
+}
+
+impl Flashcard {
+    /// Người dùng tự viết, chứ không phải lấy trên mạng.
+    pub fn is_own(&self) -> bool {
+        self.tongue == Tongue::Own
+    }
+}
+
 /// Hũ quà: một món người dùng tự hứa với mình, trả bằng giờ công sức. `created` là lúc đặt.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -1375,6 +1524,11 @@ pub struct Prefs {
     /// trong từng thư mục, tức là [`Task::order`].
     pub today_order: Vec<Id>,
     pub all_order: Vec<Id>,
+    /// Flashcard học ngôn ngữ nào. `None` là chưa chọn, widget sẽ hỏi.
+    pub tongue: Option<Tongue>,
+    pub word_level: WordLevel,
+    /// Số từ mới mỗi ngày.
+    pub words_a_day: u8,
 }
 
 impl Default for Prefs {
@@ -1406,6 +1560,9 @@ impl Default for Prefs {
             all_sort: Sort::default(),
             today_order: vec![],
             all_order: vec![],
+            tongue: None,
+            word_level: WordLevel::A1,
+            words_a_day: 5,
         }
     }
 }

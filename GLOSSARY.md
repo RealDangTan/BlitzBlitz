@@ -292,6 +292,10 @@ _Tránh_: logo, **Avatar**, icon (nói trống không, dễ lẫn với hình nh
 
 ## Ngoài cửa sổ app
 
+**Flashcard**:
+Một thẻ hai mặt để học thuộc: mặt trước là từ hay câu hỏi, mặt sau là nghĩa hay câu trả lời. Người dùng tự viết, hoặc app lấy từ trên mạng. Cũng là tên **Widget** hiện các thẻ của hôm nay.
+_Tránh_: card (dễ lẫn với thẻ trên màn hình), từ vựng, deck
+
 **Widget**:
 Một mảnh nhỏ của app dùng được khi không mở cửa sổ chính, như Pomodoro. Trên desktop nó nằm trong **Widget bar**, ghim ra ngoài, hoặc cả hai. Trên điện thoại nó nằm ở màn hình chính.
 _Tránh_: plugin, tiện ích, gadget
@@ -321,7 +325,7 @@ Những dòng người dùng tự viết trong ngày về việc vừa làm đư
 _Tránh_: **Habit log**, **Completion** (cái đó app tự ghi), **Result**
 
 **Loud reminder**:
-Lời nhắc phủ cả màn hình, chỉ dành cho **Task** mà người dùng bật "Nhắc to". Chỉ có trên PC; trên điện thoại thẻ nhắc là tấm nhỏ ở đáy màn hình.
+Lời nhắc phủ cả màn hình, chỉ dành cho **Task** mà người dùng bật "Nhắc to". Chỉ có trên PC; trên điện thoại thẻ nhắc của **Task** là tấm nhỏ ở đáy màn hình. Thẻ nhắc của **Habit** trên điện thoại cũng phủ cả màn hình, nhưng không gọi là "Nhắc to".
 _Tránh_: báo thức, alarm, popup
 
 ## Nhiều máy

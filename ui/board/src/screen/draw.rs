@@ -7,39 +7,65 @@ use crate::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
+use wasm_bindgen::JsValue;
+
+/// Chỗ của một tin con trỏ trên màn hình, giữ cả phần lẻ. `client_x` bỏ phần lẻ, nên nét đưa chậm hiện thành bậc thang.
+fn fine(e: &JsValue) -> Option<(f64, f64)> {
+    let read = |name: &str| js_sys::Reflect::get(e, &name.into()).ok()?.as_f64();
+    Some((read("clientX")?, read("clientY")?))
+}
+
+/// Mọi chỗ bút đã đi qua tính tới tin này. Trang bận một nhịp thì trình duyệt gộp nhiều điểm vào một tin; chỉ lấy điểm cuối
+/// thì chỗ đó của nét thành một đoạn thẳng. Trang không chạy qua https thì không hỏi được, khi đó lấy điểm cuối.
+fn passed(e: &ev::PointerEvent) -> Vec<(f64, f64)> {
+    let asks = js_sys::Reflect::get(e, &"getCoalescedEvents".into()).is_ok_and(|f| f.is_function());
+    let all: Vec<_> = if asks { e.get_coalesced_events().iter().filter_map(|e| fine(&e)).collect() } else { vec![] };
+    if all.is_empty() { vec![fine(e).unwrap_or_else(|| at(e))] } else { all }
+}
 
 impl Bench {
+    /// Thêm vào nét những chỗ bút vừa đi qua, bỏ những chỗ sát nhau tới mức mắt không thấy khác.
+    fn trail(self, line: &mut Vec<Spot>, e: &ev::PointerEvent) {
+        let Some((o, k)) = self.corner() else { return };
+        // Làm tròn tới một phần tư, để nét mịn mà chữ số ghi lại vẫn ngắn.
+        let snap = |v: f64| near(v / k * 4.0) / 4.0;
+        for (x, y) in passed(e) {
+            let p = Spot { x: snap(x - o.x), y: snap(y - o.y) };
+            if line.last().is_none_or(|q| (p.x - q.x).hypot(p.y - q.y) * k >= 1.0) {
+                line.push(p);
+            }
+        }
+    }
+
+    /// Lúc đang vẽ thì trang chỉ lo nét này: phần lưu đã có `commit_ink` xếp sang lúc bút nghỉ.
     pub fn ink(self, f: Finger) {
-        self.flush();
+        self.start_ink();
         let o = self.options.get_untracked();
         let wide = o.pen == "marker";
         let thick = if wide { o.thick * 4.0 } else { o.thick };
         let fade = if wide { 0.38 } else { 1.0 };
-        self.picked.set(vec![]);
+        // Mọi món đều nghe tin này, nên chỉ báo khi có đổi.
+        if !self.picked.with_untracked(Vec::is_empty) {
+            self.picked.set(vec![]);
+        }
         self.shut_cards();
+        let (ink, dry) = (o.pen_ink.clone(), o.pen_ink);
         let points = Rc::new(RefCell::new(vec![self.spot(f.x, f.y)]));
         let line = points.clone();
         let go = move |e: &ev::PointerEvent| {
-            let p = self.spot_of(e);
-            if line.borrow().last() != Some(&p) {
-                line.borrow_mut().push(p);
-            }
-            self.sketch.set(Sketch::Ink { d: stroke_path(&line.borrow()), ink: o.pen_ink.into(), thick, fade });
+            self.trail(&mut line.borrow_mut(), e);
+            self.sketch.set(Sketch::Ink { d: stroke_path(&line.borrow()), ink: ink.clone(), thick, fade });
         };
         self.follow(f, go, move |e, _| {
             self.sketch.set(Sketch::None);
+            self.dry_soon();
             // Chạm một cái là một dấu chấm, trừ khi hệ thống cắt ngang cú chạm đó.
             if e.type_() == "pointercancel" && points.borrow().len() < 2 {
                 return;
             }
             let Some((path, r)) = stroke(&points.borrow()) else { return };
             let look = if wide { "marker" } else { "" };
-            let top = self.peek_all().last().map_or(0.0, |t| t.z + 1.0);
-            let item = BoardItem { w: r.w, h: r.h, z: top, path, look: look.into(), ink: o.pen_ink.into(), size: thick, ..self.fresh(ItemKind::Ink, r.x, r.y) };
-            let id = item.id.clone();
-            self.show_as(Thing { item, task: None });
-            self.rehome(|t| t.id == id);
-            self.commit([id], vec![], |_, _| {});
+            self.commit_ink(BoardItem { w: r.w, h: r.h, path, look: look.into(), ink: dry, size: thick, ..self.fresh(ItemKind::Ink, r.x, r.y) });
         });
     }
 

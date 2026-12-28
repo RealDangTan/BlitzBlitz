@@ -48,6 +48,11 @@ pub fn Menu(
                                     </span>
                                 </Show>
                             </span>
+                            <Show when=yes!(m.it.keys)>
+                                <span aria-hidden="true" style="flex: none; font-size: 13px; color: var(--ink-3); white-space: nowrap">
+                                    <span>{txt!(m.it.keys)}</span>
+                                </span>
+                            </Show>
                             <Show when=yes!(m.it.on)>
                                 <Icon icon="check" size=18.0 fill="none" stroke="var(--blue)" w=3.6 />
                             </Show>
@@ -66,6 +71,8 @@ pub struct MenuItem {
     pub label: String,
     /// Dòng nhỏ dưới nhãn.
     pub sub: String,
+    /// Phím tắt làm cùng việc này, đứng ở cuối dòng. Trống khi không có.
+    pub keys: String,
     /// Trống thì không có icon.
     pub icon: String,
     #[serde(deserialize_with = "word")]
@@ -102,6 +109,10 @@ impl MenuItem {
 
     pub fn with_sub(self, sub: impl Into<String>) -> Self {
         MenuItem { sub: sub.into(), ..self }
+    }
+
+    pub fn keys(self, keys: impl Into<String>) -> Self {
+        MenuItem { keys: keys.into(), ..self }
     }
 
     pub fn hue(self, hue: &'static str) -> Self {

@@ -1,5 +1,7 @@
 //! Từ NoteBar.dc.html của bản vẽ.
 use crate::prelude::*;
+use crate::screen::keys::DEL;
+use blitz_core::paint::Paint;
 
 #[component]
 pub fn NoteBar(
@@ -7,7 +9,7 @@ pub fn NoteBar(
     #[prop(into, default = true.into())] color: Signal<bool>,
     #[prop(into, optional)] inks: Signal<bool>,
     #[prop(into, default = "#23284a".into())] ink: Signal<String>,
-    #[prop(into, optional)] on_ink: On<&'static str>,
+    #[prop(into, optional)] on_ink: On<String>,
     #[prop(into, optional)] picking: Signal<bool>,
     #[prop(into, default = "make".into())] task: Signal<&'static str>, // ["none","make","open"]
     #[prop(into, default = "Inbox".into())] place: Signal<String>,
@@ -19,6 +21,9 @@ pub fn NoteBar(
     #[prop(into, default = "left: 260px".into())] tip: Signal<String>,
     #[prop(into, optional)] on_color: On,
     #[prop(into, optional)] on_hue: On<&'static str>,
+    /// Màu tự chọn đang dùng. Khi đó `hue` là `own`.
+    #[prop(into, optional)] own: Signal<String>,
+    #[prop(into, optional)] on_own: On<String>,
     #[prop(into, optional)] on_make: On,
     #[prop(into, optional)] on_open: On,
     #[prop(into, optional)] on_remove: On,
@@ -29,6 +34,10 @@ pub fn NoteBar(
     #[prop(into, optional)] styles: Signal<bool>,
     #[prop(into, optional)] styling: Signal<bool>,
     #[prop(into, optional)] on_style: On,
+    /// Món này là ảnh cắt được, và đang ở chế độ cắt.
+    #[prop(into, optional)] crops: Signal<bool>,
+    #[prop(into, optional)] cropping: Signal<bool>,
+    #[prop(into, optional)] on_crop: On,
 ) -> impl IntoView {
     let desk = calc(move || !phone.get());
     // Điện thoại không đủ chỗ cho cả hàng màu lẫn nút Kiểu. Màu cũng nằm trong bảng Kiểu, nên chỉ còn nút đó.
@@ -45,7 +54,19 @@ pub fn NoteBar(
         (_, w) if w > 0.0 => w.min(372.0),
         _ => 372.0,
     });
+    let tones = calc(move || own.with(|c| Paint::read(c)).map(|p| format!("{}; ", p.css())).unwrap_or_default());
     let dot = calc(move || color.get() && !picking.get());
+    let crop = move || {
+        let label = calc(move || if cropping.get() { t!("Xong") } else { t!("Cắt ảnh") }.to_owned());
+        let icon = calc(move || if cropping.get() { "check" } else { "crop" }.to_owned());
+        let kind = calc(move || if cropping.get() { "primary" } else { "soft" });
+        view! {
+            <Show when=yes!(crops)>
+                <Button label=label icon=icon kind=kind on_press=on_crop />
+                <BarLine />
+            </Show>
+        }
+    };
     view! {
         <div>
             <Show when=yes!(phone)>
@@ -83,9 +104,10 @@ pub fn NoteBar(
                             <Button label=t!("Kiểu") kind="soft" icon="palette" on_press=on_style />
                             <BarLine />
                         </Show>
+                        {crop()}
                         <Show when=yes!(hues)>
                             <span style="flex: 1; min-width: 0; padding: 0 4px">
-                                <ColorPick phone=true hue=hue on_pick=on_hue />
+                                <ColorPick phone=true hue=hue on_pick=on_hue own=own on_own=on_own />
                             </span>
                         </Show>
                         <Show when=yes!(pens)>
@@ -102,13 +124,13 @@ pub fn NoteBar(
                 <FloatBar label=t!("Món đang chọn") point=point tip=tip>
                     <Show when=yes!(dot)>
                         <button type="button" data-hue=at!(hue) on:click=fire!(on_color) aria-label=t!("Đổi màu") title=t!("Đổi màu") style="flex: none; width: 42px; height: 42px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
-                            <span style="width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; background: var(--face); border: 2px solid var(--edge); border-bottom-width: 4px" />
+                            <span style=css!("{}width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; background: var(--face); border: 2px solid var(--edge); border-bottom-width: 4px", tones) />
                         </button>
                         <BarLine />
                     </Show>
                     <Show when=yes!(picking)>
                         <span style="padding: 0 4px">
-                            <ColorPick hue=hue on_pick=on_hue />
+                            <ColorPick hue=hue on_pick=on_hue own=own on_own=on_own />
                         </span>
                         <BarLine />
                     </Show>
@@ -131,10 +153,11 @@ pub fn NoteBar(
                         <Button label=t!("Mở task") kind="soft" icon="link" on_press=on_open />
                         <BarLine />
                     </Show>
+                    {crop()}
                     <Show when=yes!(styles)>
                         <OptButton art="style" label=t!("Kiểu") on=styling on_press=on_style />
                     </Show>
-                    <IconButton icon="trash-2" label=t!("Xóa") kind="plain" size=42.0 glyph=21.0 on_press=on_remove />
+                    <IconButton icon="trash-2" label=t!("Xóa") kind="plain" size=42.0 glyph=21.0 on_press={on_remove} {..} data-keys=DEL />
                 </FloatBar>
             </Show>
         </div>

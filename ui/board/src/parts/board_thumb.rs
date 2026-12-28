@@ -33,7 +33,7 @@ pub fn BoardThumb(
                             <Pic art=sig!(m.art) height="100%" radius=sig!(m.round) {..} style="height: 100%" />
                         </Show>
                         <Show when=yes!(m.url)>
-                            <div style=css!("width: 100%; height: 100%; border-radius: 5px; background: var(--line) url({}) center / cover", m.url) />
+                            <div style=css!("width: 100%; height: 100%; border-radius: 5px; background: var(--line) url({}) {}", m.url, m.part) />
                         </Show>
                         <Show when=yes!(m.slot)>
                             <div style="width: 100%; height: 100%; box-sizing: border-box; border: 1.5px dashed #5fdd9d; border-radius: 5px; background: var(--paper)" />

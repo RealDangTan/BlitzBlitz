@@ -1,9 +1,9 @@
-//! Từ ReminderCard.dc.html của bản vẽ. Dùng chung cho Task và Habit, trong app, trên desktop và trên điện thoại.
+//! Từ ReminderCard.dc.html của bản vẽ. Thẻ nhắc của một việc, trong app và trên desktop. Habit thì dùng `HabitPop`.
 use crate::prelude::*;
 use blitz_core::act::Later;
 
 /// Các lựa chọn của nút "Báo lại".
-const LATER: [(&str, Later); 4] = [(vi!("10 phút"), Later::Soon), (vi!("1 tiếng"), Later::Hour), (vi!("Tối nay"), Later::Evening), (vi!("Ngày mai"), Later::Tomorrow)];
+pub(crate) const LATER: [(&str, Later); 4] = [(vi!("10 phút"), Later::Soon), (vi!("1 tiếng"), Later::Hour), (vi!("Tối nay"), Later::Evening), (vi!("Ngày mai"), Later::Tomorrow)];
 
 #[component]
 pub fn ReminderCard(
@@ -11,10 +11,6 @@ pub fn ReminderCard(
     /// "15:00, đến giờ rồi · Inbox"
     #[prop(into)]
     line: Signal<String>,
-    /// Icon và màu của Habit. Task thì để trống.
-    #[prop(into, optional)]
-    icon: Signal<String>,
-    #[prop(into, default = "sky".into())] hue: Signal<&'static str>, // ["yellow","sky","coral","grape","mint","pink"]
     /// Ghi chú và đếm ngày không tick xong được: nút chính là "Đã xem".
     #[prop(into, optional)]
     seen: Signal<bool>,
@@ -49,12 +45,9 @@ pub fn ReminderCard(
     });
     view! {
         <div>
-            <div role="alertdialog" aria-label=at!(name) data-hue=at!(hue) style=css!("position: relative; width: 100%; box-sizing: border-box; background: var(--paper); border: 3px solid #ffd21f; border-radius: 18px; padding: {}; display: flex; flex-direction: column; gap: 8px", pad)>
+            <div role="alertdialog" aria-label=at!(name) style=css!("position: relative; width: 100%; box-sizing: border-box; background: var(--paper); border: 3px solid #ffd21f; border-radius: 18px; padding: {}; display: flex; flex-direction: column; gap: 8px", pad)>
                 <div style="display: flex; align-items: flex-start; gap: 6px">
                     <button type="button" data-tap data-grab on:click=fire!(on_open) title=t!("Mở trong BlitzBlitz") style=css!("flex: 1; min-width: 0; min-height: {}px; margin-top: 3px; padding: 0; border: 0; background: transparent; display: flex; align-items: flex-start; gap: 9px; color: var(--ink); text-align: left; cursor: pointer", tap)>
-                        <Show when=yes!(icon)>
-                            <Icon icon=icon size=22.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
-                        </Show>
                         <span style="flex: 1; min-width: 0">
                             <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; clip-path: inset(0 0 2px); overflow-wrap: anywhere; font-size: 17px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.24">
                                 <span>{txt!(title)}</span>

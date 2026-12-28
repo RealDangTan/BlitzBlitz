@@ -38,7 +38,7 @@ pub fn open(shell: Me<'_>, window: WebviewWindow) -> Snapshot {
         shell.tell_to(window.label(), Event::Update(Box::new(shell.updates.state())));
         let go = lock(&shell.go).take();
         #[cfg(target_os = "android")]
-        let go = go.or_else(crate::widget::bridge::go);
+        let go = crate::widget::bridge::listening().or(go);
         if let Some(go) = go {
             shell.tell_to(window.label(), Event::Go(go));
         }

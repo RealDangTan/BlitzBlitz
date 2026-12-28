@@ -15,6 +15,8 @@ use std::collections::{HashSet, VecDeque};
 const MOST: usize = 60;
 /// Ngừng gõ chừng này mili giây thì ghi, và lần gõ đó thành một bước hoàn tác.
 const PAUSE: u64 = 900;
+/// Bút nghỉ chừng này mili giây thì các nét vừa viết mới vào mặt vẽ. Dài hơn khoảng nhấc bút giữa hai chữ.
+const REST: u64 = 1500;
 
 type Then = Box<dyn FnOnce(Bench, &Reply) + Send + Sync>;
 
@@ -33,6 +35,8 @@ struct Undone {
 enum Job {
     /// Việc cần làm, các bản tạm nó sẽ thay, và việc làm tiếp khi xong.
     Do(Box<Action>, Vec<(Id, Option<One>)>, Then),
+    /// Ghi một nét bút, và bản tạm của nét đó.
+    Ink(Box<Action>, One),
     Back,
     Forth,
     /// Nút Hoàn tác trên thông báo: bỏ đúng lần đổi đó.
@@ -47,6 +51,8 @@ pub struct History {
     busy: StoredValue<bool>,
     /// Món đã đổi trong bản tạm mà chưa gửi đi, thường là đang gõ.
     unsent: StoredValue<HashSet<Id>>,
+    /// Nét bút đã ghi xong mà màn hình chưa nhận, vì tay còn đang viết.
+    inked: StoredValue<Vec<One>>,
 }
 
 impl History {
@@ -57,6 +63,7 @@ impl History {
             jobs: StoredValue::new(VecDeque::new()),
             busy: StoredValue::new(false),
             unsent: StoredValue::new(HashSet::new()),
+            inked: StoredValue::new(vec![]),
         }
     }
 }
@@ -106,8 +113,14 @@ impl Bench {
         self.later("unsent", PAUSE, move || self.flush());
     }
 
-    /// Gửi ngay những gì còn chờ. Mọi thao tác khác gọi hàm này trước, để thứ tự các bước luôn đúng.
+    /// Gửi ngay những gì còn chờ, và đưa các nét vừa viết vào mặt vẽ. Mọi thao tác khác gọi hàm này trước, để thứ tự các
+    /// bước luôn đúng. Riêng nét bút tiếp theo chỉ gọi [`Bench::send_unsent`].
     pub fn flush(self) {
+        self.dry();
+        self.send_unsent();
+    }
+
+    pub fn send_unsent(self) {
         self.never_mind("unsent");
         let ids = self.history.unsent.try_update_value(std::mem::take).unwrap_or_default();
         if ids.is_empty() {
@@ -119,6 +132,67 @@ impl Bench {
         let ids: Vec<Id> = ids.into_iter().filter(|id| !(blank(id) && new(id))).collect();
         let titles = ids.iter().filter_map(|id| self.retitled(id)).collect();
         self.commit(ids, titles, |_, _| {});
+    }
+
+    // ---- Nét bút
+
+    /// Bút vừa chạm: màn hình chỉ còn lo nét đang vẽ, cho tới khi [`Bench::dry`].
+    pub fn start_ink(self) {
+        self.send_unsent();
+        self.app.hold();
+        self.dry_soon();
+    }
+
+    /// Ghi một nét vừa vẽ xong. Nó được ghi ngay, là một bước hoàn tác riêng, nhưng chỉ nằm ở lớp nét ướt: đưa vào danh sách
+    /// món thì mọi món của board phải xem lại mình, board càng nhiều nét càng lâu, và nét kế tiếp bị khựng.
+    pub fn commit_ink(self, item: BoardItem) {
+        let mut new = Thing { item, task: None };
+        // Nét mới nằm trên cùng, và vẽ trong khung nào thì theo khung đó.
+        let all = self.peek_all();
+        let high = |list: &[One]| list.last().map_or(0.0, |t| t.z + 1.0);
+        new.item.z = high(&all).max(self.wet.with_untracked(|w| high(w)));
+        let around: Vec<&Thing> = all.iter().map(|t| &**t).chain([&new]).collect();
+        let frame = rehome(&around, |t| t.id == new.id).pop().and_then(|(_, frame)| frame);
+        new.item.frame = frame;
+        let mut save = vec![Record::from(new.item.clone())];
+        // Như `commit`, board cũng được đánh dấu là vừa sửa. Mỗi lượt viết một lần là đủ, vì trong lượt đó bản ghi của board ở
+        // đây có thể đã cũ hơn phần nền.
+        if self.wet.with_untracked(Vec::is_empty) {
+            let touched_at = Some(self.app.now().now);
+            save.extend(self.peek_board().map(|b| Record::from(Board { touched_at, ..b })));
+        }
+        let one = One::from(new);
+        // Một việc khác vừa ghi xong giữa lúc đang vẽ thì màn hình đã thôi chờ.
+        self.app.hold();
+        self.fit.set(Fit::Free);
+        self.wet.update(|w| w.push(one.clone()));
+        self.queue(Job::Ink(Box::new(Action::Save(save)), one));
+    }
+
+    /// Đợi bút nghỉ rồi mới [`Bench::dry`]. Tay còn đang vẽ hay dời mặt vẽ thì đợi tiếp.
+    pub fn dry_soon(self) {
+        self.later("dry", REST, move || {
+            if self.drag.with_value(Option::is_some) { self.dry_soon() } else { self.dry() }
+        });
+    }
+
+    /// Đưa các nét của lượt viết vào mặt vẽ như mọi món khác, cùng những gì đã đổi trong lúc đó. Cả lượt chỉ tính lại một
+    /// lần, vào lúc bút đã nghỉ hoặc khi có thao tác khác cần tới chúng.
+    pub fn dry(self) {
+        self.never_mind("dry");
+        let own = |all: Vec<One>| all.into_iter().map(|t| (t.id.clone(), Some(t)));
+        let wet = self.wet.get_untracked();
+        if !wet.is_empty() {
+            self.shadow.update(|s| s.extend(own(wet)));
+            self.wet.set(vec![]);
+        }
+        self.app.release();
+        // Nét nào đã ghi xong thì bản ghi của nó vừa về tới, bỏ bản tạm được rồi.
+        let inked = self.history.inked.try_update_value(std::mem::take).unwrap_or_default();
+        self.settle(&own(inked).collect::<Vec<_>>());
+        if self.saved.get_untracked() == t!("Đang lưu") {
+            self.all_saved();
+        }
     }
 
     /// Dòng đầu của ghi chú đã thành Task là tên Task.
@@ -175,6 +249,7 @@ impl Bench {
                 self.saved.set(t!("Đang lưu"));
                 match self.app.act_seen(*action).await {
                     Ok((reply, after)) => {
+                        self.dry();
                         self.settle(&shadow);
                         if !reply.batch.is_empty() {
                             let board = self.board_id();
@@ -187,6 +262,29 @@ impl Bench {
                     Err(e) => {
                         self.settle(&shadow);
                         self.saved.set("");
+                        self.app.say(e.0);
+                    }
+                }
+            }
+            Job::Ink(action, one) => {
+                if self.saved.get_untracked() != t!("Đang lưu") {
+                    self.saved.set(t!("Đang lưu"));
+                }
+                match self.app.act_quiet(*action).await {
+                    Ok((reply, after)) => {
+                        if !reply.batch.is_empty() {
+                            self.remember(Step { batch: reply.batch, after, board: one.board.clone() });
+                            h.ahead.update_value(Vec::clear);
+                        }
+                        h.inked.update_value(|i| i.push(one));
+                        if !self.app.is_held() {
+                            self.dry();
+                        }
+                    }
+                    Err(e) => {
+                        self.saved.set("");
+                        self.dry();
+                        self.settle(&[(one.id.clone(), Some(one))]);
                         self.app.say(e.0);
                     }
                 }
@@ -217,8 +315,10 @@ impl Bench {
                 }
             }
         }
-        let (past, ahead) = (h.past.with_value(Vec::is_empty), h.ahead.with_value(Vec::is_empty));
-        self.can.set((!past, !ahead));
+        let can = (!h.past.with_value(Vec::is_empty), !h.ahead.with_value(Vec::is_empty));
+        if self.can.get_untracked() != can {
+            self.can.set(can);
+        }
     }
 
     /// `top` là bước mới nhất. `show` là mở board của bước đó ra; nút trên thông báo thì để người dùng ở nguyên chỗ.
@@ -281,7 +381,7 @@ impl Bench {
 
     fn all_saved(self) {
         self.later("saved", 500, move || {
-            let quiet = !self.history.busy.get_value() && self.history.unsent.with_value(HashSet::is_empty);
+            let quiet = !self.history.busy.get_value() && self.history.unsent.with_value(HashSet::is_empty) && !self.app.is_held();
             if quiet {
                 self.saved.set(t!("Đã lưu"));
             }

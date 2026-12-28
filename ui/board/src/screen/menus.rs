@@ -2,6 +2,8 @@
 
 use super::bench::{Bench, name_of, on_ui};
 use super::boards::hue_of;
+use super::keys::{Cmd, DEL};
+use super::ops::Layer;
 use super::state::{Fit, Form, OpenMenu};
 use crate::dom::element;
 use crate::prelude::*;
@@ -9,6 +11,8 @@ use wasm_bindgen::JsCast;
 use web_sys::HtmlElement;
 
 const WIDE: f64 = 270.0;
+/// Menu có phím tắt ở cuối dòng thì rộng thêm, để tên việc không phải xuống dòng.
+const WIDE_KEYS: f64 = 310.0;
 
 /// Menu mọc ra từ đâu: ngay chỗ con trỏ, hoặc dưới một nút.
 pub enum Origin {
@@ -53,16 +57,25 @@ impl Choice {
         Choice { look: self.look.hue(hue), ..self }
     }
 
+    /// Phím tắt của việc này, nhắc ở cuối dòng.
+    pub fn keys(self, keys: &'static str) -> Self {
+        Choice { look: self.look.keys(keys), ..self }
+    }
+
     fn danger(self) -> Self {
         Choice { look: self.look.danger(), ..self }
     }
 }
 
 impl Bench {
-    pub fn open_menu(self, key: &str, from: Origin, label: impl Into<String>, items: Vec<Choice>) {
+    pub fn open_menu(self, key: &str, from: Origin, label: impl Into<String>, mut items: Vec<Choice>) {
         let Some(root) = self.root.get_untracked() else { return };
         let (r, k) = (root.get_bounding_client_rect(), self.scale(root.unchecked_ref::<HtmlElement>()));
         let (wide, tall) = (root.offset_width() as f64, root.offset_height() as f64);
+        if self.touch {
+            items.iter_mut().for_each(|c| c.look.keys.clear());
+        }
+        let own = if items.iter().any(|c| !c.look.keys.is_empty()) { WIDE_KEYS } else { WIDE };
         let high = items.iter().map(|c| if c.look.colors { 100.0 } else { 43.0 }).sum::<f64>() + 24.0;
         let (x, mut y) = match &from {
             Origin::Point(x, y) => ((x - r.left()) / k, (y - r.top()) / k),
@@ -81,7 +94,7 @@ impl Bench {
         let home = Owner::default();
         let items = home.with(|| items.into_iter().map(|c| self.closing(c)).collect());
         self.menu_home.set_value(home);
-        self.menu.set(Some(OpenMenu { key: key.to_owned(), label: label.into(), x: x.min(wide - WIDE - 10.0).max(10.0), y, items }));
+        self.menu.set(Some(OpenMenu { key: key.to_owned(), label: label.into(), x: x.min(wide - own - 10.0).max(10.0), y, wide: own, items }));
     }
 
     /// Bấm một mục thì menu đóng trước rồi mới làm.
@@ -99,6 +112,12 @@ impl Bench {
             self.stay();
         });
         MenuItem { press, pick, ..look }
+    }
+
+    pub fn shut_menu(self) {
+        if self.menu.with_untracked(Option::is_some) {
+            self.menu.set(None);
+        }
     }
 
     pub fn menu_is(self, key: &str) -> bool {
@@ -187,8 +206,12 @@ impl Bench {
 
     pub fn zoom_menu(self, e: &ev::MouseEvent) {
         let (whole, zoom) = (self.fit.get_untracked() == Fit::Whole, self.camera.get_untracked().zoom);
-        let mut items = vec![Choice::new(t!("Xem toàn bộ nội dung"), "maximize-2", move || self.fit_all()).on(whole)];
-        items.extend([50.0, 100.0, 150.0, 200.0].map(|n| Choice::new(format!("{n}%"), "", move || self.zoom_to(n, None)).on(!whole && zoom == n)));
+        let mut items = vec![self.whole_choice().on(whole)];
+        if !self.picked.with_untracked(Vec::is_empty) {
+            items.push(Choice::new(t!("Xem món đang chọn"), "square-check", move || self.fit_picked()).keys(Cmd::Picked.keys()));
+        }
+        let level = |n: f64| Choice::new(format!("{n}%"), "", move || self.zoom_to(n, None)).on(!whole && zoom == n);
+        items.extend([level(50.0), level(100.0).keys(Cmd::Real.keys()), level(150.0), level(200.0)]);
         self.open_menu("", Origin::event(e), t!("Thu phóng"), items);
     }
 
@@ -218,12 +241,30 @@ impl Bench {
         let note = move || self.put(vec![BoardItem { hue: Some(Hue::Yellow), tilt: -1.0, ..self.fresh(ItemKind::Note, p.x - 73.0, p.y - 40.0) }], true);
         let mut items = vec![Choice::new(t!("Ghi chú ở đây"), "sticky-note", note)];
         if self.has_clip() {
-            items.push(Choice::new(t!("Dán"), "copy", move || self.paste()));
+            items.push(Choice::new(t!("Dán"), "copy", move || self.paste()).keys("Ctrl V"));
         }
         items.push(Choice::new(t!("Thêm mẫu"), "layout-dashboard", move || self.open_presets()));
-        items.push(Choice::new(t!("Chọn tất cả"), "square-check", move || self.select_all()));
-        items.push(Choice::new(t!("Xem toàn bộ nội dung"), "maximize-2", move || self.fit_all()));
+        items.push(Choice::new(t!("Chọn tất cả"), "square-check", move || self.select_all()).keys(Cmd::All.keys()));
+        items.push(self.whole_choice());
         self.open_menu("", Origin::Point(x, y), "Board", items);
+    }
+
+    fn whole_choice(self) -> Choice {
+        Choice::new(t!("Xem toàn bộ nội dung"), "maximize-2", move || self.fit_all()).keys(Cmd::Whole.keys())
+    }
+
+    /// Bốn dòng đổi lớp của các món này.
+    fn layer_choices(self, ids: &[Id]) -> [Choice; 4] {
+        let row = |to: Layer, label: &str, icon: &str| {
+            let ids = ids.to_vec();
+            Choice::new(label, icon, move || self.order(&ids, to)).keys(Cmd::Order(to).keys())
+        };
+        [
+            row(Layer::Up, t!("Đưa lên trên"), "chevron-up"),
+            row(Layer::Down, t!("Đưa xuống dưới"), "chevron-down"),
+            row(Layer::Top, t!("Lên trên cùng"), "chevrons-up"),
+            row(Layer::Bottom, t!("Xuống dưới cùng"), "chevrons-down"),
+        ]
     }
 
     /// Mở bảng kiểu của món đang chọn.
@@ -240,18 +281,18 @@ impl Bench {
         }
         let own = t.id.clone();
         let id = move || own.clone();
-        let double = Choice::new(t!("Nhân đôi"), "copy", move || self.double());
-        let bin = {
-            let ids = if many { picked } else { vec![id()] };
-            Choice::new(t!("Xóa"), "trash-2", move || self.remove(ids.clone())).danger()
-        };
+        let double = Choice::new(t!("Nhân đôi"), "copy", move || self.double()).keys(Cmd::Double.keys());
+        let ids = if many { picked } else { vec![id()] };
+        let layers = self.layer_choices(&ids);
+        let bin = Choice::new(t!("Xóa"), "trash-2", move || self.remove(ids.clone())).danger().keys(DEL);
         if many {
-            let items = vec![
-                Choice::new(t!("Gom vào khung"), "group", move || self.gather()),
-                Choice::new(t!("Xếp ngay ngắn"), "layout-grid", move || self.tidy()),
+            let mut items = vec![
+                Choice::new(t!("Gom vào khung"), "group", move || self.gather()).keys(Cmd::Gather.keys()),
+                Choice::new(t!("Xếp ngay ngắn"), "layout-grid", move || self.tidy()).keys(Cmd::Tidy.keys()),
                 double,
-                bin,
             ];
+            items.extend(layers);
+            items.push(bin);
             self.open_menu("", from, t!("Các món đang chọn"), items);
             return;
         }
@@ -268,25 +309,33 @@ impl Bench {
         let mut items = vec![];
         if t.task.is_some() {
             let id = id();
-            items.push(Choice::new(t!("Mở task"), "link", move || self.open_task(&id)));
+            let open = Choice::new(t!("Mở task"), "link", move || self.open_task(&id));
+            // Enter gõ chữ khi món gõ được chữ, còn thẻ task thì mở task.
+            items.push(if t.takes_words() { open } else { open.keys("Enter") });
         } else if t.what() == What::Note {
             let id = id();
             items.push(Choice::new(t!("Thành task"), "square-check", move || self.make(std::slice::from_ref(&id))));
         }
         if t.takes_words() {
             let (id, label) = (id(), if t.what() == What::Frame { t!("Đổi tên khung") } else { t!("Sửa chữ") });
-            items.push(Choice::new(label, "pencil", move || self.write_on(&id)));
+            items.push(Choice::new(label, "pencil", move || self.write_on(&id)).keys("Enter"));
         }
         if t.what().has_style() {
             items.push(self.style_choice());
         }
+        if t.is_photo() {
+            let id = id();
+            items.push(Choice::new(t!("Cắt ảnh"), "crop", move || self.start_crop(&id)).keys("Enter"));
+        }
+        if t.cropped().is_some() {
+            let id = id();
+            items.push(Choice::new(t!("Lấy lại cả ảnh"), "undo-2", move || self.uncrop(&id)));
+        }
         items.push(double);
-        let (up, down) = (id(), id());
-        items.push(Choice::new(t!("Đưa lên trên"), "chevron-up", move || self.order(&up, true)));
-        items.push(Choice::new(t!("Đưa xuống dưới"), "chevron-down", move || self.order(&down, false)));
+        items.extend(layers);
         if t.what() == What::Frame {
             let id = id();
-            items.push(Choice::new(t!("Bỏ khung, giữ đồ"), "ungroup", move || self.unframe(&id)));
+            items.push(Choice::new(t!("Bỏ khung, giữ đồ"), "ungroup", move || self.unframe(&id)).keys(Cmd::Ungroup.keys()));
         }
         if self.touch {
             let id = id();
@@ -299,7 +348,7 @@ impl Bench {
         self.open_menu("", from, t!("Món này"), items);
     }
 
-    /// Ctrl K: tới ô tìm trong dock.
+    /// Phím “Tìm”: tới ô tìm trong dock.
     pub fn find(self) {
         self.menu.set(None);
         if self.phone {
@@ -326,7 +375,7 @@ pub fn MenuLayer() -> impl IntoView {
     let (under, over) = if b.phone { (60, 61) } else { (40, 41) };
     let open = calc(move || b.menu.with(Option::is_some));
     let read = move |f: fn(&OpenMenu) -> f64| calc(move || b.menu.with(|m| m.as_ref().map_or(0.0, f)));
-    let (x, y) = (read(|m| m.x), read(|m| m.y));
+    let (x, y, wide) = (read(|m| m.x), read(|m| m.y), read(|m| m.wide));
     let label = calc(move || b.menu.with(|m| m.as_ref().map(|m| m.label.clone()).unwrap_or_default()));
     let items = calc(move || b.menu.with(|m| m.as_ref().map(|m| m.items.clone()).unwrap_or_default()));
     let close = move |_| b.menu.set(None);
@@ -334,7 +383,7 @@ pub fn MenuLayer() -> impl IntoView {
         <Show when=yes!(open)>
             {back_closes(move |()| b.menu.set(None))}
             <button type="button" data-cover tabindex="-1" aria-label=t!("Đóng menu") on:click=close style=format!("position: absolute; inset: 0; z-index: {under}; width: 100%; padding: 0; border: 0; background: transparent; cursor: default") />
-            <div style=move || format!("position: absolute; left: {}px; top: {}px; z-index: {over}; width: {WIDE}px; animation: bz-drop .16s ease", x.get(), y.get())>
+            <div style=move || format!("position: absolute; left: {}px; top: {}px; z-index: {over}; width: {}px; animation: bz-drop .16s ease", x.get(), y.get(), wide.get())>
                 <Menu label=label items=items />
             </div>
         </Show>

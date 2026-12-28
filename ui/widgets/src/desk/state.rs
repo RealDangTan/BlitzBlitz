@@ -191,6 +191,10 @@ impl State {
         // Người dùng không cho hiện ra desktop thì lời nhắc nào cũng chỉ nằm trong cửa sổ chính, kể cả "Nhắc to".
         let shown = move || pops(app) && hosts(app, stage);
         let card = app.memo(move |d, clock| {
+            // Habit vừa ghi xong ở cửa sổ này: thẻ ở lại đây tới khi ăn mừng và kể xong.
+            if let Some(c) = app.won.get() {
+                return Some(c);
+            }
             let c = remind::card(d, clock, &waiting(d, false))?;
             // Thẻ đã bị kéo đi thì theo chỗ đó, kể cả khi đó là màn hình khác.
             let here = match app.local.with(|l| card_spot(l, &c)) {

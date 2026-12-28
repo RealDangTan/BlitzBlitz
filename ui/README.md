@@ -26,7 +26,7 @@ Các bài test trong `preset/mod.rs` soát mọi mẫu: đọc được file, m�
 
 ## Thêm hình hay sticker cho Board
 
-- Hình: thêm một dòng `look` và tên vào `LIBRARY` trong `core/src/shape.rs`, rồi một nhánh vào `outline` cùng file. Hình là icon có sẵn trong app thì `look` viết `icon:<tên icon>`, không cần nhánh.
+- Hình: thêm một dòng `look` và tên vào `LIBRARY` trong `core/src/shape.rs`, rồi một nhánh vào `outline` cùng file. Góc bo chỉ để cho mềm thì đi qua `corners` hoặc `soft(…)`, để kiểu Hình trơn bỏ được. Hình là icon có sẵn trong app thì `look` viết `icon:<tên icon>`, không cần nhánh.
 - Sticker: thêm một `Stamp` vào bảng trong `core/src/stamp.rs`, vẽ trên lưới 24 × 24. Tám cái đầu là vòng chọn nhanh. Viền giấy trắng do nơi vẽ tự thêm.
 - Dịch tên trong `core/src/en.tsv`. Hình thu nhỏ của board và widget tự vẽ theo.
 
@@ -102,7 +102,17 @@ Cũng ngày 27/12/2026, sửa cả code lẫn `.tools/design/`: trong `TasksScre
 
 Cũng ngày 27/12/2026, sửa cả code lẫn `.tools/design/`: trong `WidgetScreen`, các thẻ trên thanh kéo lên xuống để xếp chỗ và có menu chuột phải; `NoteTray`, `JumpGame` có thêm `onGrab`; `SettingsScreen` có dòng "Thứ tự trong thanh". Trong code, mỗi thẻ nằm trong một `BarCard` ở `widgets/src/desk/order.rs`, phần tự cuộn dùng `roll` của `kit/src/sort.rs`. Chưa gửi lên mạng, chưa chạy `same.mjs`.
 
+Cũng ngày 27/12/2026, sửa cả code lẫn `.tools/design/`: cắt ảnh trên Board (`SelectFrame` có thêm `cuts`, `NoteBar` có nút Cắt ảnh, `Icon` có thêm `crop`) và chọn màu tự do (`FreeColor` mới, `ColorPick`, `InkRow` và `NoteBar` có thêm nút đó). Cách kéo để cắt nằm ở `board/src/screen/crop.rs` và chỉ có trong code. Màu tự do đi qua `core/src/paint.rs`, nơi tính sẵn màu cho nền sáng và nền tối; màn hình không tự pha màu. Chưa gửi lên mạng, chưa chạy `same.mjs`.
+
 Cũng ngày 27/12/2026, các thứ sau của Board mới chỉ có trong code, chưa sửa trên bản vẽ: món Sticker trên khay (`ToolArt` có thêm `stamp`), vòng chọn sticker (`StampWheel`), hình của sticker và của thư viện (`StampArt`, `ShapeArt`), bảng Thư viện hình (`ShapesSide`), bảng Kiểu (`StyleCard`, `PickBox`) cùng nút Kiểu trên `NoteBar`, núm xoay của `SelectFrame`, đường kẻ lúc hút thẳng hàng (`Guides`), ba hiệu ứng `bz-dab`, `bz-burst`, `bz-wheel` trong `bz.css`. Sáu icon `cpu`, `database`, `git-branch`, `server`, `square-terminal`, `wifi` thêm tay vào `icons.rs`, chưa có trong bảng của `Icon.dc.html`, nên sinh lại file đó thì phải thêm chúng vào bảng trước.
+
+Ngày 28/12/2026, sửa cả code lẫn `.tools/design/`: thẻ nhắc của Habit là component mới `HabitPop` trong `parts`, dùng ở app, desktop và phủ cả màn hình trên điện thoại (`full`). `HabitBubble` có thêm `fill`, `slip`, `onCharge`; `HabitLogForm` chuyển từ `habit` sang `parts` và có thêm `bare`; `ReminderCard` giờ chỉ dành cho Task nên bỏ `icon` và `hue`. Các bước chờ, mừng, kể lại và việc lưu nằm ở `HabitDue` (`ui/kit/src/due.rs`). Chưa chạy `same.mjs`.
+
+Cũng ngày 28/12/2026, sửa cả code lẫn `.tools/design/`: `FlowBox` chưa có chữ thì để trống, bỏ chữ gợi ý "Tên bước". Chưa gửi lên mạng, chưa chạy `same.mjs`. Kiểu Hình trơn (`raw`) mới chỉ có trong code, như cả bảng Kiểu.
+
+Cũng ngày 28/12/2026, sửa cả code lẫn `.tools/design/`: phím tắt của Board. `Menu` có thêm `keys` (phím ở cuối dòng), `KeyCap` có thêm `small`, `KeyGuide` là tấm nhắc phím mới, `Icon` có thêm `chevrons-up` và `chevrons-down`, `SettingsScreen` liệt kê đủ phím của Board, `BoardScreen` có bốn dòng đổi lớp trong menu. Mẩu phím hiện trên nút khi giữ Alt và việc giữ Alt kéo ra bản sao chỉ có trong code. Chưa gửi lên mạng, chưa chạy `same.mjs`.
+
+Cũng ngày 28/12/2026, widget Flashcard (`FlashPin` trong `widgets/src/desk/more/flash.rs`) và phần tùy chỉnh của nó trong `SettingsScreen` mới chỉ có trong code, chưa có trên bản vẽ. `Go::Settings("flash")` mở thẳng phần tùy chỉnh đó.
 
 Riêng `app/assets/bz.css` là bản sao của `bz.css` trên bản vẽ.
 
@@ -114,6 +124,12 @@ App dựng đúng như vậy, bộ chuyển đã lo sẵn:
 
 - Mỗi component là một `<div>` trống bọc ngoài, bên trong mới là thẻ của nó. Trong khung flex thì chính `<div>` này là món được xếp, nên bỏ đi là lệch bố cục. Nơi dùng muốn đặt style cho `<div>` đó thì viết `<RailItem label="Tasks" {..} style="height: 100%" />`.
 - Chữ chèn vào nằm trong `<span>` (trong `<text>` của SVG thì là `<tspan>`).
+
+## Phím tắt
+
+- Phím của Board nằm ở một chỗ: bảng `MAP` trong `board/src/screen/keys.rs`. Bàn phím, menu, mẩu nhắc trên nút, `KeyGuide` và trang Phím tắt trong Cài đặt đều đọc từ đó, nên thêm một phím là thêm một dòng ở `MAP` và một dòng ở `key_guide`.
+- Nút nào có phím thì ghi `data-keys`: `<IconButton … {..} data-keys=Cmd::Undo.keys() />`. Giữ Alt là `watch_alt` (`kit/src/keys.rs`) đặt `data-alt` lên trang, rồi `app.css` vẽ mẩu nhắc. Biến đứng ngay trước `{..}` phải nằm trong ngoặc nhọn, `on_press={go} {..}`, vì `go {..}` bị đọc thành một struct.
+- Đọc phím vừa bấm thì dùng `kit::keys::pressed`, so thì dùng `kit::keys::is`: chúng tính theo vị trí phím, nên bộ gõ tiếng Việt không làm sai.
 
 ## Cú pháp
 

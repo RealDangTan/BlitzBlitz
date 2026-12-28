@@ -1,4 +1,4 @@
-//! Mười hai widget, theo các mẫu W1 tới W12 của bản vẽ (`.tools/design/Wg*.dc.html`). Cái thứ mười ba, nuôi thú, ở `pet.rs`.
+//! Mười hai widget, theo các mẫu W1 tới W12 của bản vẽ (`.tools/design/Wg*.dc.html`). Thêm Flashcard ở cuối file. Nuôi thú ở `pet.rs`.
 //!
 //! Mỗi hàm vẽ phần bên trong viền, góc trên trái là (0, 0), rộng `w` cao `h`. Trả về câu cho trình đọc màn hình.
 //! Màn hình chính chỉ nhận bấm, nên không có nhấn giữ, kéo hay gõ chữ; cần những thứ đó thì mở app.
@@ -6,6 +6,8 @@
 use super::board;
 use super::paint::{Area, Font, Ink, Pen, Text, WHITE, oval, tone, var};
 use super::{Kind, Look, Tap};
+use blitz_core::act::Dealing;
+use blitz_core::deck::{self, Face};
 use blitz_core::focus::small;
 use blitz_core::time::{MINUTE_MS, add_days, days_between, week_start, weekday};
 use blitz_core::today::{self, by_priority};
@@ -41,6 +43,7 @@ pub fn face(look: &Look, kind: Kind, pen: &mut Pen, tile: Tile) -> String {
         Kind::Zet | Kind::Profile => (Hue::Grape, Shade::Tint),
         Kind::Lot => (Hue::Yellow, Shade::Face),
         Kind::Pet => (Hue::Sky, Shade::Tint),
+        Kind::Flash => (Hue::Mint, Shade::Tint),
         _ => (Hue::Sky, Shade::White),
     };
     let (fill, rim) = match shade {
@@ -65,6 +68,7 @@ pub fn face(look: &Look, kind: Kind, pen: &mut Pen, tile: Tile) -> String {
         Kind::Photo => photo,
         Kind::Count => count,
         Kind::Pet => super::pet::face,
+        Kind::Flash => flash,
     };
     let say = draw(look, pen, w, h);
     pen.pop();
@@ -85,11 +89,15 @@ pub(super) fn open(go: Go) -> Tap {
 
 /// Chưa có gì để vẽ: Zét và một câu, bấm vào thì mở app.
 fn hollow(pen: &mut Pen, w: f32, h: f32, text: &str) -> String {
+    hollow_to(pen, w, h, text, Tap::Open(None))
+}
+
+fn hollow_to(pen: &mut Pen, w: f32, h: f32, text: &str, tap: Tap) -> String {
     let size = (h * 0.42).min(84.0);
     pen.zet((w - size) / 2.0, h * 0.12, size, false, true);
     let top = h * 0.16 + size;
     pen.text(nunito([14.0, top, w - 28.0, h - top - 8.0], text, 15.0, 19.0, var("--ink-2")).rows(3).side(0.5).middle());
-    pen.tap([0.0, 0.0, w, h], text, Tap::Open(None));
+    pen.tap([0.0, 0.0, w, h], text, tap);
     text.to_owned()
 }
 
@@ -603,5 +611,69 @@ fn count(look: &Look, pen: &mut Pen, w: f32, h: f32) -> String {
     };
     let say = format!("{}, {text}", task.title);
     pen.tap([0.0, 0.0, w, h], say.as_str(), if all.len() > 1 { tap } else { open(Go::Task(task.id.clone())) });
+    say
+}
+
+/// Một mặt của thẻ trong khung `at`. Từ ngắn thì chữ to trên một dòng, câu dài thì chữ nhỏ và xuống dòng.
+fn card_text(pen: &mut Pen, [x, y, w, h]: Area, text: &str) {
+    if text.chars().count() <= 14 {
+        pen.text(baloo([x, y, w, h], text, 30.0, 36.0, var("--ink")).side(0.5).middle().shrink(14.0));
+    } else {
+        let rows = (h / 21.0).max(1.0) as usize;
+        pen.text(baloo([x, y, w, h], text, 17.0, 21.0, var("--ink")).rows(rows).side(0.5).middle());
+    }
+}
+
+/// Flashcard của hôm nay. Bấm thẻ thì lật, lật rồi thì chọn nhớ hay chưa nhớ.
+fn flash(look: &Look, pen: &mut Pen, w: f32, h: f32) -> String {
+    let round = deck::round(look.data, &look.clock);
+    let card = match deck::face(look.data, &round) {
+        Face::Card(card) => card,
+        // Màn hình chính không có chỗ để chọn, nên mở thẳng bảng tùy chỉnh của Flashcard.
+        Face::Ask => return hollow_to(pen, w, h, t!("Mỗi ngày vài từ mới. Bấm để chọn ngôn ngữ"), open(Go::Settings("flash".into()))),
+        Face::Empty => return hollow(pen, w, h, t!("Chưa có thẻ nào. Viết thẻ trên máy tính nhé")),
+        Face::Waiting => return hollow(pen, w, h, t!("Đang lấy từ mới. Mở app khi có mạng nhé")),
+        Face::Over if round.spare == 0 => return hollow(pen, w, h, t!("Hôm nay học xong rồi")),
+        Face::Over => {
+            let text = t!("Hôm nay học xong rồi");
+            let size = (h * 0.4).min(76.0);
+            pen.zet((w - size) / 2.0, 8.0, size, true, true);
+            pen.text(nunito([10.0, size + 8.0, w - 20.0, h - size - 66.0], text, 15.0, 19.0, var("--ink-2")).rows(2).side(0.5).middle());
+            pen.tap([0.0, 0.0, w, h - 58.0], text, Tap::Open(None));
+            pen.button([10.0, h - 56.0, w - 20.0, 48.0], Hue::Mint, "plus", t!("Học thêm"), Tap::Deck(Dealing::More));
+            return text.into();
+        }
+    };
+    let turned = look.stay.item.as_ref() == Some(&card.id);
+    let paper = [10.0, 10.0, w - 20.0, h - 74.0];
+    pen.plate(paper, 16.0, var("--paper"), tone(Hue::Mint, "--light"), 2.0, 6.0);
+    let inside = [paper[0] + 10.0, paper[1] + 6.0, paper[2] - 20.0, paper[3] - 18.0];
+    let foot = [10.0, h - 56.0, w - 20.0, 48.0];
+    if turned {
+        card_text(pen, inside, &card.back);
+        let say = format!("{}: {}", card.front, card.back);
+        pen.tap(paper, say.as_str(), Tap::Show(Id::new()));
+        let half = (foot[2] - 8.0) / 2.0;
+        for (x, hue, label, knew) in [(foot[0], Hue::Gray, t!("Chưa nhớ"), false), (foot[0] + half + 8.0, Hue::Mint, t!("Nhớ"), true)] {
+            let at = [x, foot[1], half, foot[3]];
+            pen.plate(at, 16.0, tone(hue, "--face"), tone(hue, "--edge"), 2.0, 6.0);
+            // Hai nút nằm cạnh nhau nên không còn chỗ cho icon.
+            let text = baloo([x + 6.0, foot[1] + 2.0, half - 12.0, foot[3] - 8.0], label, 17.0, 21.0, tone(hue, "--hink"));
+            pen.text(text.side(0.5).middle().shrink(12.0));
+            pen.tap(at, label, Tap::Deck(Dealing::Answer { card: card.id.clone(), knew }));
+        }
+        return say;
+    }
+    let flip = Tap::Show(card.id.clone());
+    if card.read.is_empty() {
+        card_text(pen, inside, &card.front);
+    } else {
+        let [x, y, wide, tall] = inside;
+        card_text(pen, [x, y, wide, tall - 22.0], &card.front);
+        pen.text(nunito([x, y + tall - 24.0, wide, 20.0], card.read.as_str(), 15.0, 20.0, var("--ink-2")).side(0.5).shrink(11.0));
+    }
+    let say = t!("{}. Bấm để lật", card.front);
+    pen.tap(paper, say.as_str(), flip.clone());
+    pen.button(foot, Hue::Mint, "rotate-ccw", t!("Lật thẻ"), flip);
     say
 }

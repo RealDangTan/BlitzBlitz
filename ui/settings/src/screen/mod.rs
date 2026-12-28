@@ -101,7 +101,13 @@ pub fn SettingsScreen() -> impl IntoView {
     // Nơi khác nhờ mở một trang, như "Đăng nhập AI" trong khung chat với Zét.
     Effect::new(move |_| {
         if let Some(Go::Settings(page)) = app.go.get() {
-            st.open(Way::Swap, Tab::parse(&page));
+            // Widget Flashcard trên màn hình chính của Android nhờ mở thẳng bảng tùy chỉnh của nó.
+            let flash = page == WidgetKind::Flash.as_str();
+            st.open(Way::Swap, if flash { Some(Tab::Widget) } else { Tab::parse(&page) });
+            if flash {
+                // Điện thoại mở tấm trượt nên không cần chỗ; tablet nằm ngang thì cần.
+                st.setup.set(Some((WidgetKind::Flash, Spot { x: 260.0, y: 60.0, w: 430.0 })));
+            }
             app.go.set(None);
         }
     });
@@ -142,5 +148,4 @@ pub fn SettingsScreen() -> impl IntoView {
 /// Dưới 1330 hai thẻ widget cạnh nhau chỉ vừa khi hình nhỏ lại; dưới 1270 thì mỗi thẻ một hàng.
 const SMALL: &str = "[data-screen]:not([data-phone]),[data-screen]:not([data-phone])>*>nav{min-width:0!important;min-height:0!important}\
 @media (max-width:1330px){.set-page{padding:20px 24px 80px!important}.set-tile{padding:12px!important;gap:12px!important}.set-art{zoom:.8}}\
-@media (max-width:1270px){.set-tiles{grid-template-columns:minmax(0,1fr)!important}}\
-@media (max-width:1180px){.set-board{grid-template-columns:repeat(2,minmax(0,1fr))!important}}";
+@media (max-width:1270px){.set-tiles{grid-template-columns:minmax(0,1fr)!important}}";

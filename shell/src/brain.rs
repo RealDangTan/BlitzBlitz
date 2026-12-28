@@ -170,7 +170,7 @@ pub async fn ai_login(shell: Me<'_>, kind: AiTool) -> Result<AiLogin, Oops> {
     .await
 }
 
-/// `board` là board đang mở. `calls` là những công cụ của hệ thống ngoài mà người dùng vừa đồng ý cho dùng.
+/// `board` là board đang mở lúc gửi, xem [`Around::board`]. `calls` là những công cụ của hệ thống ngoài mà người dùng vừa đồng ý cho dùng.
 #[tauri::command]
 pub async fn ai_chat(shell: Me<'_>, turns: Vec<Turn>, board: Option<Id>, calls: Vec<LinkCall>) -> Result<Plan, Oops> {
     let me = shell.inner().clone();
@@ -183,7 +183,8 @@ pub async fn ai_chat(shell: Me<'_>, turns: Vec<Turn>, board: Option<Id>, calls: 
             let link = link.ok_or_else(|| Oops(t!("Hệ thống này đã tắt hoặc đã bị bỏ.").into()))?;
             blitz_ai::mcp::use_tool(link, vault::get(&secret_of(&link.id, &link.at)).as_deref(), call, &stop)
         };
-        let around = Around { board: board.as_deref(), links: &links, agreed: &calls, use_tool: &use_tool };
+        let read = |link: &str| blitz_ai::page::read(link, &stop);
+        let around = Around { board: board.as_deref(), links: &links, agreed: &calls, use_tool: &use_tool, read: &read };
         think(&me, &local, "chat", |brain| blitz_ai::chat(brain, &turns, &data, &clock, &around, &stop))
     })
     .await

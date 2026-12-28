@@ -219,6 +219,62 @@ impl Card {
     }
 }
 
+/// Những gì thẻ nhắc của một Habit kể quanh bong bóng của nó.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct HabitFace {
+    pub title: String,
+    pub icon: String,
+    pub hue: Hue,
+    /// Số ngày đã làm đủ, từ trước tới nay.
+    pub days: u32,
+    /// Hôm nay đã làm mấy lần, trên mấy lần.
+    pub today: u32,
+    pub goal: u32,
+    /// "Chuỗi 5 ngày", "Tuần này 2 trên 4 ngày", "Ít nhất: đọc một trang". Chưa có gì để nói thì trống.
+    pub streak: String,
+    pub week: String,
+    pub least: String,
+}
+
+impl HabitFace {
+    pub fn is_full(&self) -> bool {
+        self.goal > 0 && self.today >= self.goal
+    }
+
+    /// Câu mừng khi vừa ghi xong. Mỗi lần một câu khác.
+    pub fn cheer(&self) -> &'static str {
+        [t!("Quá đã!"), t!("Xong rồi!"), t!("Đỉnh thật!"), t!("Tuyệt vời!")][(self.days + self.today) as usize % 4]
+    }
+
+    /// Dòng dưới câu mừng. Habit nhiều lần một ngày mà chưa đủ thì nói đã được mấy lần.
+    pub fn news(&self) -> String {
+        let n = self.days;
+        if !self.is_full() {
+            t!("Hôm nay được {}/{} lần", self.today, self.goal)
+        } else if self.streak.is_empty() {
+            t!("{n} ngày rồi", n)
+        } else {
+            self.streak.clone()
+        }
+    }
+}
+
+pub fn habit_face(data: &Data, clock: &Clock, id: &str) -> Option<HabitFace> {
+    let (h, today) = (data.habits.get(id)?, clock.today());
+    let least = h.least.trim();
+    Some(HabitFace {
+        title: h.name.clone(),
+        icon: h.icon.clone(),
+        hue: h.hue,
+        days: habits::days_done(data, h, today),
+        today: habits::times_on(data, id, today),
+        goal: h.per_day(),
+        streak: habits::streak(data, h, today).text(),
+        week: habits::week(data, h, today).map(habits::Week::text).unwrap_or_default(),
+        least: if least.is_empty() { String::new() } else { t!("Ít nhất: {}", least) },
+    })
+}
+
 /// Nhiều lời nhắc cùng lúc thì mỗi lần hiện một, cái tới trước lên trước.
 pub fn card(data: &Data, clock: &Clock, due: &[Reminder]) -> Option<Card> {
     let mut wait = due.iter().filter(|r| r.still_due(data, clock));
@@ -426,6 +482,19 @@ mod tests {
         assert_eq!(data.sub_alarms(&data.tasks["t"]), 2);
         let found = between(&data, &at(12, 0), at(12, 0).now, at(23, 0).now);
         assert_eq!(found.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), ["a", "b"]);
+    }
+
+    #[test]
+    fn a_habit_card_tells_how_far_today_is() {
+        let c = at(12, 0);
+        let mut data = Data::default();
+        data.put(Habit { id: "h".into(), name: "Uống nước".into(), daily_goal: 2, least: " một cốc ".into(), ..Habit::default() }.into());
+        let face = habit_face(&data, &c, "h").unwrap();
+        assert_eq!((face.title.as_str(), face.least.as_str(), face.is_full()), ("Uống nước", "Ít nhất: một cốc", false));
+        let half = HabitFace { today: 1, ..face };
+        assert_eq!((half.is_full(), half.news()), (false, "Hôm nay được 1/2 lần".into()));
+        let full = HabitFace { today: 2, days: 3, ..half };
+        assert_eq!((full.is_full(), full.news()), (true, "3 ngày rồi".into()));
     }
 
     #[test]

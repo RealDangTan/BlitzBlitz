@@ -28,9 +28,10 @@ class AppActivity : TauriActivity() {
     // Lúc mới mở thì theo máy. Trang nạp xong sẽ báo lại qua `BlitzBars`, vì người dùng có thể chọn khác máy.
     val bar = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
     enableEdgeToEdge(bar, bar)
+    Core.renew()
     // Mở lại từ danh sách app gần đây thì Android đưa lại đúng Intent cũ. Lần đó không phải một lần bấm widget.
     val again = savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-    if (!again) go(intent, false)
+    if (!again) go(intent)
     // Không còn gì để đóng thì Back đưa app xuống nền, như nút Home, để mở lại là có ngay. Android 12 trở lên tự làm vậy,
     // nhưng chỉ khi app được mở bằng icon, không phải từ widget hay thông báo.
     // Tauri cũng lùi trang khi Back, nhưng chỉ gắn vào màn đầu tiên của tiến trình (`AppPlugin`). Màn dựng lại sau khi vuốt
@@ -44,7 +45,7 @@ class AppActivity : TauriActivity() {
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
-    go(intent, true)
+    go(intent)
   }
 
   @Suppress("OVERRIDE_DEPRECATION")
@@ -77,8 +78,8 @@ class AppActivity : TauriActivity() {
     page?.let { old -> Handler(Looper.getMainLooper()).post { old.destroy() } }
   }
 
-  private fun go(intent: Intent, ready: Boolean) {
-    intent.getStringExtra(Widgets.GO)?.let { Core.go(it, ready) }
+  private fun go(intent: Intent) {
+    intent.getStringExtra(Widgets.GO)?.let { Core.go(it) }
   }
 
   /**

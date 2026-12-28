@@ -111,6 +111,7 @@ records! {
     Halt => halts: "halt",
     Idea => ideas: "idea",
     LogLine => log_lines: "log_line",
+    Flashcard => flashcards: "flashcard",
     Jar => jars: "jar",
     Prefs => prefs: "prefs",
     Isle => isles: "isle",

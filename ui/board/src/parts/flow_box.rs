@@ -12,17 +12,19 @@ struct Drawn {
     rim: f64,
     lip: f64,
     dash: String,
+    join: &'static str,
     glyph: Option<(f64, f64, f64)>,
     pad: [f64; 4],
 }
 
 fn draw(look: &str, w: f64, h: f64, skin: &Skin) -> Drawn {
     let (rim, lip) = (skin.rim, if shape::icon(look).is_some() { 0.0 } else { skin.lip() });
-    let shape::Outline { edge, lines } = shape::outline(look, w - rim, h - rim - lip);
+    let shape::Outline { edge, lines } = shape::outline(look, w - rim, h - rim - lip, skin.raw);
     let [top, right, bottom, left] = shape::inset(look, w, h);
-    Drawn { edge, lines, rim, lip, dash: dashes(skin.line, rim), glyph: shape::icon(look).map(|_| shape::glyph(w, h)), pad: [top, right, bottom + lip, left] }
+    Drawn { edge, lines, rim, lip, dash: dashes(skin.line, rim), join: skin.join(), glyph: shape::icon(look).map(|_| shape::glyph(w, h)), pad: [top, right, bottom + lip, left] }
 }
 
+/// Hình chưa có chữ thì để trống hẳn, kể cả lúc đang gõ: hình còn dùng để vẽ phác giao diện, chữ gợi ý làm rối bản vẽ.
 #[component]
 pub fn FlowBox(
     #[prop(into, default = "Mở app".into())] text: Signal<String>,
@@ -39,12 +41,6 @@ pub fn FlowBox(
 ) -> impl IntoView {
     let edit = on_text.is_set();
     let icon = Memo::new(move |_| shape::icon(shape.get()));
-    // Icon có chữ ở dưới thì tự nó đã nói đủ, nên chưa có chữ cũng không nhắc.
-    let shown = calc(move || match text.with(String::is_empty) {
-        true if icon.get().is_some() => String::new(),
-        true => t!("Tên bước").to_owned(),
-        false => text.get(),
-    });
     let hollow = calc(move || skin.with(|s| s.hollow));
     let bg = calc(move || match (hollow.get(), hue.get().is_empty()) {
         (true, _) => "none",
@@ -68,7 +64,7 @@ pub fn FlowBox(
     let shift = part(|a| format!("translate({0} {0})", a.rim / 2.0));
     let foot = calc(move || art.with(|a| a.lip > 0.0));
     let outer = move || art.with(|a| a.edge.clone());
-    let stroke = move || art.with(|a| format!("stroke: {}; stroke-width: {}; stroke-dasharray: {}", edge.get(), a.rim, a.dash));
+    let stroke = move || art.with(|a| format!("stroke: {}; stroke-width: {}; stroke-dasharray: {}; stroke-linejoin: {}", edge.get(), a.rim, a.dash, a.join));
     let font = calc(move || skin.with(|s| s.font.look(s.size)));
     let pad = part(|a| a.pad.map(|v| format!("{}px", near(v))).join(" "));
     let glyph = move || {
@@ -99,11 +95,11 @@ pub fn FlowBox(
                 </svg>
                 <Show when=move || !edit>
                     <span style="position: relative; min-width: 0; overflow-wrap: anywhere">
-                        <span>{txt!(shown)}</span>
+                        <span>{txt!(text)}</span>
                     </span>
                 </Show>
                 <Show when=move || edit>
-                    <input aria-label=t!("Tên ô") placeholder=t!("Tên bước") node_ref=input_ref prop:value=txt!(text) on:input=fire!(on_text) on:focusout=fire!(on_blur) style="position: relative; width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; text-align: center" />
+                    <input aria-label=t!("Tên ô") node_ref=input_ref prop:value=txt!(text) on:input=fire!(on_text) on:focusout=fire!(on_blur) style="position: relative; width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; text-align: center" />
                 </Show>
             </div>
         </div>

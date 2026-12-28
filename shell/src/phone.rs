@@ -29,7 +29,13 @@ const MOST: usize = 120;
 /// Những lời nhắc Android đang giữ, để lần sau biết thẻ nào đã hiện lúc app đang tắt.
 const GIVEN: &str = "given";
 
+/// Có thay đổi thì đợi chừng này rồi mới giao.
+const SOON: Duration = Duration::from_secs(1);
+/// Thay đổi chỉ ở Board thì đợi lâu hơn, xem [`plan_later`].
+const LATER: Duration = Duration::from_secs(30);
+
 static WAITING: AtomicBool = AtomicBool::new(false);
+static DAWDLING: AtomicBool = AtomicBool::new(false);
 
 /// Cửa sang `RingPlugin` trong `Reminders.kt`.
 struct Ring(PluginHandle<Wry>);
@@ -74,15 +80,25 @@ struct Bell {
     silent: bool,
 }
 
-/// Giao lại toàn bộ lời nhắc sắp tới. Đổi liên tục thì chỉ giao một lần sau khi ngớt.
+/// Giao lại toàn bộ lời nhắc sắp tới, và vẽ lại các widget. Đổi liên tục thì gom lại, mỗi [`SOON`] chỉ giao một lần.
 pub fn plan(shell: &Shell) {
-    if WAITING.swap(true, Ordering::SeqCst) {
+    plan_in(shell, SOON, &WAITING);
+}
+
+/// Như [`plan`], cho thay đổi chỉ ở Board. Board không có lời nhắc nào, chỉ widget Board cần vẽ lại, mà rời app thì widget
+/// cũng đã được vẽ lại ngay. Mỗi nét bút là một thay đổi, nên giao dồn dập là làm chậm máy đúng lúc người dùng đang vẽ.
+pub fn plan_later(shell: &Shell) {
+    plan_in(shell, LATER, &DAWDLING);
+}
+
+fn plan_in(shell: &Shell, wait: Duration, waiting: &'static AtomicBool) {
+    if waiting.swap(true, Ordering::SeqCst) {
         return;
     }
     let app = shell.app.clone();
     std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_secs(1));
-        WAITING.store(false, Ordering::SeqCst);
+        std::thread::sleep(wait);
+        waiting.store(false, Ordering::SeqCst);
         let shell = app.state::<Arc<Shell>>().inner().clone();
         // Không còn màn nào thì không gọi được `RingPlugin`. `Keep.kt` thấy có thay đổi sẽ hỏi lại, và nhận lời nhắc trong câu
         // trả lời, xem `widget/bridge.rs`.

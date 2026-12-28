@@ -12,7 +12,7 @@ use super::scene::One;
 use super::state::{Sketch, Tool};
 use crate::dom::on_resize;
 use crate::prelude::*;
-use blitz_core::{Form, stamp};
+use blitz_core::{Crop, Form, stamp};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
 
@@ -79,6 +79,8 @@ pub fn CanvasView() -> impl IntoView {
     ];
     on_cleanup(move || live.into_iter().for_each(WindowListenerHandle::remove));
     let busy = Memo::new(move |_| b.panning.get() || b.lifted.with(Option::is_some));
+    // Tay không cầm gì, nên giữ Alt mà kéo một món là kéo ra bản sao của nó.
+    let free = calc(move || !b.touch && !b.hand.get() && b.tool.get() == Tool::Select);
     let ground = move || {
         let c = b.camera.get();
         // Thu nhỏ thì chấm thưa bớt chứ không dày đặc.
@@ -106,14 +108,14 @@ pub fn CanvasView() -> impl IntoView {
             _ => (String::new(), INK.to_owned(), 3.5, 1.0),
         };
         view! {
-            <svg aria-hidden="true" width="1" height="1" style=format!("position: absolute; left: 0; top: 0; z-index: 3; overflow: visible; pointer-events: none; fill: none; stroke: {ink}; stroke-width: {thick}; opacity: {fade}; stroke-linecap: round; stroke-linejoin: round")>
+            <svg aria-hidden="true" width="1" height="1" style=format!("position: absolute; left: 0; top: 0; z-index: 3; overflow: visible; pointer-events: none; fill: none; stroke: {}; stroke-width: {thick}; opacity: {fade}; stroke-linecap: round; stroke-linejoin: round", pen(&ink))>
                 <path d=d></path>
             </svg>
         }
     };
     view! {
-        <style>"[data-busy=\"true\"],[data-busy=\"true\"] *{cursor:grabbing!important}"</style>
-        <div node_ref=b.view data-busy=move || busy.get().to_string() on:pointerdown=move |e| b.down(e) on:pointermove=move |e| b.hover(&e) on:pointerleave=move |_| b.unhover() on:click=move |e| b.tap(e) on:dblclick=move |e| b.twice(e) on:dragover=move |e: ev::DragEvent| e.prevent_default() on:drop=move |e| b.dropped(e) on:contextmenu=move |e| b.right_click(e) style=ground>
+        <style>"[data-busy=\"true\"],[data-busy=\"true\"] *{cursor:grabbing!important}html[data-alt] [data-free=\"true\"] [data-item]{cursor:copy!important}"</style>
+        <div node_ref=b.view data-free=at!(free) data-busy=move || busy.get().to_string() on:pointerdown=move |e| b.down(e) on:pointermove=move |e| b.hover(&e) on:pointerleave=move |_| b.unhover() on:click=move |e| b.tap(e) on:dblclick=move |e| b.twice(e) on:dragover=move |e: ev::DragEvent| e.prevent_default() on:drop=move |e| b.dropped(e) on:contextmenu=move |e| b.right_click(e) style=ground>
             <div node_ref=b.world style=world>
                 <For each=move || wires.get() key=|id| id.clone() let:id>
                     <WireView id=id />
@@ -122,6 +124,8 @@ pub fn CanvasView() -> impl IntoView {
                 <For each=move || items.get() key=|id| id.clone() let:id>
                     <ItemView id=id />
                 </For>
+                <Uncut />
+                <WetInk />
                 {draft}
                 <HookHint />
                 <Guides />
@@ -134,6 +138,15 @@ pub fn CanvasView() -> impl IntoView {
             <super::side::OpenCard />
             <super::tray::Ghost />
             <super::stamps::HeldStamp />
+            <Show when=move || !b.touch>
+                <div data-key-guide style="position: absolute; top: 14px; right: 14px; bottom: 112px; z-index: 8; overflow: hidden; pointer-events: none">
+                    {move || {
+                        // Mặt vẽ hẹp thì chỉ còn nhóm của món đang chọn.
+                        let shown = if b.tight(620.0) { 1..2 } else { 1..3 };
+                        view! { <KeyGuide groups=super::keys::key_guide()[shown].to_vec() /> }
+                    }}
+                </div>
+            </Show>
         </div>
     }
 }
@@ -194,6 +207,19 @@ fn DraftWire() -> impl IntoView {
     move || {
         let Sketch::Wire(link) = b.sketch.get() else { return None };
         b.wire(&link).map(|w| wire_look(&w, "draft", &link, pen(&link.ink_or(WIRE_INK)), link.thick()))
+    }
+}
+
+/// Các nét của lượt viết này, chưa thành món. Chúng nằm chung một lớp nhẹ, nên thêm một nét không động tới món nào khác.
+#[component]
+fn WetInk() -> impl IntoView {
+    let b = Bench::here();
+    view! {
+        <svg aria-hidden="true" width="1" height="1" style="position: absolute; left: 0; top: 0; z-index: 3; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round">
+            <For each=move || b.wet.get() key=|t| t.id.clone() let:t>
+                <path d=t.path.clone() transform=format!("translate({} {})", t.x, t.y) style=format!("stroke: {}; stroke-width: {}; opacity: {}", pen(&t.ink_or(INK)), t.thick(), t.fade())></path>
+            </For>
+        </svg>
     }
 }
 
@@ -260,17 +286,20 @@ fn ItemView(id: Id) -> impl IntoView {
         let through = if what == What::Path { "; pointer-events: none" } else { "" };
         let z = match what {
             What::Frame => 0,
-            _ if on.get() => 2,
+            // Đang gõ hay đang cắt thì phải thấy trọn. Chỉ chọn thôi thì giữ đúng lớp, để đưa lên hay đưa xuống là thấy ngay.
+            _ if writing.get() || (on.get() && b.in_crop().is_some()) => 2,
             _ => 1,
         };
         let rim = match what {
             _ if !many.get() => String::new(),
             What::Dot => rim("50%"),
             What::Note => rim("6px"),
+            What::Box if of(t, |t| t.raw).get() => rim("0"),
             _ => rim("18px"),
         };
         let turned = if turn == 0.0 { String::new() } else { format!("; transform: rotate({turn}deg)") };
-        format!("position: absolute; left: {x}px; top: {y}px; width: {w}px; height: {h}px; cursor: {cursor}{through}; z-index: {z}{rim}{turned}")
+        let own = of(t, |t| t.own_css()).get();
+        format!("{own}position: absolute; left: {x}px; top: {y}px; width: {w}px; height: {h}px; cursor: {cursor}{through}; z-index: {z}{rim}{turned}")
     };
     let hue = of(t, |t| t.hue_word());
     let key = StoredValue::new(id.clone());
@@ -380,11 +409,12 @@ fn Picture(t: Memo<Option<One>>) -> impl IntoView {
     let art = Memo::new(move |_| of(t, |t| t.art()).get());
     let say = if b.touch { t!("Thêm ảnh") } else { t!("Thả ảnh") };
     // Khung đặt từ hồi chưa đọc cỡ ảnh: đọc cỡ thật để màn hình thu khung lại cho khớp. Bản ghi giữ nguyên tới khi người
-    // dùng tự dời hay kéo cỡ ảnh đó.
+    // dùng tự dời hay kéo cỡ ảnh đó. Ảnh đang chọn mà chưa cắt thì cũng cần cỡ thật, để biết cắt được tới đâu.
     let blind = Memo::new(move |_| t.with(|t| t.as_ref().is_some_and(|t| t.is_blind())));
+    let asked = Memo::new(move |_| t.with(|t| t.as_ref().is_some_and(|t| t.is_blind() || (t.is_photo() && t.crop.is_none() && b.picked.with(|p| p[..] == [t.id.clone()])))));
     Effect::new(move |_| {
         let art = art.get();
-        let Some(url) = picture_url(&art, true).filter(|_| blind.get() && b.real.with_untracked(|r| !r.contains_key(&art))) else { return };
+        let Some(url) = picture_url(&art, true).filter(|_| asked.get() && b.real.with_untracked(|r| !r.contains_key(&art))) else { return };
         spawn_local(async move {
             if let Some(size) = real_size(&url).await {
                 b.real.update(|r| {
@@ -392,6 +422,14 @@ fn Picture(t: Memo<Option<One>>) -> impl IntoView {
                 });
             }
         });
+    });
+    let big = of(t, |t| {
+        let ((w, h), c) = (t.size(), t.cropped().unwrap_or(Crop { x: 0.0, y: 0.0, w: 1.0, h: 1.0 }));
+        (w / c.w).max(h / c.h)
+    });
+    let inner = of(t, |t| match t.cropped() {
+        Some(c) => format!("position: absolute; left: {}%; top: {}%; width: {}%; height: {}%", -100.0 * c.x / c.w, -100.0 * c.y / c.h, 100.0 / c.w, 100.0 / c.h),
+        None => "width: 100%; height: 100%".to_owned(),
     });
     move || {
         let art = art.get();
@@ -404,23 +442,54 @@ fn Picture(t: Memo<Option<One>>) -> impl IntoView {
             }
             .into_any();
         }
-        // Ảnh cất trong app chỉ có một cỡ, và có khi còn đang trên đường về từ máy khác.
-        if art.starts_with("media:") {
-            return view! { <Photo src=art label=t!("Ảnh trên board") height="100%" radius=14.0 /> }.into_any();
-        }
-        let Some(url) = picture_url(&art, false) else {
+        let Some(photo) = photo(&art, big, blind.into()) else {
             let round = if art == "sketch" { 0.0 } else { 14.0 };
             return view! { <Pic art=art height=of(t, |t| format!("{}px", t.h)) radius=round /> }.into_any();
         };
-        // Bản thu nhỏ hiện trước cho nhanh, và là đủ khi ảnh nằm nhỏ trên board.
-        let small = picture_url(&art, true).filter(|s| *s != url);
-        let layers = move || match &small {
-            Some(small) if of(t, |t| t.w.max(t.h) <= 260.0).get() => format!("url(\"{small}\")"),
-            Some(small) => format!("url(\"{url}\"), url(\"{small}\")"),
-            None => format!("url(\"{url}\")"),
-        };
-        // Chưa biết khung có đúng tỉ lệ không thì hiện trọn ảnh. Còn lại thì ảnh lấp đầy khung, nhất là các ô của mood board.
-        let fill = move || if blind.get() { "contain; background-repeat: no-repeat" } else { "cover; background-color: var(--line)" };
-        view! { <div role="img" aria-label=t!("Ảnh trên board") style=move || format!("width: 100%; height: 100%; border-radius: 14px; background-image: {}; background-position: center; background-size: {}", layers(), fill())></div> }.into_any()
+        view! {
+            <div style="position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 14px">
+                <div style=move || inner.get()>{photo}</div>
+            </div>
+        }
+        .into_any()
+    }
+}
+
+/// Cả tấm ảnh, lấp đầy chỗ chứa nó. `big` là cạnh dài của cả tấm trên board, `blind` là chưa biết khung có đúng tỉ lệ không.
+/// Trả về `None` khi đây là ảnh vẽ sẵn.
+fn photo(art: &str, big: Signal<f64>, blind: Signal<bool>) -> Option<AnyView> {
+    let url = picture_url(art, false)?;
+    // Ảnh cất trong app chỉ có một cỡ, và có khi còn đang trên đường về từ máy khác.
+    if art.starts_with("media:") {
+        return Some(view! { <Photo src=art.to_owned() label=t!("Ảnh trên board") height="100%" radius=14.0 /> }.into_any());
+    }
+    // Bản thu nhỏ hiện trước cho nhanh, và là đủ khi ảnh nằm nhỏ trên board.
+    let small = picture_url(art, true).filter(|s| *s != url);
+    let layers = move || match &small {
+        Some(small) if big.get() <= 260.0 => format!("url(\"{small}\")"),
+        Some(small) => format!("url(\"{url}\"), url(\"{small}\")"),
+        None => format!("url(\"{url}\")"),
+    };
+    // Chưa biết khung có đúng tỉ lệ không thì hiện trọn ảnh. Còn lại thì ảnh lấp đầy khung, nhất là các ô của mood board.
+    let fill = move || if blind.get() { "contain; background-repeat: no-repeat" } else { "cover; background-color: var(--line)" };
+    Some(view! { <div role="img" aria-label=t!("Ảnh trên board") style=move || format!("width: 100%; height: 100%; border-radius: 14px; background-image: {}; background-position: center; background-size: {}", layers(), fill())></div> }.into_any())
+}
+
+/// Đang cắt ảnh thì cả tấm hiện mờ quanh phần được giữ lại, để thấy còn nới ra được tới đâu.
+#[component]
+fn Uncut() -> impl IntoView {
+    let b = Bench::here();
+    let t = Memo::new(move |_| b.in_crop().and_then(|id| b.see(&id)));
+    let art = Memo::new(move |_| of(t, |t| t.art()).get());
+    let place = move || {
+        let t = t.get()?;
+        let (r, all) = (t.rect(), b.whole(&t)?);
+        // Ảnh xoay quanh tâm của phần được giữ lại, không phải tâm của cả tấm.
+        let (x, y) = (r.cx() - all.x, r.cy() - all.y);
+        Some(format!("position: absolute; left: {}px; top: {}px; width: {}px; height: {}px; z-index: 1; opacity: .35; pointer-events: none; transform-origin: {x}px {y}px; transform: rotate({}deg)", all.x, all.y, all.w, all.h, t.turn()))
+    };
+    move || {
+        let photo = photo(&art.get(), f64::MAX.into(), false.into())?;
+        Some(view! { <div aria-hidden="true" style=move || place().unwrap_or_else(|| "display: none".into())>{photo}</div> })
     }
 }

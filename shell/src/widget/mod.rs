@@ -5,9 +5,10 @@
 //! biến nó thành một tấm ảnh có vài nút trong suốt.
 //!
 //! - [`serve`]: một lần Kotlin hỏi, gồm cả bấm và vẽ lại
-//! - [`faces`]: mười hai widget, theo các mẫu W1 tới W12 của bản vẽ
+//! - [`faces`]: mười hai widget theo các mẫu W1 tới W12 của bản vẽ, và Flashcard
 //! - [`pet`]: nuôi thú; `svg` đọc hình con thú, dùng chung với widget Đảo nhỏ trên desktop
-//! - [`card`]: thẻ nhắc phủ cả màn hình khi tới giờ, dùng chung đường hỏi đáp và bộ vẽ
+//! - [`card`]: thông báo và tấm nhắc khi tới giờ, dùng chung đường hỏi đáp và bộ vẽ
+//! - [`hold`]: tấm nhắc phủ cả màn hình của Habit, có bong bóng để nhấn giữ và chỗ kể nhật ký
 //! - [`paint`]: nét vẽ, màu, icon
 //! - `bridge`: cửa nối với Kotlin, chỉ có trên Android
 //!
@@ -18,6 +19,7 @@ mod board;
 pub mod bridge;
 mod card;
 mod faces;
+mod hold;
 mod paint;
 mod pet;
 mod svg;
@@ -32,7 +34,7 @@ mod ink;
 
 use crate::Shell;
 use crate::home::Home;
-use blitz_core::act::{Action, Later, Play};
+use blitz_core::act::{Action, Dealing, Later, Play};
 use blitz_core::model::CareAct;
 use blitz_core::remind::Reminder;
 use blitz_core::time::add_days;
@@ -62,6 +64,7 @@ pub enum Kind {
     Photo,
     Count,
     Pet,
+    Flash,
 }
 
 impl Kind {
@@ -70,7 +73,7 @@ impl Kind {
         match self {
             Kind::Add => (380.0, 84.0),
             Kind::Zet | Kind::Week | Kind::Matrix | Kind::Bubbles | Kind::Profile | Kind::Pet => (380.0, 184.0),
-            Kind::Next | Kind::Lot | Kind::Habit | Kind::Board | Kind::Photo | Kind::Count => (184.0, 184.0),
+            Kind::Next | Kind::Lot | Kind::Habit | Kind::Board | Kind::Photo | Kind::Count | Kind::Flash => (184.0, 184.0),
         }
     }
 }
@@ -93,23 +96,31 @@ pub enum Tap {
     Day(Day),
     /// Xem ô này, ở Priority Matrix.
     Zone(usize),
-    /// Xem món này: đếm ngày, ảnh, hoặc việc vừa bốc.
+    /// Xem món này: đếm ngày, ảnh, việc vừa bốc, hoặc mặt sau của Flashcard này. Trống là thôi xem.
     Show(Id),
+    /// Trả lời một Flashcard, hoặc xin học thêm.
+    Deck(Dealing),
     /// Chăm con thú đang ở nhà. Trống là chỉ vuốt cho vui: nó vẫn thích, nhưng không ghi thêm gì.
     Pet(Option<Play>),
     /// Mở các lựa chọn "Báo lại" trên thẻ nhắc. `RemindActivity.kt` tự lo, không về tới đây.
     Pick,
     /// "Báo lại" trên thẻ nhắc.
     Snooze(Later),
-    /// Đóng thẻ nhắc, không đổi gì ở việc đó.
+    /// Đóng thẻ nhắc, không đổi gì ở việc đó. Đang kể nhật ký thì giữ phần đã viết.
     Close,
+    /// Chọn mức sức khi kể nhật ký trên tấm nhắc, 0 là bỏ chọn. `RemindActivity.kt` tự nhớ, như `Pick`.
+    Feel(u8),
+    /// Đóng tấm nhắc và bỏ phần nhật ký vừa viết. Cũng do `RemindActivity.kt` lo.
+    Skip,
+    /// Lưu nhật ký của Habit trên tấm nhắc.
+    Log { day: Day, feel: u8, text: String },
 }
 
 /// Điều một widget nhớ giữa hai lần vẽ. Nằm trong máy này, không đồng bộ.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Stay {
-    /// Món đang xem: habit đã chọn, đếm ngày, ảnh, việc vừa bốc.
+    /// Món đang xem: habit đã chọn, đếm ngày, ảnh, việc vừa bốc, Flashcard đang lật.
     pub item: Option<Id>,
     /// Ngày đang xem và ngày đã chọn nó: sang hôm sau thì về lại hôm nay.
     pub day: Option<(Day, Day)>,
@@ -153,7 +164,7 @@ pub struct Ask {
     pub allowed: bool,
     /// Máy vừa khởi động lại, nên Android đã quên các lời nhắc đặt giờ.
     pub lost: bool,
-    /// Vẽ tấm nhắc ở đáy màn hình, hoặc trả lời nó.
+    /// Vẽ tấm nhắc, hoặc trả lời nó.
     pub card: Option<card::Ask>,
     /// Chữ và nút của thông báo cho một lời nhắc vừa tới.
     pub note: Option<Reminder>,
@@ -172,8 +183,10 @@ pub struct Reply {
     /// Lúc cần vẽ lại dù không ai đổi gì.
     pub next: Option<Millis>,
     pub habits: Vec<(Id, String)>,
-    /// Tấm nhắc ở đáy màn hình. Được hỏi mà trống thì không còn gì để hiện.
-    pub card: Option<Face>,
+    /// Tấm nhắc. Được hỏi mà trống thì không còn gì để hiện.
+    pub card: Option<card::Sheet>,
+    /// Vừa ghi một Habit từ tấm nhắc hay từ thông báo.
+    pub won: Option<card::Won>,
     /// Thông báo của lời nhắc được hỏi. Được hỏi mà trống thì không còn gì để nhắc.
     pub note: Option<card::Note>,
     /// Những lời nhắc trong `Ask::posted` không còn gì để nhắc nữa: đã xong, đã dời hay đã trả lời, có thể ở máy khác.
@@ -261,7 +274,7 @@ pub fn serve(house: &House, ask: Ask) -> Result<Reply, Oops> {
     }
     let mut out = Reply::default();
     if let Some(ask) = ask.card {
-        out.card = card::serve(house, ask)?;
+        (out.card, out.won) = card::serve(house, ask)?;
     }
     let stays = ask.draw.iter().map(|s| house.stay(s.id)).collect::<Result<Vec<_>, _>>()?;
     house.with(|home| {
@@ -292,8 +305,8 @@ fn hit(house: &House, id: i32, tap: Tap) -> Result<(), Oops> {
     // Bấm hai lần liền thì lần sau không đổi gì, và không được xóa mất chỗ để hoàn tác lần đầu.
     let last = |id: Id, done: Done| Some(Last { id, batch: done.reply.batch, at: clock.now }).filter(|l| !l.batch.is_empty());
     match tap {
-        // Ba cái sau chỉ có trên thẻ nhắc, xem `card`.
-        Tap::Open(_) | Tap::Pick | Tap::Snooze(_) | Tap::Close => return Ok(()),
+        // Trừ cái đầu, những cái này chỉ có trên tấm nhắc, xem `card`.
+        Tap::Open(_) | Tap::Pick | Tap::Snooze(_) | Tap::Close | Tap::Feel(_) | Tap::Skip | Tap::Log { .. } => return Ok(()),
         Tap::Done(task) => {
             let done = act(Action::Done { id: task.clone(), on: None })?;
             stay.last = last(task, done).or(stay.last);
@@ -318,6 +331,11 @@ fn hit(house: &House, id: i32, tap: Tap) -> Result<(), Oops> {
         Tap::Day(day) => stay.day = Some((day, clock.today())),
         Tap::Zone(zone) => stay.zone = zone,
         Tap::Show(item) => stay.item = Some(item),
+        Tap::Deck(what) => {
+            act(Action::Deck(what))?;
+            // Còn đúng một thẻ mà chưa nhớ thì chính nó hiện lại, và phải hiện từ mặt trước.
+            stay.item = None;
+        }
         Tap::Pet(play) => {
             let what = match &play {
                 Some(Play::Care { act, .. }) => *act,

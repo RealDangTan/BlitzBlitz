@@ -94,6 +94,12 @@ pub fn rows(d: &Data, today: Day, actions: &[Action]) -> Vec<ChatRow> {
             let bits = vec![bit("workflow", t!("{} bước", flow.steps.len())), bit("presentation", place)];
             vec![ChatRow { title: flow_name(flow), bits, ..ChatRow::default() }]
         }
+        Action::Rewrite { board, texts } => {
+            let place = d.boards.get(board).map_or(String::new(), |b| b.name.clone());
+            let bits = vec![ChatBit { icon: "presentation".into(), hue: "", label: place }];
+            let n = texts.len();
+            vec![ChatRow { title: t!("Viết lại {n} chỗ", n), bits, ..ChatRow::default() }]
+        }
         _ => vec![ChatRow { title: t!("Một thay đổi khác").into(), ..ChatRow::default() }],
     };
     actions.iter().flat_map(one).collect()
@@ -139,6 +145,10 @@ pub fn said(d: &Data, today: Day, actions: &[Action]) -> String {
     if let [Action::Draw { flow, .. }] = actions {
         let name = flow_name(flow);
         return t!("Đã vẽ “{name}” lên Board", name);
+    }
+    if let [Action::Rewrite { texts, .. }] = actions {
+        let n = texts.len();
+        return t!("Đã viết lại {n} chỗ trên Board", n);
     }
     let many = |n: usize| if n > 1 { t!("{n} việc ", n) } else { String::new() };
     if let [Action::Edit { ids, edits }] = actions {

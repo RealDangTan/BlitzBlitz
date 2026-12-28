@@ -1,7 +1,7 @@
 //! Zét ở góc: vẽ góc đồ nghề, và mọi điều Zét chủ động nói.
 use super::dialog::SOFT;
 use super::dropped::Drop;
-use super::due::{DueCard, WIDE, due_key};
+use super::due::{DueCard, corner_card, due_key, wide};
 use super::fit;
 use super::show::focus_when_shown;
 use super::toast::has_bar;
@@ -152,7 +152,7 @@ pub fn TalkBox() -> impl IntoView {
     let s = State::here();
     let phone = s.phone;
     let hello = hello(s);
-    let card = s.app.due_card();
+    let card = corner_card(s.app);
     let due = due_key(card);
     let narrow = calc(move || fit::narrow(s));
     // Lời mời chọn việc thì chờ được: đang mở thanh Add thì Zét khoan nói, đóng thanh mới nói. Các câu hỏi khác chỉ chờ
@@ -176,7 +176,7 @@ pub fn TalkBox() -> impl IntoView {
         _ => "wave",
     }));
     let bubble = calc(move || s.talk.with(|t| match t {
-        _ if due.with(Option::is_some) => WIDE,
+        _ if due.with(Option::is_some) => wide(card),
         Some(Talk::Result(_) | Talk::Cold(_)) => 420,
         _ => 356,
     }).min(s.w.get() as i32 - 36));

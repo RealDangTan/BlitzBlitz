@@ -187,6 +187,17 @@ pub const FORM_LEAD: usize = 3;
 /// Số ngày bên nhau để nghe được chuyện nhỏ thứ nhất, thứ hai, thứ ba của loài.
 pub const STORY_DAYS: [usize; 3] = [3, 10, 25];
 
+// ---- Flashcard
+
+/// Nhớ một thẻ thì gặp lại sau bấy nhiêu ngày, mỗi lần nhớ tiếp thì sang số sau. Hết dãy là đã thuộc.
+pub const CARD_STEPS: [i64; 6] = [1, 3, 7, 14, 30, 60];
+/// Số từ mới mỗi ngày chọn được từ chừng này tới chừng này.
+pub const WORDS_LEAST: u8 = 1;
+pub const WORDS_MOST: u8 = 30;
+/// Từ cất sẵn còn ít hơn bấy nhiêu ngày thì lấy thêm, cho tới đủ bấy nhiêu ngày.
+pub const STOCK_LOW: usize = 4;
+pub const STOCK_FULL: usize = 10;
+
 // ---- Xu, theo mục 3.11 của docs/game-nuoi-thu.md. Cách tính nằm ở `coins.rs`.
 
 /// Ai cũng có sẵn bấy nhiêu xu, vừa đúng giá của món rẻ nhất trong Shop.

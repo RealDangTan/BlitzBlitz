@@ -23,9 +23,7 @@ pub fn SearchField(
                 <Show when=yes!(has_keys)>
                     <span aria-hidden="true" style="flex: none; margin-right: -3px; display: flex; gap: 4px">
                         <Each list=caps key=|i, _| i let:k>
-                            <kbd style="box-sizing: border-box; min-width: 24px; height: 25px; padding: 0 6px; border: 2px solid var(--line); border-bottom: 4px solid var(--line); border-radius: 8px; background: var(--page); display: flex; align-items: center; justify-content: center; color: var(--ink-3); font: 800 13px Nunito, sans-serif; line-height: 1">
-                                <span>{txt!(k)}</span>
-                            </kbd>
+                            <KeyCap label=k small=true />
                         </Each>
                     </span>
                 </Show>

@@ -2,10 +2,11 @@
 //! Dữ liệu mẫu của bản vẽ nằm ở đây, không nằm trong component.
 use blitz_core::fmt::parse_time;
 use blitz_core::note::Peek;
-use blitz_core::time::{Hours, add_days, retime};
+use blitz_core::remind::HabitFace;
+use blitz_core::time::{Hours, add_days, clamp_day, retime};
 use blitz_core::act::{Draft, Edit};
 use blitz_core::count::Preset;
-use blitz_core::{Count, Every, Form, Plan, Remind, Repeat, Spot, Status, Tag, Task};
+use blitz_core::{Count, Every, Form, Hue, Plan, Remind, Repeat, Spot, Status, Tag, Task};
 use kit::demo::{Props, run};
 use parts::prelude::*;
 use wasm_bindgen::JsCast;
@@ -50,9 +51,45 @@ fn show(name: &str, p: &Props) -> Option<AnyView> {
         .into_any(),
         "NoteChip" => view! { <NoteChip title=p.text("title") hue=p.word("hue") icon=p.text("icon") date=p.text("date") selected=p.flag("selected") lifted=p.flag("lifted") on_open=p.on("onOpen") on_grab=p.on("onGrab") /> }.into_any(),
         "ReminderCard" => view! {
-            <ReminderCard title=p.text("title") line=p.text("line") icon=p.text("icon") hue=p.word("hue") seen=p.flag("seen") more=p.num("more") as usize tail=p.num("tail") keys=p.flag("keys") on_open=p.on("onOpen") on_done=p.on("onDone") on_close=p.on("onClose") on_later=p.on("onLater") phone=phone />
+            <ReminderCard title=p.text("title") line=p.text("line") seen=p.flag("seen") more=p.num("more") as usize tail=p.num("tail") keys=p.flag("keys") on_open=p.on("onOpen") on_done=p.on("onDone") on_close=p.on("onClose") on_later=p.on("onLater") phone=phone />
         }
         .into_any(),
+        "HabitLogForm" => {
+            let d = LogView { title: "Vẽ".into(), icon: "palette".into(), hue: "grape", date: "Hôm nay, 23/12".into(), now: true, old: false };
+            view! { <HabitLogForm d=d feel=p.num("feel") as u8 text=p.text("text") on_feel=On::default() on_text=On::default() on_save=On::default() on_skip=On::default() on_drop=On::default() phone=phone /> }.into_any()
+        }
+        "HabitLogs" => {
+            let row = |d, date: &str, feel, text: &str| LogRow { day: clamp_day(2026, 12, d), date: date.into(), feel, text: text.into() };
+            let rows = vec![
+                row(23, "Hôm nay, 23/12", 4, "Vẽ xong ba tư thế ngồi. **Nét dài** vui nhất."),
+                row(21, "Thứ Hai, 21/12", 2, "Tay còn cứng, mai thử:\n- khởi động năm phút\n- bút chì 4B"),
+                row(19, "Thứ Bảy, 19/12", 5, ""),
+            ];
+            view! { <HabitLogs rows=rows more=p.flag("more") on_open=On::default() on_more=On::default() /> }.into_any()
+        }
+        "HabitPop" => {
+            let d = HabitFace {
+                title: "Đọc sách".into(),
+                icon: "book-open".into(),
+                hue: Hue::Grape,
+                days: 12,
+                today: u32::from(!p.text("step").is_empty()),
+                goal: 1,
+                streak: "Chuỗi 5 ngày".into(),
+                week: "Tuần này 3 trên 5 ngày".into(),
+                least: "Ít nhất: đọc một trang".into(),
+            };
+            let step = match p.text("step").as_str() {
+                "won" => DueStep::Won,
+                "tell" => DueStep::Tell,
+                _ => DueStep::Ask,
+            };
+            view! {
+                <HabitPop d=Signal::stored(d) line="21:00, đến giờ rồi" step=Signal::stored(step) prize="+10 XP, vì Habit. +2 xu" feel=p.num("feel") as u8 text=p.text("text") more=p.num("more") as usize
+                    full=p.flag("full") tail=p.num("tail") keys=p.flag("keys") on_open=p.on("onOpen") on_close=p.on("onClose") />
+            }
+            .into_any()
+        }
         "Grip" => view! { <Grip label=p.text("label") /> }.into_any(),
         "SectionCard" => {
             let empty = p.flag("empty");

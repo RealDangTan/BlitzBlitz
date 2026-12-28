@@ -37,11 +37,20 @@ pub fn stir() {
     STIRRED.notify_all();
 }
 
-/// Chỗ cần tới khi trang nạp xong, do một lần bấm widget lúc app đang tắt.
-static GO: Mutex<Option<Go>> = Mutex::new(None);
+/// Chỗ cần tới, do một lần bấm widget hay thông báo. Tauri bỏ luôn tin gửi tới một trang chưa nghe, mà trang mất vài giây
+/// mới nạp xong, nên tới sớm hơn thì `go` đợi ở đây.
+struct Door {
+    listening: bool,
+    go: Option<Go>,
+}
 
-pub fn go() -> Option<Go> {
-    lock(&GO).take()
+static DOOR: Mutex<Door> = Mutex::new(Door { listening: false, go: None });
+
+/// Trang đã nghe được: đưa chỗ đang đợi, và từ giờ thì báo thẳng cho nó.
+pub fn listening() -> Option<Go> {
+    let mut door = lock(&DOOR);
+    door.listening = true;
+    door.go.take()
 }
 
 fn answer(dir: &str, ask: &str) -> Result<Reply, Oops> {
@@ -143,18 +152,25 @@ pub extern "system" fn Java_app_blitzblitz_Core_ask<'a>(mut env: JNIEnv<'a>, _: 
     env.new_string(json).map_or(std::ptr::null_mut(), JString::into_raw)
 }
 
-/// Mở app ở đúng chỗ vừa bấm. `ready` là trang đang mở sẵn; chưa thì đợi nó nạp xong rồi tự lấy.
+/// Android vừa dựng một màn mới, trang của nó chưa nạp.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_app_blitzblitz_Core_go<'a>(mut env: JNIEnv<'a>, _: JObject<'a>, to: JString<'a>, ready: jboolean) {
+pub extern "system" fn Java_app_blitzblitz_Core_renew<'a>(_: JNIEnv<'a>, _: JObject<'a>) {
+    lock(&DOOR).listening = false;
+}
+
+/// Mở app ở đúng chỗ vừa bấm.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_blitzblitz_Core_go<'a>(mut env: JNIEnv<'a>, _: JObject<'a>, to: JString<'a>) {
     let Ok(to) = serde_json::from_str::<Go>(&text(&mut env, &to)) else { return };
-    let shell = lock(&LIVE).shell.upgrade().filter(|_| ready != 0);
-    match shell {
-        Some(shell) => {
-            if let Err(e) = window::open(&shell, Some(to)) {
-                eprintln!("mở từ widget: {e}");
-            }
-        }
-        None => *lock(&GO) = Some(to),
+    let mut door = lock(&DOOR);
+    if !door.listening {
+        door.go = Some(to);
+        return;
+    }
+    drop(door);
+    let Some(shell) = lock(&LIVE).shell.upgrade() else { return };
+    if let Err(e) = window::open(&shell, Some(to)) {
+        eprintln!("mở từ widget: {e}");
     }
 }
 

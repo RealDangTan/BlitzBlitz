@@ -9,6 +9,8 @@ publish.workspace = true
 blitz-core.workspace = true
 chrono.workspace = true
 data-encoding = "2"
+# Mở gói các trang từ điển. `zip` đã kèm sẵn đúng bộ này
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
 # Xem chữ ký của bản mới. Cùng bộ với TLS của phần đồng bộ, nên app không nặng thêm
 ring = "0.17"
 serde.workspace = true

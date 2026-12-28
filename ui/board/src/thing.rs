@@ -9,7 +9,8 @@
 
 use crate::geo::{Rect, near, spun};
 use crate::style::Font;
-use blitz_core::model::{BoardItem, ItemKind};
+use blitz_core::model::{BoardItem, Crop, ItemKind};
+use blitz_core::paint::Paint;
 use blitz_core::note::{LineKind, parse, runs};
 use blitz_core::{Clock, Data, Form, Hue, Id, Priority, Spot, Tag, Task, fmt, remind, shape, t, today};
 use std::ops::Deref;
@@ -201,7 +202,12 @@ impl Thing {
         matches!(self.what(), What::Note | What::Box | What::Text | What::Frame)
     }
 
+    /// Tên màu để đặt vào `data-hue`. Màu tự chọn thì là `own`: CSS không có tên đó, nên component lấy màu mà món đặt sẵn
+    /// quanh nó bằng [`Thing::own_css`].
     pub fn hue_word(&self) -> &'static str {
+        if self.own().is_some() {
+            return "own";
+        }
         self.hue.map_or("", |h| h.as_str())
     }
 
@@ -286,11 +292,25 @@ impl Thing {
         self.kind == ItemKind::Image && self.media.is_none() && self.file.is_none() && self.look.is_empty()
     }
 
+    /// Màu người dùng tự chọn cho món này.
+    pub fn own(&self) -> Option<Paint> {
+        Paint::read(&self.paint)
+    }
+
+    /// Các biến màu của màu tự chọn, để đặt vào `style`. Trống khi món dùng màu có sẵn.
+    pub fn own_css(&self) -> String {
+        self.own().map(|p| format!("{}; ", p.css())).unwrap_or_default()
+    }
+
+    /// Ảnh thật, không phải ảnh vẽ sẵn hay ô đang chờ ảnh. Chỉ ảnh thật mới cắt được.
+    pub fn is_photo(&self) -> bool {
+        self.kind == ItemKind::Image && (self.media.is_some() || self.file.is_some())
+    }
+
     /// Ảnh thật nằm trong khung đặt khi chưa biết cỡ, nên khung có thể không đúng tỉ lệ ảnh. Các ô của mood board mang tỉ
-    /// lệ khác nên không lẫn vào đây.
+    /// lệ khác nên không lẫn vào đây, còn ảnh đã cắt thì khung là do người dùng chọn.
     pub fn is_blind(&self) -> bool {
-        let real = self.kind == ItemKind::Image && (self.media.is_some() || self.file.is_some());
-        real && (self.w * PIC_BLIND.1 / (self.h * PIC_BLIND.0) - 1.0).abs() < 0.015
+        self.is_photo() && self.crop.is_none() && (self.w * PIC_BLIND.1 / (self.h * PIC_BLIND.0) - 1.0).abs() < 0.015
     }
 
     /// Thu khung về đúng tỉ lệ của ảnh, vẫn nằm giữa khung cũ.
@@ -299,6 +319,36 @@ impl Thing {
         let (w, h) = (near(w * k), near(h * k));
         let i = &mut self.item;
         (i.x, i.y, i.w, i.h) = (near(old.cx() - w / 2.0), near(old.cy() - h / 2.0), w, h);
+    }
+
+    /// Cả tấm ảnh nằm ở đâu khi món chưa xoay, kể cả phần đã cắt. `real` là cỡ thật của ảnh, chỉ cần khi ảnh chưa cắt: lúc đó
+    /// ảnh lấp đầy khung từ giữa ra, nên ở ô của mood board nó có thể rộng hơn khung.
+    pub fn whole(&self, real: Option<(f64, f64)>) -> Option<Rect> {
+        let r = self.rect();
+        if let Some(c) = self.cropped() {
+            let [x, y, w, h] = c.whole([r.x, r.y, r.w, r.h]);
+            return Some(Rect { x, y, w, h });
+        }
+        let (w, h) = real?;
+        let k = (r.w / w).max(r.h / h);
+        let (w, h) = (w * k, h * k);
+        Some(Rect { x: r.cx() - w / 2.0, y: r.cy() - h / 2.0, w, h })
+    }
+
+    /// Món này với khung `r` nhìn vào tấm ảnh đang nằm ở `whole`. Khung trọn cả tấm thì coi như chưa cắt.
+    pub fn framed(&self, r: Rect, whole: Rect) -> Thing {
+        let fine = |v: f64| (v * 1e5).round() / 1e5;
+        let part = |from: f64, size: f64| {
+            let from = from.clamp(0.0, 1.0);
+            (fine(from), fine(size.min(1.0 - from)))
+        };
+        let (x, w) = part((r.x - whole.x) / whole.w, r.w / whole.w);
+        let (y, h) = part((r.y - whole.y) / whole.h, r.h / whole.h);
+        let mut now = self.clone();
+        let i = &mut now.item;
+        (i.x, i.y, i.w, i.h) = (r.x, r.y, r.w, r.h);
+        i.crop = (w < 0.999 || h < 0.999).then_some(Crop { x, y, w, h });
+        now
     }
 
     pub fn ink_or(&self, other: &str) -> String {

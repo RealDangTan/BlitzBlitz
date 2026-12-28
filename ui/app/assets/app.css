@@ -11,6 +11,13 @@ html[data-desk],html[data-desk] body{background:transparent;overflow:hidden}
 [data-screen] nav[data-nav]{min-height:0!important}
 /* Giảm chuyển động, chọn trong Cài đặt. Máy đặt giảm chuyển động thì bz.css đã lo */
 html[data-calm] *{animation:none!important;transition:none!important}
+/* Giữ Alt thì nút nào có phím tắt cũng hiện phím đó. `watch_alt` trong kit đặt data-alt. Chờ một nhịp rồi mới hiện, để Alt Tab
+   không làm chúng nháy lên. Nơi cần chỗ khác thì đặt --keys-top */
+html[data-alt=""] [data-keys]:not([data-keys=""]){position:relative}
+html[data-alt=""] [data-keys]:not([data-keys=""])::after{content:attr(data-keys);position:absolute;z-index:9;left:50%;top:var(--keys-top,calc(100% - 9px));transform:translateX(-50%);padding:0 6px;border-radius:7px;background:var(--ink);color:var(--paper);font:800 12px/19px Nunito,sans-serif;white-space:nowrap;pointer-events:none;animation:keys-in .12s ease-out .18s backwards}
+[data-key-guide]{display:none}
+html[data-alt=""] [data-key-guide]{display:block;animation:keys-in .12s ease-out .18s backwards}
+@keyframes keys-in{from{opacity:0}}
 /* Đổi màn hay đổi trang con: `scene` trong kit chụp cảnh cũ rồi cho cảnh mới vào thay. `data-way` là hướng đi, motion.js đặt.
    Thanh màn và danh sách bên trái đứng yên, chỉ phần đang đổi mới trôi. Đổi cả màn thì danh sách đi cùng màn */
 :root[data-way]{--turn-x:0px;--turn-y:0px}

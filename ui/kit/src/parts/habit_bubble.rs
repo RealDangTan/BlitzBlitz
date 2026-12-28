@@ -28,8 +28,14 @@ pub fn HabitBubble(
     #[prop(into, default = "pointer".into())] hand: Signal<String>,
     #[prop(into, optional)] burst: Signal<String>,
     #[prop(into, optional)] phone: Signal<bool>,
+    /// Phải giữ bao lâu thì vòng đầy, tính bằng mili giây.
+    #[prop(into, default = 500.0.into())] fill: Signal<f64>,
+    /// Ngón tay được xê dịch chừng này px mà vẫn tính là giữ yên.
+    #[prop(into, default = 6.0.into())] slip: Signal<f64>,
     #[prop(into, optional)] on_press: On,
     #[prop(into, optional)] on_hold: On<()>,
+    /// Vòng bắt đầu đầy (`true`), hoặc thả ra khi chưa đầy (`false`).
+    #[prop(into, optional)] on_charge: On<bool>,
     #[prop(into, optional)] on_menu: On,
     #[prop(into, optional)] on_grab: On<ev::PointerEvent>,
 ) -> impl IntoView {
@@ -101,9 +107,8 @@ pub fn HabitBubble(
     let rub = calc(move || if phone.get() { "pan-y" } else { "none" });
     let tip = calc(move || Some(tip.get()).filter(|t| !t.is_empty()));
 
-    // Bấm nhanh: on_press. Nhấn giữ yên tới khi vòng đầy: on_hold. Thả sớm hoặc kéo quá 6px thì vòng rút về, không ghi gì.
+    // Bấm nhanh: on_press. Nhấn giữ yên tới khi vòng đầy: on_hold. Thả sớm hoặc kéo đi quá `slip` thì vòng rút về, không ghi gì.
     const WAIT: u32 = 100;
-    const FILL: u32 = 500;
     const TAP: f64 = 350.0;
     let run = StoredValue::new_local(None::<web_sys::Animation>);
     let held = StoredValue::new(false);
@@ -114,6 +119,7 @@ pub fn HabitBubble(
     let quit = move || {
         if let Some(run) = run.try_update_value(Option::take).flatten() {
             run.update_playback_rate(-3.0);
+            on_charge.call(false);
         }
     };
     let start = move || {
@@ -121,14 +127,14 @@ pub fn HabitBubble(
         held.set_value(false);
         from.set_value(clock_ms());
         let Some(arc) = arc_ref.get_untracked().filter(|_| on_hold.is_set() && ring.get_untracked()) else { return };
-        let fill = animate(
+        let filling = animate(
             &arc,
             json!([{ "strokeDasharray": "0 200" }, { "strokeDasharray": "100 200" }]),
-            json!({ "delay": WAIT, "duration": FILL, "fill": "both" }),
+            json!({ "delay": WAIT, "duration": fill.get_untracked(), "fill": "both" }),
         );
-        let Some(fill) = fill else { return };
-        let this = fill.clone();
-        on_finish(&fill, move || {
+        let Some(filling) = filling else { return };
+        let this = filling.clone();
+        on_finish(&filling, move || {
             // Đang rút về, hoặc bong bóng đã biến mất.
             if run.try_with_value(|r| r.as_ref() == Some(&this)) != Some(true) {
                 this.cancel();
@@ -144,7 +150,8 @@ pub fn HabitBubble(
             this.cancel();
             on_hold.call(());
         });
-        run.set_value(Some(fill));
+        run.set_value(Some(filling));
+        on_charge.call(true);
     };
     let end = move || {
         quit();
@@ -171,7 +178,7 @@ pub fn HabitBubble(
         let_go();
         let drag = Drag::start(
             move |e| {
-                if (f64::from(e.client_x()) - x).hypot(f64::from(e.client_y()) - y) >= 6.0 {
+                if (f64::from(e.client_x()) - x).hypot(f64::from(e.client_y()) - y) >= slip.get_untracked() {
                     quit();
                 }
             },

@@ -228,6 +228,7 @@ pub fn AddBar() -> impl IntoView {
         let tall = s.board.get().map(|b| b.offset_height() as f64).filter(|h| *h > 0.0).unwrap_or(900.0);
         if narrow.get() || tall < 800.0 { (tall - 296.0).clamp(330.0, 560.0) } else { 560.0 }
     });
+    let in_add = calc(move || if s.touch || s.bar.get() { String::new() } else { s.app.local.with(|l| l.keys.inadd.clone()) });
     let pops = NodeRef::<html::Div>::new();
     let sink = make_room(s, pops, gap);
     let above = move || {
@@ -407,7 +408,7 @@ pub fn AddBar() -> impl IntoView {
                     <SaidToast at=ToastSpot::Bar />
                 </Show>
             </div>
-            <div node_ref=s.bar_box on:paste=on_paste>
+            <div node_ref=s.bar_box data-keys=at!(in_add) style="--keys-top: -10px" on:paste=on_paste>
                 <AddTaskBar phone=phone room=room open=s.bar note_size=note_size tall=tall big=grown
                     hint=hint
                     value=calc(move || spoken_so_far(s).unwrap_or_else(|| s.draft.with(|d| d.title.clone())))

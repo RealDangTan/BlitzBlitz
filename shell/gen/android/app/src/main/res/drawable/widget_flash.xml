@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ảnh xem trước của widget Flashcard: một thẻ và hai nút trả lời. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="184dp"
+    android:height="184dp"
+    android:viewportWidth="184"
+    android:viewportHeight="184">
+    <path android:pathData="M22 0H162A22 22 0 0 1 184 22V162A22 22 0 0 1 162 184H22A22 22 0 0 1 0 162V22A22 22 0 0 1 22 0Z" android:fillColor="#97eac0" />
+    <path android:pathData="M22 2H162A20 20 0 0 1 182 22V158A20 20 0 0 1 162 178H22A20 20 0 0 1 2 158V22A20 20 0 0 1 22 2Z" android:fillColor="#d6f7e6" />
+    <path android:pathData="M28 12H156A16 16 0 0 1 172 28V98A16 16 0 0 1 156 114H28A16 16 0 0 1 12 98V28A16 16 0 0 1 28 12Z" android:fillColor="#97eac0" />
+    <path android:pathData="M28 14H156A14 14 0 0 1 170 28V94A14 14 0 0 1 156 108H28A14 14 0 0 1 14 94V28A14 14 0 0 1 28 14Z" android:fillColor="#ffffff" />
+    <group android:translateX="60" android:translateY="29" android:scaleX="2.66667" android:scaleY="2.66667">
+    <path android:pathData="m5 8 6 6" android:strokeColor="#2fb873" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="m4 14 6-6 2-3" android:strokeColor="#2fb873" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M2 5h12" android:strokeColor="#2fb873" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M7 2h1" android:strokeColor="#2fb873" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="m22 22-5-10-5 10" android:strokeColor="#2fb873" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M14 18h6" android:strokeColor="#2fb873" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+    <path android:pathData="M28 122H72A16 16 0 0 1 88 138V154A16 16 0 0 1 72 170H28A16 16 0 0 1 12 154V138A16 16 0 0 1 28 122Z" android:fillColor="#9399b5" />
+    <path android:pathData="M28 124H72A14 14 0 0 1 86 138V150A14 14 0 0 1 72 164H28A14 14 0 0 1 14 150V138A14 14 0 0 1 28 124Z" android:fillColor="#c9cfe6" />
+    <group android:translateX="39" android:translateY="132" android:scaleX="0.916667" android:scaleY="0.916667">
+    <path android:pathData="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" android:strokeColor="#4b5178" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M3 3v5h5" android:strokeColor="#4b5178" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+    <path android:pathData="M112 122H156A16 16 0 0 1 172 138V154A16 16 0 0 1 156 170H112A16 16 0 0 1 96 154V138A16 16 0 0 1 112 122Z" android:fillColor="#2fb873" />
+    <path android:pathData="M112 124H156A14 14 0 0 1 170 138V150A14 14 0 0 1 156 164H112A14 14 0 0 1 98 150V138A14 14 0 0 1 112 124Z" android:fillColor="#5fdd9d" />
+    <group android:translateX="122" android:translateY="131" android:scaleX="1" android:scaleY="1">
+    <path android:pathData="M20 6 9 17l-5-5" android:strokeColor="#07402a" android:strokeWidth="3.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

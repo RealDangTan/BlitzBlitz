@@ -285,6 +285,9 @@ pub struct Msg {
     pub id: u32,
     pub me: bool,
     pub text: String,
+    /// Câu của người dùng được gửi từ màn Board nào, cùng nghĩa với [`App::board`]. AI trả lời theo màn đó, dù lúc trả
+    /// lời xong người dùng đã sang màn khác.
+    pub board: Option<Id>,
     /// Những việc được nhắc tới.
     pub ids: Vec<Id>,
     /// Đã bấm "Xem thêm".

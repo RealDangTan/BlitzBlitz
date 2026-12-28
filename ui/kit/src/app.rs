@@ -37,6 +37,8 @@ pub struct App {
     /// Lần đổi cuối đã nhận của từng bản ghi, và lần đổi của bản chụp lúc mở. Xem `Done::rev`.
     seen: StoredValue<HashMap<(Kind, Id), u64>>,
     base: StoredValue<u64>,
+    /// Những lần đổi đang chờ, xem [`App::hold`]. `None` là không ai giữ.
+    held: StoredValue<Option<Vec<(u64, Vec<Touched>)>>>,
     /// Lượt Pomodoro vừa hết giờ, kèm số đếm để hai lần giống nhau vẫn là hai tin.
     pub pomo: RwSignal<Option<(u32, PomoKind)>>,
     /// Tin riêng cho cửa sổ desktop.
@@ -61,6 +63,9 @@ pub struct App {
     pub reminder: RwSignal<Option<Reminder>>,
     /// Mọi lời nhắc cửa sổ này đang chờ người dùng trả lời, cái tới trước đứng trước.
     pub due: RwSignal<Vec<Reminder>>,
+    /// Thẻ của Habit vừa ghi xong ở cửa sổ này. Lời nhắc hết hạn ngay khi ghi, nhưng thẻ còn ở lại để ăn mừng và để kể
+    /// nhật ký. Xem [`HabitDue`](crate::due::HabitDue).
+    pub won: RwSignal<Option<remind::Card>>,
     frozen: StoredValue<bool>,
     /// Chủ của những hàm sống lâu hơn chỗ tạo ra chúng.
     root: StoredValue<Owner>,
@@ -83,6 +88,7 @@ impl App {
             rev: RwSignal::new(0),
             seen: StoredValue::new(HashMap::new()),
             base: StoredValue::new(open.rev),
+            held: StoredValue::new(None),
             pomo: RwSignal::new(None),
             desk: RwSignal::new(None),
             clock: RwSignal::new(clock),
@@ -97,6 +103,7 @@ impl App {
             folder_rev: RwSignal::new(BTreeMap::new()),
             reminder: RwSignal::new(None),
             due: RwSignal::new(Vec::new()),
+            won: RwSignal::new(None),
             frozen: StoredValue::new(frozen),
             root: StoredValue::new(Owner::new()),
         }
@@ -159,22 +166,39 @@ impl App {
         }
     }
 
-    /// Nhận bản mới của những bản ghi vừa đổi, bỏ qua tin cũ tới muộn.
+    /// Nhận bản mới của những bản ghi vừa đổi. Đang [`App::hold`] thì chúng chờ.
     fn apply(self, rev: u64, touched: Vec<Touched>) {
+        let news = (rev, touched);
+        let now = self.held.try_update_value(|held| match held {
+            Some(wait) => {
+                wait.push(news);
+                None
+            }
+            None => Some(news),
+        });
+        if let Some(news) = now.flatten() {
+            self.take_in(vec![news]);
+        }
+    }
+
+    /// Đưa các lần đổi vào kho, bỏ qua tin cũ tới muộn. Bao nhiêu lần thì màn hình cũng chỉ tính lại một lượt.
+    fn take_in(self, all: Vec<(u64, Vec<Touched>)>) {
         let base = self.base.get_value();
         let mut fresh = false;
         self.data.update_value(|d| {
             self.seen.update_value(|seen| {
-                for Touched { kind, id, now } in touched {
-                    let last = seen.entry((kind, id.clone())).or_insert(base);
-                    if rev <= *last {
-                        continue;
-                    }
-                    *last = rev;
-                    fresh = true;
-                    match now {
-                        Some(record) => d.put(record),
-                        None => d.remove(kind, &id),
+                for (rev, touched) in all {
+                    for Touched { kind, id, now } in touched {
+                        let last = seen.entry((kind, id.clone())).or_insert(base);
+                        if rev <= *last {
+                            continue;
+                        }
+                        *last = rev;
+                        fresh = true;
+                        match now {
+                            Some(record) => d.put(record),
+                            None => d.remove(kind, &id),
+                        }
                     }
                 }
             });
@@ -183,6 +207,31 @@ impl App {
             self.rev.update(|r| *r += 1);
             self.tick();
         }
+    }
+
+    /// Từ giờ dữ liệu đổi thì vẫn được ghi, nhưng màn hình chưa nhận: mỗi lần nhận là mọi thứ đang hiện phải tính lại, đủ
+    /// để làm khựng một nét đang vẽ. Ai gọi thì phải gọi [`App::release`] khi tay đã nghỉ.
+    pub fn hold(self) {
+        if !self.is_held() {
+            self.held.set_value(Some(vec![]));
+        }
+    }
+
+    pub fn is_held(self) -> bool {
+        self.held.with_value(Option::is_some)
+    }
+
+    /// Nhận một lượt mọi thứ đã đổi từ lúc [`App::hold`].
+    pub fn release(self) {
+        if let Some(all) = self.held.try_update_value(Option::take).flatten() {
+            self.take_in(all);
+        }
+    }
+
+    /// Nhận kết quả của việc vừa làm. Người gọi sẽ đọc nó ngay, nên không chờ nữa.
+    fn land(self, rev: u64, touched: Vec<Touched>) {
+        self.release();
+        self.apply(rev, touched);
     }
 
     /// Đọc dữ liệu và vẽ lại khi dữ liệu đổi.
@@ -216,12 +265,19 @@ impl App {
     /// Làm một việc và chờ kết quả.
     pub async fn act(self, action: Action) -> Result<Reply, Oops> {
         let done: Done = bridge::call("act", json!({ "action": action })).await?;
-        self.apply(done.rev, done.touched);
+        self.land(done.rev, done.touched);
         Ok(done.reply)
     }
 
     /// Như [`App::act`], kèm bản mới của những bản ghi vừa đổi. Dùng cho màn tự giữ lịch sử hoàn tác và làm lại.
     pub async fn act_seen(self, action: Action) -> Result<(Reply, Vec<Touched>), Oops> {
+        let done: Done = bridge::call("act", json!({ "action": action })).await?;
+        self.land(done.rev, done.touched.clone());
+        Ok((done.reply, done.touched))
+    }
+
+    /// Như [`App::act_seen`], nhưng đang [`App::hold`] thì kết quả cũng chờ cùng những lần đổi khác.
+    pub async fn act_quiet(self, action: Action) -> Result<(Reply, Vec<Touched>), Oops> {
         let done: Done = bridge::call("act", json!({ "action": action })).await?;
         self.apply(done.rev, done.touched.clone());
         Ok((done.reply, done.touched))
@@ -230,7 +286,7 @@ impl App {
     /// Hoàn tác lần đổi `batch`, trả về những bản ghi vừa quay lại như cũ.
     pub async fn undo_seen(self, batch: &str) -> Result<Vec<Touched>, Oops> {
         let done: Done = bridge::call("undo", json!({ "batch": batch })).await?;
-        self.apply(done.rev, done.touched.clone());
+        self.land(done.rev, done.touched.clone());
         Ok(done.touched)
     }
 
@@ -261,7 +317,7 @@ impl App {
     pub fn undo(self, batch: Id) {
         spawn_local(async move {
             match bridge::call::<Done>("undo", json!({ "batch": batch })).await {
-                Ok(done) => self.apply(done.rev, done.touched),
+                Ok(done) => self.land(done.rev, done.touched),
                 Err(e) => self.say(e.0),
             }
         });
@@ -288,7 +344,10 @@ impl App {
     /// Thẻ nhắc đang hiện trong cửa sổ chính.
     pub fn due_card(self) -> Memo<Option<remind::Card>> {
         let inside = self.due_inside();
-        self.memo(move |d, clock| if inside.get() { self.due.with(|l| remind::card(d, clock, l)) } else { None })
+        self.memo(move |d, clock| {
+            let next = || if inside.get() { self.due.with(|l| remind::card(d, clock, l)) } else { None };
+            self.won.get().or_else(next)
+        })
     }
 
     /// Lấy những lời nhắc đã tới trước khi cửa sổ này mở mà chưa ai trả lời. Android thì đã có thông báo của máy.
@@ -307,6 +366,9 @@ impl App {
 
     /// Người dùng đã trả lời hoặc đóng lời nhắc này. Phần nền báo cho các cửa sổ khác.
     pub fn end_due(self, id: &str) {
+        if self.won.with_untracked(|c| c.as_ref().is_some_and(|c| c.id == id)) {
+            self.won.set(None);
+        }
         self.forget_due(id);
         let id = id.to_owned();
         spawn_local(async move {

@@ -3,8 +3,8 @@
 use super::ui::{Ui, seg};
 use crate::prelude::*;
 use blitz_core::model::Bell;
-use blitz_core::rules::{POMO_LEAST, POMO_MOST, POMO_STEP};
-use blitz_core::{PomoKind, Prefs};
+use blitz_core::rules::{POMO_LEAST, POMO_MOST, POMO_STEP, WORDS_LEAST, WORDS_MOST};
+use blitz_core::{PomoKind, Prefs, Tongue, WordLevel, deck};
 use blitz_core::shop;
 use blitz_core::wire::{Air, WidgetGroup, WidgetOptions};
 
@@ -55,14 +55,16 @@ fn text(kind: WidgetKind, phone: bool) -> &'static str {
 
         (WidgetKind::Loud, _) => t!("Tới giờ thì phủ cả màn hình. Chỉ hiện với việc bạn bật “Nhắc to”."),
         (WidgetKind::Quick, _) => t!("Bấm phím “Thêm task” thì một ô nhỏ hiện ngay trên app đang dùng."),
+        (WidgetKind::Flash, true) => t!("Mỗi ngày vài từ mới, bấm để lật thẻ xem nghĩa."),
+        (WidgetKind::Flash, false) => t!("Mỗi ngày vài từ mới, bấm để lật thẻ xem nghĩa. Thẻ tự viết cũng được."),
         // Còn lại là những widget bán trong Shop, hai nơi tả bằng một câu.
         _ => shop::good(kind).map_or("", |good| t!(good.line)),
     }
 }
 
-/// Điện thoại chỉ có những widget từ đầu, và Đảo nhỏ chưa có bản điện thoại.
+/// Điện thoại có những widget từ đầu và Flashcard, còn Đảo nhỏ thì chưa có bản điện thoại.
 fn is_here(kind: WidgetKind, phone: bool) -> bool {
-    !phone || (kind.group() == WidgetGroup::Main && kind != WidgetKind::Isle)
+    !phone || kind == WidgetKind::Flash || (kind.group() == WidgetGroup::Main && kind != WidgetKind::Isle)
 }
 
 /// Bật tắt cả widget.
@@ -242,12 +244,43 @@ impl Ui {
                     top(),
                 ]
             }
+            WidgetKind::Flash => {
+                let p = self.app.with(|d| d.prefs());
+                let (what, how) = (t!("Học gì"), t!("Trình độ"));
+                let none = p.tongue.is_none().then(|| (None, t!("Chưa chọn").to_owned()));
+                let tongues = Tongue::ALL.into_iter().map(|x| (Some(x), x.label().to_owned())).chain(none).collect();
+                let tongue = self.pick(what, tongues, p.tongue, move |x| self.prefs(|p| p.tongue = x));
+                let levels = WordLevel::ALL.map(|x| (x, x.label().to_owned())).into();
+                let level = self.pick(how, levels, p.word_level, move |x| self.prefs(|p| p.word_level = x));
+                let online = p.tongue != Some(Tongue::Own);
+                let source = t!("Trình độ theo danh sách CEFR-J của Yukio Tono. Nghĩa từ Wiktionary, giấy phép CC BY-SA, qua kaikki.org. Từ tiếng Trung lọc theo danh sách HSK.");
+                vec![
+                    Some(Line::new(what, [tongue])),
+                    online.then(|| Line::new(how, [level])),
+                    online.then(|| self.words(t!("Từ mới mỗi ngày"), &p)),
+                    online.then(|| Line::new(t!("Nguồn từ"), Vec::<Ctl>::new()).note(source)),
+                    top(),
+                ]
+            }
             WidgetKind::Photo => vec![Some(switch(t!("Treo thành dây ba tấm"), o.row, |o| o.row = !o.row)), top()],
             other if other.is_fixed() => vec![],
             _ => vec![top()],
         };
         let ruled = |(i, line): (usize, Line)| Line { line: i > 0, ..line };
         rows.into_iter().flatten().enumerate().map(ruled).collect()
+    }
+
+    /// Số từ mới mỗi ngày của Flashcard, chung cho mọi máy.
+    fn words(self, title: &'static str, prefs: &Prefs) -> Line {
+        let step = Ctl {
+            kind: "step",
+            what: title.into(),
+            label: t!("{} từ", deck::a_day(prefs)),
+            minus: self.on_prefs(|p| p.words_a_day = p.words_a_day.saturating_sub(1).max(WORDS_LEAST)),
+            plus: self.on_prefs(|p| p.words_a_day = (p.words_a_day + 1).min(WORDS_MOST)),
+            ..Ctl::default()
+        };
+        Line::new(title, [step])
     }
 
     /// Số phút của Pomodoro, thêm bớt từng nấc. Cả desktop lẫn điện thoại dùng chung nên nó nằm trong cài đặt chung.
@@ -305,7 +338,7 @@ mod tests {
     #[test]
     fn the_phone_only_lists_widgets_it_can_draw() {
         let on_phone: Vec<_> = WidgetKind::ALL.into_iter().filter(|k| is_here(*k, true)).collect();
-        assert_eq!(on_phone, [WidgetKind::Note, WidgetKind::Today, WidgetKind::Pomo, WidgetKind::Habit, WidgetKind::Zet, WidgetKind::Game]);
+        assert_eq!(on_phone, [WidgetKind::Note, WidgetKind::Today, WidgetKind::Pomo, WidgetKind::Habit, WidgetKind::Zet, WidgetKind::Game, WidgetKind::Flash]);
         assert!(WidgetKind::ALL.into_iter().all(|k| is_here(k, false)));
     }
 

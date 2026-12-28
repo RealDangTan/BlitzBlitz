@@ -1,9 +1,9 @@
 use super::*;
 use blitz_core::remind::{Reminder, What};
-use blitz_core::{Board, BoardFolder, BoardItem, Completion, Count, Did, Effort, Form, Habit, Hue, Isle, ItemKind, Media, Pet, Plan, Priority, Task, isle};
+use blitz_core::{Board, BoardFolder, BoardItem, Completion, Count, Did, Effort, Flashcard, Form, Habit, Hue, Isle, ItemKind, Media, Pet, Plan, Prefs, Priority, Task, Tongue, isle};
 use paint::{Area, Ink};
 
-const ALL: [Kind; 13] = [
+const ALL: [Kind; 14] = [
     Kind::Zet,
     Kind::Add,
     Kind::Next,
@@ -17,11 +17,17 @@ const ALL: [Kind; 13] = [
     Kind::Photo,
     Kind::Count,
     Kind::Pet,
+    Kind::Flash,
 ];
 
 /// 8 giờ sáng thứ Hai 28/12/2026 ở Việt Nam.
 fn clock() -> Clock {
     Clock::new(1_798_419_600_000, 420)
+}
+
+fn word(id: &str, rank: u32, front: &str, back: &str) -> Flashcard {
+    let (front, read, back) = (front.into(), "/ˈbɒrəʊ/".into(), back.into());
+    Flashcard { id: id.into(), tongue: Tongue::En, rank, front, read, back, ..Flashcard::default() }
 }
 
 /// Một con đã nở được một giờ.
@@ -76,6 +82,9 @@ fn some_day() -> Data {
     data.put(Isle { id: isle::ISLE.into(), created: Some(clock().now), ..Isle::default() }.into());
     data.put(turtle("Mận").into());
     data.put(Media { id: "m".into(), name: "bien.jpg".into(), mime: "image/jpeg".into(), ..Media::default() }.into());
+    data.put(Prefs { tongue: Some(Tongue::En), ..data.prefs() }.into());
+    data.put(word("w1", 1, "borrow", "mượn, vay").into());
+    data.put(word("w2", 2, "take care of someone", "chăm sóc ai đó").into());
     data
 }
 
@@ -185,6 +194,22 @@ fn the_pet_can_be_cared_for_without_opening_the_app() {
 }
 
 #[test]
+fn a_flashcard_is_flipped_before_it_is_answered() {
+    let data = some_day();
+    let answers = |stay: &Stay| taps(&data, stay, Kind::Flash).into_iter().filter(|t| matches!(t, Tap::Deck(_))).collect::<Vec<_>>();
+    assert!(answers(&Stay::default()).is_empty());
+    assert!(taps(&data, &Stay::default(), Kind::Flash).contains(&Tap::Show("w1".into())));
+    let turned = Stay { item: Some("w1".into()), ..Stay::default() };
+    assert_eq!(answers(&turned), [false, true].map(|knew| Tap::Deck(Dealing::Answer { card: "w1".into(), knew })));
+    see(&data, &turned, |l| assert!(draw(l, Kind::Flash, (184.0, 184.0), 0.0).say.contains("mượn, vay")));
+    // Đang nhớ mặt sau của thẻ khác thì thẻ này vẫn hiện từ mặt trước.
+    assert!(answers(&Stay { item: Some("w2".into()), ..Stay::default() }).is_empty());
+    // Chưa chọn học gì thì mở bảng chọn.
+    let ask = taps(&Data::default(), &Stay::default(), Kind::Flash);
+    assert_eq!(ask, [Tap::Open(Some(Go::Settings("flash".into())))]);
+}
+
+#[test]
 fn the_app_can_be_closed_when_a_widget_is_pressed() {
     let dir = std::env::temp_dir().join(format!("blitz-widget-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -207,6 +232,14 @@ fn the_app_can_be_closed_when_a_widget_is_pressed() {
 
     press(Tap::Zone(3));
     assert_eq!(house.stay(5).unwrap().zone, 3);
+    // Trả lời Flashcard thì ghi thật, và thẻ sau hiện từ mặt trước.
+    house.change(|h| h.act(Action::Save(vec![Prefs { tongue: Some(Tongue::En), ..h.data().prefs() }.into()]))).unwrap();
+    house.change(|h| h.act(Action::Deck(Dealing::Stock(vec![word("w1", 1, "borrow", "mượn, vay")])))).unwrap();
+    press(Tap::Show("w1".into()));
+    assert_eq!(house.stay(5).unwrap().item, Some("w1".into()));
+    press(Tap::Deck(Dealing::Answer { card: "w1".into(), knew: true }));
+    assert_eq!(house.stay(5).unwrap().item, None);
+    assert_eq!(house.with(|h| h.data().flashcards["w1"].step), 1);
     // Vuốt cho vui thì không ghi gì vào dữ liệu, chỉ widget này nhớ.
     press(Tap::Pet(None));
     assert_eq!(house.stay(5).unwrap().cared.map(|c| (c.act, c.id)), Some((CareAct::Stroke, Id::new())));

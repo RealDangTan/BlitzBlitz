@@ -28,6 +28,8 @@ pub struct Line {
 pub struct Shot {
     pub art: String,
     pub url: String,
+    /// Phần nào của ảnh hiện ra: `background-position / background-size`.
+    pub part: String,
     pub drawn: bool,
     pub slot: bool,
     pub round: f64,
@@ -93,7 +95,7 @@ fn mark(t: &Thing, r: &Rect, d: String, fill: &str, line: &str, wide: f64, fade:
     };
     let width = if line == "none" { String::new() } else { format!("; stroke-width: {}", round(wide)) };
     let fade = if fade < 1.0 { format!("; opacity: {fade}") } else { String::new() };
-    Mark { d, hue: t.hue_word(), turn, look: format!("fill: {fill}; stroke: {line}{width}{fade}") }
+    Mark { d, hue: t.hue_word(), turn, look: format!("{}fill: {fill}; stroke: {line}{width}{fade}", t.own_css()) }
 }
 
 impl Mark {
@@ -151,6 +153,14 @@ pub fn mini(all: &[Thing]) -> Mini {
             let url = picture_url(&art, true);
             out.pics.push(Shot {
                 drawn: !art.is_empty() && url.is_none(),
+                part: t.cropped().map_or_else(
+                    || "center / cover".to_owned(),
+                    |c| {
+                        // Trong CSS, x% là đặt điểm x% của ảnh lên điểm x% của khung.
+                        let from = |at: f64, size: f64| if size < 1.0 { percent(at / (1.0 - size)) } else { "0%".to_owned() };
+                        format!("{} {} / {} {}", from(c.x, c.w), from(c.y, c.h), percent(1.0 / c.w), percent(1.0 / c.h))
+                    },
+                ),
                 slot: art.is_empty(),
                 round: if art == "sketch" { 0.0 } else { 5.0 },
                 at: format!(
@@ -236,7 +246,7 @@ fn draw(t: &Thing, r: &Rect, px: f64, out: &mut Mini) {
                     }
                 }
                 None => {
-                    let art = shape::outline(look, w, h);
+                    let art = shape::outline(look, w, h, skin.raw);
                     over.push(mark(t, r, art.edge, face, rim, thin, 1.0).dashed(skin.line, thin).put(x, y, 1.0));
                     if !art.lines.is_empty() {
                         over.push(mark(t, r, art.lines, "none", rim, thin, 1.0).put(x, y, 1.0));
@@ -302,7 +312,7 @@ fn text(t: &Thing, r: &Rect, px: f64, out: &mut Mini) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use blitz_core::model::{BoardItem, ItemKind};
+    use blitz_core::model::{BoardItem, Crop, Hue, ItemKind};
 
     #[test]
     fn an_empty_board_has_a_placeholder() {
@@ -345,6 +355,21 @@ mod tests {
         let m = mini(&[Thing { item, task: None }]);
         assert_eq!(m.over.len(), 2 * stamp::known("heart").art.len());
         assert!(m.over[0].look.contains("#ffffff") && m.over[0].turn.ends_with("scale(2.667)"));
+    }
+
+    #[test]
+    fn a_free_colour_is_carried_into_the_preview() {
+        let note = Thing { item: BoardItem { hue: Some(Hue::Mint), paint: "#1b3a2a".into(), ..BoardItem::default() }, task: None };
+        let m = mini(&[note]);
+        assert!(m.over[1].hue == "own" && m.over[1].look.starts_with("--face: #1b3a2a; "), "{}", m.over[1].look);
+    }
+
+    #[test]
+    fn a_cropped_picture_shows_only_what_is_kept() {
+        let item = BoardItem { kind: ItemKind::Image, w: 100.0, h: 60.0, media: Some("m".into()), ..BoardItem::default() };
+        assert_eq!(mini(&[Thing { item: item.clone(), task: None }]).pics[0].part, "center / cover");
+        let cut = BoardItem { crop: Some(Crop { x: 0.25, y: 0.0, w: 0.5, h: 1.0 }), ..item };
+        assert_eq!(mini(&[Thing { item: cut, task: None }]).pics[0].part, "50% 0% / 200% 100%");
     }
 
     #[test]

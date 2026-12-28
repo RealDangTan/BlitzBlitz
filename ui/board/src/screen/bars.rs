@@ -64,6 +64,8 @@ struct Outline {
     grips: bool,
     /// Những cạnh kéo được để đổi một chiều.
     sides: &'static str,
+    /// Kéo cạnh là cắt ảnh.
+    cuts: bool,
     ports: String,
     radius: f64,
     /// Góc xoay của món, và có chấm để xoay nó không.
@@ -86,7 +88,11 @@ struct OneBar {
     inks: bool,
     /// Có bảng "Kiểu".
     styles: bool,
+    /// Cắt được, vì là ảnh thật.
+    crops: bool,
     hue: &'static str,
+    /// Màu tự chọn đang dùng. Khi đó `hue` là `own`.
+    own: String,
     ink: String,
     task: &'static str,
     place: String,
@@ -137,7 +143,7 @@ fn around(b: Bench) -> Around {
         return Around {
             one: None,
             many: Some(ManyLook { count: list.len() as f64, notes: notes as f64, place: dest, look: dest_look(), stand: stand(a, bar, view, 28.0, 0.0) }),
-            outline: Some(Outline { r: grown(a, 14.0, 0.0), few: false, many: true, grips: false, sides: "", ports: String::new(), radius: 18.0, turn: 0.0, turns: false }),
+            outline: Some(Outline { r: grown(a, 14.0, 0.0), few: false, many: true, grips: false, sides: "", cuts: false, ports: String::new(), radius: 18.0, turn: 0.0, turns: false }),
             ends: None,
         };
     };
@@ -154,7 +160,7 @@ fn around(b: Bench) -> Around {
     // Khung chọn xoay theo món, còn thanh thì đứng thẳng, cách chỗ món thật sự chiếm.
     let area = spun(&r, turn).seen(&cam);
     let is = |list: &[What]| list.contains(&what);
-    let color = is(&[What::Note, What::Box, What::Frame]);
+    let color = is(&[What::Note, What::Box, What::Frame, What::Dot]);
     let inks = is(&[What::Path, What::Link, What::Text]);
     let task = match &t.task {
         Some(_) => "open",
@@ -167,9 +173,10 @@ fn around(b: Bench) -> Around {
         None => dest_look(),
     };
     let wide = 60.0
-        + if !color { 0.0 } else if b.picking.get() { 225.0 } else { 60.0 }
-        + if inks { 218.0 } else { 0.0 }
+        + if !color { 0.0 } else if b.picking.get() { 260.0 } else { 60.0 }
+        + if inks { 252.0 } else { 0.0 }
         + if what.has_style() { 48.0 } else { 0.0 }
+        + if t.is_photo() { 130.0 } else { 0.0 }
         + match task {
             "make" => 238.0 + letters(&place),
             "open" => 142.0,
@@ -178,13 +185,15 @@ fn around(b: Bench) -> Around {
     let boxed = is(&[What::Note, What::Box, What::Card, What::Pic]);
     let frame = what == What::Frame;
     let still = b.write.with(String::is_empty);
-    let ports = if boxed && still {
+    let cropping = b.in_crop().is_some();
+    let cuts = t.is_photo() && (cropping || b.ctrl.get());
+    let ports = if boxed && still && !cropping {
         let all = b.all();
         free_sides(id, &all.iter().map(|t| &**t).collect::<Vec<_>>())
     } else {
         String::new()
     };
-    let few = b.touch && (a.w < 110.0 || a.h < 100.0);
+    let few = b.touch && !cropping && (a.w < 110.0 || a.h < 100.0);
     let outline = (what != What::Link).then(|| Outline {
         r: grown(a, 7.0, if frame { near(22.0 * z) } else { 0.0 }),
         few,
@@ -193,12 +202,14 @@ fn around(b: Bench) -> Around {
             What::Text if few => "e",
             What::Text => "ew",
             What::Note | What::Box | What::Frame if !few => "nesw",
+            _ if cuts => "nesw",
             _ => "",
         },
+        cuts,
         many: false,
         grips: is(&[What::Note, What::Box, What::Frame, What::Pic, What::Text, What::Stamp]) && still,
         turn,
-        turns: t.turns() && still,
+        turns: t.turns() && still && !cropping,
         ports,
         radius: match what {
             What::Dot => 30.0,
@@ -206,12 +217,12 @@ fn around(b: Bench) -> Around {
             _ => 16.0,
         },
     });
-    let hue = if t.hue.is_some() { t.hue_word() } else { "gray" };
+    let (hue, own) = washed(&t);
     let high = if b.tight(ONE_WIDE) && task != "none" { ROWS } else { ROW };
     // Thanh chừa chỗ cho chấm xoay ở trên, và cho chấm nối ở dưới. Món đã xoay thì chấm xoay có thể ở phía nào cũng được.
     let lift = if frame { 20.0 * z } else if t.turns() { 22.0 } else { 0.0 };
     let stand = stand(area, (wide, high), view, if boxed || turn != 0.0 { 56.0 } else { 28.0 }, lift);
-    let one = OneBar { id: id.clone(), seen: area.y + area.h > 0.0 && area.y < size.h - 104.0, area, color, inks, styles: what.has_style(), hue, ink: t.ink_or(WIRE_INK), task, place, look, stand };
+    let one = OneBar { id: id.clone(), seen: area.y + area.h > 0.0 && area.y < size.h - 104.0, area, color, inks, styles: what.has_style(), crops: t.is_photo(), hue, own, ink: t.ink_or(WIRE_INK), task, place, look, stand };
     let seen = |p: Spot| Spot { x: cam.pan.x + p.x * z, y: cam.pan.y + p.y * z };
     Around { one: Some(one), many: None, outline, ends: wire.map(|w| (seen(w.tail), seen(w.tip))) }
 }
@@ -251,7 +262,7 @@ pub fn Bars() -> impl IntoView {
     };
     let naming = calc(move || b.naming.with(Option::is_some));
     let tall = Memo::new(move |_| b.phone || b.tight(720.0));
-    let empty = calc(move || b.sketch.with(|s| *s == Sketch::None) && b.now.with(Option::is_some) && b.all().is_empty() && !(b.phone && naming.get() && free_height(b) < 164.0));
+    let empty = calc(move || b.sketch.with(|s| *s == Sketch::None) && b.wet.with(Vec::is_empty) && b.now.with(Option::is_some) && b.all().is_empty() && !(b.phone && naming.get() && free_height(b) < 164.0));
     let framed = calc(move || outline.with(Option::is_some));
     let rect = part(outline, |o| at(o.r, &format!("z-index: 2; pointer-events: none; transform: rotate({}deg)", o.turn)));
     let (has_one, has_many) = (calc(move || !b.phone && one.with(|o| o.as_ref().is_some_and(|o| o.seen))), calc(move || !b.phone && many.with(Option::is_some)));
@@ -283,7 +294,7 @@ pub fn Bars() -> impl IntoView {
         {sweep}
         <Show when=yes!(framed)>
             <div data-ui="" style=move || rect.get()>
-                <SelectFrame w="100%" h="100%" phone=b.touch few=part(outline, |o| o.few) many=part(outline, |o| o.many) grips=part(outline, |o| o.grips) sides=part(outline, |o| o.sides) ports=part(outline, |o| o.ports.clone()) radius=part(outline, |o| o.radius) turns=part(outline, |o| o.turns) on_grip=move |e| b.grip(e) {..} style="width: 100%; height: 100%" />
+                <SelectFrame w="100%" h="100%" phone=b.touch few=part(outline, |o| o.few) many=part(outline, |o| o.many) grips=part(outline, |o| o.grips) sides=part(outline, |o| o.sides) cuts=part(outline, |o| o.cuts) ports=part(outline, |o| o.ports.clone()) radius=part(outline, |o| o.radius) turns=part(outline, |o| o.turns) on_grip=move |e| b.grip(e) {..} style="width: 100%; height: 100%" />
             </div>
         </Show>
         <Show when=yes!(tied)>
@@ -366,19 +377,24 @@ fn One() -> impl IntoView {
     let phone = calc(move || b.phone || b.tight(ONE_WIDE));
     let id = move || one.with_untracked(|o| o.as_ref().map(|o| o.id.clone()).unwrap_or_default());
     let hue = move |word: &'static str| {
-        b.alter(&[id()], |i| i.hue = Hue::parse(word).or(i.hue));
+        b.alter(&[id()], |i| {
+            let hue = Hue::parse(word).or(i.hue);
+            wash(i, hue);
+        });
         b.picking.set(false);
     };
-    let ink = move |ink: &'static str| b.alter(&[id()], |i| (i.ink, i.hue) = (ink.to_owned(), None));
+    let own = move |code: String| b.repaint(|i| wash_own(i, &code));
+    let ink = move |ink: String| b.repaint(|i| (i.ink, i.hue) = (ink.clone(), None));
     let more = move |e: ev::MouseEvent| {
         if let Some(button) = element(e.target()).and_then(|t| t.closest("button").ok().flatten()) {
             b.item_menu(&id(), Origin::Under(button));
         }
     };
     view! {
-        <NoteBar hue=part(one, |o| o.hue) color=part(one, |o| o.color) inks=part(one, |o| o.inks) ink=part(one, |o| o.ink.clone()) picking=b.picking task=part(one, |o| o.task) place=part(one, |o| o.place.clone())
+        <NoteBar hue=part(one, |o| o.hue) own=part(one, |o| o.own.clone()) on_own=own color=part(one, |o| o.color) inks=part(one, |o| o.inks) ink=part(one, |o| o.ink.clone()) picking=b.picking task=part(one, |o| o.task) place=part(one, |o| o.place.clone())
             place_icon=part(one, |o| o.look.0.clone()) place_hue=part(one, |o| o.look.1)
             point=part(one, |o| o.stand.point()) tip=part(one, move |o| o.stand.tip(one_wide.get())) phone=phone wide=calc(move || b.size.get().w - 20.0)
+            crops=part(one, |o| o.crops) cropping=calc(move || b.in_crop().is_some()) on_crop=move |_| { if b.is_cropping() { b.end_crop() } else { b.start_crop(&id()) } }
             styles=part(one, |o| o.styles) styling=b.styling on_style=move |_| b.styling.update(|s| *s = !*s)
             on_ink=ink on_color=move |_| b.picking.set(true) on_hue=hue on_make=move |_| b.make(&[id()]) on_open=move |_| b.open_task(&id()) on_remove=move |_| b.remove(vec![id()]) on_more=more />
     }
@@ -434,21 +450,17 @@ pub fn ViewTools() -> impl IntoView {
     let b = Bench::here();
     let zoom = calc(move || b.camera.get().zoom.round());
     let pen_only = calc(move || b.app.local.with(|l| l.pen_only == Some(true)));
-    let step = move |up: bool| {
-        let z = b.camera.get_untracked().zoom / 10.0;
-        b.zoom_to(if up { z.floor() + 1.0 } else { z.ceil() - 1.0 } * 10.0, None);
-    };
     view! {
         <Show when=move || b.touch>
             <IconButton icon="pen-tool" label=t!("Chỉ vẽ bằng bút") kind="box" on=pen_only size=44.0 glyph=20.0 on_press=move |_| b.set_pen_only(!pen_only.get_untracked()) />
         </Show>
         <Show when=move || !b.cramped(595.0)>
-            <IconButton icon="hand" label=t!("Kéo mặt vẽ") kind="box" on=b.hand size=44.0 glyph=20.0 on_press=move |_| b.hand.update(|h| *h = !*h) />
+            <IconButton icon="hand" label=t!("Kéo mặt vẽ") kind="box" on=b.hand size=44.0 glyph=20.0 on_press=move |_| b.hand.update(|h| *h = !*h) {..} data-keys=Cmd::Hand.keys() />
         </Show>
         <Show when=move || !b.cramped(540.0)>
-            <IconButton icon="maximize-2" label=t!("Xem toàn bộ nội dung") kind="box" size=44.0 glyph=20.0 on_press=move |_| b.fit_all() />
+            <IconButton icon="maximize-2" label=t!("Xem toàn bộ nội dung") kind="box" size=44.0 glyph=20.0 on_press=move |_| b.fit_all() {..} data-keys=Cmd::Whole.keys() />
         </Show>
-        <ZoomControl zoom=zoom on_in=move |_| step(true) on_out=move |_| step(false) on_zoom=move |e| b.zoom_menu(&e) />
+        <ZoomControl zoom=zoom on_in=move |_| b.zoom_step(true) on_out=move |_| b.zoom_step(false) on_zoom=move |e| b.zoom_menu(&e) keys=[Cmd::Out, Cmd::Real, Cmd::In].map(Cmd::keys) />
     }
 }
 
@@ -562,13 +574,15 @@ fn Hello() -> impl IntoView {
     let count = Memo::new(move |_| if phone || b.tight(940.0) { 3 } else { 4 });
     let list = calc(move || preset::often().into_iter().take(count.get()).collect::<Vec<_>>());
     let (big, zet) = if phone { (22, 84.0) } else { (26, 92.0) };
+    // Đang cầm công cụ thì cú chạm đi xuyên qua thẻ và nút, để vẽ hay dán được ngay trên chỗ đó.
+    let touch = move || if b.tool.get() == Tool::Select { "auto" } else { "none" };
     let row = move || {
         let (most, gap, pad) = match (phone, small.get()) {
             (true, _) => ("1fr", 8, 0),
             (_, true) => ("208px", 12, 20),
             _ => ("208px", 18, 20),
         };
-        format!("width: 100%; box-sizing: border-box; padding: 0 {pad}px; display: grid; grid-template-columns: repeat({}, minmax(0, {most})); justify-content: center; gap: {gap}px; pointer-events: auto", count.get())
+        format!("width: 100%; box-sizing: border-box; padding: 0 {pad}px; display: grid; grid-template-columns: repeat({}, minmax(0, {most})); justify-content: center; gap: {gap}px; pointer-events: {}", count.get(), touch())
     };
     let all = preset::all().len();
     view! {
@@ -588,7 +602,7 @@ fn Hello() -> impl IntoView {
                 </Each>
             </div>
             <Show when=yes!(more)>
-                <div data-ui="" style="pointer-events: auto">
+                <div data-ui="" style=move || format!("pointer-events: {}", touch())>
                     <Button label=t!("Xem cả {all} mẫu", all) kind="soft" icon="layout-dashboard" on_press=move |_| b.open_presets() />
                 </div>
             </Show>

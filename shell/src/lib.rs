@@ -9,6 +9,7 @@
 //! - [`vault`]: khóa API và mã truy cập
 //! - [`badge`]: icon của app
 //! - [`update`]: tìm, tải và cài bản mới
+//! - [`words`]: lấy sẵn từ mới cho Flashcard
 //! - chỉ trên máy tính: [`desk`] (lớp trong suốt trên desktop), [`tray`], [`keys`], [`music`] (app nghe nhạc của máy), [`door`] (cửa MCP cho hệ
 //!   thống khác gọi vào)
 //! - chỉ trên Android: [`phone`] (lời nhắc đặt giờ trước), [`night`] (đồng bộ khi app đã đóng), [`widget`] (widget ở màn hình chính và thẻ nhắc phủ màn hình)
@@ -23,6 +24,7 @@ mod tick;
 mod update;
 mod vault;
 mod window;
+mod words;
 
 #[cfg(desktop)]
 mod desk;
@@ -85,6 +87,7 @@ pub struct Shell {
     pub go: Mutex<Option<Go>>,
     pub brain: brain::Brain,
     pub updates: update::Updates,
+    pub words: words::Words,
     /// Mã icon app đang hiện. `None` là app vừa mở, chưa xem tới.
     pub badge: Mutex<Option<String>>,
     #[cfg(desktop)]
@@ -148,7 +151,11 @@ impl Shell {
             sync.nudge();
         }
         #[cfg(target_os = "android")]
-        phone::plan(self);
+        {
+            use blitz_core::Kind;
+            let only_boards = done.touched.iter().all(|t| matches!(t.kind, Kind::Board | Kind::BoardItem | Kind::BoardFolder));
+            if only_boards { phone::plan_later(self) } else { phone::plan(self) }
+        }
     }
 
     /// Phần nằm ngoài trang cũng theo cài đặt: thanh tiêu đề và hộp thoại của Windows sáng hay tối, menu ở khay
@@ -229,6 +236,7 @@ fn start(app: &AppHandle) -> Result<Arc<Shell>, Box<dyn std::error::Error>> {
             due: Mutex::default(),
             go: Mutex::default(),
             updates: update::Updates::new(app.package_info().version.to_string()),
+            words: words::Words::default(),
             badge: Mutex::default(),
             #[cfg(desktop)]
             worn: Mutex::default(),

@@ -3,7 +3,6 @@
 mod cue_pick;
 mod habit_form;
 mod habit_legend;
-mod habit_log;
 mod habit_panel;
 mod habit_photo;
 mod habit_schedule;
@@ -16,7 +15,6 @@ mod year_dots;
 pub use cue_pick::*;
 pub use habit_form::*;
 pub use habit_legend::*;
-pub use habit_log::*;
 pub use habit_panel::*;
 pub use habit_photo::*;
 pub use habit_schedule::*;

@@ -5,7 +5,7 @@
         <item name="android:forceDarkAllowed" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="29">false</item>
     </style>
 
-    <!-- Chỉ một phần nổi trên thứ đang hiện: hộp chọn habit cho widget, và tấm nhắc ở đáy màn hình. -->
+    <!-- Chỉ một phần nổi trên thứ đang hiện: hộp chọn habit cho widget, và tấm nhắc. -->
     <style name="Theme.blitz_shell.Over">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

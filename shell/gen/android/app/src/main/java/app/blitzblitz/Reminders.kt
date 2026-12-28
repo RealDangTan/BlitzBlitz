@@ -48,9 +48,9 @@ import org.json.JSONObject
  * Đặt giờ các lời nhắc và hiện khi tới giờ. Nhắc gì, lúc nào, thông báo ghi gì và có nút nào là do Rust tính (`phone.rs`,
  * `widget/card.rs`).
  *
- * Tới giờ thì luôn có thông báo, trả lời được bằng nút ngay trên đó. Tấm nhắc ở đáy màn hình (`RemindActivity`) chỉ đè lên
- * khi không chen vào việc đang làm: máy đang khóa hay tắt màn hình, hoặc đang ở màn hình chính. Đang ở app khác, kể cả
- * game, thì chỉ có thông báo.
+ * Tới giờ thì luôn có thông báo, trả lời được bằng nút ngay trên đó. Tấm nhắc (`RemindActivity`) chỉ đè lên khi không chen
+ * vào việc đang làm: máy đang khóa hay tắt màn hình, hoặc đang ở màn hình chính. Đang ở app khác, kể cả game, thì chỉ có
+ * thông báo.
  *
  * Máy khóa thì tấm đi theo thông báo toàn màn hình. Muốn tự mở ở màn hình chính thì cần hai quyền: "Hiển thị trên ứng dụng
  * khác" để mở được, và "Truy cập dữ liệu sử dụng" để biết đang ở màn hình chính. Thiếu một trong hai thì chỉ có thông báo.
@@ -219,6 +219,7 @@ object Reminders {
       if (bell.getBoolean("full") && Settings.canDrawOverlays(context) && (away || RemindActivity.showing || atHome(context))) {
         try {
           context.startActivity(cover(context, bell))
+          RemindActivity.called()
         } catch (e: RuntimeException) {
           Log.w(LOG, e)
         }
@@ -406,8 +407,12 @@ class RingPlugin(private val activity: Activity) : Plugin(activity) {
   /** Màn đang mở. `activity` là màn đầu tiên của tiến trình, và Android có thể đã hủy nó rồi mở màn khác. */
   private val screen: Activity get() = PluginManager.activity ?: activity
 
+  /**
+   * Tauri gọi mọi lệnh ở luồng giao diện, mà luồng đó cũng nhận từng điểm của bút. Đặt lại cả trăm giờ hẹn ở đó thì nét đang
+   * vẽ bị khựng, nên việc này làm ở luồng của [Widgets].
+   */
   @Command
-  fun set(invoke: Invoke) {
+  fun set(invoke: Invoke) = Widgets.aside {
     try {
       Reminders.set(activity.applicationContext, invoke.getArgs())
       // Dữ liệu vừa đổi, có thể từ máy khác: thông báo của việc đã xong phải đi, và widget phải theo kịp.

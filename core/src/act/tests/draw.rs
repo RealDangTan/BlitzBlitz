@@ -40,3 +40,29 @@ fn nothing_is_made_when_there_is_nothing_to_draw() {
     assert_eq!(a.try_go(Action::Draw { flow: login(), board: Some("đã xóa".into()) }).unwrap_err(), Refused::Missing);
     assert!(a.data().boards.is_empty() && a.data().board_folders.is_empty());
 }
+
+#[test]
+fn words_on_a_board_are_rewritten_in_place_and_come_back_in_one_undo() {
+    let mut a = app();
+    let item = |id: &str, kind, text: &str| BoardItem { id: id.into(), created: Some(1), board: "b".into(), kind, x: 40.0, w: 200.0, h: 64.0, text: text.into(), hue: Some(Hue::Pink), ..BoardItem::default() };
+    a.go(Action::Save(vec![
+        Board { id: "b".into(), created: Some(1), name: "Persona".into(), ..Board::default() }.into(),
+        item("ten", ItemKind::Note, "Minh Anh").into(),
+        item("o", ItemKind::Shape, "7:00").into(),
+        item("anh", ItemKind::Image, "").into(),
+        BoardItem { board: "khac".into(), ..item("xa", ItemKind::Note, "Ở board khác") }.into(),
+    ]));
+    let long = "Một câu dài hơn hẳn chữ cũ nên ô phải cao lên thì mới chứa hết được chữ này";
+    let texts = [("ten", "An"), ("o", long), ("anh", "x"), ("xa", "x"), ("mất", "x")].map(|(id, t)| (id.to_owned(), t.to_owned()));
+    let (commit, reply) = a.go(Action::Rewrite { board: "b".into(), texts: texts.into() });
+    assert_eq!(reply.drawn, [("b".to_owned(), "ten".to_owned())]);
+    let now = |a: &App, id: &str| a.data().board_items[id].clone();
+    assert_eq!(now(&a, "ten"), BoardItem { text: "An".into(), ..item("ten", ItemKind::Note, "") });
+    assert!(now(&a, "o").text == long && now(&a, "o").h > 64.0 && now(&a, "o").x == 40.0);
+    assert!(now(&a, "anh").text.is_empty() && now(&a, "xa").text == "Ở board khác");
+    a.undo(&commit);
+    assert_eq!((now(&a, "ten").text, now(&a, "o").h), ("Minh Anh".to_owned(), 64.0));
+    // Không có gì đổi thì không có gì để hoàn tác.
+    assert!(a.go(Action::Rewrite { board: "b".into(), texts: vec![("ten".into(), "Minh Anh".into())] }).1.drawn.is_empty());
+    assert_eq!(a.try_go(Action::Rewrite { board: "mất".into(), texts: vec![] }).unwrap_err(), Refused::Missing);
+}
