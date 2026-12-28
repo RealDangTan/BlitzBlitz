@@ -296,6 +296,14 @@ _Tránh_: logo, **Avatar**, icon (nói trống không, dễ lẫn với hình nh
 Một thẻ hai mặt để học thuộc: mặt trước là từ hay câu hỏi, mặt sau là nghĩa hay câu trả lời. Người dùng tự viết, hoặc app lấy từ trên mạng. Cũng là tên **Widget** hiện các thẻ của hôm nay.
 _Tránh_: card (dễ lẫn với thẻ trên màn hình), từ vựng, deck
 
+**Code account**:
+Một tài khoản ở trang web hay app khác, có bật xác thực hai lớp, mà app tạo mã đăng nhập giúp. Trên màn hình gọi là "tài khoản", và **Widget** hiện chúng gọi là "Mã xác thực".
+_Tránh_: login, 2FA, token
+
+**Setup key**:
+Chuỗi bí mật trang web đưa lúc bật xác thực hai lớp, thường nằm trong mã QR. Ai có nó thì tạo được mã của **Code account** đó mãi mãi. Trên màn hình gọi là "khóa".
+_Tránh_: mật khẩu, mã (mã là dãy số đổi mỗi 30 giây), secret
+
 **Widget**:
 Một mảnh nhỏ của app dùng được khi không mở cửa sổ chính, như Pomodoro. Trên desktop nó nằm trong **Widget bar**, ghim ra ngoài, hoặc cả hai. Trên điện thoại nó nằm ở màn hình chính.
 _Tránh_: plugin, tiện ích, gadget

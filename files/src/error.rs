@@ -25,6 +25,8 @@ pub enum Error {
     /// Điện thoại hay chụp loại này. Windows và Android WebView đều không đọc được.
     #[error("{}", t!("App chưa đọc được ảnh HEIC. Bạn đổi nó sang JPG rồi thêm lại nhé."))]
     Heic,
+    #[error("{}", t!("App không thấy mã QR nào đọc được trong ảnh này. Bạn chụp lại cho rõ và lấy trọn cả mã nhé."))]
+    NoQr,
     #[error("{}", t!("Ảnh này quá lớn để mở trong app."))]
     TooLarge,
     #[error("{}", t!("File này nặng {} MB. App chỉ cất được file tới 8 MB.", .0.div_ceil(1_000_000)))]

@@ -5289,3 +5289,52 @@ Mặt sau	Back
 Nghĩa hoặc câu trả lời	Meaning or answer
 Lưu thẻ	Save card
 Xóa thẻ {}	Delete card {}
+App chưa đọc được mã chuyển tài khoản này. Bạn thêm từng tài khoản bằng mã QR của trang web nhé.	The app can't read this transfer code. Add each account with the QR code from its website instead.
+Đây chưa phải khóa. Khóa là dãy chữ cái và số từ 2 tới 7 mà trang web đưa khi bạn bật xác thực hai lớp.	This isn't a setup key. A setup key is the string of letters and numbers from 2 to 7 that a website gives you when you turn on two-step sign-in.
+Bạn đặt tên cho tài khoản này nhé	Give this account a name
+Link này thiếu khóa hoặc bị cắt mất một đoạn. Bạn chép lại rồi dán nhé.	This link has no key, or part of it is missing. Copy it again and paste it.
+App chưa tính được loại mã này.	The app can't make this kind of code yet.
+Tài khoản	Account
+Mã xác thực	Sign-in codes
+App không thấy mã QR nào đọc được trong ảnh này. Bạn chụp lại cho rõ và lấy trọn cả mã nhé.	The app can't find a readable QR code in this picture. Take a clearer one that shows the whole code.
+Khóa của tài khoản này không còn trên máy. Bạn thêm lại bằng mã QR hoặc khóa của trang web nhé.	The key for this account is no longer on this PC. Add it again with the QR code or key from the website.
+Mã QR trong ảnh này không phải mã xác thực hai lớp.	The QR code in this picture isn't for two-step sign-in.
+Mã QR này chứa khóa của tài khoản. Xác nhận đúng là bạn rồi app mới hiện nó.	This QR code contains the account's key. Confirm it's you before the app shows it.
+Bạn chưa xác nhận nên app không hiện mã QR.	The QR code stays hidden because you didn't confirm.
+Windows Hello đang bận hoặc đã sai quá nhiều lần. Lát nữa bạn thử lại nhé.	Windows Hello is busy or was tried too many times. Try again in a while.
+Máy này chưa có Windows Hello. Bạn đặt mã PIN trong Cài đặt của Windows, mục Tài khoản, Tùy chọn đăng nhập, rồi thử lại.	This PC has no Windows Hello yet. Set a PIN in Windows Settings, under Accounts, Sign-in options, then try again.
+Mã xác thực hai lớp, như app Google Authenticator. Bấm vào một tài khoản là mã hiện ra và được chép luôn.	Two-step sign-in codes, like Google Authenticator. Click an account to show its code and copy it.
+Mã bị báo sai	A code is rejected
+Mã tính theo đồng hồ của máy, lệch giờ thì mã sai. Bạn vào Cài đặt của Windows, mục Thời gian và ngôn ngữ, rồi đồng bộ lại giờ.	Codes depend on this PC's clock, so a wrong clock makes wrong codes. In Windows Settings, open Time & language and sync the clock.
+Đã thêm {}	Added {}
+Đã thêm {} tài khoản	Added {} {0:account|accounts}
+Tài khoản này đã có sẵn rồi	This account is already here
+{} tài khoản đã có sẵn	{} {0:account was|accounts were} already here
+{} tài khoản dùng loại mã mà app chưa tính được. Bạn giữ chúng ở app cũ nhé.	{} {0:account uses|accounts use} a kind of code the app can't make yet. Keep using your old app for {0:it|them}.
+Gói này được chia thành {} mã QR. Bạn thêm đủ từng mã nhé.	This transfer is split into {} QR codes. Add every one of them.
+Chưa có tài khoản nào	No accounts yet
+{} tài khoản	{} {0:account|accounts}
+Thêm tài khoản	Add account
+Trang web nào bật xác thực hai lớp thì thêm vào đây. Lúc đăng nhập, bấm một cái là chép được mã.	Add the websites where you use two-step sign-in. When you sign in, one click copies the code.
+Chưa chép được, bạn gõ tay nhé	Couldn't copy, please type it
+Hiện và chép mã của {}	Show and copy the code for {}
+Đã xóa {}	Deleted {}
+Tùy chọn của {}	Options for {}
+Chép sang điện thoại	Copy to phone
+Xóa tài khoản	Delete account
+Xóa rồi thì app không tạo được mã cho tài khoản này nữa. Bạn nhớ tắt xác thực hai lớp ở trang web, hoặc có sẵn mã khôi phục, kẻo không đăng nhập được.	After this, the app can't make codes for this account. Turn off two-step sign-in on the website first, or have your recovery codes ready, or you may be locked out.
+Đang đợi bạn xác nhận với Windows Hello	Waiting for you to confirm with Windows Hello
+Mã QR của {}	QR code for {}
+Quét bằng app xác thực trên điện thoại. Ai quét được mã này cũng tạo được mã đăng nhập của bạn.	Scan it with an authenticator app on your phone. Anyone who scans it can make your sign-in codes.
+Bạn dán ảnh mã QR hoặc khóa vào trước nhé	Paste a QR code picture or a key first
+Đang đọc…	Reading…
+Dán ảnh mã QR vào đây	Paste a QR code picture here
+Bấm Ctrl + V, hoặc bấm vào ô này để chọn ảnh	Press Ctrl + V, or click here to choose a picture
+Hoặc dán khóa trang web đưa	Or paste the key from the website
+Dãy chữ và số, hoặc link otpauth://	Letters and numbers, or an otpauth:// link
+Tên tài khoản	Account name
+Mã QR thường có sẵn tên	QR codes usually include a name
+Khóa chỉ nằm trên máy này. Máy hỏng hay cài lại Windows là mất mã, nên bạn làm thêm hai việc này nhé:	The key is only on this PC. If the PC breaks or Windows is reinstalled, the codes are gone, so do these two things too:
+Cất mã khôi phục mà trang web đưa cho.	Keep the recovery codes the website gives you.
+Quét cùng mã QR đó bằng một app xác thực trên điện thoại.	Scan the same QR code with an authenticator app on your phone.
+Thêm nữa	Add another

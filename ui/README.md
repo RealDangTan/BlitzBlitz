@@ -114,6 +114,8 @@ Cũng ngày 28/12/2026, sửa cả code lẫn `.tools/design/`: phím tắt củ
 
 Cũng ngày 28/12/2026, widget Flashcard (`FlashPin` trong `widgets/src/desk/more/flash.rs`) và phần tùy chỉnh của nó trong `SettingsScreen` mới chỉ có trong code, chưa có trên bản vẽ. `Go::Settings("flash")` mở thẳng phần tùy chỉnh đó.
 
+Cũng ngày 28/12/2026, widget Mã xác thực (`CodesPin` trong `widgets/src/desk/more/codes.rs`) và phần tùy chỉnh của nó trong `SettingsScreen` mới chỉ có trong code, chưa có trên bản vẽ. Tấm mã QR của `PairCard` tách thành `QrSheet` trong `parts` để hai nơi dùng chung, hình không đổi.
+
 Riêng `app/assets/bz.css` là bản sao của `bz.css` trên bản vẽ.
 
 Bản vẽ chép về máy ở `.tools/design/`. Bộ chuyển `.tools/dc2rs.mjs` dịch phần thẻ của một file sang `view!`; phần tính toán (`renderVals`) thì dịch tay.

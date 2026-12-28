@@ -10,7 +10,7 @@
 //! - [`badge`]: icon của app
 //! - [`update`]: tìm, tải và cài bản mới
 //! - [`words`]: lấy sẵn từ mới cho Flashcard
-//! - chỉ trên máy tính: [`desk`] (lớp trong suốt trên desktop), [`tray`], [`keys`], [`music`] (app nghe nhạc của máy), [`door`] (cửa MCP cho hệ
+//! - chỉ trên máy tính: [`desk`] (lớp trong suốt trên desktop), [`tray`], [`keys`], [`music`] (app nghe nhạc của máy), [`codes`] (mã xác thực hai lớp), [`door`] (cửa MCP cho hệ
 //!   thống khác gọi vào)
 //! - chỉ trên Android: [`phone`] (lời nhắc đặt giờ trước), [`night`] (đồng bộ khi app đã đóng), [`widget`] (widget ở màn hình chính và thẻ nhắc phủ màn hình)
 
@@ -26,6 +26,8 @@ mod vault;
 mod window;
 mod words;
 
+#[cfg(desktop)]
+mod codes;
 #[cfg(desktop)]
 mod desk;
 #[cfg(desktop)]
@@ -356,6 +358,16 @@ pub fn run() {
             window::song,
             window::dial,
             window::drag_out,
+            #[cfg(desktop)]
+            codes::otp_add,
+            #[cfg(desktop)]
+            codes::otp_photo,
+            #[cfg(desktop)]
+            codes::otp_code,
+            #[cfg(desktop)]
+            codes::otp_remove,
+            #[cfg(desktop)]
+            codes::otp_export,
             commands::due,
             commands::due_close,
             commands::habit_later,

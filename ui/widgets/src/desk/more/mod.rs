@@ -1,4 +1,4 @@
-//! Ba mươi widget D1 tới D30 trên bản vẽ, thêm Tuần này và Bốc một việc bán trong Shop, và Flashcard có sẵn. Mỗi file một widget, ai cần sửa cái nào thì mở đúng file đó.
+//! Ba mươi widget D1 tới D30 trên bản vẽ, thêm Tuần này và Bốc một việc bán trong Shop, và hai cái có sẵn là Flashcard và Mã xác thực. Mỗi file một widget, ai cần sửa cái nào thì mở đúng file đó.
 //!
 //! Sáu điều chung cho mọi widget ở đây, theo `reports/Widget desktop giúp tập trung.md`:
 //!
@@ -19,6 +19,7 @@ mod air;
 mod board;
 mod breather;
 mod close;
+mod codes;
 mod day;
 mod days;
 mod dice;
@@ -300,6 +301,7 @@ fn mount(kind: WidgetKind) -> AnyView {
         WidgetKind::Strip => view! { <strip::IsleShore /> }.into_any(),
         WidgetKind::Photo => view! { <photo::PhotoPin /> }.into_any(),
         WidgetKind::Flash => view! { <flash::FlashPin /> }.into_any(),
+        WidgetKind::Codes => view! { <codes::CodesPin /> }.into_any(),
         // Bảy widget có từ đầu nằm ở `pins.rs`, `zet.rs` và `bar.rs`.
         WidgetKind::Note
         | WidgetKind::Today

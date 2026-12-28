@@ -31,6 +31,7 @@ pub mod model;
 pub mod myself;
 pub mod note;
 pub mod nudge;
+pub mod otp;
 pub mod paint;
 pub mod progress;
 pub mod recap;

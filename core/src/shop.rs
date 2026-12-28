@@ -14,8 +14,8 @@ use crate::time::Clock;
 use crate::wire::{Local, WidgetKind};
 use crate::{t, vi};
 
-/// Widget bán bằng Xu, xếp theo nhóm. Các widget có từ đầu, Flashcard, ô thêm nhanh (gắn với phím tắt) và thẻ nhắc to
-/// (gắn với lời nhắc) thì có sẵn, không phải mua. Món rẻ nhất vừa đúng số xu ai cũng có sẵn.
+/// Widget bán bằng Xu, xếp theo nhóm. Các widget có từ đầu, Flashcard, Mã xác thực, ô thêm nhanh (gắn với phím tắt) và
+/// thẻ nhắc to (gắn với lời nhắc) thì có sẵn, không phải mua. Món rẻ nhất vừa đúng số xu ai cũng có sẵn.
 pub const WIDGETS: [(WidgetKind, Good); 30] = [
     sold(WidgetKind::Now, "widget-now", vi!("Việc đang làm"), vi!("Luôn thấy việc đang làm, xong thì tick ngay tại chỗ."), 40),
     sold(WidgetKind::Three, "widget-three", vi!("Ba việc hôm nay"), vi!("Ba việc trọng tâm của hôm nay, to và dễ thấy."), 60),
@@ -331,7 +331,7 @@ mod tests {
     #[test]
     fn every_widget_but_the_basic_ones_is_sold_under_its_own_name() {
         for kind in WidgetKind::ALL {
-            let basic = kind.group() == WidgetGroup::Main || matches!(kind, WidgetKind::Quick | WidgetKind::Loud | WidgetKind::Flash);
+            let basic = kind.group() == WidgetGroup::Main || matches!(kind, WidgetKind::Quick | WidgetKind::Loud | WidgetKind::Flash | WidgetKind::Codes);
             match good(kind) {
                 Some(g) => assert_eq!((basic, g.code, g.name), (false, format!("widget-{}", kind.as_str()).as_str(), kind.label())),
                 None => assert!(basic, "{kind:?}"),

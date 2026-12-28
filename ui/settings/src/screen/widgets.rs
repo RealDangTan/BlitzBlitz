@@ -57,6 +57,7 @@ fn text(kind: WidgetKind, phone: bool) -> &'static str {
         (WidgetKind::Quick, _) => t!("Bấm phím “Thêm task” thì một ô nhỏ hiện ngay trên app đang dùng."),
         (WidgetKind::Flash, true) => t!("Mỗi ngày vài từ mới, bấm để lật thẻ xem nghĩa."),
         (WidgetKind::Flash, false) => t!("Mỗi ngày vài từ mới, bấm để lật thẻ xem nghĩa. Thẻ tự viết cũng được."),
+        (WidgetKind::Codes, _) => t!("Mã xác thực hai lớp, như app Google Authenticator. Bấm vào một tài khoản là mã hiện ra và được chép luôn."),
         // Còn lại là những widget bán trong Shop, hai nơi tả bằng một câu.
         _ => shop::good(kind).map_or("", |good| t!(good.line)),
     }
@@ -244,6 +245,10 @@ impl Ui {
                     top(),
                 ]
             }
+            WidgetKind::Codes => vec![
+                Some(Line::new(t!("Mã bị báo sai"), Vec::<Ctl>::new()).note(t!("Mã tính theo đồng hồ của máy, lệch giờ thì mã sai. Bạn vào Cài đặt của Windows, mục Thời gian và ngôn ngữ, rồi đồng bộ lại giờ."))),
+                top(),
+            ],
             WidgetKind::Flash => {
                 let p = self.app.with(|d| d.prefs());
                 let (what, how) = (t!("Học gì"), t!("Trình độ"));

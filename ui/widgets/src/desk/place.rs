@@ -313,6 +313,7 @@ pub fn wide(kind: WidgetKind, fold: bool) -> f64 {
         WidgetKind::Week => (380.0, 220.0),
         WidgetKind::Dice => (250.0, 220.0),
         WidgetKind::Flash => (330.0, 220.0),
+        WidgetKind::Codes => (330.0, 220.0),
         WidgetKind::Isle => (super::isle::OUTER.0, 206.0),
         _ => (WIDE, WIDE),
     };
@@ -339,7 +340,7 @@ pub fn tall(kind: WidgetKind, fold: bool) -> f64 {
         WidgetKind::Resume | WidgetKind::Three | WidgetKind::Free | WidgetKind::Flow => 250.0,
         WidgetKind::Pace | WidgetKind::Park | WidgetKind::Shelf | WidgetKind::Pile | WidgetKind::Year => 290.0,
         WidgetKind::Log | WidgetKind::Board | WidgetKind::Sound | WidgetKind::Done | WidgetKind::Jar => 340.0,
-        WidgetKind::Month | WidgetKind::Weeks | WidgetKind::Photo => 390.0,
+        WidgetKind::Month | WidgetKind::Weeks | WidgetKind::Photo | WidgetKind::Codes => 390.0,
         WidgetKind::Close => 430.0,
         WidgetKind::Week | WidgetKind::Flash => 340.0,
         WidgetKind::Isle => super::isle::OUTER.1,

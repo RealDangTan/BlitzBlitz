@@ -36,7 +36,7 @@ pub fn now() -> Clock {
     Clock::new(now.timestamp_millis(), now.offset().local_minus_utc() / 60)
 }
 
-fn seed() -> Result<u64, Oops> {
+pub fn seed() -> Result<u64, Oops> {
     getrandom::u64().map_err(|e| Oops(t!("Máy không cấp được số ngẫu nhiên: {e}", e)))
 }
 

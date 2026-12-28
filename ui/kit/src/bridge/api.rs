@@ -81,6 +81,32 @@ pub async fn drag_out(id: &str) -> Got<()> {
     call("drag_out", json!({ "id": id })).await
 }
 
+// ---- Mã xác thực hai lớp
+
+/// Thêm bằng khóa hoặc link `otpauth://`. `name` là tên người dùng gõ, dùng khi trong đó không ghi tên.
+pub async fn otp_add(name: &str, text: &str) -> Got<CodesAdded> {
+    call("otp_add", json!({ "name": name, "text": text })).await
+}
+
+/// Thêm bằng ảnh có mã QR. Ảnh chỉ được đọc, không cất lại.
+pub async fn otp_photo(name: &str, photo: &web_sys::File) -> Got<CodesAdded> {
+    send_bytes("otp_photo", name, &photo::ready(photo, &photo.name()).await?).await
+}
+
+/// Mã đang đúng. Phần nền chép luôn nó vào clipboard.
+pub async fn otp_code(id: &str) -> Got<CodeNow> {
+    call("otp_code", json!({ "id": id })).await
+}
+
+pub async fn otp_remove(id: &str) -> Got<()> {
+    call("otp_remove", json!({ "id": id })).await
+}
+
+/// Mã QR để chép sang app xác thực khác, dạng SVG. Có khóa bên trong nên Windows Hello hỏi trước.
+pub async fn otp_export(id: &str) -> Got<String> {
+    call("otp_export", json!({ "id": id })).await
+}
+
 // ---- AI
 
 /// Mỗi công cụ đã đăng nhập chưa. Mất vài giây.

@@ -110,7 +110,7 @@ Rail bên trái luôn hiện, theo thứ tự Tasks, Habit, Board, Profile, và 
   - Nút "Sắp khối": kéo để dời, đổi độ rộng một tới ba cột, cất xuống khay. Thứ tự, độ rộng và khối đang cất lưu trong app, không ghi vào file. Lưu một khối thì chỉ bỏ dòng trống hẳn; dòng mới ghi một nửa vẫn giữ và vẫn hiện.
   - Các khối, ảnh bìa và dòng liên hệ chỉ ở máy này, như phần còn lại của Profile, nên điện thoại có Main riêng của nó. Tên, câu giới thiệu, Avatar, sở thích và Result thì vẫn đồng bộ như trước.
 - Người dùng muốn (comment, 25/12/2026): trang Skill cũ thành **Shop**, nơi mua widget và đồ trong game nuôi thú, trông như một quầy hàng. Mục Shop nằm dưới Main trong dock. Đã vẽ ở `Profile-shop` và `Profile-shop-mua`. **Người dùng duyệt bản vẽ ngày 25/12/2026**, viết code ngày 26/12/2026, chờ build và test.
-  - Trả bằng Xu, không bán gì bằng tiền thật. Tám món cho đảo lấy tên và giá từ [game-nuoi-thu.md](game-nuoi-thu.md). Người dùng muốn khóa hầu hết widget thành món trong Shop (26/12/2026): 30 widget phải mua, mười cái cơ bản có sẵn, danh sách và giá tạm ở mục 3.6 của file đó. Shop có sân khấu cho món đang xem, Sạp hôm nay theo mục 3.6 của file đó, và màn mừng khi mua xong.
+  - Trả bằng Xu, không bán gì bằng tiền thật. Tám món cho đảo lấy tên và giá từ [game-nuoi-thu.md](game-nuoi-thu.md). Người dùng muốn khóa hầu hết widget thành món trong Shop (26/12/2026): 30 widget phải mua, mười một cái cơ bản có sẵn, danh sách và giá tạm ở mục 3.6 của file đó. Shop có sân khấu cho món đang xem, Sạp hôm nay theo mục 3.6 của file đó, và màn mừng khi mua xong.
   - Luật của Shop (Sạp, giữ lại, trả lại, widget mua một lần, widget đang bật từ trước thì khỏi mua) nằm ở mục 3.6 của [game-nuoi-thu.md](game-nuoi-thu.md). Ai làm việc cũng có Xu, không cần mở đảo (đổi ngày 26/12/2026): 40 xu lúc đầu, 1 xu cho mỗi 10 XP, 5 xu cho mỗi ngày có làm, và hộp xu ở mọi Level. Chỉ món cho đảo mới cần mở đảo, Shop có sẵn nút mở. Cuối trang Shop có mục "Xu đến từ đâu?". Trên điện thoại thì mua và trả lại được, bật widget thì phải ở máy tính.
 - Lên Level có quà (người dùng yêu cầu 26/12/2026, có trong bản 1.2.0): ngoài hộp xu, Level nào từ 2 tới 70 cũng mở thêm một món (lúc đầu tới 30, người dùng xin nâng lên cùng ngày), gồm hình nền, ảnh bìa, kiểu thẻ đếm ngày, đồ đeo, trứng, icon app, và từ Level 10 là năm widget khỏi phải mua. Không cất gì, tính lại từ XP. Bảng quà ở `core/src/rewards.rs`; lý do và con số cân bằng ở mục 3.12 của [game-nuoi-thu.md](game-nuoi-thu.md). Danh sách quà do Claude tự chọn, người dùng chưa duyệt.
   - Shop bán thêm 33 món làm đẹp cùng loại với quà lên Level (người dùng yêu cầu 26/12/2026): bảy hình nền, năm ảnh bìa, bốn kiểu thẻ, tám đồ đeo, hai quả trứng, bảy icon app. Món ở Shop thì không Level nào tặng, và ngược lại. Mỗi món mua một lần; trả lại thì app cất nó khỏi mọi chỗ đang dùng, riêng trứng đã vào ổ thì không trả được. Tên, giá và cách chia do Claude tự chọn, chưa duyệt.
@@ -344,6 +344,19 @@ Backend không phải đợi phần này: nó lưu Completion, còn mọi luật
   - Thẻ tự viết vào ngay lượt hôm nay, học ngôn ngữ nào cũng gặp. Chỉ viết và xóa được ở widget trên PC.
   - Trên Android không có hoạt ảnh lật. Lần đầu bấm widget thì app mở thẳng bảng chọn ngôn ngữ.
   - Miễn phí trong Shop. Chưa cho XP: việc đó để thread Gamification quyết. Chưa có nút nghe phát âm.
+
+**Mã xác thực: người dùng yêu cầu 28/12/2026. Đã viết code cho Windows, chưa build, chưa chạy thử. Chưa có trên bản vẽ.**
+
+- Người dùng muốn một widget như Google Authenticator. Người dùng chốt: thêm được bằng cách dán ảnh mã QR, và không làm bản Android vì điện thoại đã có nhiều app như vậy.
+- Mỗi tài khoản một dòng, mã che sẵn. Bấm vào dòng thì mã hiện ra và được chép luôn, hết hạn thì tự che lại. Mất mạng vẫn chạy.
+- Thêm bằng ảnh mã QR (dán hoặc chọn file), khóa, link `otpauth://`, hoặc mã QR "Chuyển tài khoản" của Google Authenticator.
+- Khóa cất ở đâu, vì sao không đồng bộ, và khi nào thì hỏi Windows Hello: [ADR 0011](adr/0011-khoa-xac-thuc-nam-trong-kho-cua-windows.md).
+- Tính mã và đọc khóa ở `core/src/otp.rs`, đọc mã QR ở `files/src/image.rs`, cất khóa và chép mã ở `shell/src/codes.rs`. Widget ở `ui/widgets/src/desk/more/codes.rs`.
+- Các điều sau do code tự chọn, người dùng chưa duyệt:
+  - Miễn phí trong Shop, nằm ở nhóm "Bắt ý nghĩ và tài liệu".
+  - Tài khoản xếp theo bảng chữ cái, chưa đổi tên được. Mỗi lúc chỉ hiện một mã.
+  - Mã QR để chép sang điện thoại tự ẩn sau 60 giây.
+  - Chưa tính được loại mã đếm lượt (HOTP). App nói rõ khi gặp loại này.
 
 **Widget trên điện thoại: người dùng bảo đưa lên điện thoại (25/12/2026). Đã viết code và build cả 12 mẫu cho Android, chưa thử trên điện thoại thật; mẫu thứ mười ba mới viết code.**
 

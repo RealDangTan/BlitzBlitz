@@ -58,9 +58,15 @@ pub fn undo(shell: Me<'_>, batch: Id) -> Result<Done, Oops> {
 
 /// Trả về những phím mà app khác đang giữ.
 #[tauri::command]
-pub fn set_local(shell: Me<'_>, local: Local) -> Result<Vec<String>, Oops> {
-    let old = shell.home().local.clone();
-    shell.home().set_local(local.clone())?;
+pub fn set_local(shell: Me<'_>, mut local: Local) -> Result<Vec<String>, Oops> {
+    let old = {
+        let mut home = shell.home();
+        let old = home.local.clone();
+        // Danh sách này đi cùng các khóa trong kho mật khẩu, nên chỉ `codes.rs` được đổi nó.
+        local.codes = old.codes.clone();
+        home.set_local(local.clone())?;
+        old
+    };
     shell.tell(Event::Local(Box::new(local.clone())));
     if old.icon != local.icon {
         crate::badge::set(&shell);

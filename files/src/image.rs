@@ -1,4 +1,4 @@
-//! Ảnh thu nhỏ của file trong Linked folder, và bản nén của ảnh đưa vào app.
+//! Ảnh thu nhỏ của file trong Linked folder, bản nén của ảnh đưa vào app, và chữ trong mã QR trên ảnh.
 
 use crate::browse::{in_cloud, modified};
 use crate::error::{Error, Result, at};
@@ -8,6 +8,7 @@ use image::codecs::png::PngEncoder;
 use image::imageops::FilterType;
 use image::metadata::Orientation;
 use image::{DynamicImage, ImageDecoder, ImageEncoder, ImageError, ImageFormat, ImageReader, Limits};
+use rqrr::PreparedImage;
 use std::borrow::Cow;
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Cursor, Seek};
@@ -149,6 +150,35 @@ const PICTURES: &[&str] =
 fn is_heic(bytes: &[u8]) -> bool {
     let kinds: [&[u8]; 6] = [b"heic", b"heix", b"hevc", b"heim", b"heis", b"mif1"];
     bytes.get(4..8) == Some(b"ftyp") && bytes.get(8..12).is_some_and(|k| kinds.contains(&k))
+}
+
+/// Viền trắng thêm quanh ảnh trước khi tìm mã QR, px.
+const RIM: usize = 16;
+
+/// Chữ trong các mã QR nằm trên một ảnh. Ảnh cắt sát mép mã, nền trong, và mã trắng trên nền tối đều đọc được.
+pub fn read_qr(bytes: &[u8]) -> Result<Vec<String>> {
+    if is_heic(bytes) {
+        return Err(Error::Heic);
+    }
+    let _turn = Turn::wait();
+    let photo = decode(Cursor::new(bytes))?.pixels.into_luma_alpha8();
+    let (w, h) = (photo.width() as usize, photo.height() as usize);
+    let look = |dark: bool| {
+        let dot = |x: usize, y: usize| {
+            if !(RIM..RIM + w).contains(&x) || !(RIM..RIM + h).contains(&y) {
+                return 255;
+            }
+            let [light, solid] = photo.get_pixel((x - RIM) as u32, (y - RIM) as u32).0.map(u16::from);
+            let light = if dark { 255 - light } else { light };
+            ((light * solid + 255 * (255 - solid)) / 255) as u8
+        };
+        let mut image = PreparedImage::prepare_from_greyscale(w + 2 * RIM, h + 2 * RIM, dot);
+        let mut found: Vec<String> = image.detect_grids().iter().filter_map(|code| Some(code.decode().ok()?.1)).collect();
+        found.sort();
+        found.dedup();
+        found
+    };
+    [false, true].into_iter().map(look).find(|found| !found.is_empty()).ok_or(Error::NoQr)
 }
 
 /// Nén một ảnh người dùng đưa vào app: cạnh dài tối đa 2.560 px, dưới 8 MB, đã xoay đúng chiều. Ảnh vốn đã vừa
@@ -313,6 +343,41 @@ mod tests {
             n = n.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
             Rgba([(n >> 24) as u8, (n >> 16) as u8, (n >> 8) as u8, 200])
         })
+    }
+
+    /// Mã QR vẽ bằng hai màu cho sẵn, mỗi ô 4 px, viền rộng `rim` ô.
+    fn qr(text: &str, rim: usize, dark: Rgba<u8>, light: Rgba<u8>) -> RgbaImage {
+        let code = qrcode::QrCode::new(text).unwrap();
+        let (cells, wide) = (code.to_colors(), code.width());
+        let side = ((wide + 2 * rim) * 4) as u32;
+        RgbaImage::from_fn(side, side, |x, y| {
+            let at = |px: u32| (px as usize / 4).checked_sub(rim).filter(|n| *n < wide);
+            let on = at(x).zip(at(y)).is_some_and(|(x, y)| cells[y * wide + x] == qrcode::Color::Dark);
+            if on { dark } else { light }
+        })
+    }
+
+    #[test]
+    fn a_qr_code_is_read_from_any_kind_of_screenshot() {
+        const TEXT: &str = "otpauth://totp/Vi%20du:an?secret=GEZDGNBVGY3TQOJQ&issuer=Vi%20du";
+        let (black, white, clear) = (Rgba([0, 0, 0, 255]), Rgba([255; 4]), Rgba([0; 4]));
+        let all = [
+            ("thường", qr(TEXT, 4, black, white)),
+            ("cắt sát mép", qr(TEXT, 0, black, white)),
+            ("nền trong", qr(TEXT, 4, black, clear)),
+            ("nền tối", qr(TEXT, 4, white, black)),
+            ("nền tối và trong", qr(TEXT, 0, white, clear)),
+        ];
+        for (name, image) in all {
+            assert_eq!(read_qr(&save(image, ImageFormat::Png)).unwrap(), [TEXT], "{name}");
+        }
+    }
+
+    #[test]
+    fn a_photo_without_a_qr_code_says_so() {
+        assert!(matches!(read_qr(&save(RgbImage::new(200, 100), ImageFormat::Png)), Err(Error::NoQr)));
+        assert!(matches!(read_qr("chữ".as_bytes()), Err(Error::BadImage)));
+        assert!(matches!(read_qr(b"\0\0\0\x18ftypheic"), Err(Error::Heic)));
     }
 
     #[test]

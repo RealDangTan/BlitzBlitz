@@ -65,6 +65,7 @@ const MOVES: &str = "@keyframes wg-corner{from{transform:scale(.25)}}\
 @keyframes ph-drop{from{transform:translateY(-14px);opacity:0}30%{opacity:1}to{transform:translateY(150px);opacity:0}}\
 @keyframes ph-nudge{0%,82%,100%{transform:none}87%,95%{transform:rotate(-9deg)}91%{transform:rotate(9deg)}}\
 @keyframes ph-dash{to{stroke-dashoffset:-26}}\
+@keyframes code-out{from{stroke-dashoffset:var(--gone)}to{stroke-dashoffset:100}}\
 @keyframes ph-show{0%,12%{transform:none;opacity:0}22%{opacity:1}70%{transform:translate(92px,-74px) rotate(-10deg);opacity:1}84%,100%{transform:translate(92px,-74px) scale(.7);opacity:0}}\
 @keyframes ph-bob{50%{transform:translateY(-4px)}}\
 @keyframes ph-swim{from{transform:translateX(-26px)}50%{transform:translateX(26px) rotate(4deg)}to{transform:translateX(-26px)}}\

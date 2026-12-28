@@ -47,16 +47,21 @@ tauri-plugin-notification = "2"
 jni = "0.21"
 
 [target.'cfg(windows)'.dependencies]
-# Hỏi app nghe nhạc của máy (`music.rs`), kéo file ra ngoài (`drag.rs`) và đổi icon của lối tắt (`badge.rs`): windows-sys
-# không gọi được ba phần này.
+# Chép mã xác thực mà không để nó nằm lại trong lịch sử clipboard (`codes.rs`).
+arboard = { version = "3.7", default-features = false }
+# Hỏi app nghe nhạc của máy (`music.rs`), kéo file ra ngoài (`drag.rs`), đổi icon của lối tắt (`badge.rs`) và Windows Hello
+# (`codes.rs`): windows-sys không gọi được các phần này.
 windows = { version = "0.62", features = [
     "Media_Control",
+    "Security_Credentials_UI",
     "Storage_Streams",
     "Win32_Storage_FileSystem",
     "Win32_System_Com",
     "Win32_System_Ole",
+    "Win32_System_WinRT",
     "Win32_UI_Shell",
 ] }
+windows-future = "0.3"
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",

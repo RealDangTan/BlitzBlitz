@@ -92,6 +92,55 @@ pub struct Local {
     /// Âm nền đang bật những tiếng nào. Widget đó có thể hiện ở nhiều cửa sổ cùng lúc, nên cả máy dùng chung danh sách này.
     /// Mở app lên thì nó được xóa: không tiếng nào tự kêu lại.
     pub airs: Vec<Air>,
+    /// Các tài khoản của widget Mã xác thực. Chỉ phần nền đổi danh sách này, vì mỗi dòng đi cùng một khóa trong kho mật
+    /// khẩu của máy; cửa sổ nào gửi lên bản khác thì bị bỏ qua.
+    pub codes: Vec<CodeAccount>,
+}
+
+/// Một tài khoản có mã xác thực hai lớp. Khóa của nó không bao giờ nằm ở đây, xem `docs/adr/0011`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CodeAccount {
+    /// Số ngẫu nhiên, cũng là tên của khóa trong kho mật khẩu.
+    pub id: Id,
+    /// Trang web hay app, như "GitHub". Có thể trống.
+    pub issuer: String,
+    /// Tên đăng nhập ở nơi đó. Có thể trống.
+    pub name: String,
+    pub digits: u32,
+}
+
+impl CodeAccount {
+    /// Dòng chữ to, và dòng chữ nhỏ bên dưới nếu có.
+    pub fn title(&self) -> (&str, Option<&str>) {
+        match (self.issuer.as_str(), self.name.as_str()) {
+            ("", name) => (name, None),
+            (issuer, "") => (issuer, None),
+            (issuer, name) => (issuer, Some(name)),
+        }
+    }
+}
+
+/// Mã của một tài khoản, vừa tính xong.
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+pub struct CodeNow {
+    pub code: String,
+    /// Lúc mã hết hạn, và cả đời của một mã dài bao nhiêu.
+    pub until: Millis,
+    pub whole: Millis,
+    /// Đã chép được vào clipboard chưa.
+    pub copied: bool,
+}
+
+/// Kết quả một lần thêm tài khoản. Một mã QR chuyển tài khoản có thể mang theo nhiều tài khoản.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct CodesAdded {
+    pub names: Vec<String>,
+    /// Số tài khoản đã có sẵn trong app nên không thêm lần nữa.
+    pub had: usize,
+    /// Số tài khoản thuộc loại app không tính mã được.
+    pub skipped: usize,
+    /// Gói chuyển này được chia thành mấy mã QR.
+    pub parts: usize,
 }
 
 /// Một file nằm trên kệ. App giữ một bản chép của nó, file gốc không bị đụng tới.
@@ -131,6 +180,7 @@ impl Default for Local {
             backup_at: None,
             shelf: Vec::new(),
             airs: Vec::new(),
+            codes: Vec::new(),
         }
     }
 }
@@ -551,6 +601,8 @@ pub enum WidgetKind {
     Month,
     /// Board gần đây.
     Board,
+    /// Mã xác thực hai lớp.
+    Codes,
 
     // ---- Sức khỏe và không khí
     /// Zét nhắc nghỉ.
@@ -623,7 +675,7 @@ impl WidgetGroup {
 }
 
 impl WidgetKind {
-    pub const ALL: [WidgetKind; 40] = [
+    pub const ALL: [WidgetKind; 41] = [
         WidgetKind::Note,
         WidgetKind::Today,
         WidgetKind::Pomo,
@@ -665,6 +717,7 @@ impl WidgetKind {
         WidgetKind::Week,
         WidgetKind::Dice,
         WidgetKind::Flash,
+        WidgetKind::Codes,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -709,6 +762,7 @@ impl WidgetKind {
             WidgetKind::Strip => "strip",
             WidgetKind::Photo => "photo",
             WidgetKind::Flash => "flash",
+            WidgetKind::Codes => "codes",
         }
     }
 
@@ -755,6 +809,7 @@ impl WidgetKind {
             WidgetKind::Strip => t!("Đảo nhỏ ở mép dưới"),
             WidgetKind::Photo => t!("Khung ảnh"),
             WidgetKind::Flash => "Flashcard",
+            WidgetKind::Codes => t!("Mã xác thực"),
         }
     }
 
@@ -801,6 +856,7 @@ impl WidgetKind {
             WidgetKind::Strip => ("tree-palm", Hue::Mint),
             WidgetKind::Photo => ("image", Hue::Yellow),
             WidgetKind::Flash => ("languages", Hue::Mint),
+            WidgetKind::Codes => ("shield-check", Hue::Sky),
         }
     }
 
@@ -832,7 +888,8 @@ impl WidgetKind {
             | WidgetKind::Log
             | WidgetKind::Shelf
             | WidgetKind::Month
-            | WidgetKind::Board => WidgetGroup::Catch,
+            | WidgetKind::Board
+            | WidgetKind::Codes => WidgetGroup::Catch,
             WidgetKind::Break | WidgetKind::Mate | WidgetKind::Sound | WidgetKind::Music => WidgetGroup::Calm,
             WidgetKind::Done
             | WidgetKind::Jar
