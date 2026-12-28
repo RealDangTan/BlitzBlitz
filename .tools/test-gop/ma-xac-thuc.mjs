@@ -1,5 +1,5 @@
 // node ma-xac-thuc.mjs <exe>: widget Mã xác thực trên app thật, dữ liệu riêng, chỉ dùng khóa mẫu công khai của RFC 6238.
-import { execFileSync } from 'node:child_process'; import { createHmac } from 'node:crypto';
+import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { createHmac } from 'node:crypto';
 import { start, wait, until, ok, end, part, call, local, turn, text } from './chung.mjs';
 import { ROOT } from '../pw/lib.mjs';
 const exe = process.argv[2], data = `${ROOT}/.tools/tmp/ma-xac-thuc`, QR = `${ROOT}/.tools/test-gop/qr-mau.png`;
@@ -38,11 +38,21 @@ await part('Thêm, xem, chép', async () => {
 await part('Ảnh mã QR', async () => {
   await xoa('Tu tay'); ok('xóa thì hỏi lại', /không tạo được mã/.test(await text(d))); await a.shot('ma-hoi-xoa', d); await btn('Giữ lại').click(); ok('Giữ lại thì còn', (await codes()).length === 2);
   await xoa('Tu tay'); await btn('Xóa hẳn').click(); ok('xóa hẳn: mất trong danh sách và trong kho', await until(async () => (await codes()).length === 1 && kho() === k0 + 1), [await codes(), k0, kho()]);
-  await them(); const chon = d.waitForEvent('filechooser', { timeout: 5000 }); await btn(/chọn ảnh/).click(); await (await chon).setFiles(`${ROOT}/.tools/test-gop/qr-khac.png`); await wait(1500); ok('mã QR khác loại thì nói rõ', /không phải mã xác thực/.test(await d.getByRole('alert').innerText().catch(() => '')), (await text(d)).slice(0, 400));
-  const c2 = d.waitForEvent('filechooser', { timeout: 5000 }); await btn(/chọn ảnh/).click(); await (await c2).setFiles(QR); ok('thêm bằng file ảnh', await until(async () => (await codes()).some((c) => c.issuer === 'Vi du' && c.name === 'an')), await text(d)); await dong();
-  await xoa('Vi du'); await btn('Xóa hẳn').click(); await until(async () => (await codes()).length === 1);
+});
+const nay = async () => (await text(d)).replace(/\s+/g, ' ').slice(0, 300), co = () => until(async () => (await codes()).some((c) => c.issuer === 'Vi du' && c.name === 'an'), 8000);
+const bo = async () => { await dong(); if ((await codes()).some((c) => c.issuer === 'Vi du')) { await xoa('Vi du'); await btn('Xóa hẳn').click(); await until(async () => (await codes()).length === 1); } };
+// Đưa thẳng ảnh vào sự kiện dán của trang: thử phần đọc ảnh, không qua bàn phím hay hộp chọn file.
+const dan = (f) => d.evaluate((b64) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), t = new DataTransfer(); t.items.add(new File([u], 'qr.png', { type: 'image/png' })); [...document.querySelectorAll('button')].find((b) => /chọn ảnh/.test(b.innerText)).dispatchEvent(new ClipboardEvent('paste', { clipboardData: t, bubbles: true, cancelable: true })); }, fs.readFileSync(f).toString('base64'));
+await part('Đọc ảnh mã QR', async () => {
+  await them(); await dan(`${ROOT}/.tools/test-gop/qr-khac.png`); ok('mã QR khác loại thì nói rõ', await until(async () => /không phải mã xác thực/.test(await text(d)), 8000), await nay()); await a.shot('ma-qr-khac', d);
+  await dan(QR); ok('đọc được ảnh mã QR', await co(), await nay()); await a.shot('ma-qr', d); await bo();
+});
+await part('Chọn file ảnh', async () => {
+  await them(); const c = d.waitForEvent('filechooser', { timeout: 5000 }); await btn(/chọn ảnh/).click(); const h = await c; console.log('hộp chọn file mở, nhiều file:', h.isMultiple()); await h.setFiles(QR); console.log('file đã đưa vào:', await h.element().evaluate((e) => [e.files.length, e.files[0]?.size])); ok('thêm bằng file ảnh', await co(), await nay()); await a.shot('ma-file', d); await bo();
+});
+await part('Ctrl V thật', async () => {
   // Bàn phím thật của Windows: cửa sổ widget ngoài desktop phải nhận được Ctrl V.
-  anh(QR); await them(); await wait(900); phim('^v'); ok('Ctrl V ảnh mã QR, widget ghim ngoài desktop', await until(async () => (await codes()).some((c) => c.issuer === 'Vi du'), 6000), (await text(d)).slice(0, 400)); await a.shot('ma-dan', d); await dong();
+  anh(QR); await them(); await wait(900); phim('^v'); ok('Ctrl V ảnh mã QR, widget ghim ngoài desktop', await co(), await nay()); await a.shot('ma-dan', d); await bo();
 });
 await part('Chép sang điện thoại, mở lại app', async () => {
   const ten = (await codes())[0].issuer || (await codes())[0].name; await btn(`Tùy chọn của ${ten}`).click(); await btn('Chép sang điện thoại').click(); await wait(4000);

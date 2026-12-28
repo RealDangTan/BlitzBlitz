@@ -475,7 +475,9 @@ if (process.env.CAP_NHAT) await part('tự cập nhật', async () => {
   ok('không cho quyền: app còn mở, có câu báo', opened() && (await until(`/bật quyền/.test(document.body.innerText)`)), front()); shot('16-khong-cho'); ok('thẻ vẫn còn để bấm lại', await until(`${the}.includes('Cập nhật')`)); await wait(6000);
   await click('/^Cập nhật$/'); await till(() => /settings/i.test(front())); await wait(1500); const nut = nodes().find((n) => /Allow from this source/i.test(n.say)); if (nut) sh(`input tap ${(nut.b[0] + nut.b[2]) >> 1} ${(nut.b[1] + nut.b[3]) >> 1}`); await wait(2000); ok('bật quyền', /allow/.test(sh(`appops get ${APP} REQUEST_INSTALL_PACKAGES`)), sh(`appops get ${APP} REQUEST_INSTALL_PACKAGES`).trim()); if (/settings/i.test(front())) sh('input keyevent KEYCODE_BACK'); await wait(3000);
   // Có máy tắt app ngay lúc bật quyền: mở lại rồi bấm lần nữa.
-  if (!pid() || (opened() && !(await until(`/Đang cài/.test(${the})`, 2000).catch(() => false)))) { console.log('phải bấm lại sau khi bật quyền'); await join(); await until(`${the}.includes('Cập nhật')`, 20000); await click('/^Cập nhật$/'); }
+  // Android tắt app để cài: chờ cài xong đã, mở app giữa lúc đó thì lệnh mở bị bỏ.
+  await till(() => ban() === mot[0], 20000);
+  if (ban() !== mot[0] && (!pid() || (opened() && !(await until(`/Đang cài/.test(${the})`, 2000).catch(() => false))))) { console.log('phải bấm lại sau khi bật quyền'); await join(); await until(`${the}.includes('Cập nhật')`, 20000); await click('/^Cập nhật$/'); }
   // Từ Android 12, app tự cập nhật chính nó thì Android cài luôn. Máy nào vẫn hỏi thì thử cả nút Hủy rồi mới Cài.
   await till(() => /installer/i.test(front()) || ban() === mot[0], 60000); const hoiDau = /installer/i.test(front()); console.log('Android có hỏi lần đầu không:', hoiDau);
   if (hoiDau) {
