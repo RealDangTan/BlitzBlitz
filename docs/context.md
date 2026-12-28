@@ -333,7 +333,7 @@ Backend không phải đợi phần này: nó lưu Completion, còn mọi luật
   - Hũ quà: bỏ dở một hũ thì mất phần đã để dành, có Hoàn tác. Bỏ tick một việc thì hũ vơi đi đúng phần đó, không bao giờ xuống dưới 0. Vừa đầy thì Zét trên desktop báo một lần. Từ hôm sau, Zét ở màn Tasks hỏi "Bạn đã nhận quà chưa?"; bấm "Để sau" thì hôm khác hỏi lại. Quà đã nhận và những việc đã đổi lấy nó nằm ở Profile, tab Main.
   - Khép ngày hiện từ 18 giờ. Năm của tôi tính theo năm dương lịch.
 
-**Flashcard: người dùng yêu cầu 28/12/2026. Đã viết code cho Windows và Android, chưa build, chưa chạy thử. Chưa có trên bản vẽ.**
+**Flashcard: người dùng yêu cầu 28/12/2026. Có từ bản 1.5.0, cho Windows và Android. Chưa có trên bản vẽ.**
 
 - Người dùng muốn: mỗi ngày vài từ mới, số từ và ngôn ngữ tự chọn. Thẻ có hai hướng: người dùng tự viết, và lấy từ một nguồn có sẵn trên mạng. Repo không chứa từ vựng. Nguồn và cách chọn từ ở [ADR 0010](adr/0010-flashcard-lay-tu-tren-mang.md).
 - Luật ở `core/src/deck.rs` và `core/src/act/dealing.rs`, con số ở `core/src/rules.rs`. Lấy từ ở `ai/src/deck.rs`, cất sẵn ở `shell/src/words.rs`. Widget ở `ui/widgets/src/desk/more/flash.rs` và `shell/src/widget/faces.rs`.
@@ -345,7 +345,7 @@ Backend không phải đợi phần này: nó lưu Completion, còn mọi luật
   - Trên Android không có hoạt ảnh lật. Lần đầu bấm widget thì app mở thẳng bảng chọn ngôn ngữ.
   - Miễn phí trong Shop. Chưa cho XP: việc đó để thread Gamification quyết. Chưa có nút nghe phát âm.
 
-**Mã xác thực: người dùng yêu cầu 28/12/2026. Đã viết code cho Windows, chưa build, chưa chạy thử. Chưa có trên bản vẽ.**
+**Mã xác thực: người dùng yêu cầu 28/12/2026. Có từ bản 1.5.0, chỉ cho Windows. Chưa có trên bản vẽ.**
 
 - Người dùng muốn một widget như Google Authenticator. Người dùng chốt: thêm được bằng cách dán ảnh mã QR, và không làm bản Android vì điện thoại đã có nhiều app như vậy.
 - Mỗi tài khoản một dòng, mã che sẵn. Bấm vào dòng thì mã hiện ra và được chép luôn, hết hạn thì tự che lại. Mất mạng vẫn chạy.
