@@ -54,7 +54,7 @@ await Promise.all([
   one(9382, async (t) => {
     await t.act({ save: [{ kind: 'habit', body: { id: 'thu', created: Date.now() - 86400000, name: 'Uống nước', daily_goal: 1, cue: { time: [min(0)] } } }] });
     const a = await t.until(0, 'Uống nước'); ok('habit tới giờ: có thẻ', a, hm(a)); await wait(1200); ok('habit: có kêu', (await t.keu()) > 0);
-    if (a) await t.press('Xong').catch(() => {});
+    if (a) { const b = await t.d.getByRole('button', { name: /nhấn giữ để ghi/ }).first().boundingBox(); await t.d.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await t.d.mouse.down(); await wait(1200); await t.d.mouse.up(); }
     const h = at(1).getHours();
     await t.act({ save: [{ kind: 'prefs', body: { id: 'prefs', hush: [h, (h + 2) % 24] } }] });
     await t.act({ add: { title: 'Trong giờ im lặng', time: min(1) } }); await t.keu();

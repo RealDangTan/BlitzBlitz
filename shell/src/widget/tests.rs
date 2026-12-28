@@ -273,8 +273,20 @@ fn gallery() {
         // Tấm nhắc ở đáy màn hình, lúc thường và lúc đang chọn giờ "Báo lại".
         for picking in [false, true] {
             let r = Reminder { at: clock().now, what: What::Task, id: "a".into() };
-            if let Some(face) = card::draw(&some_day(), &clock(), &r, (412.0, 915.0), 24.0, picking, 1) {
-                page += &svg(&face, dark);
+            let ask = card::Ask {
+                what: r.what,
+                id: r.id.clone(),
+                at: r.at,
+                tap: None,
+                size: (412.0, 915.0),
+                top: 30.0,
+                foot: 24.0,
+                step: Default::default(),
+                picking,
+                more: 1,
+            };
+            if let Some(sheet) = card::sheet(&some_day(), &clock(), &r, &ask) {
+                page += &svg(&sheet.face, dark);
             }
         }
         page += "</section>";

@@ -44,7 +44,7 @@ try {
   await round('Xong ở A', task, 0, 0, (d) => press(d, 'Xong'));
   await round('Xong ở B', task, 0, 1, (d) => press(d, 'Xong'));
   await round('Đóng ở C', task, 1, 2, (d) => press(d, 'Đóng'));
-  await round('Uống nước', habit(1), 0, 2, (d) => press(d, 'Xong'));
+  await round('Uống nước', habit(1), 0, 2, async (d) => { const b = await d.getByRole('button', { name: /nhấn giữ để ghi/ }).first().boundingBox(); await d.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await d.mouse.down(); await new Promise((r) => setTimeout(r, 1200)); await d.mouse.up(); });
   await round('Đi bộ hai lần', habit(2), 2, 0, (d) => press(d, 'Đóng'));
   await round('Báo lại ở B', task, 0, 1, async (d) => { await press(d, 'Báo lại'); await wait(600); await d.getByText(/^\d+ phút/).first().click(); });
   // Máy mở muộn: chưa ai trả lời thì nhắc bù; đã trả lời ở máy khác thì thôi.

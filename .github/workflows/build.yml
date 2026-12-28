@@ -44,8 +44,14 @@ jobs:
       - run: mkdir -p ui/dist && echo '<!doctype html>' > ui/dist/index.html
       - if: matrix.viec == 'test'
         run: cargo test --workspace --no-fail-fast
+      # Vẽ mọi mặt widget Android ra ảnh, để nhìn bằng mắt.
+      - if: matrix.viec == 'test' && !cancelled()
+        run: cargo test -p blitz-shell --lib widget::tests::gallery -- --ignored --nocapture
       - if: matrix.viec == 'clippy'
-        run: cargo clippy --keep-going --workspace --all-targets -- -D warnings
+        # Không dùng -D warnings: nó dừng ở crate đầu tiên có lỗi, phải chạy nhiều lượt mới thấy hết.
+        run: |
+          cargo clippy --keep-going --workspace --all-targets 2>&1 | tee clippy.txt
+          ! grep -qE '^(warning|error)' clippy.txt
 
   test-giao-dien:
     name: giao diện, ${{ matrix.viec }}
@@ -66,7 +72,10 @@ jobs:
         run: cargo test --workspace --lib --no-fail-fast --target x86_64-pc-windows-msvc
         working-directory: ui
       - if: matrix.viec == 'clippy'
-        run: cargo clippy --keep-going -p blitz-ui -- -D warnings
+        # Không dùng -D warnings: nó dừng ở crate đầu tiên có lỗi, phải chạy nhiều lượt mới thấy hết.
+        run: |
+          cargo clippy --keep-going -p blitz-ui 2>&1 | tee clippy.txt
+          ! grep -qE '^(warning|error)' clippy.txt
         working-directory: ui
 
   giao-dien:

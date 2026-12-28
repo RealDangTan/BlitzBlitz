@@ -77,7 +77,7 @@ pub fn serve(house: &House, mut ask: Ask) -> Result<(Option<Sheet>, Option<Won>)
     }
 }
 
-fn sheet(data: &Data, clock: &Clock, r: &Reminder, ask: &Ask) -> Option<Sheet> {
+pub fn sheet(data: &Data, clock: &Clock, r: &Reminder, ask: &Ask) -> Option<Sheet> {
     match r.what {
         What::Task => draw(data, clock, r, ask).map(|face| Sheet { face, hold: None }),
         What::Habit => hold::draw(data, clock, r, ask).map(|(face, hold)| Sheet { face, hold: Some(hold) }),

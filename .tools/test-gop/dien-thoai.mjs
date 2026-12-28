@@ -299,6 +299,24 @@ await part('Sticker, tên Board và ghi chú Habit trên điện thoại', async
   const a = await cho(to); sh(`input touchscreen draganddrop ${a[0]} ${a[1]} ${a[0] + 120} ${a[1] + 160} 900`); await wait(1200); const c = await cho(to); shot('16-keo'); console.log('kéo ghi chú:', `${a} → ${c}, menu ${await run(menu)}`);
   if (await run(menu)) { sh('input keyevent KEYCODE_BACK'); await wait(800); }
 });
+const till2 = async (f, ms = 9000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(400)) if (await f().catch(() => false)) return true; return false; };
+await part('Thẻ Habit phủ màn hình', async () => {
+  await join(); await wait(1500); await greet(); const kho = async (id) => (await call('open')).stored.filter((s) => s.kind !== 'habit' && JSON.stringify(s).includes(`"${id}"`));
+  const hen = async (id, name, more = {}) => { const t = new Date(Math.ceil((Date.now() + 25000) / 60000) * 60000); await call('act', { action: { save: [{ kind: 'habit', body: { id, created: Date.now() - 864e5, name, daily_goal: 1, cue: { time: [t.getHours() * 60 + t.getMinutes()] }, ...more } }] } }); await wait(3000); return +t; };
+  const bong = () => nodes().find((x) => /nhấn giữ/.test(x.say)), giu = (n, ms) => { const x = (n.b[0] + n.b[2]) >> 1, y = (n.b[1] + n.b[3]) >> 1; sh(`input touchscreen swipe ${x} ${y} ${x} ${y} ${ms}`); };
+  let at = await hen('dt-mot', 'Uong nuoc'); home(); ok('habit: có thông báo', (await came(at, 'Uong nuoc')) !== null); await wait(3000); shot('18-the'); ok('habit: tấm tự hiện', sheet(), front());
+  let n = bong(); ok('thấy bong bóng để nhấn giữ', !!n, nodes().map((x) => x.say).filter(Boolean).join(' | ').slice(0, 300)); if (!n) return;
+  giu(n, 200); await wait(1500); ok('nhả sớm: chưa ghi, tấm còn đó', sheet() && !(await join(false).then(() => kho('dt-mot'), () => [])).length, front());
+  n = bong() ?? n; giu(n, 1500); await wait(400); shot('18-xong'); await wait(5000); ok('giữ đủ: tấm tự đóng, thông báo mất', !sheet() && !note('Uong nuoc'), front()); await join(); ok('giữ đủ: ghi đúng một lần', (await kho('dt-mot')).length === 1, JSON.stringify(await kho('dt-mot')).slice(0, 300));
+  at = await hen('dt-hai', 'Doc sach', { journal: true }); await swipe(); ok('app đã vuốt bỏ: habit vẫn nhắc', (await came(at, 'Doc sach')) !== null); await wait(3000); ok('app đã vuốt bỏ: tấm tự hiện', sheet(), front()); n = bong(); if (n) giu(n, 1500); await wait(5000); shot('18-nhat-ky'); ok('ghi xong thì mời viết nhật ký', sheet(), front());
+  const o = nodes().find((x) => x.lop === 'android.widget.EditText') ?? { b: sh('uiautomator dump /sdcard/o.xml; cat /sdcard/o.xml').match(/class="android.widget.EditText"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)?.slice(1).map(Number) };
+  if (o.b) { sh(`input tap ${(o.b[0] + o.b[2]) >> 1} ${(o.b[1] + o.b[3]) >> 1}`); await wait(1500); sh('input text muoi_trang'); await wait(800); shot('18-dang-viet'); } ok('có ô viết nhật ký', !!o.b); for (let i = 0; i < 3 && sheet(); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1500); } ok('Back đóng tấm', !sheet(), front());
+  await join(); ok('đóng bằng Back vẫn giữ chữ đã viết', !!(await till2(async () => /muoi_trang/.test(JSON.stringify((await call('open')).stored)))));
+  // Habit và Task cùng giờ: trả lời một thì cái kia hiện ra.
+  at = await hen('dt-ba', 'Tap the duc'); await call('act', { action: { add: { title: 'Task cung luc', time: new Date(at).getHours() * 60 + new Date(at).getMinutes() } } }); home(); ok('cùng giờ: cả hai đều nhắc', (await came(at, 'Tap the duc')) !== null && (await came(at, 'Task cung luc')) !== null); await wait(3500); shot('18-cung-gio');
+  const tra = async () => { const b = bong(); if (b) giu(b, 1500); else await press('Xong'); await wait(5500); return b ? 'Task cung luc' : 'Tap the duc'; }; const kia = await tra(); shot('18-cung-gio-2'); ok('cùng giờ: thẻ kia hiện ra', sheet() && (kia === 'Tap the duc' ? !!bong() : nodes().some((x) => x.say.includes(kia))), `${kia} | ${front()}`); await tra(); ok('cùng giờ: hết thì đóng', !sheet(), front()); home();
+});
+
 await part('Effort theo giờ trên lịch', async () => {
   await join(); const d = new Date(), ngay = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
   for (const [title, until, e] of [['Gio ngan', 555, '15m'], ['Gio vua', 600, '1h'], ['Gio dai', 720, 'half'], ['Gio ca ngay', 1020, 'day']]) { await call('act', { action: { add: { title, plan: { start: ngay, end: ngay }, time: 540, until } } }); await wait(400); const s = (await stored(title)).join(''); ok(`${title}: Effort ${e}`, e === '15m' ? !/"effort":"(1h|half|day)"/.test(s) : s.includes(`"effort":"${e}"`), s.slice(0, 200)); }
@@ -395,8 +413,8 @@ await part('Vuốt bỏ rồi: widget, lời nhắc, link, cỡ chữ', async ()
 await part('Back trên màn dựng lại', async () => {
   await join(); await wait(1500); await greet();
   for (const cach of ['widget', 'icon', 'widget', 'icon']) {
-    const cu = pid(); await swipe(); await wait(300); const con = pid(); if (cach === 'icon') await icon(); await goto({ settings: 'ai' }); await join(false); await wait(1500);
-    for (let i = 0; i < 6 && !(await run(`${sheets} > 0`)); i++) { if (i) { console.log('chưa tới trang AI, gửi lại lệnh mở'); await goto({ settings: 'ai' }); } await click('/^Thêm khóa$/'); await until(`${sheets} > 0`, 5000); } await wait(1200); const mo = await run(sheets); if (!mo) shot(`17-chua-mo-${cach}`); sh('input keyevent KEYCODE_BACK'); await wait(1500);
+    const cu = pid(); await swipe(); await wait(300); const con = pid(); if (cach === 'icon') sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); await goto({ settings: 'ai' }); await join(false); await wait(1500); ok(`mở bằng ${cach}: một lệnh mở là tới đúng trang AI`, await says('/Thêm khóa|Thay khóa/', 12000), front());
+    for (let i = 0; i < 3 && !(await run(`${sheets} > 0`)); i++) { await click('/^Thêm khóa$/'); await until(`${sheets} > 0`, 5000); } await wait(1200); const mo = await run(sheets); if (!mo) shot(`17-chua-mo-${cach}`); sh('input keyevent KEYCODE_BACK'); await wait(1500);
     ok(`mở bằng ${cach}: Back đóng tấm trước`, mo > 0 && (await run(sheets)) < mo && opened(), `${mo} tấm | ${front()} | ${cu} → ${con || 'đã tắt'} → ${pid()}`);
     await backs(); ok(`mở bằng ${cach}: hết tấm thì về màn hình chính, app không tắt`, !front().includes(APP) && !!pid(), front()); await icon();
   }

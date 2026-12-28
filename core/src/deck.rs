@@ -45,7 +45,7 @@ pub fn a_day(prefs: &Prefs) -> usize {
 }
 
 /// Thẻ của ngôn ngữ đang học, và mọi thẻ tự viết.
-fn mine<'a>(data: &'a Data, tongue: Tongue) -> impl Iterator<Item = &'a Flashcard> {
+fn mine(data: &Data, tongue: Tongue) -> impl Iterator<Item = &Flashcard> {
     data.flashcards.values().filter(move |c| c.is_own() || c.tongue == tongue)
 }
 

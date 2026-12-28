@@ -30,6 +30,9 @@ pub struct Said {
     pub no: u32,
 }
 
+/// Một lần đổi: số thứ tự (xem `Done::rev`) và bản mới của những bản ghi đã đổi.
+type News = (u64, Vec<Touched>);
+
 #[derive(Clone, Copy)]
 pub struct App {
     data: StoredValue<Data>,
@@ -38,7 +41,7 @@ pub struct App {
     seen: StoredValue<HashMap<(Kind, Id), u64>>,
     base: StoredValue<u64>,
     /// Những lần đổi đang chờ, xem [`App::hold`]. `None` là không ai giữ.
-    held: StoredValue<Option<Vec<(u64, Vec<Touched>)>>>,
+    held: StoredValue<Option<Vec<News>>>,
     /// Lượt Pomodoro vừa hết giờ, kèm số đếm để hai lần giống nhau vẫn là hai tin.
     pub pomo: RwSignal<Option<(u32, PomoKind)>>,
     /// Tin riêng cho cửa sổ desktop.
@@ -182,7 +185,7 @@ impl App {
     }
 
     /// Đưa các lần đổi vào kho, bỏ qua tin cũ tới muộn. Bao nhiêu lần thì màn hình cũng chỉ tính lại một lượt.
-    fn take_in(self, all: Vec<(u64, Vec<Touched>)>) {
+    fn take_in(self, all: Vec<News>) {
         let base = self.base.get_value();
         let mut fresh = false;
         self.data.update_value(|d| {

@@ -1,6 +1,7 @@
 //! Những thanh nổi quanh món đang chọn, khung chọn, ô đổi tên board, và lời chào của board trống.
 
 use super::bench::{Bench, HALF, TRAY, focus_when_shown};
+use super::keys::Cmd;
 use super::menus::Origin;
 use super::presets::PresetCard;
 use super::state::{Side, Sketch, Tool};
