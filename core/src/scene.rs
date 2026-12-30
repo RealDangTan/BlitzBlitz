@@ -286,7 +286,8 @@ mod tests {
         // Ghi chú dài đẩy ghi chú dưới nó xuống, khung trên cao thêm, và cả khung dưới xuống theo.
         assert!(kid.y > 50.0 + 130.0 && kid.y + kid.h < top.y + top.h);
         assert!(low.y > top.y + top.h);
-        assert_eq!((last.x - low.x, last.y - low.y), (20.0, 60.0));
+        // Món đứng cách mép trái 20 nên khung nới ra cho đủ lề.
+        assert_eq!((last.x - low.x, last.y - low.y), (PAD, 60.0));
     }
 
     #[test]
