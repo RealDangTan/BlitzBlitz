@@ -77,7 +77,7 @@ pub fn MyselfPanel(
     let copied = RwSignal::new("");
     let copy = move |which: &'static str, text: String| {
         spawn_local(async move {
-            if !crate::dom::copy_text(&text).await {
+            if !to_clipboard(&text).await {
                 return on_say.call(t!("Chưa chép được. Bạn bôi đen đoạn đó rồi chép giúp mình nhé"));
             }
             let _ = copied.try_set(which);

@@ -74,7 +74,7 @@ pub fn TonguePanel(u: Ui) -> impl IntoView {
     view! {
         <PanelBox u=u panel=Panel::Tongues>
             <p style="margin: 0 0 12px; font: 700 15px/1.5 Nunito, sans-serif; color: var(--ink-2); text-wrap: pretty">
-                {t!("Mỗi tiếng là một gói tải riêng. Chọn từ hai tiếng trở lên thì app tự nhận ra bạn đang nói tiếng nào, kể cả khi bạn pha hai tiếng trong một câu.")}
+                {t!("Mỗi tiếng là một gói tải riêng. Chọn từ hai tiếng trở lên thì app tự nhận ra bạn đang nói tiếng nào. Câu pha hai tiếng có thể bị mất chữ.")}
             </p>
             <Field label=t!("Tìm tiếng") hint=t!("Tìm tiếng") value=typed on_enter=On::default() />
             <div data-scroll role="group" aria-label=t!("Tiếng bạn nói") style="margin: 10px 0 14px; max-height: 300px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; display: flex; flex-direction: column; gap: 2px">

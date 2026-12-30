@@ -77,11 +77,6 @@ pub fn center_in_strip(root: &Element) {
     }
 }
 
-/// Chép chữ vào bộ nhớ tạm. Trả về `false` khi máy không cho.
-pub async fn copy_text(text: &str) -> bool {
-    wasm_bindgen_futures::JsFuture::from(window().navigator().clipboard().write_text(text)).await.is_ok()
-}
-
 /// Lưu chữ thành một file mới trong thư mục Tải về. Trùng tên thì trình duyệt tự thêm số, không đè lên file cũ.
 pub fn save_text(name: &str, text: &str) -> bool {
     let how = web_sys::BlobPropertyBag::new();

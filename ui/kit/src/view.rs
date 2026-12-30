@@ -223,6 +223,38 @@ pub fn buzz(beats: &[u32]) {
     }
 }
 
+/// Chép chữ vào bộ nhớ tạm của máy. Trả về `false` khi máy không cho. Gọi ngay trong cú bấm, vì trình duyệt chỉ cho chép khi
+/// người dùng vừa bấm.
+pub fn to_clipboard(text: &str) -> impl Future<Output = bool> + use<> {
+    let (work, text) = (window().navigator().clipboard().write_text(text), text.to_owned());
+    async move { wasm_bindgen_futures::JsFuture::from(work).await.is_ok() || copy_hidden(&text).unwrap_or(false) }
+}
+
+/// Khung web của Android luôn từ chối cách trên. Cách cũ thì nó cho: chọn một dòng chữ không ai thấy rồi ra lệnh chép.
+fn copy_hidden(text: &str) -> Option<bool> {
+    let page = document();
+    let line = page.create_element("span").ok()?;
+    line.set_text_content(Some(text));
+    line.set_attribute("style", "all: unset; position: fixed; top: 0; clip: rect(0, 0, 0, 0); white-space: pre; -webkit-user-select: text; user-select: text").ok()?;
+    // Chỉ đưa chữ trơn, và không để màn Board tưởng người dùng đang chép món trên board.
+    let words = text.to_owned();
+    let give = Closure::<dyn Fn(web_sys::ClipboardEvent)>::new(move |e: web_sys::ClipboardEvent| {
+        e.stop_propagation();
+        if let Some(data) = e.clipboard_data() {
+            let _ = data.set_data("text/plain", &words);
+            e.prevent_default();
+        }
+    });
+    line.add_event_listener_with_callback("copy", give.as_ref().unchecked_ref()).ok()?;
+    let picked = page.get_selection().ok()??;
+    page.body()?.append_child(&line).ok()?;
+    let _ = picked.select_all_children(&line);
+    let done = page.unchecked_ref::<web_sys::HtmlDocument>().exec_command("copy").unwrap_or(false);
+    let _ = picked.remove_all_ranges();
+    line.remove();
+    Some(done)
+}
+
 /// Đồng hồ để đo khoảng cách giữa hai lần bấm, tính bằng mili giây từ lúc mở trang.
 pub fn clock_ms() -> f64 {
     window().performance().map_or(0.0, |p| p.now())

@@ -7,7 +7,6 @@ use crate::join::Field;
 use crate::prelude::*;
 use blitz_core::id::derived;
 use blitz_core::wire::origin;
-use wasm_bindgen_futures::JsFuture;
 
 /// Tên tạm khi người dùng không đặt: tên máy chủ, hoặc tên chương trình.
 fn called(at: &str) -> String {
@@ -86,9 +85,9 @@ impl Ui {
                 Ok(words) => words,
                 Err(e) => return self.app.say(e.0),
             };
-            let done = JsFuture::from(window().navigator().clipboard().write_text(&words)).await;
+            let done = to_clipboard(&words).await;
             self.app.say(match how {
-                _ if done.is_err() => t!("Chưa chép được. Bạn thử lại nhé"),
+                _ if !done => t!("Chưa chép được. Bạn thử lại nhé"),
                 DoorFor::Claude => t!("Đã chép. Dán vào cửa sổ dòng lệnh rồi bấm Enter"),
                 DoorFor::Codex => t!("Đã chép. Dán vào cuối file config.toml của Codex"),
                 DoorFor::Other => t!("Đã chép. Dán vào phần MCP trong cài đặt của app kia"),

@@ -5,7 +5,6 @@ use blitz_core::Prefs;
 use blitz_core::time::days_between;
 use blitz_core::wire::Local;
 use wasm_bindgen::JsCast;
-use wasm_bindgen_futures::JsFuture;
 
 /// Một nhóm dòng có khung, kèm bảng đang mở ở đầu nhóm nếu có.
 #[derive(Clone, Default, PartialEq)]
@@ -172,8 +171,8 @@ impl Ui {
 
     /// Chép chữ vào bảng nhớ tạm của máy, rồi nói `done`. Máy không cho chép thì nói `failed`.
     pub fn copy(self, text: &str, done: &'static str, failed: &'static str) {
-        let work = window().navigator().clipboard().write_text(text);
-        spawn_local(async move { self.app.say(if JsFuture::from(work).await.is_ok() { done } else { failed }) });
+        let work = to_clipboard(text);
+        spawn_local(async move { self.app.say(if work.await { done } else { failed }) });
     }
 
     /// Chạy một lệnh của phần nền. Lỗi thì hiện nguyên câu, vì nó viết cho người dùng.

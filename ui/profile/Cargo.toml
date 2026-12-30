@@ -31,7 +31,6 @@ features = [
     "AddEventListenerOptions",
     "Blob",
     "BlobPropertyBag",
-    "Clipboard",
     "CssStyleDeclaration",
     "DataTransfer",
     "Document",
