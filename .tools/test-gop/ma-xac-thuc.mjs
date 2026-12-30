@@ -62,7 +62,7 @@ await part('Ctrl V thật', async () => {
 });
 await part('Widget nằm trong thanh bên', async () => {
   // Người dùng mở form, sang app khác chụp mã, rồi quay lại dán. Bàn phím, chuột và cửa sổ đều là thật.
-  await turn(m, (l) => { l.widgets.find((x) => x.kind === 'codes').desk = false; }); await wait(600);
+  await turn(m, (l) => { const w = l.widgets.find((x) => x.kind === 'codes'); w.desk = false; w.bar = true; }); await wait(600);
   const nha = '[...document.querySelectorAll("button")].filter((b) => /^(Chọn file ảnh|Thêm tài khoản)$/.test(b.innerText.trim()))', hien = () => d.evaluate(`${nha}.some((b) => { const r = b.getBoundingClientRect(); return r.width && getComputedStyle(b).visibility === 'visible' && r.right > 0 && r.left < innerWidth; })`);
   const chuot = (x, y) => ps(`Add-Type -A System.Windows.Forms,System.Drawing; [Windows.Forms.Cursor]::Position = New-Object Drawing.Point ${x},${y}`), thanh = async () => { if (!(await hien())) { phim('^%w'); await until(hien, 5000); } await wait(500); return hien(); };
   const so = async () => { ps(`$p = Get-Process notepad -ErrorAction SilentlyContinue; if (!$p) { $p = Start-Process notepad -PassThru; Start-Sleep 2 }; (New-Object -ComObject WScript.Shell).AppActivate(@($p)[0].Id) | Out-Null`); await wait(700); };
@@ -75,7 +75,7 @@ await part('Widget nằm trong thanh bên', async () => {
     await thanh(); await them(); const c = d.waitForEvent('filechooser', { timeout: 5000 }); await btn('Chọn file ảnh').click(); const h = await c; await so(); chuot(900, 500); await wait(1500); console.log('lúc chọn file thanh còn hiện:', await hien()); await h.setFiles(QR); ok('chọn file ảnh: đọc được', await co(), await nay()); await wait(700);
     ok('chọn xong thanh hiện lại với kết quả', await d.evaluate(() => [...document.querySelectorAll('button')].some((b) => /^(Xong|Đóng)$/.test(b.innerText.trim()) && getComputedStyle(b).visibility === 'visible' && b.getBoundingClientRect().right > 0)), await nay()); await a.shot('ma-thanh-file', d); await bo();
     await thanh(); await them(); ps(`Set-Clipboard 'otpauth://totp/Vi%20du:an?secret=GEZDGNBVGY3TQOJQ&issuer=Vi%20du'`); await d.locator('input[maxlength="4000"]').click(); await wait(300); phim('^v'); await wait(500); await d.locator('input[maxlength="4000"]').press('Enter').catch(() => {}); ok('dán link bằng Ctrl V trong ô chữ', await co(), await nay()); await bo();
-  } finally { ps('Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process'); await dong().catch(() => {}); await turn(m, (l) => { l.widgets.find((x) => x.kind === 'codes').desk = true; }); await until(() => btn('Thêm tài khoản').isVisible()); }
+  } finally { ps('Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process; exit 0'); await dong().catch(() => {}); await turn(m, (l) => { const w = l.widgets.find((x) => x.kind === 'codes'); w.desk = true; w.bar = false; }); await until(() => btn('Thêm tài khoản').isVisible()); }
 });
 await part('Chép sang điện thoại, mở lại app', async () => {
   const ten = (await codes())[0].issuer || (await codes())[0].name; await btn(`Tùy chọn của ${ten}`).click(); await btn('Chép sang điện thoại').click(); await wait(4000);

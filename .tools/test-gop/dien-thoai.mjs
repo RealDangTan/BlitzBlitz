@@ -1,7 +1,7 @@
 // node dien-thoai.mjs: thử lời nhắc trên máy Android ảo đang mở, app đã cài (bản debug x86_64). Việc giả hẹn sau khoảng 1 phút.
 // Chạy trên GitHub, xem .github/workflows/thu-dien-thoai.yml. Múi giờ của lệnh này và của máy ảo phải như nhau.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 const APP = 'app.blitzblitz', ANH = '.tools/tmp/dien-thoai';
 mkdirSync(ANH, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -282,7 +282,7 @@ await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
 await part('Xuất board ra ảnh', async () => {
   await join(); await wait(1500); await greet();
   const anh = () => [...sh('content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:is_pending').matchAll(/_display_name=(.*?), relative_path=(.*?), _size=(\d+), is_pending=(\d)/g)].filter((m) => /Pictures\/BlitzBlitz/.test(m[2])).map((m) => ({ ten: m[1], to: +m[3], cho: +m[4] }));
-  const lay = (ten, luu) => { const b = execFileSync('adb', ['exec-out', 'cat', `"/sdcard/Pictures/BlitzBlitz/${ten}"`], { maxBuffer: 1 << 28 }); writeFileSync(`${ANH}/${luu}.png`, b); return { png: b.toString('latin1', 1, 4) === 'PNG', w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
+  const lay = (ten, luu) => { execFileSync('adb', ['pull', `/sdcard/Pictures/BlitzBlitz/${ten}`, `${ANH}/${luu}.png`], { stdio: 'ignore' }); const b = readFileSync(`${ANH}/${luu}.png`); return { png: b.toString('latin1', 1, 4) === 'PNG', w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
   const chu = (re) => run(`${re}.test(document.body.innerText)`), bang = `document.querySelector('section[role="dialog"][aria-label="Xuất ra ảnh"]')`;
   const nut = (re) => tapAt(`[...${bang}.querySelectorAll('button')].find((e) => ${re}.test(e.innerText.trim()))`);
   const moBang = async () => { await run(`document.querySelector('nav[aria-label="Màn chính"]') && 1`); const mucBoard = `[...document.querySelectorAll('button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && /^Tùy chọn Board mới/.test(e.getAttribute('aria-label') ?? ''); }).at(-1)`; if (!(await run(`!!(${mucBoard})`))) { await drawer(); await wait(1200); } await tapAt(mucBoard); await wait(900); if (!(await click('/^Xuất ra file$/'))) shot('20-khong-menu'); await wait(1800); return run(`!!${bang}`); };
@@ -303,7 +303,7 @@ await part('Xuất board ra ảnh', async () => {
 });
 await part('Quét mã QR trong app', async () => {
   ok('APK xin quyền camera', /android\.permission\.CAMERA/.test(sh(`dumpsys package ${APP}`))); sh(`pm revoke ${APP} android.permission.CAMERA`); await wait(1500);
-  await join(); await wait(1500); await greet(); const mo = async () => { await click('/^Cài đặt$/'); await wait(1500); await click('/Máy và sao lưu/'); await wait(1500); await click('/^(Thêm máy|Nối thêm một máy)$/'); await wait(1500); await click('/^Nối với PC$/'); await wait(800); shot('21-ghep'); return click('/^Quét mã QR$/'); };
+  await join(); await wait(1500); await greet(); const mo = async () => { await goto({ settings: 'may' }); await wait(1500); await click('/^(Thêm máy|Nối thêm một máy)$/'); await wait(1500); await click('/^Nối với PC$/'); await wait(800); shot('21-ghep'); return click('/^Quét mã QR$/'); };
   const hinh = () => run(`(() => { const v = document.querySelector('video'); return v ? v.videoWidth : -1; })()`), khung = () => run(`!!document.querySelector('video')`);
   if (!(await mo())) { shot('21-khong-thay'); return ok('thấy nút Quét mã QR', false, await run('document.body.innerText.slice(0, 500)')); }
   await wait(3000); shot('21-hoi-quyen'); ok('Android hỏi quyền camera', /permissioncontroller/.test(sh('dumpsys activity activities | grep -m3 -i resumed')) || nodes().some((n) => /camera/i.test(n.say))); ok('hộp hỏi quyền không đóng khung quét', await khung());
@@ -472,16 +472,29 @@ await part('Vuốt và mở lại mười lần: bộ nhớ', async () => {
 await part('Bấm nhóm thông báo thì không mất lời nhắc', async () => {
   await join(); await wait(1500); await greet(); await call('act', { action: 'clear_samples' }).catch(() => {});
   const the = () => run(`(() => { const b = [...document.querySelectorAll('button')].find((b) => /^Báo lại/.test(b.innerText.trim()) && b.getClientRects().length); let e = b; while (e && !/đến giờ rồi/.test(e.innerText)) e = e.parentElement; return e ? e.innerText.replace(/\\s+/g, ' ') : ''; })()`);
-  for (const [k, kieu] of ['app vừa rời đi', 'app vừa rời đi', 'app đã bị vuốt bỏ', 'app đã bị vuốt bỏ', 'Android đã tắt tiến trình'].entries()) {
+  for (const [k, kieu] of ['app vừa rời đi', 'app vừa rời đi', 'app đã bị vuốt bỏ', 'app đã bị vuốt bỏ', 'Android đã tắt tiến trình', 'app chết sau khi đã báo'].entries()) {
     const mot = `Nhom ${k} mot`, hai = `Nhom ${k} hai`, at = new Date(Math.ceil((Date.now() + 40000) / 60000) * 60000), luc = { day: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`, minute: at.getHours() * 60 + at.getMinutes() };
     await join(); await wait(1000); for (const x of [mot, hai]) await call('act', { action: { add: { title: x, plan: { start: luc.day, end: luc.day }, time: luc.minute } } }); await wait(2500);
     home(); await wait(1200); if (/vuốt/.test(kieu)) { await icon(); await swipe(); } sh('am start -a android.settings.SETTINGS'); await wait(1000); if (/tiến trình/.test(kieu)) { await wait(1500); sh(`am kill ${APP}`); }
-    const a = await came(+at, mot), b = await came(+at, hai); if (a === null || b === null) { ok(`${kieu}: có đủ hai thông báo`, false, `${a} ${b}`); continue; } await wait(6000);
+    const a = await came(+at, mot), b = await came(+at, hai); if (a === null || b === null) { ok(`${kieu}: có đủ hai thông báo`, false, `${a} ${b}`); continue; } await wait(6000); if (/chết/.test(kieu)) { sh(`am crash ${APP}`); await wait(5000); console.log('LOG: sau khi app chết còn thông báo', !!note(mot), !!note(hai)); }
     sh('cmd statusbar expand-notifications'); await wait(1800); shot(`24-khay-${k}`); const n = nodes().filter((x) => x.say.includes(mot) || x.say.includes(hai)), cha = nodes().find((x) => x.say === 'BlitzBlitz'); const cho = cha ?? n[0]; const pidCu = sh(`pidof ${APP}`).trim(); if (cho) sh(`input tap ${(n[0] ?? cho).b[0] + 40} ${((n[0] ?? cho).b[1] + (n[0] ?? cho).b[3]) >> 1}`); await wait(7000); shot(`24-sau-${k}`);
     const f = front(), con = [!!note(mot), !!note(hai)]; await join(false).catch(() => {}); const t = await the().catch(() => ''), man = nodes().map((x) => x.say).join(' / ');
     const thay = (x) => t.includes(x) || (sheet() && man.includes(x)), du = (con[0] || thay(mot) || /\+1/.test(t + man)) && (con[1] || thay(hai) || /\+1/.test(t + man));
-    ok(`${kieu}: bấm nhóm xong vẫn còn đủ hai lời nhắc`, du, JSON.stringify({ gop: !!cha && n.length > 0, f, con, t, pid: `${pidCu} → ${sh(`pidof ${APP}`).trim()}` })); sh('cmd statusbar collapse'); for (let i = 0; i < 3; i++) { if (!(await press('Đóng'))) break; await wait(700); } await join(); for (const x of [mot, hai]) { const s = (await call('open')).stored.find((s) => s.kind === 'task' && JSON.stringify(s).includes(x)); if (s) await call('act', { action: { done: { id: s.id, on: null } } }).catch(() => {}); } await wait(1000);
+    ok(`${kieu}: bấm nhóm xong vẫn còn đủ hai lời nhắc`, du, JSON.stringify({ gop: !!cha && n.length > 0, f, con, t, pid: `${pidCu} → ${sh(`pidof ${APP}`).trim()}` })); sh('cmd statusbar collapse'); for (let i = 0; i < 3; i++) { if (!(await press('Đóng'))) break; await wait(700); } await join(); for (const x of [mot, hai]) { const s = (await call('open')).stored.find((s) => s.kind === 'task' && JSON.stringify(s).includes(x)); if (s) await call('act', { action: { done: { id: (s.body ?? s).id, on: null } } }).catch(() => {}); } await wait(1000);
   }
+});
+
+// Thẻ trong app và thông báo của máy là một lời nhắc: trả lời một nơi thì nơi kia mất, và không ai bị hỏi hai lần.
+await part('Thẻ trong app và thông báo đi cùng nhau', async () => {
+  await join(); await wait(1500); await greet(); await call('act', { action: 'clear_samples' }).catch(() => {});
+  const the = () => run(`(() => { const b = [...document.querySelectorAll('button')].find((b) => /^Báo lại/.test(b.innerText.trim()) && b.getClientRects().length); let e = b; while (e && !/đến giờ rồi/.test(e.innerText)) e = e.parentElement; return e ? e.innerText.replace(/\\s+/g, ' ') : ''; })()`).catch(() => '');
+  const hen = async (ten) => { const at = new Date(Math.ceil((Date.now() + 40000) / 60000) * 60000), d = `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`; await join(); await wait(1000); await call('act', { action: { add: { title: ten, plan: { start: d, end: d }, time: at.getHours() * 60 + at.getMinutes() } } }); await wait(2500); await icon(); await swipe(); sh('am start -a android.settings.SETTINGS'); const s = await came(+at, ten); ok(`${ten}: có thông báo`, s !== null, `trễ ${s}s`); await wait(6000); return at; };
+  const cho = async (f, ms = 12000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(500)) if (await f()) return true; return false; };
+  const khay = async (re) => { sh('cmd statusbar expand-notifications'); await wait(1800); const n = nodes().find((x) => re.test(x.say)); if (n) sh(`input tap ${(n.b[0] + n.b[2]) >> 1} ${(n.b[1] + n.b[3]) >> 1}`); await wait(1500); return !!n; };
+  await hen('Tra loi the'); await icon(); await join(false); ok('mở bằng icon: thẻ hiện', await cho(async () => (await the()).includes('Tra loi the')), await the()); shot('25-icon'); await click('/^Xong$/'); ok('trả lời ở thẻ: thông báo mất', await cho(() => !note('Tra loi the')));
+  await hen('Tra loi khay'); await icon(); await join(false); ok('mở bằng icon: thẻ hiện, lần hai', await cho(async () => (await the()).includes('Tra loi khay')), await the()); ok('bấm Xong trong khay', await khay(/^(Xong|XONG)$/)); sh('cmd statusbar collapse'); ok('trả lời ở khay: thẻ mất', await cho(async () => !(await the()).includes('Tra loi khay')), await the()); shot('25-khay');
+  sh(`am crash ${APP}`); await wait(5000); await join(); await wait(9000); ok('app chết rồi mở lại: việc đã trả lời không hiện nữa', !/Tra loi/.test(await the()) && !note('Tra loi'), await the()); shot('25-mo-lai');
+  await hen('Bam le'); ok('bấm được thông báo lẻ', await khay(/Bam le/)); await wait(5000); shot('25-le'); await join(false).catch(() => {}); ok('thông báo lẻ: thấy việc đó', (await the()).includes('Bam le') || (sheet() && nodes().some((x) => x.say.includes('Bam le'))) || (await run('document.body.innerText').catch(() => '')).includes('Bam le'), `${front()} | ${await the()}`);
 });
 
 // Khóa giả, nên không lần nào mất tiền: máy chủ từ chối trước khi làm gì.
@@ -497,18 +510,18 @@ await part('Ủng hộ tác giả', async () => {
   const cuon = (chu) => run(`(() => { const e = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === '${chu}'); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);
   ok('có nút Xem mã', await cuon('Xem mã')); await wait(700); shot('22-muc');
   await click('/^Xem mã$/'); ok('bảng mã mở, ảnh hiện', await until(`(() => { const i = document.querySelector('img[src$="support/techcombank.svg"]'); return !!i && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 200; })()`)); ok('có tên và số', await says('/Techcombank/') && await says('/8383838354/')); await wait(700); shot('22-bang');
-  await cuon('Chép số tài khoản'); await wait(500); await click('/^Chép số tài khoản$/'); ok('chép được, có báo', await says('/Đã chép số tài khoản/')); shot('22-chep');
+  await cuon('Chép số tài khoản'); await wait(500); await click('/^Chép số tài khoản$/'); ok('chép được, có báo', await says('/Đã chép số tài khoản/'), JSON.stringify({ baoLoi: await run('/Chưa chép được/.test(document.body.innerText)'), tieuDiem: await run('document.hasFocus()'), thu: await run(`Promise.race([navigator.clipboard.writeText('thu').then(() => 'ok', (e) => String(e)), new Promise((y) => setTimeout(() => y('treo'), 3000))])`) })); shot('22-chep');
   sh('input keyevent KEYCODE_BACK'); await wait(1200); ok('Back đóng bảng mã, app còn mở', opened() && !(await run(`!!document.querySelector('img[src$="support/techcombank.svg"]')`)));
   await cuon('Mở trang'); await wait(700); await click('/^Mở trang$/'); await wait(5000); ok('Mở trang ra khỏi app, sang trình duyệt', !opened(), front()); shot('22-trang');
 });
 const GIA = 'sk-or-v1-' + '0'.repeat(64);
 await part('AI và micro qua API, khóa giả', async () => {
   await join(); await wait(1500); await greet(); sh(`pm revoke ${APP} android.permission.RECORD_AUDIO`); await wait(1500); await join(); await wait(1500);
-  await goto({ settings: 'ai' }); await wait(1500); const page = await run('document.body.innerText'); shot('12-ai');
+  await until(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button').length > 3`); await goto({ settings: 'ai' }); await wait(1500); if (!(await says('/Nghe bằng gì/', 3000))) { console.log('LOG: lần mở Cài đặt đầu tiên không tới nơi, mở lại'); await goto({ settings: 'ai' }); await wait(1500); } const page = await run('document.body.innerText'); shot('12-ai');
   for (const t of ['API', 'Nghe bằng gì', 'Gói trên máy', 'Qua API', 'Tiếng bạn nói', 'Gói nghe', 'Micro', 'Chưa có khóa']) ok(`trang AI có "${t}"`, page.includes(t));
   for (const t of ['Codex', 'Claude', 'MCP']) ok(`trang AI không có "${t}"`, !page.includes(t));
   let local = (await call('open')).local; ok('nghe qua API tắt sẵn, model miễn phí', local.api.hears === false && /free/.test(local.api.model.id), JSON.stringify(local.api).slice(0, 300));
-  await goto('voice'); ok('chưa có gói nghe: micro chỉ đường tới Cài đặt', await says('/tải gói nghe trong Cài đặt/') && await says('/Mở Cài đặt/'), front()); shot('12-micro-chua-goi');
+  await goto('voice'); if ((await call('voice_pack', { tongues: ['en'] })).ready) console.log('LOG: gói nghe đã tải ở phần trước, bỏ qua bước này'); else ok('chưa có gói nghe: micro chỉ đường tới Cài đặt', await says('/tải gói nghe trong Cài đặt/') && await says('/Mở Cài đặt/'), front()); shot('12-micro-chua-goi');
   const hoi = await call('ai_chat', { turns: [{ mine: true, text: 'chào' }], board: null, calls: [] }).then((r) => 'trả lời ' + JSON.stringify(r), (e) => String(e)); ok('chưa có khóa: hỏi Zét thì báo, không văng', !!pid() && /khóa/i.test(hoi), hoi.slice(0, 250));
   await wait(4000); await goto({ settings: 'ai' }); await wait(1000); ok('bấm Thêm khóa', await click('/^Thêm khóa$/')); await wait(1200); ok('ô khóa nhận chữ', await field('Khóa API', GIA)); await wait(300); shot('12-o-khoa');
   await click('/^Lưu khóa$/'); ok('khóa sai: máy chủ từ chối, app nói rõ (TLS chạy)', await says('/không nhận khóa/', 25000)); shot('12-khoa-sai');
