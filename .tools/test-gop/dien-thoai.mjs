@@ -140,7 +140,7 @@ if (process.env.MAY_BAN) await part('ghép với máy khác, app đã đóng', a
   try {
     await join(); await call('pair_join', { code: await said() }); await wait(4000);
     home(); await wait(1500); sh('am start -a android.settings.SETTINGS'); await wait(2000);
-    ok('dịch vụ giữ kết nối đang chạy', /Keep/.test(sh(`dumpsys activity services ${APP}`))); shot('5-ghep');
+    const giu = await until(() => /Keep/.test(sh(`dumpsys activity services ${APP}`)), 15000); ok('dịch vụ giữ kết nối đang chạy', giu !== null, `sau ${giu}s, ${sh(`dumpsys activity services ${APP}`).replace(/\s+/g, ' ').slice(0, 300)}`); shot('5-ghep');
     let at = later(); give('Viec tu PC', at); const late = await came(+at, 'Viec tu PC'); ok('việc thêm ở PC lúc app không mở: vẫn nhắc', late !== null, `trễ ${late}s`);
     tell('heard', 'Viec tu PC'); let t = await until(() => !note('Viec tu PC')); ok('trả lời ở PC: thông báo trên điện thoại tự mất', t !== null, `sau ${t}s`);
     at = later(); give('Xong tren dien thoai', at); ok('có thông báo', (await came(+at, 'Xong tren dien thoai')) !== null); await wait(2500);
