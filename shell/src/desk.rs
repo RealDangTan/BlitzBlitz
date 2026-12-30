@@ -7,6 +7,9 @@
 //! Mọi lời gọi thẳng tới hệ điều hành nằm trong [`os`]: `desk/windows.rs` và `desk/macos.rs`. Linux chưa có lớp này, xem
 //! `desk_off.rs`.
 
+// Tay cầm cửa sổ là một con số trên Windows, nhưng là một món phải `clone` trên macOS.
+#![cfg_attr(windows, allow(clippy::clone_on_copy))]
+
 use crate::{Shell, keys, lock, window};
 use blitz_core::wire::{Bar, Corner, Desk as News, DeskInfo, Event, WidgetKind};
 use std::collections::BTreeMap;

@@ -132,7 +132,9 @@ fn watch(id: &Id, root: &Path, tell: &Sender<Message>) -> Option<RecommendedWatc
     if !root.is_dir() {
         return None;
     }
-    let (home, tell, id) = (root.to_owned(), tell.clone(), id.clone());
+    // macOS báo đường dẫn thật, nên thư mục mở qua một lối tắt thì phải giải lối tắt đó trước khi so.
+    let home = if cfg!(target_os = "macos") { root.canonicalize().ok()? } else { root.to_owned() };
+    let (tell, id) = (tell.clone(), id.clone());
     let mut watcher = notify::recommended_watcher(move |event: notify::Result<Event>| {
         let message = match event {
             Err(_) => Message::Lost(id.clone()),
@@ -163,6 +165,10 @@ mod tests {
     use std::fs;
 
     fn watching(folders: &[(&str, PathBuf)]) -> (Watcher, Receiver<Id>) {
+        // macOS còn kể lại những thay đổi vừa xong trước lúc bắt đầu theo dõi.
+        if cfg!(target_os = "macos") {
+            thread::sleep(Duration::from_millis(1500));
+        }
         let (tx, rx) = channel();
         let w = Watcher::new(move |id| tx.send(id).unwrap()).unwrap();
         w.set(folders.iter().map(|(id, p)| (Id::from(*id), p.clone())).collect());

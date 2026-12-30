@@ -202,7 +202,7 @@ mod tests {
             let signed = json!({
                 "version": version,
                 "notes": [{ "vi": "Tự cập nhật", "en": "Updates itself" }],
-                "files": { "windows": file, "android": file },
+                "files": { (SYSTEM.0): file },
             });
             let signed = signed.to_string();
             json!({ "sig": BASE64.encode(self.0.sign(signed.as_bytes()).as_ref()), "signed": signed }).to_string()

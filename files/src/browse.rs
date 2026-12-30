@@ -208,7 +208,10 @@ mod tests {
         dir.write("target/debug/e", b"x");
         dir.write(".obsidian/app.json", b"x");
         dir.write("ghi chú.md", b"x");
+        // macOS và Linux không có thuộc tính ẩn, chỉ có tên bắt đầu bằng dấu chấm như `.obsidian` ở trên.
+        #[cfg(windows)]
         dir.write("ẩn/x", b"x");
+        #[cfg(windows)]
         std::process::Command::new("attrib").arg("+h").arg(dir.path("ẩn")).status().unwrap();
         link_dir(&dir.path("vòng"), &dir.path(""));
 

@@ -51,7 +51,7 @@ Test và build chạy trên GitHub Actions, nên máy của bạn không phải 
 
 | Lượt chạy | Khi nào | Làm gì |
 |---|---|---|
-| [build.yml](../.github/workflows/build.yml) | Mỗi lần đẩy code lên `main`; sửa riêng tài liệu thì không chạy | Test, clippy, rồi build exe, bộ cài và APK |
+| [build.yml](../.github/workflows/build.yml) | Mỗi lần đẩy code lên `main`; sửa riêng tài liệu thì không chạy | Test, clippy, rồi build exe, bộ cài, APK, và bản thử nghiệm cho macOS, Linux ([ADR 0012](adr/0012-ban-mac-va-linux.md)) |
 | [thu-app.yml](../.github/workflows/thu-app.yml) | Bấm tay | Mở exe vừa build trên máy Windows, thử lời nhắc, Shop và dữ liệu của bản cũ |
 | [thu-demo.yml](../.github/workflows/thu-demo.yml) | Bấm tay | Tự bấm qua các màn trong trình duyệt |
 | [thu-dien-thoai.yml](../.github/workflows/thu-dien-thoai.yml) | Bấm tay | Thử lời nhắc trên Android ảo |
@@ -73,6 +73,8 @@ App đã cài tự tìm bản mới ở Release mới nhất ([ADR 0009](adr/000
 3. Đưa cả bốn file lên trong cùng một lệnh `gh release create`; script in sẵn lệnh đó. Sửa file nào sau bước 2 thì ký lại, vì băm đã khác.
 
 Khóa ký nằm ở `.tools/khoa-cap-nhat.pem`, git không giữ. Đừng đưa nó lên GitHub, và giữ một bản chép ngoài PC này.
+
+**Bản macOS và Linux** phát hành riêng: `gh release create` có thêm `--prerelease --latest=false`, không kèm `ban-moi.json`. Như vậy app Windows và Android đang chạy không nhìn thấy nó.
 
 Vẫn build được trên máy khi cần. File ra ở `dist/`, mỗi lần dựng lại từ đầu, khoảng 7 phút trở lên:
 

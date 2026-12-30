@@ -380,6 +380,7 @@ mod tests {
 
     const SCRIPT: &str = "@echo off\r\necho %* > args.txt\r\nfindstr \"^\" > nul\r\ntype \"%~dp0ggml-said.dll\"\r\nexit /b 0\r\n";
 
+    #[cfg(windows)]
     fn ready(name: &str, said: &str) -> Pack {
         let p = pack(name, &[("Release/whisper-cli.cmd", SCRIPT), ("Release/ggml-said.dll", said)], &[Act::Whole]);
         p.download(&mut |_| {}, &Stop::new()).unwrap();

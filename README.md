@@ -336,8 +336,17 @@ Ask for a change and it shows you the plan first. Nothing moves until you press 
 | **Windows** | [**BlitzBlitz-cai-dat.exe**](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz-cai-dat.exe) | Installer, about 11 MB |
 | **Windows**, no install | [BlitzBlitz.exe](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.exe) | Open it and it runs |
 | **Android 7 or later**, 64-bit | [BlitzBlitz.apk](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.apk) | Phones and tablets |
+| **macOS 13 or later**, beta | [BlitzBlitz.dmg](https://github.com/RealDangTan/BlitzBlitz/releases/download/v1.5.0-mac-linux-beta.1/BlitzBlitz.dmg) | Apple silicon and Intel |
+| **Linux** x86-64, beta | [BlitzBlitz.AppImage](https://github.com/RealDangTan/BlitzBlitz/releases/download/v1.5.0-mac-linux-beta.1/BlitzBlitz.AppImage) or [BlitzBlitz.deb](https://github.com/RealDangTan/BlitzBlitz/releases/download/v1.5.0-mac-linux-beta.1/BlitzBlitz.deb) | Main window only, no desktop widgets yet |
 
 The files aren't signed with a paid certificate, so Windows may say "Windows protected your PC". Click **More info**, then **Run anyway**. Android will ask whether to allow installs from this source. See [Releases](https://github.com/RealDangTan/BlitzBlitz/releases) for what changed in each version.
+
+**The macOS and Linux builds are experimental.** The developer has neither machine, so if something breaks, please [open an issue](https://github.com/RealDangTan/BlitzBlitz/issues). Pull requests are welcome too.
+
+- **First launch on macOS:** drag the app into Applications and open it. macOS will block it. Go to System Settings, then Privacy & Security, scroll down and click **Open Anyway**.
+- **AppImage on Linux:** make it executable first, with `chmod +x BlitzBlitz.AppImage`.
+
+What each one is missing is listed in [ADR 0012](docs/adr/0012-ban-mac-va-linux.md) (in Vietnamese).
 
 To switch to English, open Settings, then General.
 

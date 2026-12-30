@@ -248,6 +248,8 @@ Code có từ đêm 24/12/2026. Kiểu dữ liệu, lệnh và sự kiện là c
 
 Phần Task, Habit và tiến bộ còn món nào chưa làm thì xem mục 2 của [development-note.md](development-note.md).
 
+**macOS và Linux: người dùng yêu cầu 30/12/2026.** Chỉ là bản thử nghiệm đăng trên GitHub, cộng đồng thử và sửa vì người dùng không có máy Mac. Bản Windows không được đổi cách chạy vì hai bản này. Phần nào chưa có: [ADR 0012](adr/0012-ban-mac-va-linux.md).
+
 Desktop trước vì dễ kiểm thử. Còn một chỗ rủi ro cần thử sớm: một lời nhắc trên điện thoại Android thật.
 
 ## Thiết kế

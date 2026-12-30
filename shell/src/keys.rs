@@ -16,6 +16,7 @@ static HELD: AtomicBool = AtomicBool::new(false);
 static LOST: AtomicBool = AtomicBool::new(false);
 
 /// Giữ hoặc trả phím đóng thẻ nhắc. Luồng desktop gọi ở mỗi nhịp, nên thẻ mất đi kiểu nào phím cũng được trả.
+#[cfg_attr(target_os = "linux", allow(dead_code))]
 pub fn hold_shut(shell: &Arc<Shell>, on: bool) {
     let lost = LOST.swap(false, Ordering::SeqCst);
     let held = HELD.swap(on, Ordering::SeqCst);

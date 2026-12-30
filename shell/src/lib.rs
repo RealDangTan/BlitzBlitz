@@ -53,6 +53,7 @@ mod phone;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod widget;
 
+#[cfg(any(windows, target_os = "macos"))]
 use blitz_core::t;
 use blitz_core::Id;
 use blitz_core::remind::Reminder;

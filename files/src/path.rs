@@ -123,7 +123,7 @@ mod tests {
         dir.write("Dự án/ảnh/bìa.png", b"x");
         dir.write("bí mật.txt", b"x");
         let root = dir.path("Dự án");
-        assert!(resolve(&root, "ảnh/bìa.png").unwrap().ends_with(r"Dự án\ảnh\bìa.png"));
+        assert!(resolve(&root, "ảnh/bìa.png").unwrap().ends_with("Dự án/ảnh/bìa.png"));
         assert_eq!(resolve(&root, "").unwrap(), dunce::canonicalize(&root).unwrap());
         for bad in ["../bí mật.txt", r"..\bí mật.txt", "ảnh/../../bí mật.txt", "/Windows", r"C:\Windows", "C:Windows", "ảnh//bìa.png", "ảnh/bìa.png:x", r"\\máy\chung"] {
             assert!(matches!(resolve(&root, bad), Err(Error::Outside)), "{bad}");

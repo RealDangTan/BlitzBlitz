@@ -1,6 +1,6 @@
 # BlitzBlitz
 
-App quản lý công việc cá nhân kiểu TickTick, viết bằng Rust, nhẹ, chạy trên Windows rồi tới Android. Điểm riêng: xong việc thật thì lên level thật, giao diện vui như Duolingo. App làm cho người ngoài dùng (người dùng chốt 26/12/2026), nên luật chơi, xu và lời hướng dẫn phải đủ cho người mới mở app lần đầu, không chỉ cho chủ dự án.
+App quản lý công việc cá nhân kiểu TickTick, viết bằng Rust, nhẹ, chạy trên Windows rồi tới Android; macOS và Linux có bản thử nghiệm (docs/adr/0012-ban-mac-va-linux.md). Điểm riêng: xong việc thật thì lên level thật, giao diện vui như Duolingo. App làm cho người ngoài dùng (người dùng chốt 26/12/2026), nên luật chơi, xu và lời hướng dẫn phải đủ cho người mới mở app lần đầu, không chỉ cho chủ dự án.
 
 ## Đọc trước khi làm
 
@@ -16,6 +16,7 @@ Chạy ở thư mục này. Mọi thứ sinh ra đều nằm trong đây, bộ c
 node scripts/live.mjs               # bản nháp: app thật, tự tải lại khi sửa, có bảng chỉnh animation (docs/phat-trien.md)
 node scripts/build.mjs exe          # dist/BlitzBlitz.exe và bộ cài
 node scripts/build.mjs apk          # dist/BlitzBlitz.apk, cần cài một lần theo docs/android.md
+node scripts/build.mjs dmg          # bản macOS, chỉ chạy trên máy Mac; linux thì chạy trên Linux. Thường để GitHub build (ADR 0012)
 node scripts/build.mjs ui --fast    # chỉ giao diện, vào ui/dist
 bash .tools/check.sh core           # clippy và test một crate: core store files sync ai shell
 node scripts/lang.mjs               # kể câu chưa có bản tiếng Anh; --new in ra để dịch

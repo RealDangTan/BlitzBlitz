@@ -37,7 +37,13 @@ impl Drop for Dir {
     }
 }
 
+#[cfg(unix)]
+pub fn link_dir(link: &Path, to: &Path) {
+    std::os::unix::fs::symlink(to, link).unwrap();
+}
+
 /// Junction của Windows, tạo được mà không cần quyền quản trị.
+#[cfg(windows)]
 pub fn link_dir(link: &Path, to: &Path) {
     let done = std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(link).arg(to).output().unwrap();
     assert!(done.status.success(), "{done:?}");
