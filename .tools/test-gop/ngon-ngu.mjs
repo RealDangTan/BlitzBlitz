@@ -42,6 +42,6 @@ for (const [ten, truoc, i] of [['nối ngay trong màn chào', true, 0], ['vào 
     else { await vaoAnh(may.m, true); await call(may.m, 'pair_join', { code }); }
     ok('máy mới nhận được việc của PC', await until(async () => JSON.stringify(await stored(may.m, 'task')).includes('Việc của PC'), 20000)); await wait(4000); await anh(pc.m, `pc-${i}`); await anh(may.m, `may-${i}`);
     ok('PC vẫn tiếng Việt', (await tieng(pc.m)) === 'vi', `PC: ${await tieng(pc.m)}`); ok('máy mới thành tiếng Việt', await la(may.m, 'vi', 6000), `máy mới: ${await tieng(may.m)}`);
-  } finally { await may.a.close(); await pc.a.close(); await kho.close?.(); await wait(900); }
+  } finally { await may.a.close(); await pc.a.close(); await kho.stop(); await wait(900); }
 });
 end();
