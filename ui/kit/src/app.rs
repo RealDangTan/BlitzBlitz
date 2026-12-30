@@ -10,7 +10,7 @@ use blitz_core::act::{Action, Reply};
 use blitz_core::ledger::{Stored, Touched};
 use blitz_core::model::PomoKind;
 use blitz_core::remind::{self, Reminder};
-use blitz_core::wire::{self, Desk, Done, Event, Go, Local, Oops, Snapshot, SyncState};
+use blitz_core::wire::{self, Desk, Done, Drift, Event, Go, Local, Oops, Snapshot, SyncState};
 use blitz_core::{Clock, Data, Id, Kind, Lang};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
@@ -46,6 +46,8 @@ pub struct App {
     pub pomo: RwSignal<Option<(u32, PomoKind)>>,
     /// Tin riêng cho cửa sổ desktop.
     pub desk: RwSignal<Option<(u32, Desk)>>,
+    /// Thứ đang được kéo từ màn hình khác sang cửa sổ desktop này.
+    pub drift: RwSignal<Option<Drift>>,
     pub clock: RwSignal<Clock>,
     pub local: RwSignal<Local>,
     /// Linked folder của từng Project trên máy này.
@@ -94,6 +96,7 @@ impl App {
             held: StoredValue::new(None),
             pomo: RwSignal::new(None),
             desk: RwSignal::new(None),
+            drift: RwSignal::new(None),
             clock: RwSignal::new(clock),
             local: RwSignal::new(open.local),
             paths: RwSignal::new(open.paths.into_iter().collect()),
@@ -154,6 +157,7 @@ impl App {
             Event::Update(u) => self.update.set(*u),
             Event::Go(go) => self.go.set(Some(go)),
             Event::Desk(d) => self.desk.update(|now| *now = Some((now.map_or(0, |n| n.0) + 1, d))),
+            Event::Drift(d) => self.drift.set(d.map(|d| *d)),
         }
     }
 

@@ -8,7 +8,7 @@
 //! người dùng đang gõ.
 
 use crate::{Shell, keys, lock, window};
-use blitz_core::wire::{Bar, Corner, Desk as News, DeskInfo, Event, WidgetKind};
+use blitz_core::wire::{Bar, Corner, Desk as News, DeskInfo, DeskScreen, Drift, Event, WidgetKind};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
@@ -29,8 +29,9 @@ const LAYOUT_EVERY: Duration = Duration::from_secs(2);
 #[derive(Default)]
 pub struct Desks {
     list: Mutex<BTreeMap<String, Desk>>,
-    /// Mọi màn hình đang cắm, cả phần taskbar.
-    screens: Mutex<Vec<Rect>>,
+    /// Mọi màn hình đang cắm.
+    screens: Mutex<Vec<DeskScreen>>,
+    drift: Mutex<Option<Drifting>>,
     /// App người dùng đang dùng ngay trước khi lớp này xin bàn phím, để trả lại.
     before: AtomicIsize,
     stale: AtomicBool,
@@ -56,6 +57,21 @@ impl Rect {
     }
 }
 
+impl From<[i32; 4]> for Rect {
+    fn from([x, y, w, h]: [i32; 4]) -> Rect {
+        Rect { x, y, w, h }
+    }
+}
+
+/// Thứ đang được kéo mà con chuột đã sang màn hình khác.
+struct Drifting {
+    at: (i32, i32),
+    /// Nó nằm ở lớp dưới các app khác.
+    low: bool,
+    /// Cửa sổ đang vẽ nó.
+    to: Option<String>,
+}
+
 /// Một cửa sổ cần có.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Place {
@@ -76,6 +92,8 @@ struct Desk {
     zones: Vec<[f64; 4]>,
     hold: bool,
     open: bool,
+    /// Trang đã dựng xong, vẽ được rồi.
+    ready: bool,
     /// Thẻ nhắc đang hiện ở đây.
     card: bool,
     hot: bool,
@@ -102,10 +120,12 @@ impl Desks {
 
     pub fn info(&self, label: &str) -> DeskInfo {
         let list = lock(&self.list);
-        let Some(d) = list.get(label) else { return DeskInfo { scale: 1.0, ..DeskInfo::default() } };
+        let Some(d) = list.get(label) else { return DeskInfo::default() };
         let Place { screen, area, scale, primary, low, .. } = d.place;
-        let others = lock(&self.screens).iter().filter(|s| **s != screen).map(|s| [s.x, s.y, s.w, s.h]).collect();
-        DeskInfo { primary, at: (area.x, area.y), size: (area.w as u32, area.h as u32), scale, low, others }
+        let others = lock(&self.screens).iter().filter(|s| Rect::from(s.whole) != screen).copied().collect();
+        let whole = [screen.x, screen.y, screen.w, screen.h];
+        let here = DeskScreen { whole, at: (area.x, area.y), size: (area.w as u32, area.h as u32), scale, primary };
+        DeskInfo { here, low, others }
     }
 
     pub fn hit(&self, label: &str, zones: Vec<[f64; 4]>, hold: bool) {
@@ -115,8 +135,37 @@ impl Desks {
         }
     }
 
+    /// Thứ đang được kéo ở cửa sổ `from` đã sang màn hình khác: chuyển cho cửa sổ cùng lớp ở màn đó vẽ. Trả về bên đó đã vẽ
+    /// được chưa. Chưa có cửa sổ thì nhịp tới dựng, xem [`wanted`].
+    pub fn drift(&self, shell: &Shell, from: &str, now: Option<Drift>) -> bool {
+        let next = now.as_ref().map(|n| {
+            let mut list = lock(&self.list);
+            let low = list.get(from).is_some_and(|d| d.place.low);
+            let there = list.iter_mut().find(|(_, d)| d.ready && d.place.low == low && d.place.screen.holds(n.at.0, n.at.1));
+            let to = there.map(|(label, d)| {
+                d.until = Some(Instant::now() + LINGER);
+                label.clone()
+            });
+            Drifting { at: n.at, low, to }
+        });
+        let to = next.as_ref().and_then(|n| n.to.clone());
+        let was = std::mem::replace(&mut *lock(&self.drift), next).and_then(|n| n.to);
+        if let Some(old) = was.filter(|old| to.as_ref() != Some(old)) {
+            shell.tell_to(&old, Event::Drift(None));
+        }
+        let (Some(to), Some(now)) = (to, now) else {
+            // Cần dựng một cửa sổ, hoặc cửa sổ dựng tạm không còn cần nữa.
+            self.refresh();
+            return false;
+        };
+        shell.tell_to(&to, Event::Drift(Some(Box::new(now))));
+        true
+    }
+
+    /// Trang nào dựng xong cũng gọi hàm này một lần.
     pub fn bar(&self, label: &str, open: bool) {
         if let Some(d) = lock(&self.list).get_mut(label) {
+            d.ready = true;
             d.open = open;
             d.until = Some(Instant::now() + LINGER);
         }
@@ -222,15 +271,17 @@ pub fn start(shell: Arc<Shell>) {
 
 /// So các màn hình đang cắm với các cửa sổ đang có, rồi thêm, bớt, dời cho khớp.
 fn layout(shell: &Arc<Shell>) {
-    let Ok(screens) = shell.app.available_monitors() else { return };
+    let Ok(found) = shell.app.available_monitors() else { return };
     let main = shell.app.primary_monitor().ok().flatten();
-    let want = wanted(shell, &screens, main.as_ref());
-    // Cắm hay rút một màn thì cửa sổ nào cũng phải tính lại xem mình vẽ những gì.
-    let replugged = {
-        let now: Vec<Rect> = screens.iter().map(whole).collect();
-        let was = std::mem::replace(&mut *lock(&shell.desks.screens), now.clone());
-        !was.is_empty() && was != now
-    };
+    let screens: Vec<DeskScreen> = found.iter().map(|m| seen(m, main.as_ref())).collect();
+    let want = wanted(shell, &screens);
+    // Cắm hay rút một màn, hoặc một màn đổi cỡ, thì cửa sổ nào cũng phải tính lại xem mình vẽ những gì.
+    let was = std::mem::replace(&mut *lock(&shell.desks.screens), screens.clone());
+    let replugged = !was.is_empty() && was != screens;
+    if replugged {
+        // Mọi trang sắp nạp lại, nên cú kéo dở nào cũng đứt ở đây.
+        *lock(&shell.desks.drift) = None;
+    }
     // Đang khóa danh sách thì không được gọi sang luồng chính: lệnh `hit` ở đó cũng cần danh sách này.
     let gone: Vec<Desk> = {
         let mut list = lock(&shell.desks.list);
@@ -262,12 +313,18 @@ fn layout(shell: &Arc<Shell>) {
     }
 }
 
-/// Cả màn hình, kể cả phần taskbar.
-fn whole(m: &Monitor) -> Rect {
-    Rect { x: m.position().x, y: m.position().y, w: m.size().width as i32, h: m.size().height as i32 }
+fn seen(m: &Monitor, main: Option<&Monitor>) -> DeskScreen {
+    let area = m.work_area();
+    DeskScreen {
+        whole: [m.position().x, m.position().y, m.size().width as i32, m.size().height as i32],
+        at: (area.position.x, area.position.y),
+        size: (area.size.width, area.size.height),
+        scale: m.scale_factor() * text_scale(),
+        primary: main.is_none_or(|p| p.position() == m.position()),
+    }
 }
 
-fn wanted(shell: &Shell, screens: &[Monitor], main: Option<&Monitor>) -> BTreeMap<String, Place> {
+fn wanted(shell: &Shell, screens: &[DeskScreen]) -> BTreeMap<String, Place> {
     let local = shell.home().local.clone();
     let on = |w: &&blitz_core::wire::Widget| w.on && w.desk;
     let note_top = local.widgets.iter().find(|w| w.kind == WidgetKind::Note).is_none_or(|w| w.options.top);
@@ -277,22 +334,22 @@ fn wanted(shell: &Shell, screens: &[Monitor], main: Option<&Monitor>) -> BTreeMa
     pins.extend(local.pins.values().map(|at| (*at, note_top)));
     // Thẻ nhắc bị kéo sang màn nào thì màn đó cần cửa sổ. Thẻ luôn nằm trên các app.
     pins.extend(local.card_at.iter().map(|(.., at)| (*at, true)));
+    // Thứ đang được kéo sang cũng vậy, để người dùng thấy nó chạy theo chuột ở bên đó.
+    pins.extend(lock(&shell.desks.drift).iter().map(|d| (d.at, !d.low)));
     // Thứ chưa có chỗ, hoặc từng nằm trên màn đã rút, thì màn hình chính nhận.
     let homeless_low = local.widgets.iter().filter(on).any(|w| w.at.is_none() && !w.options.top)
-        || pins.iter().any(|((x, y), top)| !top && !screens.iter().any(|m| whole(m).holds(*x, *y)));
+        || pins.iter().any(|((x, y), top)| !top && !screens.iter().any(|s| Rect::from(s.whole).holds(*x, *y)));
 
     let mut out = BTreeMap::new();
     let mut others = 1;
-    for m in screens {
-        let primary = main.is_none_or(|p| p.position() == m.position());
-        let a = m.work_area();
-        let screen = whole(m);
-        let area = Rect { x: a.position.x, y: a.position.y, w: a.size.width as i32, h: a.size.height as i32 };
+    for &DeskScreen { whole, at, size, scale, primary } in screens {
+        let screen = Rect::from(whole);
+        let area = Rect { x: at.0, y: at.1, w: size.0 as i32, h: size.1 as i32 };
         let number = if primary { 0 } else { others };
         others += i32::from(!primary);
         let corner = local.bar.on && (primary || local.bar.all_screens);
         let here = |top: bool| pins.iter().any(|((x, y), t)| *t == top && screen.holds(*x, *y));
-        let place = Place { screen, area, scale: m.scale_factor() * text_scale(), primary, low: false, corner };
+        let place = Place { screen, area, scale, primary, low: false, corner };
         let label = format!("desk-{number}");
         // Thẻ nhắc của Habit còn ở lại một lát sau khi đã ghi, để ăn mừng và kể nhật ký.
         let card = lock(&shell.desks.list).get(&label).is_some_and(|d| d.card);
@@ -329,6 +386,7 @@ fn make(shell: &Arc<Shell>, label: &str, place: Place) -> tauri::Result<()> {
         zones: Vec::new(),
         hold: false,
         open: false,
+        ready: false,
         card: false,
         hot: false,
         until: None,

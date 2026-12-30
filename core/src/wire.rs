@@ -1113,6 +1113,8 @@ pub enum Event {
     Go(Go),
     /// Chỉ gửi cho một cửa sổ desktop.
     Desk(Desk),
+    /// Thứ đang được kéo từ màn hình khác sang cửa sổ desktop này. `None` là nó đã đi, hoặc đã được thả.
+    Drift(Option<Box<Drift>>),
 }
 
 /// Bản đang chạy, và bản mới nếu có. Phần làm việc ở `shell/src/update.rs`.
@@ -1195,21 +1197,60 @@ pub enum Desk {
     Add,
 }
 
-/// Cửa sổ desktop đang gọi nằm ở đâu.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct DeskInfo {
-    /// Màn hình chính: chỗ của Zét và thẻ nhắc.
-    pub primary: bool,
-    /// Góc trên trái và cỡ của cửa sổ, px thật.
+/// Một màn hình đang cắm. Mọi chỗ là px thật.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct DeskScreen {
+    /// Cả khung của nó, kể cả phần taskbar: trái, trên, rộng, cao.
+    pub whole: [i32; 4],
+    /// Góc trên trái và cỡ của phần không bị taskbar che. Cửa sổ desktop phủ đúng phần này.
     pub at: (i32, i32),
     pub size: (u32, u32),
     /// Một px giao diện bằng bao nhiêu px thật.
     pub scale: f64,
+    /// Màn hình chính: chỗ của Zét và thẻ nhắc.
+    pub primary: bool,
+}
+
+impl From<[i32; 4]> for DeskScreen {
+    /// Một màn hình không có taskbar, phóng 100%.
+    fn from(whole: [i32; 4]) -> DeskScreen {
+        let [x, y, w, h] = whole;
+        DeskScreen { whole, at: (x, y), size: (w.max(0) as u32, h.max(0) as u32), scale: 1.0, primary: false }
+    }
+}
+
+/// Cửa sổ desktop đang gọi nằm ở đâu.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct DeskInfo {
+    #[serde(flatten)]
+    pub here: DeskScreen,
     /// Lớp nằm dưới mọi app, cho widget tắt "Nằm trên mọi app".
     pub low: bool,
-    /// Khung của các màn hình khác, kể cả phần taskbar: trái, trên, rộng, cao, px thật.
+    /// Các màn hình khác.
     #[serde(default)]
-    pub others: Vec<[i32; 4]>,
+    pub others: Vec<DeskScreen>,
+}
+
+/// Thứ đang được kéo mà con chuột đã sang màn hình khác, và chỗ nó sẽ đứng nếu thả ra lúc này. Mỗi màn hình là một cửa sổ
+/// riêng, nên cửa sổ đang cầm nó phải nhờ cửa sổ bên kia vẽ. Mọi chỗ là px thật.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Drift {
+    pub what: Adrift,
+    /// Góc trên trái. Với Zét thì là chỗ hai bàn chân.
+    pub at: (i32, i32),
+    /// Sắp nép vào mép này, và chỗ sẽ cất đi khi đó.
+    pub tuck: Option<(Edge, (i32, i32))>,
+    /// Đang cầm cái tai ở mép, chứ không phải cả khối.
+    pub tab: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Adrift {
+    Widget(WidgetKind),
+    Note(Id),
+    /// Thẻ nhắc.
+    Card,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -1519,6 +1560,16 @@ mod tests {
         assert_eq!((local.widgets[0].at, local.widgets[0].edge), (Some((900, 200)), None));
         assert_eq!(local.widgets[0].options.bell, Bell::Soft);
         assert_eq!((local.pins.len(), local.edges.len(), local.sizes.len()), (1, 0, 0));
+    }
+
+    #[test]
+    fn a_desktop_window_reads_back_where_it_is() {
+        let here = DeskScreen { whole: [-1920, 273, 1920, 1080], at: (-1920, 273), size: (1920, 1032), scale: 1.0, primary: false };
+        let info = DeskInfo { here, low: true, others: vec![[0, 0, 2560, 1440].into()] };
+        // Trình duyệt viết 1.0 thành 1.
+        let text = serde_json::to_string(&info).unwrap().replace(":1.0", ":1");
+        assert!(text.starts_with(r#"{"whole":[-1920,273,1920,1080],"at":[-1920,273],"#), "{text}");
+        assert_eq!(serde_json::from_str::<DeskInfo>(&text).unwrap(), info);
     }
 
     #[test]

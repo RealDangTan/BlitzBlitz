@@ -24,7 +24,7 @@ mod zones;
 pub use state::{Carry, State, Thing, widget};
 
 use crate::prelude::*;
-use blitz_core::wire::DeskInfo;
+use blitz_core::wire::{DeskInfo, DeskScreen};
 use js_sys::Reflect;
 use place::Stage;
 use rows::PomoView;
@@ -107,13 +107,13 @@ impl Feed {
 #[component]
 pub fn Desk() -> impl IntoView {
     let app = App::here();
-    let stage = RwSignal::new(Stage::new(&whole_window(), (0.0, 0.0)));
+    let stage = RwSignal::new(Stage::new(&whole_window()));
     let ready = RwSignal::new(false);
     // Hỏi lại mỗi khi cửa sổ đổi cỡ, vì lúc đó các màn hình khác cũng có thể vừa đổi.
     let look = move || {
         spawn_local(async move {
             let info = api::desk().await.unwrap_or_else(|_| whole_window());
-            let now = Stage::new(&info, taskbar());
+            let now = Stage::new(&info);
             if stage.try_with_untracked(|was| *was != now) == Some(true) {
                 stage.set(now);
             }
@@ -133,22 +133,9 @@ pub fn Desk() -> impl IntoView {
 
 /// Mở trong trình duyệt thường thì cả trang là một màn hình.
 fn whole_window() -> DeskInfo {
-    let side = |v: Result<wasm_bindgen::JsValue, _>| v.ok().and_then(|v| v.as_f64()).unwrap_or(0.0) as u32;
-    DeskInfo { primary: true, size: (side(window().inner_width()), side(window().inner_height())), scale: 1.0, ..DeskInfo::default() }
-}
-
-fn screen(key: &str) -> Option<wasm_bindgen::JsValue> {
-    Reflect::get(&Reflect::get(&window(), &"screen".into()).ok()?, &key.into()).ok()
-}
-
-/// Taskbar chiếm bao nhiêu bề ngang và bề dọc so với vùng làm việc.
-fn taskbar() -> (f64, f64) {
-    let side = |key| screen(key).and_then(|v| v.as_f64()).unwrap_or(0.0);
-    let part = |all, work| {
-        let (all, work) = (side(all), side(work));
-        if bridge::is_native() && work > 0.0 { ((all - work) / work).max(0.0) } else { 0.0 }
-    };
-    (part("width", "availWidth"), part("height", "availHeight"))
+    let side = |v: Result<wasm_bindgen::JsValue, _>| v.ok().and_then(|v| v.as_f64()).unwrap_or(0.0) as i32;
+    let whole = [0, 0, side(window().inner_width()), side(window().inner_height())];
+    DeskInfo { here: DeskScreen { primary: true, ..whole.into() }, ..DeskInfo::default() }
 }
 
 /// Cửa sổ đổi cỡ, cắm thêm hay rút bớt màn hình.

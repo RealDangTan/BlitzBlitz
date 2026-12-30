@@ -7,7 +7,7 @@
 use super::{Fake, clock, json_of, say, search, with};
 use blitz_core::act::{self, pomo_over};
 use blitz_core::data::Record;
-use blitz_core::wire::{DeskInfo, Event, Local, Oops};
+use blitz_core::wire::{DeskInfo, DeskScreen, Event, Local, Oops};
 use leptos::prelude::set_interval;
 use serde_json::Value;
 use std::time::Duration;
@@ -72,13 +72,13 @@ pub(super) fn call(f: &Fake, command: &str, args: &Value) -> Option<Result<Value
 
 /// Cả trang là vùng làm việc của một màn hình đặt ở gốc tọa độ.
 fn desk() -> DeskInfo {
-    let side = |v: Result<wasm_bindgen::JsValue, _>| v.ok().and_then(|v| v.as_f64()).unwrap_or_default() as u32;
-    let size = web_sys::window().map(|w| (side(w.inner_width()), side(w.inner_height()))).unwrap_or_default();
+    let side = |v: Result<wasm_bindgen::JsValue, _>| v.ok().and_then(|v| v.as_f64()).unwrap_or_default() as i32;
+    let (w, h) = web_sys::window().map(|w| (side(w.inner_width()), side(w.inner_height()))).unwrap_or_default();
     let rect = |text: &str| {
         let sides: Vec<i32> = text.split(',').filter_map(|n| n.parse().ok()).collect();
-        <[i32; 4]>::try_from(sides).ok()
+        <[i32; 4]>::try_from(sides).ok().map(DeskScreen::from)
     };
     let query = search();
     let others = query.split(['?', '&']).find_map(|part| part.strip_prefix("screens=")).unwrap_or_default().split(';').filter_map(rect).collect();
-    DeskInfo { primary: !asks("second"), low: asks("low"), size, scale: 1.0, others, ..DeskInfo::default() }
+    DeskInfo { here: DeskScreen { primary: !asks("second"), ..[0, 0, w, h].into() }, low: asks("low"), others }
 }

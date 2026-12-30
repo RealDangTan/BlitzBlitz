@@ -9,6 +9,7 @@ use crate::prelude::*;
 use ::parts::{HABIT_POP, HabitPop, ReminderCard};
 use blitz_core::act::Later;
 use blitz_core::remind::{Card, What};
+use blitz_core::wire::{Adrift, Drift};
 use std::cell::Cell;
 use std::rc::Rc;
 use wasm_bindgen::JsCast;
@@ -38,7 +39,9 @@ fn Due(#[prop(into)] c: Signal<Card>) -> impl IntoView {
     // Góc trên trái của thẻ, khi người dùng đang kéo hay đã kéo nó đi. Habit vừa ghi xong thì máy quên chỗ đã kéo tới, vì
     // lời nhắc đã hết hạn, nhưng thẻ còn đang ăn mừng thì vẫn đứng yên ở đó.
     let free = Memo::new(move |was: Option<&Option<Point>>| {
-        let spot = || s.app.local.with(|l| c.with(|c| card_spot(l, c))).map(|p| s.stage.get().to_ui(p));
+        let coming = || s.app.drift.with(|d| d.as_ref().filter(|d| d.what == Adrift::Card).map(|d| d.at));
+        let kept = || s.app.local.with(|l| c.with(|c| card_spot(l, c)));
+        let spot = || coming().or_else(kept).map(|p| s.stage.get().to_ui(p));
         let stay = || was.copied().flatten().filter(|_| s.app.won.with(Option::is_some));
         carried.get().or_else(spot).or_else(stay)
     });
@@ -46,11 +49,13 @@ fn Due(#[prop(into)] c: Signal<Card>) -> impl IntoView {
     // đệm ngắn đi, thẻ không lọt ra ngoài. Chưa kéo thì ở góc phải dưới, còn đang mở Inbox thì nằm cạnh khung đó.
     let look = calc(move || {
         let column = format!("position: absolute; top: 0; width: {wide}px; display: flex; flex-direction: column; pointer-events: none; z-index: 45");
-        match (free.get(), s.inbox_at()) {
+        let place = match (free.get(), s.inbox_at()) {
             (Some((x, _)), _) => format!("{column}; bottom: 0; left: max(0px, min({x}px, calc(100% - {wide}px)))"),
             (None, Some((inbox, room))) => near(s, s.stage.get().next_to(inbox, room, wide), wide),
             (None, None) => format!("{column}; bottom: {}px; right: {EDGE}px; justify-content: flex-end", s.floor.get().max(0.0) + EDGE),
-        }
+        };
+        // Đang được kéo mà đã sang màn hình khác thì bên đó vẽ.
+        if s.away.with(|a| *a == Some(Adrift::Card)) { format!("{place}; visibility: hidden") } else { place }
     });
     let room = calc(move || free.get().map_or_else(|| "display: none".to_owned(), |(_, y)| format!("flex: 0 1 {y}px")));
     let grab = move |e: ev::PointerEvent| {
@@ -66,9 +71,15 @@ fn Due(#[prop(into)] c: Signal<Card>) -> impl IntoView {
         let key = c.with_untracked(|c| (c.id.clone(), c.at));
         s.moved.set_value(false);
         s.held.set(true);
+        // Thả ra ở `p` thì thẻ đứng ở màn hình nào, chỗ nào trên đó, và đó có phải màn khác không. Thẻ đang ăn mừng thì chỉ
+        // cửa sổ này có, nên nó ở lại đây.
         let to = move |p: Point| {
-            let stage = s.stage.get_untracked();
-            ((corner.0 + p.0 - from.0).min(stage.w() - wide).max(0.0), (corner.1 + p.1 - from.1).min(stage.h() - tall).max(0.0))
+            let here = s.stage.get_untracked();
+            let stays = s.app.won.with_untracked(Option::is_some);
+            let (stage, p, away) = if stays { (here, p, false) } else { here.under(p) };
+            let (x, y) = (corner.0 - from.0 + p.0, corner.1 - from.1 + p.1);
+            let at = (x.min(stage.w() - wide).max(0.0), y.min(stage.h() - tall).max(0.0));
+            (stage, at, away)
         };
         let last = Rc::new(Cell::new(from));
         let seen = last.clone();
@@ -82,7 +93,9 @@ fn Due(#[prop(into)] c: Signal<Card>) -> impl IntoView {
                 return;
             }
             s.moved.set_value(true);
-            carried.set(Some(to(p)));
+            let (stage, at, away) = to(p);
+            carried.set(Some(at));
+            s.drift(away.then(|| Drift { what: Adrift::Card, at: stage.to_real(at), tuck: None, tab: false }));
         };
         Drag::start(go, move |v| {
             if s.gone() {
@@ -94,9 +107,10 @@ fn Due(#[prop(into)] c: Signal<Card>) -> impl IntoView {
             }
             // Bị hệ thống ngắt giữa chừng thì trình duyệt báo chuột ở (0, 0).
             let p = if v.type_() == "pointercancel" { last.get() } else { point(&v) };
-            let spot = s.stage.get_untracked().drop_at(p, to(p), wide);
-            s.app.set_local(|l| l.card_at = Some((key.0, key.1, spot)));
+            let (stage, at, _) = to(p);
+            s.app.set_local(|l| l.card_at = Some((key.0, key.1, stage.to_real(at))));
             carried.try_set(None);
+            s.drift(None);
             s.rest_hand();
         });
     };

@@ -4,7 +4,7 @@ use blitz_core::t;
 use crate::Shell;
 use crate::commands::Me;
 use blitz_core::{Id, web};
-use blitz_core::wire::{DeskInfo, Dial, Go, Oops, Song, Win};
+use blitz_core::wire::{DeskInfo, Dial, Drift, Go, Oops, Song, Win};
 use std::sync::Arc;
 #[cfg(desktop)]
 use tauri::webview::NewWindowResponse;
@@ -291,6 +291,11 @@ mod pc {
     }
 
     #[tauri::command]
+    pub fn drift(shell: Me<'_>, window: WebviewWindow, now: Option<Drift>) -> bool {
+        shell.desks.drift(&shell, window.label(), now)
+    }
+
+    #[tauri::command]
     pub fn bar(shell: Me<'_>, window: WebviewWindow, open: bool) {
         shell.desks.bar(window.label(), open);
     }
@@ -423,6 +428,11 @@ mod pocket {
 
     #[tauri::command]
     pub fn hit(_zones: Vec<[f64; 4]>, _hold: bool) {}
+
+    #[tauri::command]
+    pub fn drift(_now: Option<Drift>) -> bool {
+        false
+    }
 
     #[tauri::command]
     pub fn bar(_open: bool) {}

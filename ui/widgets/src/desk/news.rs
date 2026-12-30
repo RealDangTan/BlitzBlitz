@@ -6,7 +6,7 @@ use crate::prelude::*;
 use crate::sound;
 use blitz_core::model::Did;
 use blitz_core::remind;
-use blitz_core::wire::{Desk as News, WidgetKind};
+use blitz_core::wire::{Desk as News, Drift, WidgetKind};
 use blitz_core::{PomoKind, habits, jar};
 use std::time::Duration;
 
@@ -31,6 +31,11 @@ pub fn listen(s: State) {
         }),
         Some((_, News::Add)) => untrack(|| s.open_quick()),
         None => {}
+    });
+    Effect::new(move |was: Option<Option<Drift>>| {
+        let now = app.drift.get();
+        untrack(|| s.welcome(was.flatten(), now.clone()));
+        now
     });
     Effect::new(move |was: Option<bool>| {
         // Khối trượt ra từ mép cũng cần biết chuột ở đâu, để cất vào khi chuột rời nó.

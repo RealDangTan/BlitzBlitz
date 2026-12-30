@@ -7,7 +7,7 @@ use super::pomo::{Aim, Host, Panel};
 use super::tuck;
 use crate::prelude::*;
 use blitz_core::remind::{self, Card, Reminder, What};
-use blitz_core::wire::{Local, Widget, WidgetKind};
+use blitz_core::wire::{Adrift, Drift, Local, Widget, WidgetKind};
 use std::collections::HashMap;
 use std::time::Duration;
 use wasm_bindgen::JsCast;
@@ -21,7 +21,17 @@ pub enum Thing {
     Note(Id),
 }
 
-/// Thứ đang được kéo. Chưa thả thì chưa ghi vào máy, nên chỉ cửa sổ này biết.
+impl Thing {
+    /// Tên của nó khi báo cho màn hình khác.
+    pub(super) fn adrift(&self) -> Adrift {
+        match self {
+            Thing::Widget(kind) => Adrift::Widget(*kind),
+            Thing::Note(id) => Adrift::Note(id.clone()),
+        }
+    }
+}
+
+/// Thứ đang được kéo ở cửa sổ này, hoặc vừa được kéo từ màn hình khác sang. Chưa thả thì chưa ghi vào máy.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Carry {
     pub thing: Thing,
@@ -92,6 +102,10 @@ pub struct State {
     pub no_game: RwSignal<bool>,
     // ---- Thứ đang ghim
     pub carry: RwSignal<Option<Carry>>,
+    /// Thứ đang kéo ở cửa sổ này mà con chuột đã sang màn hình khác. Bên đó vẽ nó, nên ở đây thì ẩn đi.
+    pub away: RwSignal<Option<Adrift>>,
+    /// Tin chưa gửi cho màn hình kia, và có tin nào đang trên đường không, xem [`State::drift`].
+    pub(super) ferry: StoredValue<(Option<Option<Drift>>, bool)>,
     /// Đang giữ chuột trên một thứ kéo được, kể cả khi chưa nhúc nhích.
     pub held: RwSignal<bool>,
     pub(super) moved: StoredValue<bool>,
@@ -196,8 +210,9 @@ impl State {
                 return Some(c);
             }
             let c = remind::card(d, clock, &waiting(d, false))?;
-            // Thẻ đã bị kéo đi thì theo chỗ đó, kể cả khi đó là màn hình khác.
-            let here = match app.local.with(|l| card_spot(l, &c)) {
+            // Thẻ đang được kéo từ màn hình khác sang đây, hoặc đã bị kéo đi: theo chỗ đó.
+            let coming = app.drift.with(|d| d.as_ref().is_some_and(|d| d.what == Adrift::Card));
+            let here = coming || match app.local.with(|l| card_spot(l, &c)) {
                 Some(spot) => pops(app) && stage.with(|s| !s.low && s.owns(Some(spot))),
                 None => shown(),
             };
@@ -217,6 +232,8 @@ impl State {
             game: RwSignal::new(false),
             no_game: RwSignal::new(false),
             carry,
+            away: RwSignal::new(None),
+            ferry: StoredValue::new((None, false)),
             held: RwSignal::new(false),
             moved: StoredValue::new(false),
             sizing: RwSignal::new(None),

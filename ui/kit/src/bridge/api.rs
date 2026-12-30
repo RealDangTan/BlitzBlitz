@@ -319,6 +319,12 @@ pub async fn hit(zones: &[[f64; 4]], hold: bool) -> Got<()> {
     call("hit", json!({ "zones": zones, "hold": hold })).await
 }
 
+/// Thứ đang kéo ở cửa sổ này đã sang màn hình khác: nhờ cửa sổ bên đó vẽ. `None` là nó đã về, hoặc đã được thả. Trả về bên
+/// đó đã có cửa sổ để vẽ chưa.
+pub async fn drift(now: Option<&Drift>) -> Got<bool> {
+    call("drift", json!({ "now": now })).await
+}
+
 /// Báo thanh widget của cửa sổ này đang mở hay đóng, để phần nền biết lúc nào cần báo vị trí chuột.
 pub async fn bar(open: bool) -> Got<()> {
     call("bar", json!({ "open": open })).await

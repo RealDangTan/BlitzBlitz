@@ -88,8 +88,9 @@ impl State {
     pub(super) fn carried(self, thing: &Thing) -> Option<Seat> {
         let c = self.carry.get().filter(|c| c.thing == *thing && !c.inside())?;
         let h = self.stage.get().h();
-        // Kéo cái tai dọc theo mép thì chỉ có cái tai chạy theo chuột, kéo ra xa mới thấy cả khối.
-        let gone = c.slot.is_some() || (c.tab && c.nook.is_some());
+        // Kéo cái tai dọc theo mép thì chỉ có cái tai chạy theo chuột, kéo ra xa mới thấy cả khối. Đã sang màn hình khác
+        // thì bên đó vẽ.
+        let gone = c.slot.is_some() || (c.tab && c.nook.is_some()) || self.away.with(Option::is_some);
         let tab = self.nook(thing).filter(|_| c.nook.is_some()).map(|nook| Tab {
             edge: nook.edge.as_str(),
             frame: format!("position: absolute; {}; z-index: 71; transition: top .16s ease, left .16s ease", nook.tab_css()),

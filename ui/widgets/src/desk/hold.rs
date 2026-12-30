@@ -1,11 +1,11 @@
 //! Ghim, kéo và ghi chú dán.
 
 use super::place::{self, Haul, Stage};
-use super::state::{Carry, Slot, State, Thing, pinned_name, point, widget};
+use super::state::{Carry, Slot, Stand, State, Thing, pinned_name, point, widget};
 use super::tuck::Seat;
 use crate::prelude::*;
 use blitz_core::Sticky;
-use blitz_core::wire::{Edge, Local, WidgetKind};
+use blitz_core::wire::{Adrift, Drift, Edge, Local, WidgetKind};
 use std::cell::Cell;
 use wasm_bindgen::JsCast;
 
@@ -189,7 +189,6 @@ impl State {
         let last = std::rc::Rc::new(Cell::new(from));
         self.moved.set_value(false);
         self.held.set(true);
-        let corner = move |p: Point| (p.0 - at.0, p.1 - at.1);
         let over_bar = move |stage: &Stage, p: Point| self.open.get_untracked() && stage.over_bar(self.corner(), p);
         // Trò Zét nhảy và khay ghi chú không ghim ra desktop được, nên kéo đi đâu cũng chỉ là xếp lại chỗ trong thanh.
         let stays = from_bar && matches!(thing, Thing::Widget(WidgetKind::Game | WidgetKind::Note));
@@ -200,13 +199,18 @@ impl State {
                 _ => None,
             }
         };
-        // Dùng chung cho lúc kéo và lúc thả, nên thả ra đúng như hình đang báo.
+        // Thả ra ở `p` thì nó đứng ở màn hình nào, chỗ nào trên đó, có nép không, và đó có phải màn khác không. Dùng chung
+        // cho lúc kéo và lúc thả, nên thả ra đúng như hình đang báo.
         let aim = std::rc::Rc::new(move |p: Point| {
-            let stage = self.stage.get_untracked();
-            let haul = Haul { cursor: p, corner: corner(p), size, held: held.get() };
-            let edge = stage.catch(&haul).filter(|_| !over_bar(&stage, p));
+            let here = self.stage.get_untracked();
+            let bar = over_bar(&here, p);
+            let (stage, p, away) = if bar { (here, p, false) } else { here.under(p) };
+            let corner = (p.0 - at.0, p.1 - at.1);
+            let edge = stage.catch(&Haul { cursor: p, corner, size, held: held.get() }).filter(|_| !bar);
             held.set(edge.map(|e| held.get().filter(|(old, _)| *old == e).unwrap_or(Stage::hold(e))));
-            edge.map(|e| stage.nook_by(e, p, slip.filter(|(old, _)| *old == e).map_or(0.0, |(_, by)| by)))
+            let nook = edge.map(|e| stage.nook_by(e, p, slip.filter(|(old, _)| *old == e).map_or(0.0, |(_, by)| by)));
+            let at = stage.keep(corner, size.0);
+            (stage, at, nook, away)
         });
         let go = {
             let (thing, aim, slot) = (thing.clone(), aim.clone(), slot.clone());
@@ -226,8 +230,11 @@ impl State {
                 }
                 // Nhấn vào thứ nằm ngoài thanh thì thanh sắp đóng, mà đang kéo thì có thể là kéo về thanh.
                 self.stop("leave");
-                let at = self.stage.get_untracked().keep(corner(p), size.0);
-                self.carry.set(Some(Carry { thing: thing.clone(), at, nook: aim(p), tab, from_bar, slot: slot(p) }));
+                let (slot, (stage, at, nook, away)) = (slot(p), aim(p));
+                let away = away && slot.is_none();
+                let tuck = nook.map(|n| (n.edge, stage.tuck_at(&n)));
+                self.carry.set(Some(Carry { thing: thing.clone(), at, nook: nook.filter(|_| !away), tab, from_bar, slot }));
+                self.drift(away.then(|| Drift { what: thing.adrift(), at: stage.to_real(at), tuck, tab }));
             }
         };
         Drag::start(go, move |v| {
@@ -240,9 +247,8 @@ impl State {
             }
             // Bị hệ thống ngắt giữa chừng thì trình duyệt báo chuột ở (0, 0).
             let p = if v.type_() == "pointercancel" { last.get() } else { point(&v) };
-            let stage = self.stage.get_untracked();
             let slot = slot(p);
-            if slot.is_some() || over_bar(&stage, p) {
+            if slot.is_some() || over_bar(&self.stage.get_untracked(), p) {
                 // Thả trên thanh: thứ đang ghim thì cất vào, widget thì đứng đúng chỗ cái vạch đang chỉ.
                 if !from_bar {
                     self.stow(&thing, slot);
@@ -250,13 +256,9 @@ impl State {
                     self.arrange(*kind, next);
                 }
             } else {
-                let (at, edge) = match aim(p) {
-                    Some(nook) => (stage.tuck_at(&nook), Some(nook.edge)),
-                    None => match stage.tuck_there(p) {
-                        Some((edge, at)) => (at, Some(edge)),
-                        None => (stage.drop_at(p, corner(p), size.0), None),
-                    },
-                };
+                let (stage, at, nook, _) = aim(p);
+                let edge = nook.map(|n| n.edge);
+                let at = nook.map_or_else(|| stage.to_real(at), |n| stage.tuck_at(&n));
                 self.put(&thing, at, edge);
                 self.top.set(Some(thing));
                 if edge.is_some() {
@@ -266,8 +268,88 @@ impl State {
             self.stop("tuck");
             self.out.set(None);
             self.carry.set(None);
+            // Chỗ mới đã được ghi ở trên, nên màn hình kia vẽ tiếp đúng chỗ đó, không chớp.
+            self.drift(None);
             self.rest_hand();
         });
+    }
+
+    /// Thứ đang kéo đã sang màn hình khác: nhờ cửa sổ bên đó vẽ, và ẩn nó ở đây. `None` là nó đã về, hoặc đã được thả.
+    pub(super) fn drift(self, now: Option<Drift>) {
+        let what = now.as_ref().map(|d| d.what.clone());
+        if self.away.with_untracked(|was| *was != what) {
+            self.away.set(what);
+        } else if what.is_none() {
+            return;
+        }
+        self.ferry.update_value(|(next, _)| *next = Some(now));
+        self.ship();
+    }
+
+    /// Mỗi lúc chỉ có một tin trên đường, tới nơi rồi mới gửi bản mới nhất. Nhờ vậy tin cũ không bao giờ tới sau tin mới, và
+    /// thả ra rồi thì không còn bóng nào ở lại bên kia.
+    fn ship(self) {
+        let take = |(next, busy): &mut (Option<Option<Drift>>, bool)| {
+            let now = if *busy { None } else { next.take() };
+            *busy |= now.is_some();
+            now
+        };
+        let Some(now) = self.ferry.try_update_value(take).flatten() else { return };
+        spawn_local(async move {
+            let drawn = api::drift(now.as_ref()).await;
+            // Bên đó còn đang dựng cửa sổ thì lát nữa gửi lại, kể cả khi tay đứng yên.
+            let early = now.is_some() && matches!(drawn, Ok(false));
+            let again = self.ferry.try_update_value(|(next, busy)| {
+                *busy = false;
+                let again = early && next.is_none();
+                if again {
+                    *next = Some(now);
+                }
+                again
+            });
+            match again {
+                Some(true) => self.later("drift", 60, move || self.ship()),
+                Some(false) => self.ship(),
+                // Lớp này đã bị gỡ.
+                None => {}
+            }
+        });
+    }
+
+    /// Thứ đang được kéo ở màn hình khác đã sang đây: vẽ nó ngay chỗ nó sẽ đứng. `None` là nó đã đi, hoặc đã được thả.
+    pub(super) fn welcome(self, was: Option<Drift>, now: Option<Drift>) {
+        let Some(Drift { what, at, tuck, tab }) = now else {
+            match was.map(|d| d.what) {
+                Some(Adrift::Widget(WidgetKind::Zet)) => {
+                    self.zet.set(None);
+                    if !self.has_zet() {
+                        self.stand.set(None);
+                    }
+                }
+                Some(Adrift::Widget(_) | Adrift::Note(_)) => {
+                    self.carry.set(None);
+                    self.just_tucked();
+                }
+                Some(Adrift::Card) | None => {}
+            }
+            return;
+        };
+        let stage = self.stage.get_untracked();
+        let thing = match what {
+            // Thẻ nhắc tự đọc tin này, xem `due.rs`.
+            Adrift::Card => return,
+            Adrift::Widget(WidgetKind::Zet) => {
+                self.zet.set(Some(stage.zet(Some(at), self.zet_size())));
+                self.stand.set(Some(Stand::Here));
+                return;
+            }
+            Adrift::Widget(kind) => Thing::Widget(kind),
+            Adrift::Note(id) => Thing::Note(id),
+        };
+        let at = stage.keep(stage.to_ui(at), self.wide(&thing));
+        let nook = tuck.map(|(edge, at)| stage.nook_of(edge, at));
+        self.top.set(Some(thing.clone()));
+        self.carry.set(Some(Carry { thing, at, nook, tab, from_bar: false, slot: None }));
     }
 
     /// Cú bấm mà trình duyệt gửi ngay sau khi thả thì không tính.

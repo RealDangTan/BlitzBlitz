@@ -5,7 +5,7 @@
 //!   Đây là thứ được cất vào máy.
 //! - **px giao diện**: tính từ góc trên trái cửa sổ này, là đơn vị của CSS. Mỗi màn hình có độ phóng riêng.
 
-use blitz_core::wire::{Corner, DeskInfo, Edge, Widget, WidgetGroup, WidgetKind};
+use blitz_core::wire::{Corner, DeskInfo, DeskScreen, Edge, Widget, WidgetGroup, WidgetKind};
 
 pub type Real = (i32, i32);
 type Point = (f64, f64);
@@ -23,9 +23,6 @@ const SMALL: Point = (130.0, 108.0);
 const HOT: f64 = 30.0;
 /// Chuột phải ra khỏi thanh quá chừng này mới tính là đã rời.
 const PAST: f64 = 16.0;
-/// Thả sang màn hình khác thì giữ cách đáy của nó chừng này, px thật. Widget nào cũng được vẽ cao hơn mức đó, nên không ai
-/// thấy khác, mà chỗ cất đi không rơi vào taskbar bên đó.
-const LIFT: i32 = 150;
 /// Thẻ con của widget đang thu nhỏ cao chừng này.
 pub const MINI: f64 = 46.0;
 /// Widget Hôm nay: phần không phải danh sách cộng một khoảng thở dưới đáy màn, và danh sách ngắn nhất trước khi thôi thu lại.
@@ -61,11 +58,9 @@ pub struct Stage {
     scale: f64,
     pub primary: bool,
     pub low: bool,
-    /// Cửa sổ, nới ra mọi phía bằng bề dày taskbar, vì không biết taskbar nằm ở mép nào. Ở mép kia thì nới thừa: thứ của
-    /// một màn đã rút mà rơi đúng vào dải thừa đó sẽ hiện ở cả hai màn. Hiếm, và còn hơn là mất.
+    /// Cả màn hình này, kể cả taskbar.
     reach: Rect,
-    /// Các màn hình khác, kể cả taskbar của chúng.
-    others: Vec<Rect>,
+    others: Vec<DeskScreen>,
 }
 
 /// Từ một điểm tới một khung còn bao xa. Ở trong khung thì bằng 0.
@@ -349,20 +344,15 @@ pub fn tall(kind: WidgetKind, fold: bool) -> f64 {
 }
 
 impl Stage {
-    /// `bars` là taskbar chiếm bao nhiêu bề ngang và bề dọc, so với phần còn lại của màn hình, ví dụ `(0.0, 0.05)`.
-    pub fn new(info: &DeskInfo, bars: Point) -> Stage {
-        let (at, size) = (info.at, (info.size.0 as i32, info.size.1 as i32));
-        let scale = if info.scale > 0.0 { info.scale } else { 1.0 };
-        // Trình duyệt làm tròn các số này tới một px giao diện, nên nới thêm chừng đó.
-        let thick = |side: i32, bar: f64| if bar > 0.0 { (side as f64 * bar + scale).ceil() as i32 } else { 0 };
-        let (x, y) = (thick(size.0, bars.0), thick(size.1, bars.1));
+    pub fn new(info: &DeskInfo) -> Stage {
+        let DeskScreen { whole, at, size, scale, primary } = info.here;
         Stage {
             at,
-            size,
-            scale,
-            primary: info.primary,
+            size: (size.0 as i32, size.1 as i32),
+            scale: if scale > 0.0 { scale } else { 1.0 },
+            primary,
             low: info.low,
-            reach: [at.0 - x, at.1 - y, size.0 + 2 * x, size.1 + 2 * y],
+            reach: whole,
             others: info.others.clone(),
         }
     }
@@ -385,13 +375,29 @@ impl Stage {
 
     /// Điểm này nằm trên một màn hình khác.
     fn elsewhere(&self, at: Real) -> bool {
-        self.others.iter().any(|r| gap(*r, at) == 0)
+        self.others.iter().any(|s| gap(s.whole, at) == 0)
     }
 
     /// Cửa sổ này có phải là nơi vẽ thứ đứng ở `at` không. Màn hình chính nhận mọi thứ không nằm trên màn nào: thứ chưa có
     /// chỗ, và thứ từng nằm trên màn hình đã rút ra. Cắm lại thì chúng về chỗ cũ, vì chỗ đó vẫn được nhớ.
     pub fn owns(&self, at: Option<Real>) -> bool {
         at.map_or(self.primary, |at| !self.elsewhere(at) && (self.primary || gap(self.reach, at) == 0))
+    }
+
+    /// Màn hình đang có con chuột, con chuột ở đâu trên màn đó, và đó có phải màn khác không. Kéo một thứ sang màn khác thì
+    /// từ lúc đó mọi phép tính là của màn đó, nên chỗ nhìn thấy trong lúc kéo cũng là chỗ nó đứng khi thả.
+    pub fn under(self, cursor: Point) -> (Stage, Point, bool) {
+        let p = self.to_real(cursor);
+        let near = self.others.iter().copied().min_by_key(|s| gap(s.whole, p));
+        let Some(there) = near.filter(|s| gap(s.whole, p) == 0 || gap(s.whole, p) < gap(self.reach, p)) else {
+            return (self, cursor, false);
+        };
+        let size = (self.size.0 as u32, self.size.1 as u32);
+        let here = DeskScreen { whole: self.reach, at: self.at, size, scale: self.scale, primary: self.primary };
+        let others = self.others.iter().copied().filter(|s| *s != there).chain([here]).collect();
+        let stage = Stage::new(&DeskInfo { here: there, low: self.low, others });
+        let cursor = stage.to_ui(p);
+        (stage, cursor, true)
     }
 
     /// Kéo một thứ rộng `wide` về trong màn: góc trên trái luôn ở trong cửa sổ, vì đó là điểm quyết định cửa sổ nào vẽ
@@ -417,19 +423,6 @@ impl Stage {
                 let right = self.w() - x - wide;
                 if right < x { Spot::Right(right.round(), y) } else { Spot::Left(x, y) }
             }
-        }
-    }
-
-    /// Chỗ cất đi khi thả. `cursor` là chuột, `corner` là góc trên trái của thứ đang kéo.
-    ///
-    /// Thả ở màn hình khác thì lấy luôn chỗ con chuột chứ không lấy `corner`, vì góc đó có thể còn nằm ở màn hình này hay
-    /// ở khoảng không giữa các màn hình.
-    pub fn drop_at(&self, cursor: Point, corner: Point, wide: f64) -> Real {
-        let p = self.to_real(cursor);
-        let near = self.others.iter().min_by_key(|r| gap(**r, p));
-        match near.filter(|r| gap(**r, p) == 0 || gap(**r, p) < gap(self.reach, p)) {
-            Some(&[l, t, w, h]) => (p.0.min(l + w - 1).max(l), p.1.min(t + h - LIFT).max(t)),
-            None => self.to_real(self.keep(corner, wide)),
         }
     }
 
@@ -505,26 +498,6 @@ impl Stage {
     /// Chỗ nép đã cất trong máy.
     pub fn nook_of(&self, edge: Edge, at: Real) -> Nook {
         self.nook(edge, along(edge, self.to_ui(at)))
-    }
-
-    /// Kéo sang màn hình khác rồi thả sát một mép ngoài của nó: nép vào mép đó. Mép giáp màn hình khác thì không.
-    pub fn tuck_there(&self, cursor: Point) -> Option<(Edge, Real)> {
-        let (x, y) = self.to_real(cursor);
-        let there = *self.others.iter().find(|r| gap(**r, (x, y)) == 0)?;
-        let [l, t, w, h] = there;
-        let close = (CLOSE * self.scale) as i32;
-        let far = |edge: Edge| match edge {
-            Edge::Left => x - l,
-            Edge::Right => l + w - 1 - x,
-            Edge::Top => y - t,
-            Edge::Bottom => t + h - 1 - y,
-        };
-        let open = |edge: &Edge| {
-            let at = beyond(there, *edge, (x, y));
-            !self.elsewhere(at) && gap(self.reach, at) > 0
-        };
-        let edge = Edge::ALL.into_iter().filter(|e| far(*e) < close && open(e)).min_by_key(|e| far(*e))?;
-        Some((edge, if edge.is_side() { (l + w / 2, y) } else { (x, t + h / 2) }))
     }
 
     /// Chỗ mặc định của một widget ghim từ thanh của cửa sổ này. Màn hình chính thì để trống, cho nó tự tính theo mép phải.
@@ -603,23 +576,10 @@ impl Stage {
         y >= self.h()
     }
 
-    /// Chỗ cất đi. Lấy điểm cao hơn chân một px, để đứng trên sàn thì vẫn thuộc về màn hình này.
-    fn zet_at(&self, feet: Point) -> Real {
-        let (x, y) = self.to_real(feet);
+    /// Chỗ cất đi khi hai bàn chân ở `feet`. Lấy điểm cao hơn chân một px, để đứng trên sàn thì vẫn thuộc về màn hình này.
+    pub fn zet_at(&self, feet: Point, size: Point) -> Real {
+        let (x, y) = self.to_real(self.keep_zet(feet, size));
         (x, y - 1)
-    }
-
-    /// Chỗ cất đi khi thả. Con chuột đã sang màn hình khác thì Zét sang theo; cửa sổ bên đó tự kéo nó vào trọn trong màn.
-    pub fn drop_zet(&self, cursor: Point, feet: Point, size: Point) -> Real {
-        let p = self.to_real(cursor);
-        let near = self.others.iter().min_by_key(|r| gap(**r, p));
-        match near.filter(|r| gap(**r, p) == 0 || gap(**r, p) < gap(self.reach, p)) {
-            Some(&[l, t, w, h]) => {
-                let (x, y) = self.zet_at(feet);
-                (x.clamp(l, l + w - 1), y.clamp(t, t + h - 1))
-            }
-            None => self.zet_at(self.keep_zet(feet, size)),
-        }
     }
 
     /// Chỗ cho một thứ rộng `wide`, cần cao `want`, nổi lên cạnh Zét: trên đầu nếu đủ chỗ, không thì phía nào rộng hơn.
@@ -754,12 +714,14 @@ mod tests {
 
     /// Mỗi màn hình đang cắm có một cửa sổ, như phần nền xếp.
     fn plug<const N: usize>(screens: [Screen; N]) -> [Stage; N] {
+        let screen = |i: usize| {
+            let (whole, scale) = screens[i];
+            let [l, t, w, h] = whole;
+            DeskScreen { whole, at: (l, t), size: (w as u32, (h - BAR48) as u32), scale, primary: i == 0 }
+        };
         std::array::from_fn(|i| {
-            let ([l, t, w, h], scale) = screens[i];
-            let others = screens.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, s)| s.0).collect();
-            let size = (w as u32, (h - BAR48) as u32);
-            let info = DeskInfo { primary: i == 0, at: (l, t), size, scale, low: false, others };
-            Stage::new(&info, (0.0, BAR48 as f64 / size.1 as f64))
+            let others = (0..N).filter(|j| *j != i).map(screen).collect();
+            Stage::new(&DeskInfo { here: screen(i), low: false, others })
         })
     }
 
@@ -779,6 +741,12 @@ mod tests {
 
     fn owner(at: Real) -> Vec<usize> {
         drawn_by(&desk(), at)
+    }
+
+    /// Cầm một thứ cách góc trên trái của nó `grip`, thả ở `cursor`: nó đứng ở đâu.
+    fn land(s: &Stage, cursor: Point, grip: Point, wide: f64) -> Real {
+        let (there, (x, y), _) = s.clone().under(cursor);
+        there.to_real(there.keep((x - grip.0, y - grip.1), wide))
     }
 
     #[test]
@@ -883,12 +851,13 @@ mod tests {
     #[test]
     fn a_taskbar_on_top_of_a_second_screen_still_belongs_to_it() {
         // Vùng làm việc của màn bên trái bắt đầu dưới taskbar 60 px.
-        let info = DeskInfo { at: (-2560, -240), size: (2560, 1380), scale: 1.25, others: vec![MAIN.0], ..DeskInfo::default() };
-        let left = Stage::new(&info, (0.0, 60.0 / 1380.0));
-        let main = DeskInfo { primary: true, size: (1920, 1032), scale: 1.5, others: vec![LEFT.0], ..DeskInfo::default() };
-        let main = Stage::new(&main, (0.0, 48.0 / 1032.0));
-        let at = main.drop_at((-600.0, -200.0), (-700.0, -220.0), WIDE);
-        assert_eq!(at, (-900, -300));
+        let left = DeskScreen { whole: LEFT.0, at: (-2560, -240), size: (2560, 1380), scale: 1.25, primary: false };
+        let main = DeskScreen { whole: MAIN.0, at: (0, 0), size: (1920, 1032), scale: 1.5, primary: true };
+        let window = |here, other| Stage::new(&DeskInfo { here, low: false, others: vec![other] });
+        let (left, main) = (window(left, main), window(main, left));
+        // Thả ngay trên taskbar đó thì widget đứng dưới nó.
+        let at = land(&main, (-600.0, -200.0), (100.0, 20.0), WIDE);
+        assert_eq!(at, (-1025, -235));
         assert!(left.owns(Some(at)) && !main.owns(Some(at)));
     }
 
@@ -947,41 +916,58 @@ mod tests {
     fn dropping_on_the_same_screen_keeps_the_grip() {
         let [_, left, _] = desk();
         // Cầm cách góc 100, 20 px giao diện, thả giữa màn hình bên trái.
-        let at = left.drop_at((900.0, 400.0), (800.0, 380.0), WIDE);
+        let at = land(&left, (900.0, 400.0), (100.0, 20.0), WIDE);
         assert_eq!(at, (-2560 + 1000, -300 + 475));
         assert_eq!(left.to_ui(at), (800.0, 380.0));
     }
 
     #[test]
     fn dropping_on_another_screen_always_lands_inside_it() {
-        let [main, left, right] = desk();
-        // Từ màn chính kéo sang trái, thả sát mép phải của màn bên trái. Góc của widget đáng ra nằm xa hơn về bên trái.
-        let at = main.drop_at((-10.0, 200.0), (-130.0, 176.0), WIDE);
-        assert_eq!((at, owner(at)), ((-15, 300), vec![1]));
-        // Thả sát mép trái của màn bên trái: góc của widget sẽ rơi ra ngoài mọi màn hình nếu tính theo chỗ cầm.
-        let at = main.drop_at((-1700.0, 200.0), (-1820.0, 176.0), WIDE);
-        assert_eq!(owner(at), [1]);
-        // Từ màn chính sang phải: góc của widget còn ở màn chính, con chuột thì đã sang màn bên kia.
-        let at = main.drop_at((1300.0, 100.0), (1180.0, 76.0), WIDE);
-        assert_eq!((at, owner(at)), ((1950, 150), vec![2]));
-        // Quăng xuống tận đáy màn bên trái: chỗ cất đi vẫn cao hơn taskbar của nó, và chỗ nhìn thấy thì như nhau.
-        let at = main.drop_at((-600.0, 759.0), (-700.0, 740.0), WIDE);
-        assert_eq!((at, owner(at)), ((-900, 990), vec![1]));
-        assert_eq!(left.keep(left.to_ui(at), WIDE).1, left.keep(left.to_ui((-900, 1139)), WIDE).1);
+        let [main, left, _] = desk();
+        let grip = (120.0, 24.0);
+        // Từ màn chính kéo sang trái, thả sát mép phải của màn bên trái: còn thấy ít nhất nửa widget.
+        let at = land(&main, (-10.0, 200.0), grip, WIDE);
+        assert_eq!((at, owner(at)), ((-195, 270), vec![1]));
+        // Thả sát mép trái của màn bên trái: tính theo chỗ cầm thì góc của widget rơi ra ngoài mọi màn hình.
+        let at = land(&main, (-1700.0, 200.0), grip, WIDE);
+        assert_eq!((at, owner(at)), ((-2560, 270), vec![1]));
+        // Từ màn chính sang phải: con chuột vừa qua mép, góc của widget thì chưa.
+        let at = land(&main, (1300.0, 100.0), grip, WIDE);
+        assert_eq!((at, owner(at)), ((1920, 126), vec![2]));
+        // Quăng xuống tận đáy màn bên trái: vẫn cao hơn taskbar của nó.
+        let at = land(&main, (-600.0, 759.0), grip, WIDE);
+        assert_eq!((at.1, owner(at)), (955, vec![1]));
         // Làm tròn lệch ra ngoài mép một chút thì vẫn về đúng màn có con chuột.
-        assert_eq!(owner(main.drop_at((-1707.4, 200.0), (-1800.0, 180.0), WIDE)), [1]);
+        assert_eq!(owner(land(&main, (-1707.4, 200.0), grip, WIDE)), [1]);
         // Từ màn bên trái về màn chính.
-        let at = left.drop_at((2100.0, 500.0), (1980.0, 476.0), NOTE);
-        assert_eq!((at, owner(at)), ((65, 325), vec![0]));
-        // Màn nhận vẽ nó trọn chỗ cầm, dù con chuột sát mép phải.
-        let (x, _) = right.keep(right.to_ui((2990, 0)), WIDE);
-        assert_eq!(x, 1080.0 - 156.0);
+        let at = land(&left, (2100.0, 500.0), grip, NOTE);
+        assert_eq!((at, owner(at)), ((0, 290), vec![0]));
+    }
+
+    #[test]
+    fn a_widget_follows_the_mouse_to_every_screen_and_stays_where_it_was_drawn() {
+        // Màn 2560x1440 phóng 100% là màn chính, laptop phóng 125% nằm bên trái và thấp hơn.
+        let laptop = plug([([0, 0, 2560, 1440], 1.0), ([-1920, 273, 1920, 1080], 1.25)]);
+        for screens in [desk().to_vec(), laptop.to_vec()] {
+            for from in &screens {
+                for (i, to) in screens.iter().enumerate() {
+                    for p in [(40.0, 60.0), (to.w() / 2.0, to.h() / 2.0), (to.w() - 3.0, to.h() - 3.0)] {
+                        let (stage, (x, y), away) = from.clone().under(from.to_ui(to.to_real(p)));
+                        assert_eq!(away, from != to, "{p:?}");
+                        let drawn = stage.keep((x - 120.0, y - 24.0), WIDE);
+                        let at = stage.to_real(drawn);
+                        assert_eq!(drawn_by(&screens, at), [i], "{p:?}");
+                        assert_eq!(to.keep(to.to_ui(at), WIDE), drawn, "{p:?}");
+                    }
+                }
+            }
+        }
     }
 
     #[test]
     fn dropping_on_the_taskbar_does_not_lose_the_widget() {
         let [main, ..] = desk();
-        let at = main.drop_at((600.0, 700.0), (500.0, 690.0), WIDE);
+        let at = land(&main, (600.0, 700.0), (100.0, 10.0), WIDE);
         assert_eq!(owner(at), [0]);
         assert_eq!(main.to_ui(at).1, 578.0);
     }
@@ -1058,7 +1044,7 @@ mod tests {
             let home = s.zet(None, ZET);
             assert!(s.on_floor(home) && home.0 + ZET.0 / 2.0 < s.w(), "{home:?}");
             for feet in [home, (51.0, s.h()), (300.0, 98.0), (420.0, 333.0)] {
-                let at = s.zet_at(feet);
+                let at = s.zet_at(feet, ZET);
                 assert!(s.owns(Some(at)), "{at:?}");
                 assert_eq!(s.zet(Some(at), ZET), feet);
             }
@@ -1080,14 +1066,19 @@ mod tests {
     #[test]
     fn zet_follows_the_mouse_to_another_screen() {
         let [main, left, right] = desk();
-        let at = main.drop_zet((600.0, 400.0), (610.0, 430.0), ZET);
+        // `grip` là hai bàn chân cách con chuột bao nhiêu.
+        let drop = |cursor: Point, grip: Point| {
+            let (there, (x, y), _) = main.clone().under(cursor);
+            there.zet_at((x + grip.0, y + grip.1), ZET)
+        };
+        let at = drop((600.0, 400.0), (10.0, 30.0));
         assert_eq!((owner(at), main.zet(Some(at), ZET)), (vec![0], (610.0, 430.0)));
         // Con chuột đã sang màn bên trái mà chân thì chưa.
-        let at = main.drop_zet((-10.0, 400.0), (20.0, 430.0), ZET);
+        let at = drop((-10.0, 400.0), (30.0, 30.0));
         assert_eq!(owner(at), [1]);
         assert_eq!(left.zet(Some(at), ZET).0, left.w() - 51.0);
         // Thả lên taskbar của màn bên phải thì đứng trên sàn bên đó.
-        let at = main.drop_zet((1400.0, 930.0), (1400.0, 960.0), ZET);
+        let at = drop((1400.0, 930.0), (0.0, 30.0));
         assert_eq!(owner(at), [2]);
         assert!(right.on_floor(right.zet(Some(at), ZET)));
     }
@@ -1370,16 +1361,18 @@ mod tests {
     #[test]
     fn dropping_at_the_outer_edge_of_another_screen_tucks_it_there() {
         let [main, ..] = desk();
-        // Mép trái ngoài cùng của màn bên trái, cách 10 px giao diện.
-        let far = main.to_ui((-2550, 400));
-        let (edge, at) = main.tuck_there(far).unwrap();
+        let tuck = |cursor: Point| {
+            let (there, p, _) = main.clone().under(cursor);
+            there.catch(&drag(p)).map(|edge| (edge, there.tuck_at(&there.nook_by(edge, p, 0.0))))
+        };
+        // Mép trái ngoài cùng của màn bên trái, cách 8 px giao diện.
+        let (edge, at) = tuck(main.to_ui((-2550, 400))).unwrap();
         assert_eq!((edge, at, owner(at)), (Edge::Left, (-1280, 400), vec![1]));
         // Vừa qua mép chung thì không, giữa màn cũng không.
-        assert_eq!(main.tuck_there((-5.0, 200.0)), None);
-        assert_eq!(main.tuck_there((-800.0, 200.0)), None);
-        assert_eq!(main.tuck_there((600.0, 2.0)), None);
+        assert_eq!(tuck((-5.0, 200.0)), None);
+        assert_eq!(tuck((-800.0, 200.0)), None);
         // Đáy của màn dựng đứng.
-        let (edge, at) = main.tuck_there(main.to_ui((2400, 1415))).unwrap();
+        let (edge, at) = tuck(main.to_ui((2400, 1415))).unwrap();
         assert_eq!((edge, owner(at)), (Edge::Bottom, vec![2]));
     }
 }

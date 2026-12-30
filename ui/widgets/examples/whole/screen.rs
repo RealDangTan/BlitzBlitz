@@ -3,7 +3,7 @@
 use crate::scene::DeskScene;
 use blitz_core::model::Did;
 use blitz_core::remind::{Reminder, What};
-use blitz_core::wire::{DeskInfo, Local, Snapshot, Widget, WidgetKind};
+use blitz_core::wire::{DeskInfo, DeskScreen, Local, Snapshot, Widget, WidgetKind};
 use blitz_core::{Completion, Habit, Plan, Pomo, PomoKind, Section, Sticky, Task};
 use kit::demo::Props;
 use serde_json::Value;
@@ -40,15 +40,14 @@ pub fn show(p: &Props) -> AnyView {
         return view! { <widgets::Desk /> }.into_any();
     }
 
+    let whole = [at.0, at.1, (w * scale) as i32, (h * scale) as i32];
+    let others: Vec<[i32; 4]> = serde_json::from_value(p.0["others"].clone()).unwrap_or_default();
     let info = DeskInfo {
-        primary: !p.flag("second"),
-        at,
-        size: ((w * scale) as u32, (h * scale) as u32),
-        scale,
+        here: DeskScreen { scale, primary: !p.flag("second"), ..whole.into() },
         low: p.flag("low"),
-        others: serde_json::from_value(p.0["others"].clone()).unwrap_or_default(),
+        others: others.into_iter().map(DeskScreen::from).collect(),
     };
-    let s = State::new(app, RwSignal::new(Stage::new(&info, (0.0, 0.0))), size("floor", 48.0));
+    let s = State::new(app, RwSignal::new(Stage::new(&info)), size("floor", 48.0));
     s.open.set(set.flag("open"));
     s.game.set(set.flag("game"));
     s.say.set(set.text("say"));

@@ -5,7 +5,7 @@ use super::place::{AIR, Beside};
 use super::state::{Pop, Stand, State};
 use super::zet_menu::ZetMenu;
 use crate::prelude::*;
-use blitz_core::wire::WidgetKind;
+use blitz_core::wire::{Adrift, WidgetKind};
 use serde_json::json;
 
 /// Đi dạo chậm rãi, mỗi px mất chừng này mili giây.
@@ -39,7 +39,10 @@ pub fn ZetCorner() -> impl IntoView {
         let bottom = s.stage.get().h() - feet.1 + s.floor.get();
         let front = if matches!(s.pop.get(), Some(Pop::Inbox | Pop::Menu(_))) { 44 } else { 13 };
         let walk = s.walk.get().map(|ms| format!("; transition: left {ms}ms linear")).unwrap_or_default();
-        format!("position: absolute; left: {}px; bottom: {bottom}px; width: {w}px; height: {h}px; z-index: {front}{walk}", feet.0 - w / 2.0)
+        // Đang được kéo mà đã sang màn hình khác thì bên đó vẽ.
+        let away = s.away.with(|a| *a == Some(Adrift::Widget(WidgetKind::Zet)));
+        let hide = if away { "; visibility: hidden" } else { "" };
+        format!("position: absolute; left: {}px; bottom: {bottom}px; width: {w}px; height: {h}px; z-index: {front}{walk}{hide}", feet.0 - w / 2.0)
     });
     let jump = calc(move || {
         let ((_, h), feet) = (size.get(), s.feet());

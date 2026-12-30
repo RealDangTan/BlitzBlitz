@@ -62,6 +62,8 @@ pub fn watch(s: State) -> impl Fn() + Copy + Send + Sync + 'static {
         s.stage.track();
         s.open.track();
         s.carry.track();
+        s.away.track();
+        s.app.drift.track();
         s.held.track();
         s.picked.track();
         s.card.track();

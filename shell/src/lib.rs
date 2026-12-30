@@ -352,6 +352,7 @@ pub fn run() {
             window::open_main,
             window::desk,
             window::hit,
+            window::drift,
             window::bar,
             window::focus,
             window::card,

@@ -6,7 +6,7 @@ use super::state::{State, hosts, point, widget};
 use crate::prelude::*;
 use blitz_core::act::Later;
 use blitz_core::remind::{Card, What};
-use blitz_core::wire::{Go, Size, WidgetKind};
+use blitz_core::wire::{Adrift, Drift, Go, Size, WidgetKind};
 use blitz_core::{Plan, fmt};
 use std::cell::Cell;
 use std::rc::Rc;
@@ -91,7 +91,12 @@ impl State {
         let (start, size) = untrack(|| (self.feet(), self.zet_size()));
         self.moved.set_value(false);
         self.held.set(true);
-        let feet = move |p: Point| (start.0 + p.0 - from.0, start.1 + p.1 - from.1);
+        // Thả ra ở `p` thì nó đứng ở màn hình nào, chỗ nào trên đó, và đó có phải màn khác không.
+        let aim = move |p: Point| {
+            let (stage, p, away) = self.stage.get_untracked().under(p);
+            let at = stage.zet_at((start.0 - from.0 + p.0, start.1 - from.1 + p.1), size);
+            (stage, at, away)
+        };
         let last = Rc::new(Cell::new(from));
         let seen = last.clone();
         let go = move |v: ev::PointerEvent| {
@@ -107,7 +112,11 @@ impl State {
                 self.moved.set_value(true);
                 self.close_pop();
             }
-            self.zet.set(Some(self.stage.get_untracked().keep_zet(feet(p), size)));
+            let (stage, at, away) = aim(p);
+            if !away {
+                self.zet.set(Some(stage.zet(Some(at), size)));
+            }
+            self.drift(away.then_some(Drift { what: Adrift::Widget(WidgetKind::Zet), at, tuck: None, tab: false }));
         };
         Drag::start(go, move |v| {
             if self.gone() {
@@ -117,9 +126,10 @@ impl State {
             if self.moved.get_value() {
                 // Bị hệ thống ngắt giữa chừng thì trình duyệt báo chuột ở (0, 0).
                 let p = if v.type_() == "pointercancel" { last.get() } else { point(&v) };
-                let at = self.stage.get_untracked().drop_zet(p, feet(p), size);
+                let (_, at, _) = aim(p);
                 self.tune(WidgetKind::Zet, |w| w.at = Some(at));
                 self.zet.set(None);
+                self.drift(None);
                 self.rest_hand();
             }
         });
