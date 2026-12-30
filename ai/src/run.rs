@@ -152,12 +152,14 @@ impl Tree {
     }
 }
 
-#[cfg(all(test, windows))]
+#[cfg(all(test, not(target_os = "android")))]
 mod tests {
     use super::*;
     use std::path::PathBuf;
 
-    fn script(name: &str, body: &str) -> (PathBuf, Command) {
+    /// Một chương trình nhỏ, viết cho Windows và cho các hệ còn lại.
+    #[cfg(windows)]
+    fn script(name: &str, body: &str, _: &str) -> (PathBuf, Command) {
         let dir = crate::temp(&format!("run {name}"));
         let file = dir.join("it.cmd");
         std::fs::write(&file, format!("@echo off\r\n{body}\r\n")).unwrap();
@@ -166,18 +168,26 @@ mod tests {
         (dir, cmd)
     }
 
+    #[cfg(not(windows))]
+    fn script(name: &str, _: &str, body: &str) -> (PathBuf, Command) {
+        let dir = crate::temp(&format!("run {name}"));
+        let mut cmd = Command::new("/bin/sh");
+        cmd.args(["-c", body]).current_dir(&dir);
+        (dir, cmd)
+    }
+
     #[test]
     fn input_goes_through_stdin_and_the_exit_code_comes_back() {
-        let (_, cmd) = script("stdin", "findstr /n \".*\"\r\necho hỏng 1>&2\r\nexit /b 7");
+        let (_, cmd) = script("stdin", "findstr /n \".*\"\r\necho hỏng 1>&2\r\nexit /b 7", "sed 's/^/1:/'; echo hỏng >&2; exit 7");
         let ran = run(cmd, "một\nhai\n".into(), Duration::from_secs(20), &Stop::new()).unwrap();
         assert_eq!(ran.code, Some(7));
-        assert_eq!(ran.out.lines().collect::<Vec<_>>(), ["1:một", "2:hai"]);
+        assert_eq!(ran.out.lines().collect::<Vec<_>>(), if cfg!(windows) { ["1:một", "2:hai"] } else { ["1:một", "1:hai"] });
         assert!(ran.err.contains("hỏng"));
     }
 
     #[test]
     fn a_program_that_never_ends_is_cut_off() {
-        let (_, cmd) = script("late", "ping -n 60 127.0.0.1 >nul");
+        let (_, cmd) = script("late", "ping -n 60 127.0.0.1 >nul", "sleep 60");
         let start = Instant::now();
         let ran = run(cmd, vec![], Duration::from_millis(300), &Stop::new());
         assert!(matches!(ran, Err(Broke::Late)));
@@ -186,7 +196,11 @@ mod tests {
 
     #[test]
     fn stopping_also_stops_the_programs_it_opened() {
-        let (dir, cmd) = script("tree", "start /b cmd /c \"ping -n 4 127.0.0.1 >nul & echo sống > dau.txt\"\r\nping -n 60 127.0.0.1 >nul");
+        let (dir, cmd) = script(
+            "tree",
+            "start /b cmd /c \"ping -n 4 127.0.0.1 >nul & echo sống > dau.txt\"\r\nping -n 60 127.0.0.1 >nul",
+            "(sleep 3; echo sống > dau.txt) & sleep 60",
+        );
         let stop = Stop::new();
         let button = stop.clone();
         thread::spawn(move || {
