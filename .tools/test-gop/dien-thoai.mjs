@@ -189,7 +189,7 @@ const ghep = async (name, f) => { if (process.env.MAY_BAN) await part(name, asyn
   const seen = async (title) => { let l; for (let i = 0; i < 5; i++) { l = nodes().map((n) => n.say); if (l.some((s) => s.includes(title))) return true; await wait(600); } return false; };
   const gone = async (name, title, how = 'heard') => { tell(how, title); const t = await till(() => !sheet()); ok(`${name}: trả lời ở PC thì tấm tự đóng`, t !== null, t ? `sau ${t}s` : front()); if (t === null) shot(`15-${title.replace(/ /g, '-')}`); const n = await till(() => !note(title)); ok(`${name}: thông báo cũng mất`, n !== null); };
   try {
-    await join(); await greet(); await call('pair_join', { code: await said() }); await wait(4000); await f({ tell, later, give, till, seen, gone });
+    await join(); await greet(); await call('act', { action: 'clear_samples' }).catch((e) => console.log('LOG: chưa xóa được việc mẫu', String(e).slice(0, 200))); /* việc mẫu có giờ 20:00, chạy đúng lúc đó thì chen vào */ await call('pair_join', { code: await said() }); await wait(4000); await f({ tell, later, give, till, seen, gone });
   } finally { pc.kill(); await server.stop().catch(() => {}); }
 }); };
 
@@ -255,6 +255,21 @@ await ghep('hai lời nhắc gửi sát nhau', async ({ tell, later, give, till 
 const ngan = `[...document.querySelectorAll('button')].some((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && /^Board mới$/.test(e.innerText.trim()); })`;
 /** Chờ `y`; quá lâu thì chạm lại một lần và ghi ra, để biết cú chạm đầu có bị nuốt không. */
 const den = async (y, lai, ten) => { for (let i = 0; i < 2; i++) { for (const e = Date.now() + 6000; Date.now() < e; await wait(300)) if (await y().catch(() => false)) { if (i) console.log(`LOG: "${ten}" phải chạm hai lần`); return true; } if (!i) await lai(); } return false; };
+// Android tự gộp hai lời nhắc thành một nhóm. Bấm vào nhóm là cả nhóm mất và app mở ra: hai lời nhắc phải còn ở đâu đó cho người dùng thấy.
+await part('Bấm nhóm thông báo thì không mất lời nhắc', async () => {
+  await join(); await wait(1500); await greet(); await call('act', { action: 'clear_samples' }).catch(() => {});
+  const the = () => run(`(() => { const b = [...document.querySelectorAll('button')].find((b) => /^Báo lại/.test(b.innerText.trim()) && b.getClientRects().length); let e = b; while (e && !/đến giờ rồi/.test(e.innerText)) e = e.parentElement; return e ? e.innerText.replace(/\\s+/g, ' ') : ''; })()`);
+  for (const [k, kieu] of ['app vừa rời đi', 'app vừa rời đi', 'app đã bị vuốt bỏ', 'app đã bị vuốt bỏ', 'Android đã tắt tiến trình'].entries()) {
+    const mot = `Nhom ${k} mot`, hai = `Nhom ${k} hai`, at = new Date(Math.ceil((Date.now() + 40000) / 60000) * 60000), luc = { day: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`, minute: at.getHours() * 60 + at.getMinutes() };
+    await join(); await wait(1000); for (const x of [mot, hai]) await call('act', { action: { add: { title: x, plan: { start: luc.day, end: luc.day }, time: luc.minute } } }); await wait(2500);
+    home(); await wait(1200); if (/vuốt/.test(kieu)) { await icon(); await swipe(); } sh('am start -a android.settings.SETTINGS'); await wait(1000); if (/tiến trình/.test(kieu)) { await wait(1500); sh(`am kill ${APP}`); }
+    const a = await came(+at, mot), b = await came(+at, hai); if (a === null || b === null) { ok(`${kieu}: có đủ hai thông báo`, false, `${a} ${b}`); continue; } await wait(6000);
+    sh('cmd statusbar expand-notifications'); await wait(1800); shot(`24-khay-${k}`); const n = nodes().filter((x) => x.say.includes(mot) || x.say.includes(hai)), cha = nodes().find((x) => x.say === 'BlitzBlitz'); const cho = cha ?? n[0]; const pidCu = pid(); if (cho) sh(`input tap ${(n[0] ?? cho).b[0] + 40} ${((n[0] ?? cho).b[1] + (n[0] ?? cho).b[3]) >> 1}`); await wait(7000); shot(`24-sau-${k}`);
+    const f = front(), con = [!!note(mot), !!note(hai)]; await join(false).catch(() => {}); const t = await the().catch(() => ''), man = nodes().map((x) => x.say).join(' / ');
+    const thay = (x) => t.includes(x) || (sheet() && man.includes(x)), du = (con[0] || thay(mot) || /\+1/.test(t + man)) && (con[1] || thay(hai) || /\+1/.test(t + man));
+    ok(`${kieu}: bấm nhóm xong vẫn còn đủ hai lời nhắc`, du, JSON.stringify({ gop: !!cha && n.length > 0, f, con, t, pid: `${pidCu} → ${pid()}` })); sh('cmd statusbar collapse'); for (let i = 0; i < 3; i++) { if (!(await press('Đóng'))) break; await wait(700); } await join(); for (const x of [mot, hai]) { const s = (await call('open')).stored.find((s) => s.kind === 'task' && JSON.stringify(s).includes(x)); if (s) await call('act', { action: { done: { id: s.id, on: null } } }).catch(() => {}); } await wait(1000);
+  }
+});
 await part('Đảo nhỏ mở trong app', async () => {
   await join(); await wait(1500); await greet(); shot('6-qua-chao');
   await call('act', { action: { isle: { start: { sp: 'rua-reu' } } } }); await wait(1500);
