@@ -17,7 +17,19 @@ struct Hit<'a> {
 /// Tổ hợp vừa bấm, viết như trong Cài đặt: `Ctrl Alt N`. `None` khi mới giữ phím phụ, hoặc phím đang thuộc về bộ gõ.
 pub fn pressed(e: &ev::KeyboardEvent) -> Option<String> {
     let (key, code) = (e.key(), e.code());
-    combo(Hit { key: &key, code: &code, ctrl: e.ctrl_key(), alt: e.alt_key(), shift: e.shift_key(), win: e.meta_key() })
+    // Người dùng Mac bấm Command ở chỗ người khác bấm Ctrl. Phần nền cũng hiểu như vậy (`shell/src/keys.rs`).
+    let mac = crate::bridge::is_mac();
+    let (ctrl, win) = if mac { (e.ctrl_key() || e.meta_key(), false) } else { (e.ctrl_key(), e.meta_key()) };
+    combo(Hit { key: &key, code: &code, ctrl, alt: e.alt_key(), shift: e.shift_key(), win })
+}
+
+/// Tên của phím như in trên bàn phím của máy này.
+pub fn cap(name: &str) -> &str {
+    match name {
+        "Ctrl" if crate::bridge::is_mac() => "⌘",
+        "Alt" if crate::bridge::is_mac() => "⌥",
+        other => other,
+    }
 }
 
 /// `now` có phải là phím tắt `keys` không. Đang giữ Alt để xem phím mà bấm luôn thì cũng tính.

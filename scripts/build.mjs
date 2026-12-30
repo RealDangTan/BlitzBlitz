@@ -5,7 +5,9 @@
 //   node scripts/build.mjs ui --demo   dựng nhanh vào ui/dist-demo, xem trong trình duyệt với ?sample
 //   node scripts/build.mjs exe         file chạy và bộ cài cho Windows, chép vào dist/
 //   node scripts/build.mjs apk         file cài cho Android, chép vào dist/
-//   exe và apk nhận thêm --skip-ui: dùng lại giao diện đang có trong ui/dist
+//   node scripts/build.mjs dmg         file cài cho macOS, chép vào dist/. Chỉ chạy được trên máy Mac
+//   node scripts/build.mjs linux       AppImage và deb, chép vào dist/. Chỉ chạy được trên Linux
+//   exe, apk, dmg và linux nhận thêm --skip-ui: dùng lại giao diện đang có trong ui/dist
 //
 // Dựng xong thì tự bỏ đệm của lượt đó (scripts/clean.mjs), nên lần sau dựng lại từ đầu, khoảng 7 phút.
 import { spawnSync } from 'node:child_process';
@@ -85,8 +87,18 @@ else if (what === 'exe') {
   ui(false);
   tauri('android', 'build', '--apk', '--target', 'aarch64');
   ship(newest(at('shell/gen/android/app/build/outputs/apk'), '.apk'), 'BlitzBlitz.apk');
+} else if (what === 'dmg') {
+  ui(false);
+  // Một file cho cả chip Apple lẫn Intel.
+  tauri('build', '--target', 'universal-apple-darwin');
+  ship(newest(at('target/universal-apple-darwin/release/bundle/dmg'), '.dmg'), 'BlitzBlitz.dmg');
+} else if (what === 'linux') {
+  ui(false);
+  tauri('build');
+  ship(newest(at('target/release/bundle/appimage'), '.AppImage'), 'BlitzBlitz.AppImage');
+  ship(newest(at('target/release/bundle/deb'), '.deb'), 'BlitzBlitz.deb');
 } else {
-  console.error('Dùng: node scripts/build.mjs ui | exe | apk');
+  console.error('Dùng: node scripts/build.mjs ui | exe | apk | dmg | linux');
   process.exit(1);
 }
 

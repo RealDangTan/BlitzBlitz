@@ -17,7 +17,7 @@ pub fn KeyCap(
     view! {
         <div>
             <kbd style=look>
-                <span>{txt!(label)}</span>
+                <span>{move || label.with(|l| crate::keys::cap(l).to_owned())}</span>
             </kbd>
         </div>
     }

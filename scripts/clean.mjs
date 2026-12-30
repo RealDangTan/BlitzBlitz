@@ -18,7 +18,7 @@ const DEBUG = ['target/debug', 'ui/target/debug', 'ui/target/wasm32-unknown-unkn
 const UI = ['ui/target/wasm32-unknown-unknown/release', 'ui/target/release'];
 const ANDROID = ['target/aarch64-linux-android', ...['build', 'app/build', 'buildSrc/build', '.gradle', 'buildSrc/.gradle', '.kotlin'].map((d) => `shell/gen/android/${d}`)];
 // Sau khi `ship` chép file ra dist/ thì những chỗ này không còn ai dùng.
-export const DONE = { ui: UI, exe: [...UI, 'target/release'], apk: [...UI, 'target/release', ...ANDROID] };
+export const DONE = { ui: UI, exe: [...UI, 'target/release'], apk: [...UI, 'target/release', ...ANDROID], dmg: UI, linux: UI };
 
 const at = (p) => path.join(root, p);
 const list = (p) => { try { return fs.readdirSync(at(p), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `${p}/${e.name}`); } catch { return []; } };

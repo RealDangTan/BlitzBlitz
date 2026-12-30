@@ -3882,7 +3882,6 @@ Hệ thống này đã tắt hoặc đã bị bỏ.	This system is turned off or
 Khóa này có chữ lạ, có thể bạn chép dư. Bạn chép lại rồi dán nhé.	This key has odd characters in it, maybe from copying too much. Copy it again and paste it.
 Windows không cất được khóa này. Bạn thử lại nhé.	Windows couldn't store this key. Please try again.
 Android không cất được khóa này. Bạn thử lại nhé.	Android couldn't store this key. Please try again.
-App chưa cất được khóa trên loại máy này.	The app can't store keys on this kind of device yet.
 Một app khác đang chiếm cổng {port} trên máy này.	Another app is using port {port} on this computer.
 Cửa MCP chưa có mã. Bạn tắt rồi bật lại giúp mình nhé.	The MCP door has no access key. Turn it off and on again.
 Hệ thống ngoài vừa thêm “{title}”	An outside system just added “{title}”
@@ -5338,3 +5337,16 @@ Khóa chỉ nằm trên máy này. Máy hỏng hay cài lại Windows là mất 
 Cất mã khôi phục mà trang web đưa cho.	Keep the recovery codes the website gives you.
 Quét cùng mã QR đó bằng một app xác thực trên điện thoại.	Scan the same QR code with an authenticator app on your phone.
 Thêm nữa	Add another
+Thư mục của tôi	My folder
+Máy không cho app mở {}.	Your computer won't let the app open {}.
+Gói nghe tiếng Việt mới có trên Windows. Bạn bật nghe qua API trong Cài đặt nhé.	The Vietnamese listening pack is only on Windows for now. Turn on listening through an API in Settings instead.
+Chép tài khoản sang máy khác mới có trên Windows.	Copying an account to another device is only on Windows for now.
+Kéo file ra ngoài mới có trên Windows	Dragging files out is only on Windows for now
+Kho mật khẩu của máy không cất được khóa này. Bạn mở khóa kho đó rồi thử lại nhé.	Your computer's password store couldn't save this key. Unlock the store, then try again.
+Máy chưa cho app mở cửa sổ: {e}	Your computer didn't let the app open a window: {e}
+Mở khi bật máy	Open at startup
+Đổi ở Dock và menu bar lúc app đang mở, chỉ trên máy này	Changes the Dock and menu bar icon while the app is open, on this computer only
+Đổi ở khay, chỉ trên máy này	Changes the tray icon, on this computer only
+Khóa nằm trong kho mật khẩu của máy, không vào bản sao lưu và không sang máy khác.	The key stays in your computer's password store. It isn't backed up or sent to other devices.
+Mã tính theo đồng hồ của máy, lệch giờ thì mã sai. Bạn vào Cài đặt của máy rồi bật tự đặt giờ.	Codes depend on your computer's clock, so they're wrong if the clock is off. Open System Settings and turn on automatic time.
+Khóa chỉ nằm trên máy này. Máy hỏng hay cài lại macOS là mất mã, nên bạn làm thêm hai việc này nhé:	The key is only on this Mac. If the Mac breaks or macOS is reinstalled, the codes are gone, so do these two things too:

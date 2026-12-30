@@ -22,6 +22,7 @@ env:
   CARGO_BUILD_JOBS: 4
   CARGO_INCREMENTAL: 0
   CARGO_TERM_COLOR: never
+  LINUX_LIBS: libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libdbus-1-dev patchelf file
 
 defaults:
   run:
@@ -150,4 +151,85 @@ jobs:
         with:
           name: apk-chua-ky
           path: shell/gen/android/app/build/outputs/apk/**/*.apk
+          retention-days: 7
+
+  # macOS và Linux: bản thử nghiệm, xem docs/adr/0012-ban-mac-va-linux.md.
+  test-mac-linux:
+    name: phần nền trên ${{ matrix.may }}
+    strategy:
+      fail-fast: false
+      matrix:
+        may: [macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.may }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install $RUST --profile minimal --component clippy && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq $LINUX_LIBS
+      - run: mkdir -p ui/dist && echo '<!doctype html>' > ui/dist/index.html
+      - run: cargo test --workspace --no-fail-fast
+      - if: '!cancelled()'
+        run: |
+          cargo clippy --keep-going --workspace --all-targets 2>&1 | tee clippy.txt
+          ! grep -qE '^(warning|error)' clippy.txt
+
+  mac:
+    name: build dmg và mở thử
+    needs: giao-dien
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install $RUST --profile minimal --target aarch64-apple-darwin --target x86_64-apple-darwin && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: giao-dien
+          path: ui/dist
+      - run: npm install --prefix .tools/node --no-audit --no-fund @tauri-apps/cli@2.13.1
+      - run: node scripts/build.mjs dmg --skip-ui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*.dmg
+          retention-days: 7
+      - run: bash scripts/mo-thu.sh mac dist/BlitzBlitz.dmg
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-macos
+          path: anh
+          if-no-files-found: ignore
+          retention-days: 7
+
+  linux:
+    name: build AppImage, deb và mở thử
+    needs: giao-dien
+    # Bản Ubuntu cũ nhất còn có WebKitGTK 4.1, để file chạy được trên nhiều máy.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install $RUST --profile minimal && rustup default $RUST
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update -q && sudo apt-get install -yq $LINUX_LIBS xvfb imagemagick dbus-x11
+      - uses: actions/download-artifact@v4
+        with:
+          name: giao-dien
+          path: ui/dist
+      - run: npm install --prefix .tools/node --no-audit --no-fund @tauri-apps/cli@2.13.1
+      - run: node scripts/build.mjs linux --skip-ui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+          retention-days: 7
+      - run: bash scripts/mo-thu.sh linux dist/BlitzBlitz.AppImage dist/BlitzBlitz.deb
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-linux
+          path: anh
+          if-no-files-found: ignore
           retention-days: 7

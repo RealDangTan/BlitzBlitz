@@ -337,10 +337,10 @@ impl App {
         self.reminder.set(Some(r));
     }
 
-    /// Thẻ nhắc có hiện ngay trong cửa sổ chính không. Trên PC thì nó hiện ngoài desktop, cho tới khi người dùng tắt việc
+    /// Thẻ nhắc có hiện ngay trong cửa sổ chính không. Trên Windows và macOS thì nó hiện ngoài desktop, cho tới khi người dùng tắt việc
     /// đó trong Cài đặt.
     pub fn due_inside(self) -> Memo<bool> {
-        let always = !bridge::is_native() || bridge::is_android();
+        let always = !bridge::is_native() || bridge::is_android() || bridge::is_linux();
         Memo::new(move |_| always || self.local.with(|l| !l.popup))
     }
 

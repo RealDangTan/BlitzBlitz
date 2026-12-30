@@ -1,5 +1,5 @@
-//! Khóa API và mã truy cập, cất trong kho mật khẩu của Windows (Credential Manager), còn trên Android thì mã hóa bằng
-//! Android Keystore (`Vault.kt`). Không cất cạnh dữ liệu của app, để không lọt vào bản sao lưu hay lên cloud.
+//! Khóa API và mã truy cập, cất trong kho mật khẩu của Windows (Credential Manager), Keychain của macOS hay kho của
+//! Linux; trên Android thì mã hóa bằng Android Keystore (`Vault.kt`). Không cất cạnh dữ liệu của app, để không lọt vào bản sao lưu hay lên cloud.
 
 use blitz_core::t;
 use blitz_core::wire::Oops;
@@ -95,19 +95,39 @@ mod os {
     }
 }
 
-#[cfg(not(any(windows, target_os = "android")))]
+/// Keychain trên macOS, Secret Service (GNOME Keyring, KWallet) trên Linux.
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 mod os {
     use super::*;
+    use keyring::{Entry, Error};
 
-    pub fn get(_: &str) -> Option<String> {
-        None
+    fn entry(name: &str) -> Result<Entry, Error> {
+        Entry::new("BlitzBlitz", &place(name))
     }
 
-    pub fn set(_: &str, secret: Option<&str>) -> Result<(), Oops> {
-        match secret {
-            None => Ok(()),
-            Some(_) => Err(Oops(t!("App chưa cất được khóa trên loại máy này.").into())),
+    pub fn get(name: &str) -> Option<String> {
+        match entry(name).and_then(|e| e.get_password()) {
+            Ok(secret) => Some(secret).filter(|s| !s.is_empty()),
+            Err(Error::NoEntry) => None,
+            Err(e) => {
+                eprintln!("đọc khóa: {e}");
+                None
+            }
         }
+    }
+
+    pub fn set(name: &str, secret: Option<&str>) -> Result<(), Oops> {
+        let done = entry(name).and_then(|e| match secret.filter(|s| !s.is_empty()) {
+            Some(secret) => e.set_password(secret),
+            None => match e.delete_credential() {
+                Err(Error::NoEntry) => Ok(()),
+                other => other,
+            },
+        });
+        done.map_err(|e| {
+            eprintln!("cất khóa: {e}");
+            Oops(t!("Kho mật khẩu của máy không cất được khóa này. Bạn mở khóa kho đó rồi thử lại nhé.").into())
+        })
     }
 }
 

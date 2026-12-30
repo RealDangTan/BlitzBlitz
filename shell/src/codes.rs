@@ -9,13 +9,9 @@ use crate::{Shell, vault};
 use blitz_core::otp::{self, Found, Otp};
 use blitz_core::wire::{CodeAccount, CodeNow, CodesAdded, Event, Oops};
 use blitz_core::{Id, t};
+#[cfg(windows)]
 use tauri::WebviewWindow;
 use tauri::ipc::Request;
-use windows::Security::Credentials::UI::{UserConsentVerificationResult as Answer, UserConsentVerifier};
-use windows::Win32::Foundation::HWND;
-use windows::Win32::System::WinRT::IUserConsentVerifierInterop;
-use windows::core::{HSTRING, Result as Asked, factory};
-use windows_future::IAsyncOperation;
 
 /// Tên của khóa trong kho. Ai mở kho cũng thấy tên này, nên nó không nói đây là tài khoản nào.
 fn place(id: &str) -> String {
@@ -118,9 +114,23 @@ pub async fn otp_code(id: Id) -> Result<CodeNow, Oops> {
 
 /// Mã không được nằm lại trong lịch sử clipboard (Win+V) hay theo clipboard sang máy khác. Chép ở đây chứ không ở giao
 /// diện, vì trang web không báo được điều đó cho Windows, và cửa sổ widget thường không giữ bàn phím.
+#[cfg(windows)]
 fn copy(code: &str) -> bool {
     use arboard::{Clipboard, SetExtWindows};
     Clipboard::new().and_then(|mut board| board.set().exclude_from_monitoring().text(code)).is_ok()
+}
+
+/// Trên macOS thì nhờ các app giữ lịch sử clipboard bỏ qua mã này.
+#[cfg(target_os = "macos")]
+fn copy(code: &str) -> bool {
+    use arboard::{Clipboard, SetExtApple};
+    Clipboard::new().and_then(|mut board| board.set().exclude_from_history().text(code)).is_ok()
+}
+
+/// Linux chưa có widget nào để gọi tới đây.
+#[cfg(target_os = "linux")]
+fn copy(_: &str) -> bool {
+    false
 }
 
 /// Xóa hẳn khóa rồi mới bỏ dòng trong danh sách, để không có khóa nào nằm lại mà không ai thấy.
@@ -142,7 +152,15 @@ pub async fn otp_remove(shell: Me<'_>, id: Id) -> Result<(), Oops> {
     .await
 }
 
+/// Máy này chưa có cách hỏi đúng là người dùng, nên mã QR chứa khóa không được hiện.
+#[cfg(not(windows))]
+#[tauri::command]
+pub async fn otp_export(_id: Id) -> Result<String, Oops> {
+    Err(Oops(t!("Chép tài khoản sang máy khác mới có trên Windows.").into()))
+}
+
 /// Mã QR để chép tài khoản sang app xác thực khác. Nó chứa khóa, nên luôn hỏi Windows Hello trước.
+#[cfg(windows)]
 #[tauri::command]
 pub async fn otp_export(window: WebviewWindow, id: Id) -> Result<String, Oops> {
     let owner = window.hwnd().map_err(|e| Oops(e.to_string()))?.0 as isize;
@@ -155,7 +173,13 @@ pub async fn otp_export(window: WebviewWindow, id: Id) -> Result<String, Oops> {
 }
 
 /// Hỏi vân tay, khuôn mặt hoặc mã PIN của Windows. Không hỏi được thì coi như chưa đồng ý.
+#[cfg(windows)]
 fn confirm(owner: isize) -> Result<(), Oops> {
+    use windows::Security::Credentials::UI::{UserConsentVerificationResult as Answer, UserConsentVerifier};
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::System::WinRT::IUserConsentVerifierInterop;
+    use windows::core::{HSTRING, Result as Asked, factory};
+    use windows_future::IAsyncOperation;
     let ask = || -> Asked<Answer> {
         let hello = factory::<UserConsentVerifier, IUserConsentVerifierInterop>()?;
         let why = HSTRING::from(t!("Mã QR này chứa khóa của tài khoản. Xác nhận đúng là bạn rồi app mới hiện nó."));

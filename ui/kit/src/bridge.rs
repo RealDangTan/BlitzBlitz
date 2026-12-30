@@ -23,7 +23,21 @@ pub fn is_native() -> bool {
 
 /// Đang chạy trên điện thoại hoặc tablet thật.
 pub fn is_android() -> bool {
-    web_sys::window().and_then(|w| w.navigator().user_agent().ok()).is_some_and(|a| a.contains("Android"))
+    on("Android")
+}
+
+/// App trên macOS. Trang web mở trong trình duyệt thì không tính.
+pub fn is_mac() -> bool {
+    is_native() && on("Macintosh")
+}
+
+/// App trên Linux: chưa có lớp widget trên desktop.
+pub fn is_linux() -> bool {
+    is_native() && on("Linux") && !is_android()
+}
+
+fn on(system: &str) -> bool {
+    web_sys::window().and_then(|w| w.navigator().user_agent().ok()).is_some_and(|a| a.contains(system))
 }
 
 fn tauri() -> Option<JsValue> {
@@ -101,7 +115,9 @@ pub fn url(path: &str) -> String {
         return web::url(path);
     }
     let safe: Vec<String> = path.split('/').map(|p| js_sys::encode_uri_component(p).into()).collect();
-    format!("http://blitz.localhost/{}", safe.join("/"))
+    // WebView2 và WebView Android chỉ nhận giao thức riêng dưới dạng một địa chỉ http.
+    let base = if is_mac() || is_linux() { "blitz://localhost" } else { "http://blitz.localhost" };
+    format!("{base}/{}", safe.join("/"))
 }
 
 /// Nghe phần nền báo tin, suốt đời cửa sổ. Xong thì chắc chắn không sót tin nào nữa.

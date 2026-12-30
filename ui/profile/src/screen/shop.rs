@@ -148,7 +148,12 @@ fn groups(tab: &str, all: &[Ware], day_start: u8) -> Vec<Group> {
 pub(super) fn ShopPage() -> impl IntoView {
     let s = State::here();
     let (phone, touch) = (s.phone, Frame::here().touch);
-    let all = s.app.memo(move |d, clock| s.app.local.with(|l| shop::wares(d, clock, &l.given)));
+    // Món nào máy này chưa dùng được thì không bày, kẻo người dùng tốn xu mà không thấy gì.
+    let works = |w: &Ware| w.widget().is_none_or(|kind| !bridge::is_linux() && !(bridge::is_mac() && kind == WidgetKind::Music));
+    let all = s.app.memo(move |d, clock| {
+        let wares = s.app.local.with(|l| shop::wares(d, clock, &l.given));
+        wares.into_iter().filter(works).collect::<Vec<_>>()
+    });
     let purse = s.app.memo(|d, _| coins::purse(d));
     let coins = Memo::new(move |_| purse.with(Purse::left));
     let opened = s.app.memo(|d, _| d.isles.contains_key(isle::ISLE));

@@ -56,7 +56,11 @@ fn outward(w: WebviewWindowBuilder<'_, tauri::Wry, AppHandle>, app: AppHandle) -
 }
 
 fn oops(e: tauri::Error) -> Oops {
-    Oops(t!("Windows chưa cho app mở cửa sổ: {e}", e))
+    Oops(if cfg!(any(target_os = "macos", target_os = "linux")) {
+        t!("Máy chưa cho app mở cửa sổ: {e}", e)
+    } else {
+        t!("Windows chưa cho app mở cửa sổ: {e}", e)
+    })
 }
 
 #[tauri::command]
@@ -251,6 +255,12 @@ mod pc {
     }
 
     pub fn on_run(app: &AppHandle, event: RunEvent) {
+        // Bấm icon ở Dock lúc cửa sổ chính đang ẩn. Lớp widget cũng là cửa sổ, nên không hỏi có cửa sổ nào đang hiện.
+        #[cfg(target_os = "macos")]
+        if let RunEvent::Reopen { .. } = event {
+            open_soon(app.state::<Arc<Shell>>().inner().clone(), None);
+            return;
+        }
         if let RunEvent::ExitRequested { code, api, .. } = event {
             let shell = app.state::<Arc<Shell>>();
             // Không còn cửa sổ nào không có nghĩa là muốn tắt app: nó còn phải nhắc giờ.

@@ -43,7 +43,8 @@ impl Ui {
         let count = self.bin_count();
         let page = self.page();
         // Thanh widget và phím dùng ở mọi nơi là của PC. Android chưa có widget nào, nên bản thật cũng bỏ trang đó.
-        let shown = |t: &Tab| !self.touch || !(*t == Tab::Keys || *t == Tab::Widget && bridge::is_native());
+        // Linux cũng chưa có lớp widget.
+        let shown = |t: &Tab| !(*t == Tab::Widget && bridge::is_linux()) && (!self.touch || !(*t == Tab::Keys || *t == Tab::Widget && bridge::is_native()));
         let entry = |(i, t): (usize, Tab)| Entry {
             tab: t,
             title: t.title(),

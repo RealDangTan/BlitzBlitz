@@ -248,7 +248,7 @@ impl Ui {
     }
 
     fn mic_line(self) -> Line {
-        let own = if self.touch { t!("Theo {}", kit::screen::handheld()) } else { t!("Theo Windows").into() };
+        let own = if self.touch { t!("Theo {}", kit::screen::handheld()) } else if bridge::is_mac() || bridge::is_linux() { t!("Theo máy").into() } else { t!("Theo Windows").into() };
         let mic = self.app.local.with(|l| l.mic.clone());
         let mics = self.st.mics.get();
         // Micro đã chọn mà đang rút ra thì app dùng micro của máy, nên chữ trên nút cũng nói vậy.

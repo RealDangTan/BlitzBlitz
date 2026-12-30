@@ -232,7 +232,7 @@ fn Row(account: Signal<CodeAccount>, shown: Shown, open: Opened) -> impl IntoVie
             </div>
             <Show when=yes!(menu)>
                 <div style="padding: 2px 6px 10px; display: flex; flex-wrap: wrap; gap: 8px; animation: bz-rise .2s ease">
-                    <Button label=t!("Chép sang điện thoại") icon="smartphone" kind="soft" on_press=export />
+                    {(!bridge::is_mac()).then(|| view! { <Button label=t!("Chép sang điện thoại") icon="smartphone" kind="soft" on_press=export /> })}
                     <Button label=t!("Xóa") icon="trash-2" kind="soft" on_press=to(Under::Sure) />
                 </div>
             </Show>
@@ -407,7 +407,11 @@ fn Adder(adding: RwSignal<bool>) -> impl IntoView {
                     </Each>
                     <Show when=yes!(is_new)>
                         <div style=format!("margin-top: 6px; {WORDS}")>
-                            <span>{t!("Khóa chỉ nằm trên máy này. Máy hỏng hay cài lại Windows là mất mã, nên bạn làm thêm hai việc này nhé:")}</span>
+                            <span>{if bridge::is_mac() {
+                                t!("Khóa chỉ nằm trên máy này. Máy hỏng hay cài lại macOS là mất mã, nên bạn làm thêm hai việc này nhé:")
+                            } else {
+                                t!("Khóa chỉ nằm trên máy này. Máy hỏng hay cài lại Windows là mất mã, nên bạn làm thêm hai việc này nhé:")
+                            }}</span>
                             <ul style="margin: 5px 0 0; padding-left: 20px">
                                 <li>{t!("Cất mã khôi phục mà trang web đưa cho.")}</li>
                                 <li>{t!("Quét cùng mã QR đó bằng một app xác thực trên điện thoại.")}</li>

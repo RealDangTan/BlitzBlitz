@@ -94,7 +94,7 @@ impl Ui {
     }
 
     pub fn tiles(self) -> Vec<Tile> {
-        WidgetKind::ALL.into_iter().filter(|kind| is_here(*kind, self.phone)).map(|kind| self.tile(self.widget(kind))).collect()
+        WidgetKind::ALL.into_iter().filter(|kind| is_here(*kind, self.phone) && !(*kind == WidgetKind::Music && bridge::is_mac())).map(|kind| self.tile(self.widget(kind))).collect()
     }
 
     fn tile(self, w: Widget) -> Tile {
@@ -246,7 +246,11 @@ impl Ui {
                 ]
             }
             WidgetKind::Codes => vec![
-                Some(Line::new(t!("Mã bị báo sai"), Vec::<Ctl>::new()).note(t!("Mã tính theo đồng hồ của máy, lệch giờ thì mã sai. Bạn vào Cài đặt của Windows, mục Thời gian và ngôn ngữ, rồi đồng bộ lại giờ."))),
+                Some(Line::new(t!("Mã bị báo sai"), Vec::<Ctl>::new()).note(if bridge::is_mac() {
+                    t!("Mã tính theo đồng hồ của máy, lệch giờ thì mã sai. Bạn vào Cài đặt của máy rồi bật tự đặt giờ.")
+                } else {
+                    t!("Mã tính theo đồng hồ của máy, lệch giờ thì mã sai. Bạn vào Cài đặt của Windows, mục Thời gian và ngôn ngữ, rồi đồng bộ lại giờ.")
+                })),
                 top(),
             ],
             WidgetKind::Flash => {

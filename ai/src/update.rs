@@ -30,7 +30,15 @@ const WAIT: Duration = Duration::from_secs(30);
 const MOST: u64 = 64 << 10;
 
 /// Tên của máy này trong tin, và đuôi của file cài.
-const SYSTEM: (&str, &str) = if cfg!(target_os = "android") { ("android", "apk") } else { ("windows", "exe") };
+const SYSTEM: (&str, &str) = if cfg!(target_os = "android") {
+    ("android", "apk")
+} else if cfg!(target_os = "macos") {
+    ("macos", "dmg")
+} else if cfg!(target_os = "linux") {
+    ("linux", "AppImage")
+} else {
+    ("windows", "exe")
+};
 
 #[derive(Deserialize)]
 struct Sealed {

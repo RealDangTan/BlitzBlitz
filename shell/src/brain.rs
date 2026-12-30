@@ -262,6 +262,10 @@ fn size(dir: &std::path::Path) -> u64 {
 
 #[tauri::command]
 pub async fn voice_get(shell: Me<'_>) -> Result<(), Oops> {
+    // whisper.cpp không phát hành sẵn chương trình cho macOS và Linux. Giao diện cũng không có nút này ở đó.
+    if !cfg!(windows) {
+        return Err(Oops(t!("Gói nghe tiếng Việt mới có trên Windows. Bạn bật nghe qua API trong Cài đặt nhé.").into()));
+    }
     let me: Arc<Shell> = shell.inner().clone();
     let stop = Stop::new();
     {

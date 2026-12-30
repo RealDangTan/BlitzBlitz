@@ -66,8 +66,9 @@ impl Ui {
     pub fn keys(self) -> Vec<Card> {
         let line = |k: Key| Line::new(k.name(), [self.key(k)]).note(k.note());
         let esc = Ctl { kind: "keys", what: t!("Đóng bảng đang mở").into(), keys: "Esc".into(), fixed: true, ..Ctl::default() };
+        let far = EVERYWHERE.into_iter().filter(|k| !(bridge::is_linux() && matches!(k, Key::Bar | Key::Note)));
         vec![
-            Card::new(t!("Dùng được cả khi đang ở app khác"), EVERYWHERE.map(line)),
+            Card::new(t!("Dùng được cả khi đang ở app khác"), far.map(line).collect::<Vec<_>>()),
             Card::new(t!("Trong BlitzBlitz"), [line(Key::InAdd), line(Key::Find), Line::new(t!("Đóng bảng đang mở"), [esc])]),
         ]
     }

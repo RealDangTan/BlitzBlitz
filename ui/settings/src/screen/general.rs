@@ -20,7 +20,8 @@ impl Ui {
             } else {
                 t!("Khi đóng cửa sổ, app sẽ không nhắc giờ và không có widget")
             };
-            let boot_name = t!("Mở cùng Windows");
+            let other = bridge::is_mac() || bridge::is_linux();
+            let boot_name = if other { t!("Mở khi bật máy") } else { t!("Mở cùng Windows") };
             let tray_name = t!("Đóng cửa sổ thì vẫn chạy ngầm");
             cards.push(Card::new(
                 t!("Khởi động"),
@@ -45,6 +46,10 @@ impl Ui {
         let pick = |icon, panel| Ctl::button(t!("Chọn"), "soft", icon, move |_: ev::MouseEvent| self.st.panel.set(Some(panel)));
         let icon_note = if self.touch {
             t!("Icon mới hiện ra khi bạn rời app. Nếu icon ngoài màn hình chính mất thì kéo lại từ danh sách app")
+        } else if bridge::is_mac() {
+            t!("Đổi ở Dock và menu bar lúc app đang mở, chỉ trên máy này")
+        } else if bridge::is_linux() {
+            t!("Đổi ở khay, chỉ trên máy này")
         } else {
             t!("Đổi ở cửa sổ, thanh tác vụ, khay và lối tắt, chỉ trên máy này")
         };

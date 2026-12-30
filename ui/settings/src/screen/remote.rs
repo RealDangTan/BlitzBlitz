@@ -228,6 +228,8 @@ pub fn ApiPanel(u: Ui) -> impl IntoView {
             <p style="margin: 10px 0 0; font: 700 14px/1.5 Nunito, sans-serif; color: var(--ink-mid); text-wrap: pretty">
                 {if u.touch {
                     t!("Khóa được mã hóa bằng Android Keystore, không vào bản sao lưu và không sang máy khác.")
+                } else if bridge::is_mac() || bridge::is_linux() {
+                    t!("Khóa nằm trong kho mật khẩu của máy, không vào bản sao lưu và không sang máy khác.")
                 } else {
                     t!("Khóa nằm trong kho mật khẩu của Windows, không vào bản sao lưu và không sang máy khác.")
                 }}

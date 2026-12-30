@@ -8,6 +8,8 @@
 use crate::{Shell, lock};
 use blitz_core::shop;
 
+#[cfg(all(desktop, not(windows)))]
+use other as pc;
 #[cfg(desktop)]
 pub use pc::{Worn, wear};
 
@@ -31,6 +33,72 @@ pub fn set(shell: &Shell) {
 }
 
 #[cfg(desktop)]
+const PLAIN: &[u8] = include_bytes!("../icons/looks/goc.ico");
+
+#[cfg(desktop)]
+macro_rules! looks {
+    ($($code:literal),+ $(,)?) => { [$(($code, include_bytes!(concat!("../icons/looks/", $code, ".ico")))),+] };
+}
+/// Mã của từng icon, đúng như trong `blitz_core::rewards` và `blitz_core::shop`.
+#[cfg(desktop)]
+const LOOKS: [(&str, &[u8]); 19] = looks![
+    "dem", "giay", "xanh", "ech", "song", "muc", "cau-vong", "tuyet", "vu-tru", "neon", "vang", "kim-cuong", "keo", "meo", "phu-thuy", "tra-sua", "pixel", "tet",
+    "pho",
+];
+
+/// Ảnh PNG cạnh `size` nằm trong một file .ico do `scripts/icons.mjs` tạo.
+#[cfg(desktop)]
+fn picture(ico: &[u8], size: u8) -> Option<&[u8]> {
+    let count = u16::from_le_bytes(ico.get(4..6)?.try_into().ok()?) as usize;
+    let row = ico.get(6..6 + 16 * count)?.chunks(16).find(|row| row[0] == size)?;
+    let number = |at: usize| u32::from_le_bytes([row[at], row[at + 1], row[at + 2], row[at + 3]]) as usize;
+    ico.get(number(12)..number(12) + number(8)).filter(|png| png.starts_with(b"\x89PNG"))
+}
+
+/// Trên macOS, icon hiện ở Dock và menu bar; trên Linux thì chỉ ở khay. Icon của chính file app không đổi được.
+#[cfg(all(desktop, not(windows)))]
+mod other {
+    use super::*;
+    use tauri::WebviewWindow;
+
+    /// Đang mang một icon khác icon gốc.
+    pub type Worn = bool;
+
+    pub(super) fn show(shell: &Shell, code: &str) {
+        let look = LOOKS.iter().find(|l| l.0 == code);
+        let changed = std::mem::replace(&mut *lock(&shell.worn), look.is_some());
+        if look.is_none() && !changed {
+            return;
+        }
+        let ico = look.map_or(PLAIN, |l| l.1);
+        if let Some(png) = picture(ico, 32)
+            && let Err(e) = crate::tray::paint(&shell.app, png)
+        {
+            eprintln!("icon ở khay: {e}");
+        }
+        #[cfg(target_os = "macos")]
+        if let Some(png) = picture(ico, 0) {
+            let _ = shell.app.run_on_main_thread(move || dock(png));
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    fn dock(png: &[u8]) {
+        use objc2::{AnyThread, MainThreadMarker};
+        use objc2_app_kit::{NSApplication, NSImage};
+        use objc2_foundation::NSData;
+        let Some(main) = MainThreadMarker::new() else { return };
+        if let Some(image) = NSImage::initWithData(NSImage::alloc(), &NSData::with_bytes(png)) {
+            // SAFETY: đang ở luồng chính và `image` là một ảnh đã đọc được.
+            unsafe { NSApplication::sharedApplication(main).setApplicationIconImage(Some(&image)) };
+        }
+    }
+
+    /// Dock và khay là của cả app, nên cửa sổ không phải mặc gì thêm.
+    pub fn wear(_: &Shell, _: &WebviewWindow) {}
+}
+
+#[cfg(windows)]
 mod pc {
     use super::*;
     use crate::window::MAIN;
@@ -44,17 +112,6 @@ mod pc {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         GetSystemMetrics, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_LOADFROMFILE, LoadImageW, PostMessageW, SM_CXICON, SM_CXSMICON, WM_SETICON,
     };
-
-    pub(super) const PLAIN: &[u8] = include_bytes!("../icons/looks/goc.ico");
-
-    macro_rules! looks {
-        ($($code:literal),+ $(,)?) => { [$(($code, include_bytes!(concat!("../icons/looks/", $code, ".ico")))),+] };
-    }
-    /// Mã của từng icon, đúng như trong `blitz_core::rewards` và `blitz_core::shop`.
-    pub(super) const LOOKS: [(&str, &[u8]); 19] = looks![
-        "dem", "giay", "xanh", "ech", "song", "muc", "cau-vong", "tuyet", "vu-tru", "neon", "vang", "kim-cuong", "keo", "meo", "phu-thuy", "tra-sua", "pixel",
-        "tet", "pho",
-    ];
 
     /// Hai cỡ của icon đang dùng, để cửa sổ dựng sau cũng nhận được. `None` là icon gốc, cửa sổ nào cũng tự có.
     pub type Worn = Option<(isize, isize)>;
@@ -116,14 +173,6 @@ mod pc {
         };
         let (small, big) = (one(SM_CXSMICON), one(SM_CXICON));
         (small != 0 && big != 0).then_some((small, big))
-    }
-
-    /// Ảnh PNG cạnh `size` nằm trong một file .ico do `scripts/icons.mjs` tạo.
-    pub(super) fn picture(ico: &[u8], size: u8) -> Option<&[u8]> {
-        let count = u16::from_le_bytes(ico.get(4..6)?.try_into().ok()?) as usize;
-        let row = ico.get(6..6 + 16 * count)?.chunks(16).find(|row| row[0] == size)?;
-        let number = |at: usize| u32::from_le_bytes([row[at], row[at + 1], row[at + 2], row[at + 3]]) as usize;
-        ico.get(number(12)..number(12) + number(8)).filter(|png| png.starts_with(b"\x89PNG"))
     }
 
     /// Những nơi có thể có lối tắt của app: menu Start, màn hình nền, và chỗ ghim trên thanh tác vụ.
@@ -198,7 +247,7 @@ mod pc {
 
 #[cfg(all(test, desktop))]
 mod tests {
-    use super::pc::{LOOKS, PLAIN, picture};
+    use super::{LOOKS, PLAIN, picture};
     use blitz_core::rewards::{self, Gift, LAST};
     use blitz_core::shop::DRESS;
 

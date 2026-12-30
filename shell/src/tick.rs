@@ -163,6 +163,12 @@ fn show(shell: &Shell, r: Reminder) {
         shell.tell_to(&label, Event::Remind(r.clone()));
     }
     shell.tell_main(Event::Remind(r));
+    // Linux không có thẻ nằm trên app khác, nên cửa sổ chính phải tự hiện ra. Người dùng tắt thẻ thì thôi.
+    #[cfg(target_os = "linux")]
+    if shell.home().local.popup {
+        use tauri::Manager;
+        crate::window::open_soon(shell.app.state::<Arc<Shell>>().inner().clone(), None);
+    }
 }
 
 /// Lượt đang chạy đã hết giờ thì sang lượt sau.

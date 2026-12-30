@@ -29,14 +29,17 @@ mod words;
 #[cfg(desktop)]
 mod codes;
 #[cfg(desktop)]
+#[cfg_attr(target_os = "linux", path = "desk_off.rs")]
 mod desk;
 #[cfg(desktop)]
 mod door;
 #[cfg(desktop)]
+#[cfg_attr(not(windows), path = "drag_off.rs")]
 mod drag;
 #[cfg(desktop)]
 mod keys;
 #[cfg(desktop)]
+#[cfg_attr(not(windows), path = "music_off.rs")]
 mod music;
 #[cfg(desktop)]
 mod tray;
@@ -414,6 +417,16 @@ fn fatal(why: &str) {
         let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
         let (text, title) = (wide(&t!("BlitzBlitz chưa mở được.\n\n{why}", why)), wide("BlitzBlitz"));
         unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_ICONERROR) };
+    }
+    #[cfg(target_os = "macos")]
+    {
+        // Lời báo đi vào như một tham số, nên chữ trong đó không chạy thành lệnh được.
+        let script = ["on run argv", "display alert \"BlitzBlitz\" message (item 1 of argv) as critical", "end run"];
+        let mut say = std::process::Command::new("/usr/bin/osascript");
+        script.iter().for_each(|line| {
+            say.args(["-e", line]);
+        });
+        let _ = say.arg(t!("BlitzBlitz chưa mở được.\n\n{why}", why)).status();
     }
     std::process::exit(1);
 }

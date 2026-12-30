@@ -4,8 +4,8 @@
 //! Giao diện báo những vùng nào là đồ thật ([`Desks::hit`]). Chuột ở trên vùng đó thì cửa sổ nhận chuột, ở chỗ khác
 //! thì cho đi xuyên qua xuống app bên dưới. Không có gì để hiện thì cửa sổ ẩn đi cho nhẹ máy.
 //!
-//! Cửa sổ được hiện, ẩn và đổi kiểu bằng Win32 chứ không qua Tauri: các hàm của Tauri giành bàn phím của app mà
-//! người dùng đang gõ.
+//! Mọi lời gọi thẳng tới hệ điều hành nằm trong [`os`]: `desk/windows.rs` và `desk/macos.rs`. Linux chưa có lớp này, xem
+//! `desk_off.rs`.
 
 use crate::{Shell, keys, lock, window};
 use blitz_core::wire::{Bar, Corner, Desk as News, DeskInfo, Event, WidgetKind};
@@ -14,11 +14,12 @@ use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, Instant};
 use tauri::{Manager, Monitor, WebviewWindow};
-use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
-use windows_sys::Win32::System::SystemInformation::GetTickCount;
-use windows_sys::Win32::System::Threading::GetCurrentProcessId;
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, GetLastInputInfo, LASTINPUTINFO, VK_LBUTTON};
-use windows_sys::Win32::UI::WindowsAndMessaging::*;
+
+#[cfg_attr(windows, path = "desk/windows.rs")]
+#[cfg_attr(target_os = "macos", path = "desk/macos.rs")]
+mod os;
+
+pub use os::{cursor, idle, text_scale};
 
 /// Chuột vào trong khoảng này tính từ góc nóng thì bắt đầu báo vị trí cho giao diện, px giao diện.
 const NEAR: f64 = 60.0;
@@ -71,7 +72,7 @@ struct Place {
 
 struct Desk {
     window: WebviewWindow,
-    hwnd: isize,
+    handle: os::Handle,
     place: Place,
     zones: Vec<[f64; 4]>,
     hold: bool,
@@ -143,12 +144,12 @@ impl Desks {
     }
 
     pub fn focus(&self, window: &WebviewWindow) {
-        let hwnd = lock(&self.list).get(window.label()).map(|d| d.hwnd);
-        if let Some(hwnd) = hwnd {
-            if let Some(other) = other_app() {
+        let handle = lock(&self.list).get(window.label()).map(|d| d.handle.clone());
+        if let Some(handle) = handle {
+            if let Some(other) = os::other_app() {
                 self.before.store(other, Ordering::Relaxed);
             }
-            unsafe { SetForegroundWindow(hwnd as HWND) };
+            os::to_front(&handle);
             let _ = window.as_ref().set_focus();
         }
     }
@@ -156,8 +157,8 @@ impl Desks {
     /// Trả bàn phím về app mà [`Desks::focus`] vừa lấy của nó. Người dùng đã tự bấm sang app khác thì thôi.
     pub fn give_back(&self) {
         let before = self.before.swap(0, Ordering::Relaxed);
-        if before != 0 && other_app().is_none() {
-            unsafe { SetForegroundWindow(before as HWND) };
+        if before != 0 && os::other_app().is_none() {
+            os::back_to(before);
         }
     }
 
@@ -180,20 +181,6 @@ impl Desks {
     }
 }
 
-/// Cỡ chữ người dùng đặt trong Windows, 1.0 là bình thường. WebView2 phóng cả trang theo số này, còn Tauri thì chỉ
-/// biết độ phóng của màn hình.
-pub fn text_scale() -> f64 {
-    use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
-    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
-    let (key, name) = (wide(r"Software\Microsoft\Accessibility"), wide("TextScaleFactor"));
-    let (mut percent, mut size) = (0u32, 4u32);
-    let read = unsafe {
-        let to = (&raw mut percent).cast();
-        RegGetValueW(HKEY_CURRENT_USER, key.as_ptr(), name.as_ptr(), RRF_RT_REG_DWORD, std::ptr::null_mut(), to, &mut size)
-    };
-    if read == 0 { percent.clamp(100, 225) as f64 / 100.0 } else { 1.0 }
-}
-
 pub fn start(shell: Arc<Shell>) {
     std::thread::Builder::new()
         .name("desktop".into())
@@ -208,7 +195,7 @@ pub fn start(shell: Arc<Shell>) {
                     laid = Some(Instant::now());
                 }
                 let bar = shell.home().local.bar.clone();
-                front = if bar.skip_full { full_app(front) } else { None };
+                front = if bar.skip_full { os::full_app(front) } else { None };
                 let (busy, card) = pass(&shell, &bar, front);
                 if free {
                     keys::hold_shut(&shell, card);
@@ -222,12 +209,11 @@ pub fn start(shell: Arc<Shell>) {
 
 /// So các màn hình đang cắm với các cửa sổ đang có, rồi thêm, bớt, dời cho khớp.
 fn layout(shell: &Arc<Shell>) {
-    let Ok(screens) = shell.app.available_monitors() else { return };
-    let main = shell.app.primary_monitor().ok().flatten();
+    let Some((screens, main)) = os::screens(&shell.app) else { return };
     let want = wanted(shell, &screens, main.as_ref());
     // Cắm hay rút một màn thì cửa sổ nào cũng phải tính lại xem mình vẽ những gì.
     let replugged = {
-        let now: Vec<Rect> = screens.iter().map(whole).collect();
+        let now: Vec<Rect> = screens.iter().map(os::whole).collect();
         let was = std::mem::replace(&mut *lock(&shell.desks.screens), now.clone());
         !was.is_empty() && was != now
     };
@@ -241,11 +227,11 @@ fn layout(shell: &Arc<Shell>) {
         let _ = d.window.destroy();
     }
     for (label, place) in want {
-        let old = lock(&shell.desks.list).get_mut(&label).map(|d| (d.hwnd, std::mem::replace(&mut d.place, place)));
+        let old = lock(&shell.desks.list).get_mut(&label).map(|d| (d.handle.clone(), std::mem::replace(&mut d.place, place)));
         match old {
             Some((_, was)) if was == place && !replugged => {}
-            Some((hwnd, was)) => {
-                put(hwnd, &place);
+            Some((handle, was)) => {
+                os::put(&handle, &place.area);
                 if replugged || was.area != place.area || was.scale != place.scale || was.primary != place.primary {
                     // Cỡ hoặc vai trò đổi thì giao diện tính lại từ đầu.
                     if let Some(w) = shell.app.get_webview_window(&label) {
@@ -262,11 +248,6 @@ fn layout(shell: &Arc<Shell>) {
     }
 }
 
-/// Cả màn hình, kể cả phần taskbar.
-fn whole(m: &Monitor) -> Rect {
-    Rect { x: m.position().x, y: m.position().y, w: m.size().width as i32, h: m.size().height as i32 }
-}
-
 fn wanted(shell: &Shell, screens: &[Monitor], main: Option<&Monitor>) -> BTreeMap<String, Place> {
     let local = shell.home().local.clone();
     let on = |w: &&blitz_core::wire::Widget| w.on && w.desk;
@@ -279,20 +260,18 @@ fn wanted(shell: &Shell, screens: &[Monitor], main: Option<&Monitor>) -> BTreeMa
     pins.extend(local.card_at.iter().map(|(.., at)| (*at, true)));
     // Thứ chưa có chỗ, hoặc từng nằm trên màn đã rút, thì màn hình chính nhận.
     let homeless_low = local.widgets.iter().filter(on).any(|w| w.at.is_none() && !w.options.top)
-        || pins.iter().any(|((x, y), top)| !top && !screens.iter().any(|m| whole(m).holds(*x, *y)));
+        || pins.iter().any(|((x, y), top)| !top && !screens.iter().any(|m| os::whole(m).holds(*x, *y)));
 
     let mut out = BTreeMap::new();
     let mut others = 1;
     for m in screens {
         let primary = main.is_none_or(|p| p.position() == m.position());
-        let a = m.work_area();
-        let screen = whole(m);
-        let area = Rect { x: a.position.x, y: a.position.y, w: a.size.width as i32, h: a.size.height as i32 };
+        let (screen, area) = (os::whole(m), os::area(m));
         let number = if primary { 0 } else { others };
         others += i32::from(!primary);
         let corner = local.bar.on && (primary || local.bar.all_screens);
         let here = |top: bool| pins.iter().any(|((x, y), t)| *t == top && screen.holds(*x, *y));
-        let place = Place { screen, area, scale: m.scale_factor() * text_scale(), primary, low: false, corner };
+        let place = Place { screen, area, scale: os::scale(m), primary, low: false, corner };
         let label = format!("desk-{number}");
         // Thẻ nhắc của Habit còn ở lại một lát sau khi đã ghi, để ăn mừng và kể nhật ký.
         let card = lock(&shell.desks.list).get(&label).is_some_and(|d| d.card);
@@ -307,7 +286,7 @@ fn wanted(shell: &Shell, screens: &[Monitor], main: Option<&Monitor>) -> BTreeMa
 }
 
 fn make(shell: &Arc<Shell>, label: &str, place: Place) -> tauri::Result<()> {
-    let window = window::dress(shell, label)
+    let window = os::dress(window::dress(shell, label))
         .transparent(true)
         .decorations(false)
         .shadow(false)
@@ -320,11 +299,11 @@ fn make(shell: &Arc<Shell>, label: &str, place: Place) -> tauri::Result<()> {
         .always_on_top(!place.low)
         .always_on_bottom(place.low)
         .build()?;
-    let hwnd = window.hwnd()?.0 as isize;
-    put(hwnd, &place);
+    let handle = os::handle(&window)?;
+    os::put(&handle, &place.area);
     let desk = Desk {
         window,
-        hwnd,
+        handle,
         place,
         zones: Vec::new(),
         hold: false,
@@ -341,16 +320,11 @@ fn make(shell: &Arc<Shell>, label: &str, place: Place) -> tauri::Result<()> {
     Ok(())
 }
 
-fn put(hwnd: isize, p: &Place) {
-    let Rect { x, y, w, h } = p.area;
-    unsafe { SetWindowPos(hwnd as HWND, std::ptr::null_mut(), x, y, w, h, SWP_NOACTIVATE | SWP_NOZORDER) };
-}
-
 /// Một nhịp: báo vị trí chuột, hiện hay ẩn, nhận chuột hay cho đi xuyên. Trả về có cần nhịp nhanh không, và có thẻ
 /// nhắc nào người dùng đang thấy không.
 fn pass(shell: &Shell, bar: &Bar, front: Option<Rect>) -> (bool, bool) {
     let (px, py) = cursor();
-    let pressed = unsafe { GetAsyncKeyState(VK_LBUTTON as i32) } < 0;
+    let pressed = os::pressed();
     let (mut busy, mut card) = (false, false);
     let (mut news, mut turns) = (Vec::new(), Vec::new());
     for (label, d) in lock(&shell.desks.list).iter_mut() {
@@ -374,24 +348,18 @@ fn pass(shell: &Shell, bar: &Bar, front: Option<Rect>) -> (bool, bool) {
         let inside = d.hold || d.zones.iter().any(|[l, t, w, h]| x >= *l && x < l + w && y >= *t && y < t + h);
         if d.through != Some(!inside) {
             d.through = Some(!inside);
-            turns.push((d.hwnd, !inside));
+            turns.push((d.handle.clone(), !inside));
         }
-        unsafe {
-            if d.shown != show {
-                d.shown = show;
-                ShowWindowAsync(d.hwnd as HWND, if show { SW_SHOWNOACTIVATE } else { SW_HIDE });
-                if show && !p.low {
-                    let keep = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS;
-                    SetWindowPos(d.hwnd as HWND, HWND_TOPMOST, 0, 0, 0, 0, keep);
-                }
-            }
+        if d.shown != show {
+            d.shown = show;
+            os::show(&d.handle, show, !p.low);
         }
         busy |= show;
         card |= show && d.card;
     }
     // Đổi kiểu cửa sổ phải đợi luồng chính, mà phím ` và lệnh `hit` ở luồng đó lại cần danh sách này: mở khóa rồi mới đổi.
-    for (hwnd, through) in turns {
-        unsafe { pass_through(hwnd as HWND, through) };
+    for (handle, through) in turns {
+        os::pass_through(&handle, through);
     }
     for (label, what) in news {
         shell.tell_to(&label, Event::Desk(what));
@@ -404,71 +372,6 @@ fn near_corner(p: &Place, corner: Corner, x: f64, y: f64) -> bool {
     let dx = if corner.is_right() { w - x } else { x };
     let dy = if corner.is_bottom() { h - y } else { y };
     dx < NEAR && dy < NEAR
-}
-
-unsafe fn pass_through(hwnd: HWND, on: bool) {
-    let bits = (WS_EX_TRANSPARENT | WS_EX_LAYERED) as isize;
-    unsafe {
-        let old = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-        let new = if on { old | bits } else { old & !bits };
-        if old != new {
-            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, new);
-        }
-    }
-}
-
-/// Cửa sổ đang có bàn phím, nếu nó là của app khác.
-fn other_app() -> Option<isize> {
-    unsafe {
-        let hwnd = GetForegroundWindow();
-        let mut pid = 0;
-        if hwnd.is_null() || GetWindowThreadProcessId(hwnd, &mut pid) == 0 {
-            return None;
-        }
-        (pid != GetCurrentProcessId()).then_some(hwnd as isize)
-    }
-}
-
-/// Người dùng đã không chạm chuột hay bàn phím bao nhiêu giây.
-pub fn idle() -> u32 {
-    let mut last = LASTINPUTINFO { cbSize: size_of::<LASTINPUTINFO>() as u32, dwTime: 0 };
-    // Cả hai số đều đếm mili giây từ lúc bật máy và cùng quay về 0 sau 49 ngày, nên trừ kiểu quay vòng.
-    unsafe { if GetLastInputInfo(&mut last) == 0 { 0 } else { GetTickCount().wrapping_sub(last.dwTime) / 1000 } }
-}
-
-pub fn cursor() -> (i32, i32) {
-    let mut p = POINT { x: 0, y: 0 };
-    unsafe { GetCursorPos(&mut p) };
-    (p.x, p.y)
-}
-
-/// Khung của app đang chiếm trọn một màn hình, như khi xem phim hay chơi game. Người dùng bấm sang màn hình khác thì
-/// app đó vẫn chiếm màn hình của nó, nên nhớ lại khung cũ cho tới khi có app khác hiện lên trên đúng màn hình đó.
-fn full_app(before: Option<Rect>) -> Option<Rect> {
-    unsafe {
-        let hwnd = GetForegroundWindow();
-        if hwnd.is_null() {
-            return before;
-        }
-        let mut pid = 0;
-        GetWindowThreadProcessId(hwnd, &mut pid);
-        if pid == GetCurrentProcessId() {
-            return before;
-        }
-        let mut name = [0u16; 64];
-        let len = GetClassNameW(hwnd, name.as_mut_ptr(), name.len() as i32).max(0) as usize;
-        let name = String::from_utf16_lossy(&name[..len]);
-        // Bấm ra nền desktop cũng là một cửa sổ phủ kín màn hình.
-        if ["Progman", "WorkerW", "Shell_TrayWnd", "XamlExplorerHostIslandWindow"].contains(&name.as_str()) {
-            return None;
-        }
-        let framed = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32 & WS_CAPTION == WS_CAPTION;
-        let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 };
-        if framed || GetWindowRect(hwnd, &mut r) == 0 {
-            return None;
-        }
-        Some(Rect { x: r.left, y: r.top, w: r.right - r.left, h: r.bottom - r.top })
-    }
 }
 
 #[cfg(test)]

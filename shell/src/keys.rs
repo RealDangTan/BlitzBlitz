@@ -84,12 +84,22 @@ fn combo(key: &str) -> Option<String> {
         "Del" => "Delete",
         other => other,
     };
-    let mut out: Vec<&str> = parts.iter().map(|p| if *p == "Win" { "Super" } else { p }).collect();
+    let mut out: Vec<&str> = parts.iter().map(|p| held(p)).collect();
     out.push(last);
     Some(out.join("+"))
 }
 
-/// Ghi vào Windows đúng điều người dùng chọn. Bản thử thì không đụng tới.
+/// Trên macOS, chỗ của Ctrl là phím Command, xem `kit::keys` ở giao diện.
+fn held(key: &str) -> &str {
+    match key {
+        "Ctrl" if cfg!(target_os = "macos") => "Super",
+        "Win" if cfg!(target_os = "macos") => "Control",
+        "Win" => "Super",
+        other => other,
+    }
+}
+
+/// Ghi vào máy đúng điều người dùng chọn. Bản thử thì không đụng tới.
 pub fn boot(shell: &Shell) {
     if sandbox().is_some() || cfg!(debug_assertions) {
         return;

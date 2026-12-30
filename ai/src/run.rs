@@ -73,8 +73,28 @@ pub(crate) fn hide(cmd: &mut Command) {
     cmd.creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW);
 }
 
+/// macOS và Linux không bật cửa sổ nào. Chương trình đứng đầu một nhóm riêng, để [`Tree`] dừng được cả nhóm.
 #[cfg(not(windows))]
-pub(crate) fn hide(_: &mut Command) {}
+pub(crate) fn hide(cmd: &mut Command) {
+    use std::os::unix::process::CommandExt;
+    cmd.process_group(0);
+    if let Some(path) = wide_path() {
+        cmd.env("PATH", path);
+    }
+}
+
+/// App mở từ Dock hay menu chỉ nhận một PATH rất ngắn, thiếu chỗ của Homebrew và npm.
+#[cfg(not(windows))]
+fn wide_path() -> Option<std::ffi::OsString> {
+    let now = std::env::var_os("PATH").unwrap_or_default();
+    let mut dirs: Vec<_> = std::env::split_paths(&now).collect();
+    for dir in crate::tool::unix_dirs() {
+        if !dirs.contains(&dir) {
+            dirs.push(dir);
+        }
+    }
+    std::env::join_paths(dirs).ok()
+}
 
 /// Một chương trình cùng mọi chương trình nó mở. `codex` cài bằng npm là cmd → node → codex.exe, nên chỉ
 /// dừng cái đầu thì hai cái sau vẫn chạy và vẫn tốn lượt của người dùng.
@@ -111,16 +131,20 @@ impl Tree {
     }
 }
 
+/// Số của nhóm tiến trình mà [`hide`] đã mở.
 #[cfg(not(windows))]
-pub(crate) struct Tree;
+pub(crate) struct Tree(i32);
 
 #[cfg(not(windows))]
 impl Tree {
-    pub fn of(_: &Child) -> Self {
-        Tree
+    pub fn of(child: &Child) -> Self {
+        Tree(child.id() as i32)
     }
 
     pub fn end(self, child: &mut Child) {
+        // SAFETY: `kill` không đụng tới bộ nhớ. Số nhóm lấy từ một chương trình do app mở với nhóm riêng, nên lớn hơn 0 và
+        // không phải nhóm của chính app.
+        unsafe { libc::kill(-self.0, libc::SIGKILL) };
         let _ = child.kill();
         let _ = child.wait();
     }

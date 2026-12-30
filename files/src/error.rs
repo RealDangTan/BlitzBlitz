@@ -12,7 +12,7 @@ pub enum Error {
     NoFolder(PathBuf),
     #[error("{}", t!("Không thấy file {}. Có thể nó đã được đổi tên hoặc chuyển đi.", .0.display()))]
     NoFile(PathBuf),
-    #[error("{}", t!("Windows không cho app mở {}.", .0.display()))]
+    #[error("{}", if cfg!(any(target_os = "macos", target_os = "linux")) { t!("Máy không cho app mở {}.", .0.display()) } else { t!("Windows không cho app mở {}.", .0.display()) })]
     Denied(PathBuf),
     #[error("{}", t!("Đường dẫn này nằm ngoài thư mục đã chọn nên app không mở."))]
     Outside,

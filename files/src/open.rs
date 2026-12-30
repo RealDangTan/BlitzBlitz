@@ -11,7 +11,16 @@ const RUNS: &[&str] = &[
     "py", "pyw", "sh",
 ];
 
-/// Mở bằng app mặc định của Windows. File chạy được thì chỉ hiện trong File Explorer, không tự chạy.
+/// Trên macOS và Linux, "mở" những loại này cũng là chạy hoặc cài chương trình.
+#[cfg(not(windows))]
+const RUNS_HERE: &[&str] = &[
+    "app", "command", "tool", "terminal", "workflow", "scpt", "applescript", "pkg", "mpkg", "dmg", "inetloc", "fileloc", "webloc",
+    "desktop", "appimage", "run", "bash", "zsh", "deb", "rpm", "flatpakref",
+];
+#[cfg(windows)]
+const RUNS_HERE: &[&str] = &[];
+
+/// Mở bằng app mặc định của máy. File chạy được thì chỉ hiện trong File Explorer, không tự chạy.
 pub fn open(path: &Path) -> Result<()> {
     if runs(path) {
         return reveal(path);
@@ -35,7 +44,19 @@ fn runs(path: &Path) -> bool {
     // Windows bỏ dấu chấm và khoảng trắng ở cuối tên.
     let name = path.file_name().unwrap_or_default().to_string_lossy();
     let ext = name.trim_end_matches(['.', ' ']).rsplit_once('.').map(|(_, ext)| ext.to_lowercase());
-    ext.is_some_and(|e| RUNS.contains(&e.as_str()))
+    ext.is_some_and(|e| RUNS.contains(&e.as_str()) || RUNS_HERE.contains(&e.as_str())) || is_bare_program(path)
+}
+
+/// Chương trình trên macOS và Linux thường không có đuôi, chỉ mang quyền chạy.
+#[cfg(unix)]
+fn is_bare_program(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    path.extension().is_none() && path.metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+}
+
+#[cfg(windows)]
+fn is_bare_program(_: &Path) -> bool {
+    false
 }
 
 fn failed(path: &Path, err: opener::OpenError) -> Error {

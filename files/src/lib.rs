@@ -6,9 +6,9 @@
 mod browse;
 mod error;
 mod image;
-#[cfg(windows)]
+#[cfg(not(target_os = "android"))]
 mod open;
-#[cfg(not(windows))]
+#[cfg(target_os = "android")]
 #[path = "open_off.rs"]
 mod open;
 mod path;

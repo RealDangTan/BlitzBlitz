@@ -1,0 +1,8 @@
+{
+  "$schema": "../.tools/node/node_modules/@tauri-apps/cli/config.schema.json",
+  "bundle": {
+    "targets": ["app", "dmg"],
+    "category": "Productivity",
+    "macOS": { "minimumSystemVersion": "13.0", "signingIdentity": "-", "hardenedRuntime": false }
+  }
+}

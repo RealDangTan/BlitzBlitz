@@ -124,9 +124,18 @@ pub fn roots() -> Vec<Root> {
     drives().into_iter().chain(known).collect()
 }
 
+/// Thư mục riêng của người dùng, rồi các ổ cắm thêm.
 #[cfg(not(windows))]
 fn drives() -> Vec<Root> {
-    Vec::new()
+    let user = std::env::var("USER").unwrap_or_default();
+    let mounts = if cfg!(target_os = "macos") { vec!["/Volumes".into()] } else { vec![format!("/media/{user}"), format!("/run/media/{user}")] };
+    let plugged = mounts.iter().filter_map(|dir| std::fs::read_dir(dir).ok()).flatten().flatten().map(|e| e.path());
+    // Trong /Volumes, ổ của chính máy chỉ là một lối tắt về "/".
+    let plugged = plugged.filter(|p| !p.is_symlink() && p.is_dir()).filter_map(|p| Some((p.file_name()?.to_str()?.to_owned(), p)));
+    let home = ::dirs::home_dir().map(|p| (t!("Thư mục của tôi").to_owned(), p, "folder"));
+    let plugged = plugged.map(|(name, p)| (name, p, "hard-drive"));
+    let root = |(name, path, icon): (String, std::path::PathBuf, &str)| Some(Root { path: path.to_str()?.to_owned(), name, icon: icon.into() });
+    home.into_iter().chain(plugged).filter_map(root).collect()
 }
 
 #[cfg(windows)]

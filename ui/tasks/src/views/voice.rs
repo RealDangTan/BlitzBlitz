@@ -119,8 +119,8 @@ async fn ear_for(s: State, turn: u32) -> Option<Ear> {
     if !pack.ready && !pack.far {
         close_voice(s);
         let text = match pack.part {
-            // Android không có gói nghe, chỉ có đường API.
-            _ if s.touch => t!("Muốn nói thì bạn thêm khóa API và bật nghe qua API trong Cài đặt nhé.").into(),
+            // Android, macOS và Linux không có gói nghe, chỉ có đường API.
+            _ if s.touch || bridge::is_mac() || bridge::is_linux() => t!("Muốn nói thì bạn thêm khóa API và bật nghe qua API trong Cài đặt nhé.").into(),
             Some(p) => t!("Gói nghe tiếng Việt đang tải, được {p}%.", p),
             None => t!("Máy chưa nghe được tiếng Việt. Bạn tải gói nghe, hoặc bật nghe qua API trong Cài đặt nhé.").into(),
         };

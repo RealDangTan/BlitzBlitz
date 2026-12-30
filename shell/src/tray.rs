@@ -13,9 +13,10 @@ const ID: &str = "blitz";
 
 fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let item = |id: &str, text: &str| MenuItemBuilder::with_id(id, text).build(app);
-    MenuBuilder::new(app)
-        .items(&[&item("open", t!("Mở BlitzBlitz"))?, &item("add", t!("Thêm task"))?, &item("bar", t!("Mở thanh widget"))?])
-        .separator()
+    let menu = MenuBuilder::new(app).items(&[&item("open", t!("Mở BlitzBlitz"))?, &item("add", t!("Thêm task"))?]);
+    // Linux chưa có thanh widget, xem `desk_off.rs`.
+    let menu = if cfg!(target_os = "linux") { menu } else { menu.item(&item("bar", t!("Mở thanh widget"))?) };
+    menu.separator()
         .item(&item("quit", t!("Thoát"))?)
         .build()
 }

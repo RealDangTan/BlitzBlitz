@@ -162,18 +162,57 @@ pub fn status(kind: AiTool) -> AiLogin {
 /// muốn biết đã xong chưa thì hỏi lại [`status`].
 pub fn login(kind: AiTool) -> Result<(), Oops> {
     let exe = find(kind).ok_or_else(|| refused(kind, AiLogin::Missing))?;
-    let mut cmd = command(&exe);
-    match kind {
-        AiTool::Codex => cmd.arg("login"),
-        AiTool::Claude => cmd.args(["auth", "login", "--claudeai"]),
+    let args: &[&str] = match kind {
+        AiTool::Codex => &["login"],
+        AiTool::Claude => &["auth", "login", "--claudeai"],
     };
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(windows_sys::Win32::System::Threading::CREATE_NEW_CONSOLE);
-    }
+    let mut cmd = in_console(&exe, args).map_err(|_| broke(kind, Broke::Failed))?;
     cmd.spawn().map_err(|_| broke(kind, Broke::Failed))?;
     Ok(())
+}
+
+#[cfg(windows)]
+fn in_console(exe: &Path, args: &[&str]) -> std::io::Result<Command> {
+    use std::os::windows::process::CommandExt;
+    let mut cmd = command(exe);
+    cmd.args(args).creation_flags(windows_sys::Win32::System::Threading::CREATE_NEW_CONSOLE);
+    Ok(cmd)
+}
+
+/// Terminal của macOS mở một file `.command` là chạy nó. Đường dẫn nằm trong dấu nháy đơn nên không thành lệnh khác.
+#[cfg(target_os = "macos")]
+fn in_console(exe: &Path, args: &[&str]) -> std::io::Result<Command> {
+    use std::os::unix::fs::PermissionsExt;
+    let file = env::temp_dir().join("blitzblitz-dang-nhap.command");
+    let exe = exe.to_string_lossy().replace('\'', r"'\''");
+    fs::write(&file, format!("#!/bin/sh\nexec '{exe}' {}\n", args.join(" ")))?;
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o700))?;
+    let mut cmd = Command::new("/usr/bin/open");
+    cmd.args(["-a", "Terminal"]).arg(file);
+    Ok(cmd)
+}
+
+/// Lệnh `x-terminal-emulator` là cửa sổ dòng lệnh mặc định của Debian và Ubuntu. Máy khác thì chạy thẳng: cả hai công cụ đều
+/// tự mở trình duyệt.
+#[cfg(not(any(windows, target_os = "macos")))]
+fn in_console(exe: &Path, args: &[&str]) -> std::io::Result<Command> {
+    const TERMINAL: &str = "/usr/bin/x-terminal-emulator";
+    if !Path::new(TERMINAL).exists() {
+        let mut cmd = command(exe);
+        cmd.args(args);
+        return Ok(cmd);
+    }
+    let mut cmd = command(Path::new(TERMINAL));
+    cmd.arg("-e").arg(exe).args(args);
+    Ok(cmd)
+}
+
+/// Những chỗ hay có chương trình cài thêm trên macOS và Linux: Homebrew, npm, bun, cargo.
+#[cfg(not(windows))]
+pub(crate) fn unix_dirs() -> Vec<PathBuf> {
+    let home = env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
+    let own = [".local/bin", ".bun/bin", ".cargo/bin", ".volta/bin", ".npm-global/bin"].map(|dir| home.join(dir));
+    ["/opt/homebrew/bin", "/usr/local/bin"].map(PathBuf::from).into_iter().chain(own).filter(|dir| dir.is_absolute()).collect()
 }
 
 fn status_of(kind: AiTool, exe: &Path, stop: &Stop) -> AiLogin {
@@ -233,8 +272,11 @@ fn find(kind: AiTool) -> Option<PathBuf> {
     add("APPDATA", &["npm"]);
     add("LOCALAPPDATA", &["pnpm", "Volta/bin", "Microsoft/WinGet/Links", "Programs/codex", "Programs/claude"]);
     add("USERPROFILE", &[".local/bin", ".bun/bin", "scoop/shims", ".cargo/bin"]);
+    #[cfg(windows)]
     add("HOME", &[".local/bin", ".bun/bin", ".cargo/bin"]);
     add("ProgramFiles", &["nodejs"]);
+    #[cfg(not(windows))]
+    dirs.extend(unix_dirs());
     find_in(name, &dirs)
 }
 
