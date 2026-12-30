@@ -35,6 +35,10 @@ jobs:
       - uses: actions/checkout@v4
       # Giờ Việt Nam, vì lỗi lệch ngày chỉ lộ ra đúng múi giờ.
       - run: tzutil //s "SE Asia Standard Time" && date
+      # Lỗi chỉ lộ quanh một giờ nào đó thì ghi thêm "gio" vào bài, như {"bai":"ba-may","cu":"","gio":"19:53:30"}.
+      - if: matrix.gio
+        shell: powershell
+        run: Set-Date -Date "${{ matrix.gio }}"
       - uses: actions/download-artifact@v4
         with:
           name: windows
