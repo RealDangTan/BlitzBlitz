@@ -47,7 +47,7 @@ pub trait Local: Send + 'static {
 
     fn mark_sent(&self, stamps: &[Stamp]) -> Result<(), Oops>;
 
-    /// Mọi ô được phép rời máy này, để đưa lên một phòng mới.
+    /// Mọi ô được phép rời máy này, để đưa lên một phòng mới. Chỉ gọi khi máy này đã nhận hết những gì phòng đó đang có.
     fn everything(&self) -> Result<Vec<Stored>, Oops>;
 
     /// Ảnh và file cần có ở cả hai bên, và những cái đã xóa hẳn. Được gọi sau mỗi thay đổi, nên chỉ liệt kê id

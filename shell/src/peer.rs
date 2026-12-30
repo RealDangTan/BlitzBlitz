@@ -61,7 +61,13 @@ impl<H: Host> Local for Peer<H> {
     }
 
     fn everything(&self) -> Result<Vec<Stored>, Oops> {
-        Ok(self.host()?.home().everything())
+        let host = self.host()?;
+        let done = host.home().settle_lang()?;
+        if let Some(done) = done {
+            host.changed(&done);
+        }
+        let all = host.home().everything();
+        Ok(all)
     }
 
     fn media(&self) -> Result<MediaList, Oops> {
@@ -242,7 +248,9 @@ pub async fn pair_first(shell: Me<'_>, server: String) -> Result<(), Oops> {
     let me_too = shell.inner().clone();
     away(move || {
         let (name, icon) = me();
-        begin(&me_too, Config::first(&server, &name, icon)?)
+        let config = Config::first(&server, &name, icon)?;
+        me_too.home().own_lang()?;
+        begin(&me_too, config)
     })
     .await
 }
@@ -259,7 +267,9 @@ pub async fn pair_join(shell: Me<'_>, code: String) -> Result<(), Oops> {
     let me_too = shell.inner().clone();
     away(move || {
         let (name, icon) = me();
-        begin(&me_too, Config::join(&code, &name, icon)?)
+        let config = Config::join(&code, &name, icon)?;
+        me_too.home().lend_lang()?;
+        begin(&me_too, config)
     })
     .await
 }

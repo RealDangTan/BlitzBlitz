@@ -7,7 +7,7 @@ use blitz_core::id::Ctx;
 use blitz_core::ledger::{Change, Commit, Ledger, Stamp, Stored, Touched, Write};
 use blitz_core::model::Media;
 use blitz_core::wire::{AiKind, ChatSaved, Done, Local, Oops, Snapshot, Spent};
-use blitz_core::{Clock, Data, Id, Kind, Lang, lang};
+use blitz_core::{Clock, Data, Id, Kind, Lang, PREFS, lang};
 use blitz_store::Store;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -16,6 +16,8 @@ const LOCAL: &str = "local";
 const PATHS: &str = "paths";
 const SPENT: &str = "spent";
 const CHATS: &str = "chats";
+/// Ô ngôn ngữ của [`blitz_core::Prefs`].
+const LANG: &str = "lang";
 /// Giữ nhiều nhất bấy nhiêu cuộc trò chuyện với Zét, cuộc lâu không đụng tới bị bỏ trước.
 const CHATS_MAX: usize = 50;
 
@@ -156,6 +158,31 @@ impl Home {
         let saved = self.store.save(&more).and_then(|()| self.store.receive(&commit, seq));
         let done = self.after(saved, commit, Reply::default())?;
         self.renew(done)
+    }
+
+    /// Máy này sắp nối vào dữ liệu của máy khác. Từ đây ngôn ngữ của nó chỉ là tạm: máy kia để tiếng nào thì theo tiếng đó,
+    /// và không bao giờ đổi tiếng của máy kia.
+    pub fn lend_lang(&mut self) -> Result<(), Oops> {
+        if let Some(at) = self.ledger.loosen(Kind::Prefs, PREFS, LANG) {
+            self.store.restamp(Kind::Prefs, PREFS, LANG, Some(&at))?;
+        }
+        Ok(())
+    }
+
+    /// Máy này tự mở phòng, nên ngôn ngữ đang dùng là của nó, kể cả khi trước đó đã thử nối vào máy khác mà không được.
+    pub fn own_lang(&mut self) -> Result<(), Oops> {
+        let now = self.clock().now;
+        if let Some(at) = self.ledger.firm(now, Kind::Prefs, PREFS, LANG) {
+            self.store.restamp(Kind::Prefs, PREFS, LANG, Some(&at))?;
+        }
+        Ok(())
+    }
+
+    /// Đã nhận hết dữ liệu của máy kia mà không thấy ô ngôn ngữ: máy đó đang dùng tiếng mặc định, nên máy này cũng vậy.
+    pub fn settle_lang(&mut self) -> Result<Option<Done>, Oops> {
+        let Some(touched) = self.ledger.drop_loose(Kind::Prefs, PREFS, LANG) else { return Ok(None) };
+        let saved = self.store.restamp(Kind::Prefs, PREFS, LANG, None);
+        self.after(saved, Commit { touched: vec![touched], ..Commit::default() }, Reply::default()).map(Some)
     }
 
     /// Các thay đổi chờ gửi, cũ trước. Thứ chỉ ở máy này thì ra khỏi hộp luôn; khi được đưa lên cloud nó vào lại.
@@ -332,6 +359,53 @@ mod tests {
         let home = Home::open(&d, &d.join("backups")).unwrap();
         assert_eq!(home.lang(), Lang::Vi);
         drop(home);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn a_machine_that_joins_takes_the_language_of_the_other_and_never_changes_it() {
+        let d = dir("theo-tieng");
+        let open = |name: &str| Home::open(&d.join(name), &d.join(name).join("backups")).unwrap();
+        let greeted = |name: &str, lang: Option<Lang>| {
+            let mut home = open(name);
+            let hello = Action::Welcome { name: "An".into(), face: "meo".into(), hue: blitz_core::Hue::Sky, photo: None, samples: false, lang };
+            home.act(hello).unwrap();
+            home
+        };
+        let all = |home: &Home| home.everything().into_iter().flat_map(Stored::changes).collect::<Vec<Change>>();
+        let (vi, en) = (Some(Lang::Vi), Some(Lang::En));
+        // `None` là PC đã dùng app từ trước khi có lựa chọn này, nên không có ô ngôn ngữ nào.
+        for (i, (theirs, mine, want)) in [(None, en, Lang::Vi), (vi, en, Lang::Vi), (en, vi, Lang::En), (en, en, Lang::En)].into_iter().enumerate() {
+            let mut pc = greeted(&format!("pc-{i}"), theirs);
+            let name = format!("may-{i}");
+            let mut new = greeted(&name, mine);
+            let before = new.lang();
+            new.lend_lang().unwrap();
+            // Tắt app khi chưa kịp nối thì vẫn dùng tiếng cũ, và vẫn nhớ đó chỉ là tạm.
+            drop(new);
+            let mut new = open(&name);
+            assert_eq!(new.lang(), before);
+            new.receive(all(&pc), 1).unwrap();
+            new.settle_lang().unwrap();
+            assert_eq!(new.lang(), want, "máy mới, lượt {i}");
+            pc.receive(all(&new), 1).unwrap();
+            pc.receive(new.outbox(1_000).unwrap(), 2).unwrap();
+            assert_eq!(pc.lang(), want, "PC, lượt {i}");
+            drop(new);
+            assert_eq!(open(&name).lang(), want, "mở lại, lượt {i}");
+        }
+
+        // Thử nối không được rồi tự mở phòng: tiếng đang dùng đi theo dữ liệu của máy này.
+        let mut first = greeted("dau", en);
+        first.lend_lang().unwrap();
+        first.own_lang().unwrap();
+        assert!(first.settle_lang().unwrap().is_none());
+        let mut second = greeted("sau", None);
+        second.lend_lang().unwrap();
+        second.receive(all(&first), 1).unwrap();
+        second.settle_lang().unwrap();
+        assert_eq!((first.lang(), second.lang()), (Lang::En, Lang::En));
+        drop((first, second));
         std::fs::remove_dir_all(&d).unwrap();
     }
 

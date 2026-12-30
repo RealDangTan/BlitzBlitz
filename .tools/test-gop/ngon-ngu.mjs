@@ -44,4 +44,12 @@ for (const [ten, truoc, i] of [['nối ngay trong màn chào', true, 0], ['vào 
     ok('PC vẫn tiếng Việt', (await tieng(pc.m)) === 'vi', `PC: ${await tieng(pc.m)}`); ok('máy mới thành tiếng Việt', await la(may.m, 'vi', 6000), `máy mới: ${await tieng(may.m)}`);
   } finally { await may.a.close(); await pc.a.close(); await kho.stop(); await wait(900); }
 });
+await part('PC tiếng Anh, máy mới chọn Tiếng Việt rồi nối', async () => {
+  const kho = await server(), pc = await mo('nn-pc-anh', 9530), may = await mo('nn-may-viet', 9531);
+  try {
+    await vaoAnh(pc.m, false); await call(pc.m, 'pair_first', { server: `http://127.0.0.1:${kho.port}` }); const { text: code } = await call(pc.m, 'pair_code');
+    await nut(may.m, 'Tiếng Việt').click(); await la(may.m, 'vi'); await wait(1500); await may.m.locator('input').first().fill('An'); await nut(may.m, 'Tiếp').click(); await wait(800); await nut(may.m, 'Tiếp').click(); await wait(800); await nut(may.m, 'Vào BlitzBlitz').click(); await wait(2500); ok('trước khi nối máy mới là tiếng Việt', (await tieng(may.m)) === 'vi');
+    await call(may.m, 'pair_join', { code }); ok('máy mới thành tiếng Anh', await la(may.m, 'en', 20000), await tieng(may.m)); await wait(3000); ok('PC vẫn tiếng Anh', (await tieng(pc.m)) === 'en', await tieng(pc.m));
+  } finally { await may.a.close(); await pc.a.close(); await kho.stop(); }
+});
 end();

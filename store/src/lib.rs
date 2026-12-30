@@ -143,6 +143,18 @@ impl Store {
         Ok(tx.commit()?)
     }
 
+    /// Đổi dấu của một ô mà không phải là sửa nó; `None` thì bỏ ô đó. Những lần sửa ô đó còn chờ gửi thì không gửi nữa.
+    pub fn restamp(&mut self, kind: Kind, id: &str, field: &str, stamp: Option<&str>) -> Result<()> {
+        let kind = kind.as_str();
+        let tx = self.db.transaction()?;
+        match stamp {
+            Some(at) => tx.execute("UPDATE cells SET stamp = ?4 WHERE kind = ?1 AND id = ?2 AND field = ?3", params![kind, id, field, at])?,
+            None => tx.execute("DELETE FROM cells WHERE kind = ?1 AND id = ?2 AND field = ?3", params![kind, id, field])?,
+        };
+        tx.execute("UPDATE log SET sent = 1 WHERE sent = 0 AND kind = ?1 AND id = ?2 AND field = ?3", params![kind, id, field])?;
+        Ok(tx.commit()?)
+    }
+
     /// Dùng ngay sau khi đã gửi trọn `Ledger::all_stored` lúc ghép lần đầu: nhật ký cũ đã nằm trong đó rồi.
     pub fn mark_all_sent(&self) -> Result<()> {
         self.db.execute("UPDATE log SET sent = 1 WHERE sent = 0", [])?;

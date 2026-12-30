@@ -19,6 +19,9 @@ pub type Stamp = String;
 /// Đồng hồ của máy khác chạy nhanh hơn chừng này thì không kéo đồng hồ của máy mình theo.
 const MAX_DRIFT: Millis = 24 * 3_600_000;
 
+/// Dấu của ô tạm: đứng trước mọi dấu thật, nên lần sửa nào cũng thắng nó.
+const LOOSE: &str = "0";
+
 /// "Ô `field` của bản ghi `id` thành `value`."
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Change {
@@ -199,6 +202,40 @@ impl Ledger {
         self.settle(batch, changes)
     }
 
+    /// Để một ô thành ô tạm: giá trị vẫn dùng, nhưng lần sửa nào từ máy khác cũng thắng nó, kể cả lần sửa cũ hơn. Trả về
+    /// dấu mới để cất, hoặc `None` khi chưa có ô đó.
+    pub fn loosen(&mut self, kind: Kind, id: &str, field: &str) -> Option<Stamp> {
+        let stamp = self.cells.get_mut(&(kind, id.to_owned()))?.stamps.get_mut(field)?;
+        *stamp = LOOSE.into();
+        Some(stamp.clone())
+    }
+
+    /// Ô tạm thành ô thật, như vừa được đặt ở máy này. Trả về dấu mới để cất, hoặc `None` khi ô đó không phải ô tạm.
+    pub fn firm(&mut self, now: Millis, kind: Kind, id: &str, field: &str) -> Option<Stamp> {
+        if !self.is_loose(kind, id, field) {
+            return None;
+        }
+        let at = self.tick(now);
+        self.cells.get_mut(&(kind, id.to_owned()))?.stamps.insert(field.to_owned(), at.clone());
+        Some(at)
+    }
+
+    /// Bỏ ô tạm, nên nó về giá trị mặc định. `None` khi ô đó không phải ô tạm.
+    pub fn drop_loose(&mut self, kind: Kind, id: &str, field: &str) -> Option<Touched> {
+        if !self.is_loose(kind, id, field) {
+            return None;
+        }
+        let cell = self.cells.get_mut(&(kind, id.to_owned()))?;
+        cell.stamps.remove(field);
+        cell.fields.remove(field);
+        self.data.set(kind, id, &cell.fields);
+        Some(Touched { kind, id: id.to_owned(), now: self.data.get(kind, id) })
+    }
+
+    fn is_loose(&self, kind: Kind, id: &str, field: &str) -> bool {
+        self.cells.get(&(kind, id.to_owned())).and_then(|c| c.stamps.get(field)).is_some_and(|at| at == LOOSE)
+    }
+
     /// Nhận thay đổi từ máy khác. Chỉ trả về những thay đổi thật sự thắng.
     pub fn merge(&mut self, now: Millis, incoming: impl IntoIterator<Item = Change>) -> Commit {
         let mut won = Vec::new();
@@ -333,6 +370,28 @@ mod tests {
         assert!(phone.merge(3_000, a.changes).touched.is_empty());
         assert_eq!(pc.data().tasks["t"].title, "B");
         assert_eq!(phone.data().tasks["t"].title, "B");
+    }
+
+    #[test]
+    fn a_loose_field_keeps_its_value_but_loses_to_any_real_edit() {
+        let (mut pc, mut phone) = pair();
+        let old = edit(&mut pc, 2_000, |t| t.title = "Của PC".into());
+        edit(&mut phone, 3_000, |t| t.title = "Của điện thoại".into());
+        assert!(phone.loosen(Kind::Task, "t", "title").is_some());
+        assert_eq!(phone.data().tasks["t"].title, "Của điện thoại");
+        phone.merge(4_000, old.changes);
+        assert_eq!(phone.data().tasks["t"].title, "Của PC");
+        // Đã có giá trị thật thì không bỏ được nữa.
+        assert!(phone.drop_loose(Kind::Task, "t", "title").is_none());
+
+        phone.loosen(Kind::Task, "t", "title");
+        assert!(phone.firm(5_000, Kind::Task, "t", "title").is_some_and(|at| at.contains("phone")));
+        assert!(phone.drop_loose(Kind::Task, "t", "title").is_none());
+
+        phone.loosen(Kind::Task, "t", "title");
+        let gone = phone.drop_loose(Kind::Task, "t", "title").unwrap();
+        assert_eq!(phone.data().tasks["t"].title, "");
+        assert_eq!(gone.now, phone.data().get(Kind::Task, "t"));
     }
 
     #[test]
