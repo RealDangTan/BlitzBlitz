@@ -3,7 +3,6 @@
 
 use super::bench::{Bench, name_of};
 use super::scene::One;
-use crate::dom;
 use crate::export::paper::{self, Made};
 use crate::export::trace::{self, Stage};
 use crate::export::{Format, Reach, plan};
@@ -63,7 +62,7 @@ impl Bench {
         let mut said = if self.touch && bridge::is_native() {
             api::picture_save(&file, &name).await?;
             t!("Đã lưu {name} vào thư viện ảnh", name)
-        } else if dom::save(&name, &file) {
+        } else if to_downloads(&name, &file) {
             t!("Đang lưu {name} vào thư mục Tải về", name)
         } else {
             return Err(Oops(t!("Không lưu được file vào thư mục Tải về. Bạn thử lại nhé.").into()));

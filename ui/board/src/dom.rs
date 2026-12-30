@@ -4,7 +4,7 @@ use leptos::html;
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
-use web_sys::{Blob, DragEvent, Element, EventTarget, File, FileList, FocusOptions, HtmlElement};
+use web_sys::{DragEvent, Element, EventTarget, File, FileList, FocusOptions, HtmlElement};
 
 pub fn files_in(list: Option<FileList>) -> Vec<File> {
     list.map(|l| (0..l.length()).filter_map(|i| l.item(i)).collect()).unwrap_or_default()
@@ -46,19 +46,6 @@ pub fn text_size(home: &HtmlElement, text: &str, look: &str, most: f64) -> Optio
     let size = (f64::from(el.offset_width()), f64::from(el.offset_height()));
     el.remove();
     (size.1 > 0.0).then_some(size)
-}
-
-/// Lưu một file vào thư mục Tải về. Trùng tên thì trình duyệt tự thêm số, không đè lên file cũ.
-pub fn save(name: &str, file: &Blob) -> bool {
-    let Ok(url) = web_sys::Url::create_object_url_with_blob(file) else { return false };
-    let Some(a) = document().create_element("a").ok().and_then(|a| a.dyn_into::<HtmlElement>().ok()) else { return false };
-    let ready = a.set_attribute("href", &url).is_ok() && a.set_attribute("download", name).is_ok();
-    if ready {
-        a.click();
-    }
-    // Bỏ địa chỉ ngay thì có lúc trình duyệt chưa kịp đọc xong.
-    set_timeout(move || drop(web_sys::Url::revoke_object_url(&url)), std::time::Duration::from_secs(30));
-    ready
 }
 
 pub fn element(t: Option<EventTarget>) -> Option<Element> {

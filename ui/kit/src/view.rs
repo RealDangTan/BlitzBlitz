@@ -255,6 +255,20 @@ fn copy_hidden(text: &str) -> Option<bool> {
     Some(done)
 }
 
+/// Lưu một file vào thư mục Tải về. Khung web của Android không tự lưu được, ở đó dùng
+/// [`picture_save`](crate::bridge::api::picture_save). Trùng tên thì trình duyệt tự thêm số, không đè lên file cũ.
+pub fn to_downloads(name: &str, file: &web_sys::Blob) -> bool {
+    let Ok(url) = web_sys::Url::create_object_url_with_blob(file) else { return false };
+    let Some(a) = document().create_element("a").ok().and_then(|a| a.dyn_into::<web_sys::HtmlElement>().ok()) else { return false };
+    let ready = a.set_attribute("href", &url).is_ok() && a.set_attribute("download", name).is_ok();
+    if ready {
+        a.click();
+    }
+    // Bỏ địa chỉ ngay thì có lúc trình duyệt chưa kịp đọc xong.
+    set_timeout(move || drop(web_sys::Url::revoke_object_url(&url)), std::time::Duration::from_secs(30));
+    ready
+}
+
 /// Đồng hồ để đo khoảng cách giữa hai lần bấm, tính bằng mili giây từ lúc mở trang.
 pub fn clock_ms() -> f64 {
     window().performance().map_or(0.0, |p| p.now())

@@ -56,5 +56,6 @@ features = [
     "Navigator",
     "Node",
     "ResizeObserver",
+    "Response",
     "Window",
 ]

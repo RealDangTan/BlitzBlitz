@@ -381,9 +381,9 @@ BlitzBlitz is free, and every feature works whether you chip in or not. If it he
 
 - **[GitHub Sponsors](https://github.com/sponsors/RealDangTan)**
 - **[Buy Me a Coffee](https://buymeacoffee.com/ledangtan53)**
-- **Bank transfer in Vietnam:** Techcombank, account `8383838354`, or scan this VietQR code with your banking app.
+- **Bank transfer, Vietnam only:** Techcombank, account `8383838354`, or scan this VietQR code with your banking app. It only works with banking apps in Vietnam. Anywhere else, please use one of the two links above.
 
-<img src="ui/app/assets/support/techcombank.svg" alt="VietQR code for a transfer to Techcombank account 8383838354" width="220">
+<img src="ui/app/assets/support/techcombank.png" alt="VietQR code for a transfer to Techcombank account 8383838354" width="220">
 
 The same links and code are in the app, under Settings, then General.
 
