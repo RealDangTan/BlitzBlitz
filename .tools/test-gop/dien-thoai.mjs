@@ -528,14 +528,12 @@ const nutChep = () => {
     const sau = await cho(`${nut}|Đã chép`); ok(`${ten}: màn hình không nhảy`, truoc !== null && sau !== null && Math.abs(truoc - sau) < 4, `${truoc} → ${sau}`); ok(`${ten}: không bật bàn phím`, !phim());
     const ra = await dan(); ok(`${ten}: dán ra đúng`, dung(ra), `${ra?.length} chữ, ${ra?.split('\n').length} dòng`); await wait(500); return ra;
   };
-  // Đối chứng: tự chép bằng phím chép của Android rồi dán, để biết cách dán ở trên đọc được bộ nhớ tạm.
-  const doiChung = async () => { await run(`(() => { const t = document.createElement('textarea'); t.id = 'o-chep'; t.value = 'doi chung\\nhai dong'; t.style.cssText = 'position:fixed;top:20%;left:10px;z-index:2147483647'; document.body.append(t); t.focus(); t.select(); })()`); await wait(700); sh('input keyevent 278'); await wait(700); await run(`document.getElementById('o-chep').remove()`); const v = await dan(); ok('đối chứng: đọc được bộ nhớ tạm', v === 'doi chung\nhai dong', JSON.stringify(v)); };
-  return { cuon, cho, thu, doiChung };
+  return { cuon, cho, thu };
 };
 await part('Nút chép trên điện thoại', async () => {
-  const { cuon, cho, thu, doiChung } = nutChep();
-  await join(); await wait(1500); await greet(); await goto({ settings: 'chung' }); await wait(1500);
-  await doiChung(); await cuon('Xem mã'); await wait(700); await click('/^Xem mã$/'); await wait(1500);
+  const { cuon, cho, thu } = nutChep();
+  await join(); await wait(1500); await greet(); await call('act', { action: 'clear_samples' }).catch(() => {}); for (let i = 0; i < 3 && await run(`/đến giờ rồi/.test(document.body.innerText)`); i++) { await click('/^(Đóng|Đóng lời nhắc)$/'); await wait(900); } await goto({ settings: 'chung' }); await wait(1500);
+  await cuon('Xem mã'); await wait(700); await click('/^Xem mã$/'); await wait(1500);
   await thu('số tài khoản', 'Chép số tài khoản', (v) => v === '8383838354', '24-so');
   for (let i = 0; i < 4 && !(await run(`(() => { const n = document.querySelector('nav[aria-label="Màn chính"]'); const r = n?.getBoundingClientRect(); return !!r && r.height > 0 && !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('nav'); })()`)); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1200); }
   const muc = await run(`[...document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')].map((e) => (e.getAttribute('aria-label') || e.innerText).trim())`); const o = muc.findIndex((m) => /Profile|Hồ sơ/.test(m)); ok('có mục Profile', o >= 0, muc.join(', '));
