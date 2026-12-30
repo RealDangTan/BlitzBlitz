@@ -471,7 +471,7 @@ await part('Vuốt và mở lại mười lần: bộ nhớ', async () => {
 
 // Khóa giả, nên không lần nào mất tiền: máy chủ từ chối trước khi làm gì.
 await part('Ủng hộ tác giả', async () => {
-  await join(); await wait(1500); await greet(); await goto({ settings: 'general' }); await wait(1500);
+  await join(); await wait(1500); await greet(); await goto({ settings: 'chung' }); await wait(1500);
   const cuon = (chu) => run(`(() => { const e = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === '${chu}'); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);
   ok('có nút Xem mã', await cuon('Xem mã')); await wait(700); shot('22-muc');
   await click('/^Xem mã$/'); ok('bảng mã mở, ảnh hiện', await until(`(() => { const i = document.querySelector('img[src$="support/techcombank.svg"]'); return !!i && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 200; })()`)); ok('có tên và số', await says('/Techcombank/') && await says('/8383838354/')); await wait(700); shot('22-bang');

@@ -44,7 +44,7 @@ impl Ui {
 #[component]
 pub fn SupportPanel(u: Ui) -> impl IntoView {
     let close = On::from(move |_| u.st.panel.set(None));
-    let code = |&Code { bank, account, file }: &Code| {
+    let code = move |&Code { bank, account, file }: &Code| {
         let copy = move |_: ev::MouseEvent| u.copy(account, t!("Đã chép số tài khoản"), t!("Chưa chép được, bạn gõ tay nhé"));
         view! {
             <figure style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px">
