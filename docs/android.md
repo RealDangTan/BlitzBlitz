@@ -1,6 +1,6 @@
 # Bản Android
 
-Cùng một code với bản Windows. Điện thoại dùng bố cục điện thoại. Tablet cầm dọc cũng vậy, còn nằm ngang thì dùng bố cục máy tính, xoay là đổi ngay. Còn phần nền bỏ khay, widget desktop, phím tắt, Codex, Claude Code, gói nghe và MCP vì những thứ đó chỉ chạy trên PC. AI và giọng nói chạy qua API, như OpenRouter. Điện thoại có widget riêng ở màn hình chính.
+Cùng một code với bản Windows. Điện thoại dùng bố cục điện thoại. Tablet cầm dọc cũng vậy, còn nằm ngang thì dùng bố cục máy tính, xoay là đổi ngay. Còn phần nền bỏ khay, widget desktop, phím tắt, Codex, Claude Code và MCP vì những thứ đó chỉ chạy trên PC. AI chạy qua API, như OpenRouter. Giọng nói thì nghe ngay trên máy. Điện thoại có widget riêng ở màn hình chính.
 
 ## Cài một lần
 
@@ -24,9 +24,10 @@ APK được ký bằng khóa mà Android tự tạo trên PC này, nằm ở `.
 
 ## Khác bản Windows
 
-- AI và nút micro cần khóa API: Cài đặt, mục AI và giọng nói. Có khóa là Zét trả lời được; muốn nói thì bật thêm "Nghe qua API" ở cùng trang. Khóa trên PC không tự sang đây.
+- Zét cần khóa API: Cài đặt, mục AI và giọng nói. Khóa trên PC không tự sang đây. Nút micro thì không cần khóa: chọn tiếng mình nói rồi tải gói nghe ở cùng trang (khoảng 39 MB cho tiếng Anh, thêm 37 MB cho tiếng Việt) là nói được, cả khi mất mạng. Muốn nghe qua API thì chọn "Qua API" ở dòng "Nghe bằng gì".
 - Khóa API được mã hóa bằng Android Keystore (`Vault.kt`, gọi từ `shell/src/vault.rs`). Gỡ app là mất khóa.
 - **Tự cập nhật** ([ADR 0009](adr/0009-tu-cap-nhat-qua-github.md)): `Updates.kt` đưa APK đã tải cho Android cài. Lần đầu Android mở trang quyền "Cài ứng dụng không xác định"; bật rồi bấm Back là cài tiếp. Có máy tắt app ngay lúc bật quyền đó; mở lại và bấm "Cập nhật" lần nữa, file đã tải vẫn còn. Cài xong thì tự mở lại app.
+- Quét mã QR để nối với PC chạy ngay trong app (`ui/settings/src/scan.rs`), nên app xin quyền camera ở lần quét đầu tiên. Đừng đổi về ô chọn ảnh có `capture`: nó mở app camera của máy, và máy ít RAM thì Android tắt luôn BlitzBlitz trong lúc đó.
 - Lần đầu bấm nút micro thì Android hỏi quyền ghi âm. Lỡ từ chối thì bật lại trong Thông tin ứng dụng, mục Quyền.
 - Lời nhắc được giao trước cho Android (14 ngày tới, tối đa 120 lời), nên app đã tắt vẫn nhắc. Mở app, bấm widget, khởi động lại máy hay có thay đổi từ máy khác thì giao lại theo dữ liệu mới. Việc đặt giờ chạy ở luồng của widget, đừng đưa về luồng giao diện: luồng đó nhận từng điểm của bút, bận là nét vẽ bị khựng.
 - Đặt giờ, báo chuông và mở tấm nhắc là code của app: `Reminders.kt` và `RemindActivity.kt`. Tấm của Task nằm ở đáy màn hình. Tấm của Habit phủ cả màn hình: Rust xếp chữ và nút (`shell/src/widget/hold.rs`), `HoldBubble.kt` vẽ phần cử động và lo việc nhấn giữ. Lúc app đang mở thì hiện bản web của cùng thẻ đó (`HabitPop`), nên sửa dáng thì sửa cả hai. Plugin thông báo của Tauri chỉ còn dùng để xin quyền thông báo, vì nó không dùng được thông báo toàn màn hình.

@@ -2,6 +2,7 @@
 //! chạy cùng các test khác: `cargo test -p blitz-ai --test real -- --ignored --nocapture`, thêm `codex` hoặc
 //! `claude` ở trước `--ignored` để chỉ thử một bên.
 
+use blitz_ai::voice::Pack;
 use blitz_ai::{Around, Stop, Tool, chat, drafts, status};
 use blitz_core::act::{Action, Draft, Edit};
 use blitz_core::wire::{AiLogin, AiTool, Oops, Turn};
@@ -37,6 +38,62 @@ fn data() -> Data {
 fn tool(kind: AiTool) -> Tool {
     assert_eq!(status(kind), AiLogin::In, "{kind:?} chưa đăng nhập bằng gói tháng");
     Tool::new(kind, format!("{}/{kind:?}", env!("CARGO_TARGET_TMPDIR")))
+}
+
+/// Tải gói nghe thật (tiếng Anh và tiếng Việt, khoảng 76 MB) rồi nghe mọi file `.wav` trong thư mục `BLITZ_NOI` (16 kHz, một kênh, 16 bit). File `a.wav`
+/// có `a.txt` cạnh nó thì kể số từ sai. Gói nằm lại trong `CARGO_TARGET_TMPDIR`, lần sau khỏi tải.
+#[test]
+#[ignore = "tải gói nghe thật"]
+fn voice_pack_hears_real_speech() {
+    let dir = format!("{}/voice", env!("CARGO_TARGET_TMPDIR"));
+    let (pack, home) = (Pack::new(&dir), std::path::Path::new(&dir).join(blitz_ai::voice::BUILD));
+    // BLITZ_TIENG là các mã tiếng, cách nhau bằng dấu phẩy.
+    let tongues: Vec<String> = std::env::var("BLITZ_TIENG").unwrap_or("en,vi".into()).split(',').map(|t| t.trim().to_owned()).collect();
+    pack.download(&tongues, &mut |_| {}, &Stop::new()).unwrap();
+    let dir = std::env::var("BLITZ_NOI").expect("đặt BLITZ_NOI là thư mục chứa file .wav");
+    let mut files: Vec<_> = std::fs::read_dir(dir).unwrap().map(|f| f.unwrap().path()).filter(|f| f.extension().is_some_and(|e| e == "wav")).collect();
+    files.sort();
+    assert!(!files.is_empty());
+    let words = |s: &str| s.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(str::to_owned).collect::<Vec<_>>();
+    let (mut wrong, mut all) = (0, 0);
+    for file in files {
+        let since = Instant::now();
+        let wav = std::fs::read(&file).unwrap();
+        let heard = pack.transcribe(&wav, &tongues, &Stop::new()).unwrap();
+        println!("{} ({} ms): {heard}", file.file_name().unwrap().display(), since.elapsed().as_millis());
+        // Từng model nghe gì và chắc bao nhiêu phần trăm, để chỉnh `UNSURE` và `SURE` trong `voice.rs`.
+        let sound: Vec<f32> = wav[44..].chunks_exact(2).map(|b| f32::from(i16::from_le_bytes([b[0], b[1]])) / 32768.0).collect();
+        for tongue in &tongues {
+            let model = blitz_core::tongue::find(tongue).unwrap().model;
+            let models = tinyasr::Models::load_file(home.join(model.file), home.join(blitz_core::tongue::VAD.file)).unwrap();
+            let mut work = tinyasr::Transcription::new(&models, tongue, tinyasr::DEFAULT_BEAM).unwrap();
+            work.push(&sound);
+            work.finish();
+            let words: Vec<String> = work.flatten().map(|w| format!("{} {:.0}%", w.text, w.lp.exp() * 100.0)).collect();
+            println!("  {tongue}: {}", words.join(", "));
+        }
+        if let Ok(said) = std::fs::read_to_string(file.with_extension("txt")) {
+            let (said, heard) = (words(&said), words(&heard));
+            wrong += apart(&said, &heard);
+            all += said.len();
+        }
+    }
+    if all > 0 {
+        println!("sai {wrong} trên {all} từ, sai dấu cũng là sai");
+    }
+}
+
+/// Số từ phải thêm, bớt hay đổi để `a` thành `b`.
+fn apart(a: &[String], b: &[String]) -> usize {
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, x) in a.iter().enumerate() {
+        let mut last = std::mem::replace(&mut row[0], i + 1);
+        for (j, y) in b.iter().enumerate() {
+            let best = (last + usize::from(x != y)).min(row[j] + 1).min(row[j + 1] + 1);
+            last = std::mem::replace(&mut row[j + 1], best);
+        }
+    }
+    row[b.len()]
 }
 
 #[test]

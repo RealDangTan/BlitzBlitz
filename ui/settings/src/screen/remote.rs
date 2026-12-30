@@ -83,22 +83,15 @@ impl Ui {
         Line::new(what, [tag(m.price), Ctl::button(t!("Đổi"), "soft", "", self.opens(panel))]).note(note)
     }
 
-    /// Nghe bằng gói trên máy hay qua API, và model đang nghe. Android không có gói nghe nên chỉ còn bật hay tắt, và model
-    /// luôn hiện để người dùng thấy giá trước khi bật.
+    /// Nghe bằng gói trên máy hay qua API, và model đang nghe.
     pub fn ear_lines(self) -> Vec<Line> {
         let set = self.app.local.with(|l| l.api.clone());
-        if self.touch {
-            let (what, name, far) = (t!("Nghe qua API"), set.name(), !set.hears);
-            let switch = Ctl::switch(what, set.hears, move |_: ev::MouseEvent| self.hear_by(far));
-            let note = t!("Bật thì nút micro nghe được bạn nói. Tiếng nói được gửi tới {name} để đổi thành chữ, cần mạng và thường tính tiền. Chữ hiện dần nên một câu được gửi vài lần", name);
-            return vec![Line::new(what, [switch]).note(note), self.model_line(t!("Model nghe"), &set.ear, Panel::Ear)];
-        }
         let item = |label: &str, far: bool| Choice { label: label.into(), on: set.hears == far, press: On::from(move |_| self.hear_by(far)) };
         let items = vec![item(t!("Gói trên máy"), false), item(t!("Qua API"), true)];
         let which = Ctl { kind: "seg", what: t!("Nghe bằng gì").into(), items, ..Ctl::default() };
         let name = set.name();
         let note = match set.hears {
-            false => t!("Tiếng nói không rời khỏi máy. Nghe qua API thì đúng hơn, nhưng cần mạng và thường tính tiền").into(),
+            false => t!("Tiếng nói không rời khỏi máy. Qua API thì nghe đúng hơn với câu pha hai thứ tiếng, nhưng cần mạng và thường tính tiền").into(),
             true => t!("Tiếng nói được gửi tới {name} để đổi thành chữ. Chữ hiện dần nên một câu được gửi, và tính tiền, vài lần. Mất mạng thì app dùng gói trên máy, nếu có", name),
         };
         let mut rows = vec![Line::new(t!("Nghe bằng gì"), [which]).note(note)];

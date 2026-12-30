@@ -1,6 +1,6 @@
 //! Từ MeSection.dc.html của bản vẽ. Ruột của một khối người dùng viết, vẽ theo kiểu của nó.
 use crate::prelude::*;
-use blitz_core::{Block, BlockKind};
+use blitz_core::{Block, BlockKind, blocks};
 
 /// Một ô sở thích, sẵn để vẽ.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -110,7 +110,7 @@ pub fn MeSection(#[prop(into)] block: Signal<Block>, #[prop(into, optional)] til
                                     </div>
                                 </Show>
                                 <div style="display: flex; flex-wrap: wrap; gap: 7px">
-                                    <Each list=calc(move || r.with(|r| r.text.split(',').map(str::trim).filter(|c| !c.is_empty()).map(str::to_owned).collect::<Vec<_>>())) key=|i, _| i let:c>
+                                    <Each list=calc(move || r.with(|r| blocks::chips(&r.text).into_iter().map(str::to_owned).collect::<Vec<_>>())) key=|i, _| i let:c>
                                         <span style="padding: 6px 12px 7px; border-radius: 11px; background: var(--halo); color: var(--tink); font: 800 15px/1.25 Nunito, sans-serif">
                                             {txt!(c)}
                                         </span>

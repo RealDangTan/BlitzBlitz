@@ -2,10 +2,12 @@
 
 use super::bench::{Bench, name_of};
 use super::canvas::type_look;
+use super::gesture::anchored;
 use super::state::{Side, Tool};
 use crate::dom::text_size;
 use crate::prelude::*;
 use crate::preset::Preset;
+use crate::words;
 use blitz_core::Form;
 use std::collections::{HashMap, HashSet};
 
@@ -117,8 +119,12 @@ impl Bench {
         }
         self.flush();
         let Some(t) = self.peek_sel().and_then(|id| self.peek(&id)) else { return };
-        // Chữ đổi phông hay đổi cỡ thì khung của món chữ phải đo lại.
-        self.show_as(self.fit_text(changed(&t, f), f64::INFINITY));
+        // Chữ đổi phông hay đổi cỡ thì khung của món chữ phải đo lại. Hình đang chứa trọn chữ thì sau đó vẫn chứa trọn.
+        let mut now = changed(&t, f);
+        if self.holds(&t) && !self.holds(&now) {
+            now = self.grow(now);
+        }
+        self.show_as(self.fit_text(now, f64::INFINITY));
         self.commit([t.id.clone()], vec![], |_, _| {});
     }
 
@@ -158,7 +164,7 @@ impl Bench {
         let Some(old) = self.peek(id) else { return };
         // Trên điện thoại thì chữ xuống dòng ở mép màn hình, để luôn thấy chỗ đang gõ.
         let room = if self.phone { (self.size.get_untracked().w - 40.0) * 100.0 / self.camera.get_untracked().zoom } else { f64::INFINITY };
-        let mut now = self.fit_text(changed(&old, |i| i.text = text.clone()), room);
+        let mut now = self.fit_text(self.grow(changed(&old, |i| i.text = text.clone())), room);
         if let Some(task) = &mut now.task {
             task.title = text.trim_start().lines().next().unwrap_or_default().to_owned();
         }
@@ -178,6 +184,32 @@ impl Bench {
             i.w = if i.fixed { i.w } else { w + 6.0 };
             i.h = h;
         })
+    }
+
+    /// Chữ của một hình cao bao nhiêu khi mỗi dòng rộng `room`.
+    fn tall(self, t: &Thing, skin: &Skin, room: f64) -> f64 {
+        let size = self.root.get_untracked().and_then(|home| text_size(&home, &t.text, &skin.font.look(skin.size), room));
+        size.map_or(0.0, |(_, h)| h)
+    }
+
+    /// Hình cao lên cho vừa chữ, mép trên đứng yên. Hình không bao giờ tự thấp xuống, vì bề cao là do người dùng chọn.
+    fn grow(self, t: Thing) -> Thing {
+        if t.what() != What::Box {
+            return t;
+        }
+        let ((w, h), skin) = (t.size(), Skin::read(&t));
+        let high = words::grown(t.shape(), w, h, &skin, |room| self.tall(&t, &skin, room));
+        if high > h { anchored(&t, &changed(&t, |i| i.h = high)) } else { t }
+    }
+
+    /// Hình đang hiện trọn chữ của nó. Món khác thì không phải lo chuyện này.
+    fn holds(self, t: &Thing) -> bool {
+        if t.what() != What::Box {
+            return true;
+        }
+        let ((w, h), skin) = (t.size(), Skin::read(t));
+        let [_, right, _, left] = words::pad(t.shape(), w, h, &skin);
+        self.tall(t, &skin, (w - left - right).max(1.0)) <= words::rows(t.shape(), w, h, &skin) * skin.step() + 1.0
     }
 
     /// Con trỏ rời ô đang gõ. Chữ còn trống thì bỏ món chữ đi.

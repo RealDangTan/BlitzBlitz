@@ -19,9 +19,13 @@ pub struct Tile {
     pub toggle: On,
     pub tune: On,
     pub can_tune: bool,
-    /// Đang bán trong Shop mà chưa mua: thay cho công tắc là nút sang Shop. Đang bật rồi thì vẫn tắt được.
+    /// Là món của Shop. Mua rồi thì nó vẫn nằm ở khu "Trong Shop".
+    pub sold: bool,
+    /// Giá, khi chưa mua: thay cho công tắc là nút sang Shop. Đang bật từ trước thì vẫn tắt được, nên ô này trống.
+    pub price: String,
+    /// "Tặng ở Level 10", khi một Level phía trước sẽ tặng nó.
+    pub gift: String,
     pub shop: On,
-    pub for_sale: bool,
 }
 
 const SIZES: [(Size, &str); 3] = [(Size::Small, vi!("Nhỏ")), (Size::Medium, vi!("Vừa")), (Size::Large, vi!("Lớn"))];
@@ -58,8 +62,8 @@ fn text(kind: WidgetKind, phone: bool) -> &'static str {
         (WidgetKind::Flash, true) => t!("Mỗi ngày vài từ mới, bấm để lật thẻ xem nghĩa."),
         (WidgetKind::Flash, false) => t!("Mỗi ngày vài từ mới, bấm để lật thẻ xem nghĩa. Thẻ tự viết cũng được."),
         (WidgetKind::Codes, _) => t!("Mã xác thực hai lớp, như app Google Authenticator. Bấm vào một tài khoản là mã hiện ra và được chép luôn."),
-        // Còn lại là những widget bán trong Shop, hai nơi tả bằng một câu.
-        _ => shop::good(kind).map_or("", |good| t!(good.line)),
+        // Còn lại thì `core/src/shop.rs` giữ câu tả, để Shop và ở đây nói như nhau.
+        _ => shop::line(kind).map_or("", |line| t!(line)),
     }
 }
 
@@ -124,11 +128,15 @@ impl Ui {
             let at = if self.phone { Spot::default() } else { self.near(&e).fit(430.0, rows * 72.0 + 76.0) };
             self.st.setup.set(Some((kind, at)));
         };
-        let good = shop::good(kind).map(|good| good.code);
-        let bought = || self.app.local.with(|l| self.app.with(|d| shop::has_widget(d, l, kind)));
+        let good = shop::good(kind);
+        let mine = || self.app.local.with(|l| self.app.with(|d| shop::has_widget(d, l, kind)));
+        let locked = good.filter(|_| !w.on && !mine());
+        let gift = locked.and_then(|g| shop::gift_level(g.code));
         Tile {
-            for_sale: !w.on && good.is_some() && !bought(),
-            shop: On::from(move |_| self.app.go.set(good.map(|code| Go::Shop(code.into())))),
+            sold: good.is_some(),
+            price: locked.map(|g| g.price.to_string()).unwrap_or_default(),
+            gift: gift.map(|n| t!("Tặng ở Level {n}", n)).unwrap_or_default(),
+            shop: On::from(move |_| self.app.go.set(good.map(|g| Go::Shop(g.code.into())))),
             title: title(kind, self.phone),
             text: text(kind, self.phone),
             kind,

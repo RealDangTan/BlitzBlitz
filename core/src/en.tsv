@@ -114,21 +114,22 @@ Không theo dõi được thư mục: {}	Can't watch the folder: {}
 Thư mục này có quá nhiều thư mục con, nên những gì nằm sâu nhất không hiện ở đây.	This folder has too many subfolders, so the deepest ones aren't shown here.
 Thư mục này có hơn {most} file, ở đây chỉ hiện {most} file.	This folder has more than {most} files. Only {most} are shown here.
 Không chạy được phần đồng bộ: {e}	Can't start syncing: {e}
-Khóa ghép máy không khớp với máy chủ. Bạn thử ghép lại máy này.	The pairing key doesn't match the server. Try pairing this device again.
+Mã ghép không khớp với kho. Bạn thử ghép lại máy này.	The pairing code doesn't match the store. Try pairing this device again.
 Máy chủ này chỉ nhận phòng của người khác (biến ROOMS).	This server only accepts other people's rooms (the ROOMS variable).
-Địa chỉ này không phải máy chủ đồng bộ của BlitzBlitz.	This address isn't a BlitzBlitz sync server.
+Địa chỉ này không phải kho của BlitzBlitz. Bạn xem lại địa chỉ đã dán nhé.	This address isn't a BlitzBlitz store. Check the address you pasted.
 Khóa ghép máy không đúng.	The pairing key is wrong.
 Không mở được kết nối bảo mật: {e}	Can't open a secure connection: {e}
 Đã đủ 10 máy. Gỡ bớt một máy rồi thử lại nhé.	You already have 10 devices. Remove one and try again.
-App và máy chủ khác phiên bản. Bạn cập nhật máy chủ (hoặc app) rồi thử lại.	The app and the server are on different versions. Update the server (or the app) and try again.
-Máy chủ đã hết chỗ chứa. Mọi thứ vẫn lưu trên máy này.	The server is full. Everything is still saved on this device.
+App và kho khác phiên bản. Bạn cập nhật app rồi thử lại.	The app and the store are on different versions. Update the app and try again.
+Kho đã hết chỗ chứa. Mọi thứ vẫn lưu trên máy này.	The store is full. Everything is still saved on this device.
 Máy khác	Another device
 Chữ vẫn đồng bộ, nhưng kho ảnh chung đã đầy. Xóa bớt ảnh để gửi tiếp.	Text still syncs, but the shared photo storage is full. Delete some photos to keep sending.
 Không đóng gói được dữ liệu: {e}	Can't pack the data: {e}
 khóa ghép máy không đúng	the pairing key is wrong
-Mã ghép thiếu địa chỉ máy chủ. Mã đúng có dạng TEN-MIEN/XXXX-XXXX-…	The pairing code is missing the server address. It should look like DOMAIN/XXXX-XXXX-…
+Mã ghép thiếu địa chỉ của kho. Mã đúng có dạng TEN-MIEN/XXXX-XXXX-…	The pairing code is missing the store address. It should look like DOMAIN/XXXX-XXXX-…
 Mã ghép có chữ chưa đúng. Bạn xem lại từng nhóm 4 chữ giúp mình nhé.	Some letters in the pairing code are wrong. Check each group of 4.
-Địa chỉ máy chủ chưa đúng. Ví dụ: blitzblitz.ten-ban.workers.dev	The server address isn't right. Example: blitzblitz.your-name.workers.dev
+Địa chỉ của kho chưa đúng. Ví dụ: blitzblitz.ten-ban.workers.dev	The store address isn't right. Example: blitzblitz.your-name.workers.dev
+Đây là trang quản lý, chưa phải địa chỉ của kho. Địa chỉ của kho có đuôi workers.dev.	This is an admin page, not the store address. The store address ends in workers.dev.
 Chuỗi này quá dài để làm mã QR.	This text is too long for a QR code.
 Máy không tạo được số ngẫu nhiên.	This device couldn't create a random number.
 Không mã hóa được dữ liệu để gửi.	Can't encrypt the data to send.
@@ -153,19 +154,16 @@ Không nối được mạng. Bạn kiểm tra mạng rồi thử lại nhé.	Ca
 Mình chưa trả lời được. Bạn thử lại sau một lát nhé.	I can't answer right now. Try again in a moment.
 Không ghi được vào thư mục của app. Bạn xem ổ đĩa còn chỗ trống không nhé.	Can't write to the app's folder. Check that the disk has free space.
 Chưa xóa được gói nghe vì nó đang được dùng. Bạn thử lại sau một lát nhé.	Can't delete the voice pack because it's in use. Try again in a moment.
-Máy chưa có gói nghe tiếng Việt. Mở Cài đặt, mục AI và giọng nói, rồi bấm Tải về nhé.	The voice pack isn't on this device yet. Open Settings, AI and voice, then press Download.
+Máy chưa có gói nghe. Mở Cài đặt, mục AI và giọng nói, rồi bấm Tải về nhé.	The voice pack isn't on this device yet. Open Settings, AI and voice, then press Download.
 Không đọc được đoạn ghi âm. Bạn nói lại giúp mình nhé.	Couldn't read the recording. Could you say it again?
-Đoạn này nghe lâu quá nên mình dừng lại. Bạn thử nói ngắn hơn nhé.	That took too long to transcribe, so I stopped. Try something shorter.
-Windows thiếu bộ Microsoft Visual C++ Redistributable. Bạn cài bộ đó từ trang của Microsoft rồi thử lại nhé.	Windows is missing the Microsoft Visual C++ Redistributable. Install it from Microsoft's site and try again.
 Gói nghe đang bị lỗi. Bạn xóa gói rồi tải lại ở Cài đặt, mục AI và giọng nói nhé.	The voice pack is broken. Delete it and download it again under Settings, AI and voice.
 Đã dừng tải. Phần đã tải vẫn còn, lần sau mình tải tiếp.	Download stopped. What's already here is kept, and I'll continue from there next time.
 Gói nghe đang được tải rồi.	The voice pack is already downloading.
 Mất mạng giữa chừng. Phần đã tải vẫn còn, bấm Tải về để tải tiếp nhé.	The connection dropped. What's already here is kept. Press Download to continue.
 Nơi tải không còn gói này. Bạn cập nhật BlitzBlitz rồi thử lại nhé.	This pack is no longer available. Update BlitzBlitz and try again.
 Gói tải về bị hỏng nên mình đã bỏ. Bấm Tải về để tải lại nhé.	The downloaded pack was damaged, so I removed it. Press Download to get it again.
-Ổ đĩa hết chỗ. Gói nghe cần khoảng 500 MB, bạn dọn bớt rồi bấm Tải về nhé.	The disk is full. The voice pack needs about 500 MB. Free up some space, then press Download.
+Máy hết chỗ. Bạn dọn bớt rồi bấm Tải về nhé.	This device is out of space. Free some up, then press Download.
 Không ghi được vào thư mục của app. Bạn thử lại sau một lát nhé.	Can't write to the app's folder. Try again in a moment.
-App không ghi được đoạn vừa nói: {e}	The app couldn't save what you just said: {e}
 App vừa gặp lỗi. Thử lại nhé.	The app ran into a problem. Try again.
 Lần thêm file này đã dừng. Bạn kéo file vào lại nhé.	Adding this file was stopped. Drag the file in again.
 App không ghi được file tạm: {e}	The app couldn't write a temporary file: {e}
@@ -623,21 +621,25 @@ Chưa mở được thư mục	Couldn't open the folder
 Chưa có thư mục trên máy này	No folder on this device yet
 App chưa đọc được bản sao này.	The app can't read this copy yet.
 Bạn dán mã ghép của máy kia vào nhé.	Paste the pairing code from your other device.
-Chưa thấy mã trong ảnh. Bạn chụp gần và rõ hơn nhé.	No code found in the photo. Try a closer, clearer shot.
 Đang nối	Connecting
 Nối máy này	Connect this device
-Trên máy đang có dữ liệu, mở Cài đặt, vào Máy và sao lưu rồi bấm Thêm máy. Chụp mã QR hiện ra, hoặc dán mã bằng chữ.	On the device that has your data, open Settings, go to Devices and backup, and press Add device. Take a photo of the QR code, or paste the text code.
+Trên máy đang có dữ liệu, mở Cài đặt, vào Máy và sao lưu rồi bấm Thêm máy. Quét mã QR hiện ra, hoặc dán mã bằng chữ.	On the device that has your data, open Settings, go to Devices and backup, and press Add device. Scan the QR code, or paste the text code.
+Đưa mã QR trên máy kia vào khung, app tự nhận.	Point the frame at the QR code on the other device. The app reads it by itself.
+Đang mở camera	Opening the camera
+Dán mã bằng chữ	Paste the text code
+App chưa được dùng camera. Bạn cho phép camera trong cài đặt của máy rồi quét lại, hoặc dán mã bằng chữ nhé.	The app can't use the camera yet. Allow the camera in your device settings and scan again, or paste the text code.
+Không thấy camera nào trên máy. Bạn dán mã bằng chữ nhé.	No camera found on this device. Paste the text code instead.
+App khác đang giữ camera. Bạn tắt app đó rồi quét lại nhé.	Another app is using the camera. Close that app and scan again.
+Không mở được camera. Bạn quét lại, hoặc dán mã bằng chữ nhé.	The camera didn't open. Scan again, or paste the text code.
 Trên máy đang có dữ liệu, mở Cài đặt, vào Máy và sao lưu rồi bấm Thêm máy. Chép mã bằng chữ ở đó và dán vào đây.	On the device that has your data, open Settings, go to Devices and backup, and press Add device. Copy the text code there and paste it here.
 Mã ghép máy	Pairing code
 Dán mã vào đây	Paste the code here
-Chụp mã QR	Take a photo of the QR code
-Ảnh có mã QR	Photo with a QR code
 Chung	General
 Phím tắt	Shortcuts
 AI và giọng nói	AI and voice
 Máy và sao lưu	Devices and backup
 Mở board {}	Open board {}
-Tên ô	Box name
+Chữ trong hình	Text in shape
 Mực đen	Black ink
 Đỏ	Red
 Xanh dương	Blue
@@ -1281,7 +1283,6 @@ Có con số nào không?	Any numbers to share?
 Xong rồi, đã cất vào Archive{}{next}	Done! Moved to Archive{}{next}
 Đã lưu vào Kết quả nổi bật	Saved to Highlights
 Xong việc lớn rồi! Kết quả là gì?	You finished something big! What was the result?
-và {left} file nữa	and {left} more {left:file|files}
 Project sắp thêm	Project to add
 {} việc	{} {0:task|tasks}
 Xem thêm {left} việc	Show {left} more {left:task|tasks}
@@ -1370,7 +1371,15 @@ Bạn tên là gì?	What's your name?
 Tiếp	Next
 Chọn avatar cho bạn	Pick your avatar
 Vào BlitzBlitz	Enter BlitzBlitz
-Bước {} trên 2	Step {} of 2
+Bước {} trên {}	Step {} of {}
+Dữ liệu ở trên máy bạn	Your data stays on your device
+Mọi thứ bạn viết được lưu ngay trên máy này. Không cần tài khoản, mất mạng vẫn dùng được.	Everything you write is saved on this device. No account needed, and it works offline.
+Bạn dùng BlitzBlitz trên mấy máy?	How many devices will you use BlitzBlitz on?
+Chỉ dùng máy này	Only this device
+Vào dùng luôn. Sau này thêm máy lúc nào cũng được.	Start right away. You can add a device any time.
+Dùng trên nhiều máy	Several devices
+Vào app là có hướng dẫn: quét mã trên PC, hoặc dựng một kho miễn phí để các máy khớp nhau.	The app shows you how: scan the code on your PC, or set up a free store that keeps your devices in sync.
+Vào app là có hướng dẫn từng bước để dựng một kho miễn phí cho các máy khớp nhau.	The app walks you through setting up a free store that keeps your devices in sync.
 Cho mình xin một cái tên nhé, biệt danh cũng được.	Tell me your name. A nickname works too.
 Đổi lúc nào cũng được trong Profile.	You can change this any time in Profile.
 Đã nối. Có mạng thì dữ liệu từ máy kia sẽ về.	Connected. Your data will arrive from the other device once you're online.
@@ -1415,13 +1424,10 @@ Xóa hẳn “{}”? Sau đó không lấy lại được.	Delete “{}” forev
 Thùng rác đã trống	Trash is empty
 Dọn sạch thùng rác	Empty Trash
 Xóa hẳn {count} món? Sau đó không lấy lại được.	Delete {count} {count:item|items} forever? You can't get them back after this.
-Đổi giọng nói thành chữ ngay trên máy, không cần mạng	Turns your voice into text right on this device, no internet needed
+Nghe ngay trên máy, miễn phí và không cần mạng	Runs on this device, free, no internet needed
 Micro {}	{} microphone
 Dùng AI nào	Which AI to use
 App dùng gói tháng bạn đang có, không tính thêm tiền	The app uses the monthly plan you already have, at no extra cost
-Gói nghe tiếng Việt	Voice pack
-Nghe qua API	Listen through the API
-Bật thì nút micro nghe được bạn nói. Tiếng nói được gửi tới {name} để đổi thành chữ, cần mạng và thường tính tiền. Chữ hiện dần nên một câu được gửi vài lần	Turn this on and the mic button can hear you. Your voice is sent to {name} to become text. It needs a connection and usually costs money. Text appears as you speak, so each sentence is sent a few times
 Giọng nói	Voice
 Đăng nhập {} trước rồi chọn nhé	Sign in to {} first, then choose it
 Qua {} trên máy này	Through {} on this device
@@ -1437,16 +1443,23 @@ Chưa rõ	Not sure
 Chưa cài	Not installed
 Cài {} vào máy này rồi bấm Xem lại	Install {} on this device, then press Check again
 Đã đăng nhập {}	Signed in to {}
-Khoảng 466 MB. {hear}	About 466 MB. {hear}
+Cần tải {size}. {hear}	{size} to download. {hear}
+Cần tải {}	{} to download
+Tải thêm	Download the rest
 Đang tải gói nghe	Downloading voice pack
 Tùy chọn gói nghe	Voice pack options
 Gói nghe	Voice pack
 Xóa khỏi máy	Delete from this device
 Đã có trên máy	On this device
 Tải tiếp	Continue download
-Đã tải {p}% của khoảng 466 MB. {hear}	Downloaded {p}% of about 466 MB. {hear}
+Tiếng bạn nói	Languages you speak
+Chọn tiếng bạn nói	Pick the languages you speak
+Cần chọn ít nhất một tiếng	Keep at least one language
+Tìm tiếng	Find a language
+Gói nghe chưa có tiếng này	The voice pack doesn't have this language yet
+Mỗi tiếng là một gói tải riêng. Chọn từ hai tiếng trở lên thì app tự nhận ra bạn đang nói tiếng nào, kể cả khi bạn pha hai tiếng trong một câu.	Each language is its own download. Pick two or more and the app works out which one you're speaking, even when you mix two in one sentence.
 Tải về	Download
-Gói nghe tiếng Việt đã sẵn sàng	The voice pack is ready
+Gói nghe đã sẵn sàng	The voice pack is ready
 Đã xóa gói nghe	Voice pack deleted
 Theo {}	Same as {}
 Theo Windows	Same as Windows
@@ -1457,7 +1470,14 @@ Dọn sạch	Empty
 Trên Board	On the board
 Thùng rác trống	Trash is empty
 Thanh widget	Widget bar
-Các widget	Widgets
+Có sẵn	Included
+Trong Shop	In the Shop
+Tìm widget	Search widgets
+Lọc widget	Filter widgets
+Đang bật@widget	On
+Không có widget nào khớp “{}”	No widgets match “{}”
+Chưa có widget nào đang bật. Bấm “Tất cả” rồi chọn một cái bạn thích.	No widgets are on yet. Press “All” and pick one you like.
+Đồ cho vui, mua bằng xu. Xong việc là bạn có thêm xu.	Just for fun, bought with coins. You earn coins by getting things done.
 {}, chưa nối với máy nào	{}, not connected to any device
 Đã dùng {} trong {} miễn phí	Used {} of {} free
 Chỗ chứa để đồng bộ	Sync storage
@@ -1573,8 +1593,19 @@ Trong BlitzBlitz	In BlitzBlitz
 Bật đồng bộ	Turn on sync
 Máy này là	This device is
 Máy đầu tiên	The first device
-Dán địa chỉ server của bạn. Chỉ máy đầu tiên cần làm bước này, các máy sau quét mã là xong.	Paste your server address. Only the first device needs this step. After that, the others just scan the code.
-Địa chỉ server	Server address
+Các máy khớp nhau qua một kho nhỏ trên mạng. Kho là của riêng bạn, đặt ở Cloudflare, miễn phí và không cần thẻ. Dữ liệu được khóa trước khi rời máy nên Cloudflare không đọc được.	Your devices stay in sync through a small store online. It belongs to you, lives on Cloudflare, is free, and needs no card. Your data is locked before it leaves the device, so Cloudflare can't read it.
+Chỉ dùng một máy thì bạn không cần kho. Kho chỉ dựng một lần, các máy sau quét mã là xong.	If you only use one device, you don't need a store. You set it up once. After that, other devices just scan a code.
+Tạo tài khoản Cloudflare	Create a Cloudflare account
+Có tài khoản rồi thì qua bước 2.	Already have one? Go to step 2.
+Mở trang đăng ký	Open the sign-up page
+Dựng kho	Set up the store
+Cloudflare nhờ bạn đăng nhập GitHub hoặc GitLab để giữ một bản mã nguồn của kho; chưa có thì tạo miễn phí. Các ô khác để nguyên rồi bấm nút Deploy. Thấy mời nâng lên gói trả tiền thì bỏ qua.	Cloudflare asks you to sign in to GitHub or GitLab to keep a copy of the store's source code. If you don't have an account, create a free one. Leave the other boxes as they are and press Deploy. If it offers a paid plan, skip it.
+Mở trang dựng kho	Open the setup page
+Chép địa chỉ của kho	Copy the store address
+Dựng xong, Cloudflare hiện một địa chỉ có đuôi workers.dev. Bạn chép cả địa chỉ đó.	When it's done, Cloudflare shows an address ending in workers.dev. Copy the whole address.
+Dán địa chỉ vào đây	Paste the address here
+Kho vừa dựng có thể cần vài phút mới nối được, app tự thử lại. Dòng tên máy này ghi “Đang dùng” là đã nối.	A new store may take a few minutes to connect. The app keeps trying. When this device's row says “In use”, it's connected.
+Địa chỉ của kho	Store address
 Bạn đặt cho máy một cái tên nhé	Give this device a name
 Tên máy này	Name of this device
 Lưu tên	Save name
@@ -1888,8 +1919,7 @@ Hôm nay còn {} việc, khoảng {long}. Làm “{}” trước nhé{at}.	{} {0
 {minutes} phút	{minutes} {minutes:minute|minutes}
 {} tiếng	{} {0:hour|hours}
 {} tiếng rưỡi	{} and a half hours
-Muốn nói thì bạn thêm khóa API và bật nghe qua API trong Cài đặt nhé.	To speak, add an API key and turn on listening through the API in Settings.
-Gói nghe tiếng Việt đang tải, được {p}%.	The voice pack is downloading, {p}% so far.
+Gói nghe đang tải, được {p}%.	The voice pack is downloading, {p}% so far.
 Mở Cài đặt	Open Settings
 Mình chưa nghe rõ câu nào.	I didn't catch anything.
 Đang mở micro…	Turning on the mic…
@@ -3890,13 +3920,15 @@ Hệ thống ngoài vừa đánh dấu xong “{name}”	An outside system just 
 Hệ thống ngoài vừa mở lại “{name}”	An outside system just reopened “{name}”
 Hệ thống ngoài vừa ghi một lần “{name}”	An outside system just logged “{name}” once
 Hệ thống ngoài vừa vẽ “{name}” lên Board	An outside system just drew “{name}” on Board
+Hệ thống ngoài vừa viết {n} khối vào Profile	An outside system just wrote {n} {n:block|blocks} on your Profile
+Hệ thống ngoài vừa sửa phần đầu trang Profile	An outside system just edited the top of your Profile
 AI qua API	AI through an API
 Chọn model trả lời	Choose the answering model
 Chọn model nghe	Choose the listening model
 Nối Zét với một hệ thống	Connect Zét to a system
 App gọi thẳng bằng khóa của bạn. Model nào tính tiền thì dòng dưới ghi rõ	The app calls it directly with your key. Any model that costs money is marked below
 Cho hệ thống khác dùng app này	Let other systems use this app
-Claude Code, Codex hay app khác trên máy này xem, thêm và sửa được task, habit và board, nhưng không xóa được gì	Claude Code, Codex or other apps on this computer can see, add and edit your tasks, habits and boards, but can't delete anything
+Claude Code, Codex hay app khác trên máy này xem, thêm và sửa được task, habit, board và khối trong Profile, nhưng không xóa được gì	Claude Code, Codex or other apps on this computer can see, add and edit your tasks, habits, boards and Profile blocks, but can't delete anything
 Chép cách nối	Copy connection details
 Cho Claude Code	For Claude Code
 Cho Codex	For Codex
@@ -3953,7 +3985,7 @@ Chưa chọn model nào	No model chosen yet
 Gói trên máy	Pack on this computer
 Qua API	Through the API
 Nghe bằng gì	Listen with
-Tiếng nói không rời khỏi máy. Nghe qua API thì đúng hơn, nhưng cần mạng và thường tính tiền	Your voice never leaves this computer. The API hears better, but needs internet and usually costs money
+Tiếng nói không rời khỏi máy. Qua API thì nghe đúng hơn với câu pha hai thứ tiếng, nhưng cần mạng và thường tính tiền	Your voice stays on this device. An API is more accurate when you mix two languages in one sentence, but it needs a connection and usually costs money
 Tiếng nói được gửi tới {name} để đổi thành chữ. Chữ hiện dần nên một câu được gửi, và tính tiền, vài lần. Mất mạng thì app dùng gói trên máy, nếu có	Your voice is sent to {name} to be turned into text. Text appears as you speak, so each sentence is sent, and charged, a few times. When you're offline, the app uses the pack on this computer if there is one
 Model nghe	Listening model
 Bạn thêm khóa API trước nhé	Add an API key first
@@ -3989,7 +4021,7 @@ Sơ đồ	Flow
 Hệ thống đã bỏ	Removed system
 Đã gửi cho {}	Sent to {}
 Đã vẽ “{name}” lên Board	Drew “{name}” on Board
-Máy chưa nghe được tiếng Việt. Bạn tải gói nghe, hoặc bật nghe qua API trong Cài đặt nhé.	The app can't hear Vietnamese yet. Download the voice pack, or turn on listening through the API in Settings.
+Bạn chọn tiếng mình nói rồi tải gói nghe trong Cài đặt nhé. Khoảng {size}, miễn phí, tải xong là nói được cả khi mất mạng.	Pick the languages you speak and download the voice pack in Settings. It's about {size} and free, and then you can speak even with no internet.
 Cho thẻ nhắc hiện ở màn hình chính	Let reminder cards show on your home screen
 Tới giờ, thẻ nhắc trượt lên khi máy đang khóa, tắt màn hình hay ở màn hình chính. Đang dùng app khác thì chỉ có thông báo. Android cần bạn bật quyền cho BlitzBlitz ở trang sắp mở.	When it's time, the reminder card slides up while your phone is locked, the screen is off or you're on the home screen. Inside another app you only get a notification. Android needs you to allow BlitzBlitz on the next page.
 Mở cài đặt	Open settings
@@ -4111,7 +4143,7 @@ Trong CV, {}	In CV, {}
 Về Main	Back to Main
 Mỗi kết quả là một câu về việc bạn làm được, để dành cho CV và những lần phải kể về mình.	Each result is one sentence about something you achieved, ready for your CV and for whenever you have to talk about yourself.
 Khối trên Main	Block on Main
-Whisper trên máy	Whisper on this computer
+TinyASR trên máy	TinyASR on this device
 Cuộc trò chuyện mới	New chat
 Chưa có cuộc nào. Nói chuyện với Zét rồi quay lại đây nhé.	No chats yet. Talk to Zét, then come back here.
 Xóa cuộc trò chuyện	Delete chat
@@ -5201,6 +5233,15 @@ Android chưa cài được bản mới: {why}	Android couldn’t install the ne
 Bạn đang dùng bản mới nhất.	You’re on the latest version.
 Windows chưa cho chạy bộ cài: {e}	Windows didn’t let the installer run: {e}
 Mở trang tải	Open the download page
+Mở trang	Open page
+Ủng hộ tác giả	Support the maker
+Thích BlitzBlitz thì mời mình ly cà phê nhé	Enjoying BlitzBlitz? Buy me a coffee
+App miễn phí. Không ủng hộ thì bạn vẫn dùng đủ mọi thứ	The app is free. You get everything whether you chip in or not
+Quét mã QR	Scan a QR code
+Xem mã	Show code
+Mở app ngân hàng hay ví điện tử rồi quét	Open your bank or e-wallet app, then scan
+Mã QR để ủng hộ qua {name}	QR code to support through {name}
+Chưa mở được trang này. Bạn thử lại nhé	Couldn't open this page. Please try again
 Cập nhật	Update
 Kiểm tra	Check
 Đang xem có bản mới không…	Checking for a new version…
@@ -5337,9 +5378,102 @@ Khóa chỉ nằm trên máy này. Máy hỏng hay cài lại Windows là mất 
 Cất mã khôi phục mà trang web đưa cho.	Keep the recovery codes the website gives you.
 Quét cùng mã QR đó bằng một app xác thực trên điện thoại.	Scan the same QR code with an authenticator app on your phone.
 Thêm nữa	Add another
+Canh trái	Align left
+Canh giữa	Center
+Canh phải	Align right
+Canh chữ	Alignment
+Độ rực và độ sáng	Saturation and brightness
+Rực {s}%, sáng {v}%	Saturation {s}%, brightness {v}%
+Sắc màu	Hue
+Mã màu	Color code
+Hút màu trên màn hình	Pick a color from the screen
+Xuất ra file	Export to a file
+Xuất	Export
+Đang xuất	Exporting
+Xuất phần nào	What to export
+Cả board	Whole board
+{} món đang chọn	{} selected {0:item|items}
+Loại file	File type
+Nền@file	Background
+Nền board	Board background
+Trong suốt	Transparent
+Ảnh nét gấp đôi, gửi hay dán vào đâu cũng được.	A sharp picture at double size, ready to send or paste anywhere.
+Để in hoặc gửi đi. Xuất cả board thì mỗi khung một trang.	For printing or sending. The whole board gets one page per frame.
+Mở ra sửa tiếp được trong Figma hay Illustrator.	Opens in Figma or Illustrator for more editing.
+Chỗ này chưa có gì để xuất.	There's nothing here to export yet.
+App chưa đọc được mặt vẽ. Bạn mở lại board rồi xuất lần nữa nhé.	The app couldn't read the canvas. Reopen the board, then export again.
+Không lưu được file vào thư mục Tải về. Bạn thử lại nhé.	The file couldn't be saved to Downloads. Please try again.
+Máy không dựng nổi ảnh này, có thể vì board quá lớn. Bạn thử xuất từng khung, hoặc chọn SVG nhé.	This device couldn't make the picture, maybe because the board is too big. Try one frame at a time, or pick SVG.
+Board lớn quá nên ảnh chỉ bằng {}% cỡ thật	The board is very big, so the picture is {}% of its real size
+Còn {} ảnh chưa có trên máy này nên để trống	{} {0:picture isn't|pictures aren't} on this device yet, so {0:it was|they were} left blank
+Tiếng Nga	Russian
+Tiếng Ukraina	Ukrainian
+Tiếng Việt	Vietnamese
+Tiếng Quảng Đông	Cantonese
+Tiếng Ý	Italian
+Tiếng Bồ Đào Nha	Portuguese
+Tiếng Indonesia	Indonesian
+Tiếng Mã Lai	Malay
+Tiếng Thái	Thai
+Tiếng Lào	Lao
+Tiếng Khmer	Khmer
+Tiếng Miến Điện	Burmese
+Tiếng Hindi	Hindi
+Tiếng Marathi	Marathi
+Tiếng Urdu	Urdu
+Tiếng Bengal	Bengali
+Tiếng Gujarat	Gujarati
+Tiếng Punjab	Punjabi
+Tiếng Sinhala	Sinhala
+Tiếng Odia	Odia
+Tiếng Assam	Assamese
+Tiếng Tamil	Tamil
+Tiếng Telugu	Telugu
+Tiếng Kannada	Kannada
+Tiếng Malayalam	Malayalam
+Tiếng Ả Rập	Arabic
+Tiếng Ba Tư	Persian
+Tiếng Do Thái	Hebrew
+Tiếng Kurd	Kurdish
+Tiếng Thổ Nhĩ Kỳ	Turkish
+Tiếng Azerbaijan	Azerbaijani
+Tiếng Ba Lan	Polish
+Tiếng Séc	Czech
+Tiếng Slovakia	Slovak
+Tiếng Hà Lan	Dutch
+Tiếng Thụy Điển	Swedish
+Tiếng Na Uy	Norwegian
+Tiếng Đan Mạch	Danish
+Tiếng Iceland	Icelandic
+Tiếng Afrikaans	Afrikaans
+Tiếng Romania	Romanian
+Tiếng Albania	Albanian
+Tiếng Hungary	Hungarian
+Tiếng Phần Lan	Finnish
+Tiếng Estonia	Estonian
+Tiếng Hy Lạp	Greek
+Tiếng Bulgaria	Bulgarian
+Tiếng Serbia	Serbian
+Tiếng Croatia	Croatian
+Tiếng Bosnia	Bosnian
+Tiếng Slovenia	Slovenian
+Tiếng Macedonia	Macedonian
+Tiếng Litva	Lithuanian
+Tiếng Latvia	Latvian
+Tiếng Belarus	Belarusian
+Tiếng Gruzia	Georgian
+Tiếng Armenia	Armenian
+Tiếng Kazakh	Kazakh
+Tiếng Kyrgyz	Kyrgyz
+Tiếng Uzbek	Uzbek
+Tiếng Tajik	Tajik
+Tiếng Turkmen	Turkmen
+Tiếng Tatar	Tatar
+Tiếng Bashkir	Bashkir
+Tiếng Mông Cổ	Mongolian
+Tiếng Amhara	Amharic
 Thư mục của tôi	My folder
 Máy không cho app mở {}.	Your computer won't let the app open {}.
-Gói nghe tiếng Việt mới có trên Windows. Bạn bật nghe qua API trong Cài đặt nhé.	The Vietnamese listening pack is only on Windows for now. Turn on listening through an API in Settings instead.
 Chép tài khoản sang máy khác mới có trên Windows.	Copying an account to another device is only on Windows for now.
 Kéo file ra ngoài mới có trên Windows	Dragging files out is only on Windows for now
 Kho mật khẩu của máy không cất được khóa này. Bạn mở khóa kho đó rồi thử lại nhé.	Your computer's password store couldn't save this key. Unlock the store, then try again.

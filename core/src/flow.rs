@@ -6,6 +6,7 @@
 
 use crate::data::Data;
 use crate::model::*;
+use crate::shape;
 use crate::time::Millis;
 use serde::{Deserialize, Serialize};
 
@@ -52,11 +53,11 @@ const LABEL: f64 = 16.0;
 const LABEL_INK: &str = "#4b5178";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-struct Area {
-    x: f64,
-    y: f64,
-    w: f64,
-    h: f64,
+pub(crate) struct Area {
+    pub x: f64,
+    pub y: f64,
+    pub w: f64,
+    pub h: f64,
 }
 
 impl Area {
@@ -68,12 +69,17 @@ impl Area {
         self.y + self.h / 2.0
     }
 
-    fn r(&self) -> f64 {
+    pub fn r(&self) -> f64 {
         self.x + self.w
     }
 
-    fn b(&self) -> f64 {
+    pub fn b(&self) -> f64 {
         self.y + self.h
+    }
+
+    /// Hai ô đè lên nhau. Chạm mép thì chưa phải.
+    pub fn hits(&self, o: &Area) -> bool {
+        self.x < o.r() && o.x < self.r() && self.y < o.b() && o.y < self.b()
     }
 }
 
@@ -356,16 +362,15 @@ fn size(s: &Step) -> (f64, f64) {
     };
     let w = (long.min(most - side).max(word) + side).clamp(least, most.max(word + side)).ceil();
     // Chữ xuống dòng theo từng từ, nên mỗi dòng thường hụt vài chữ cái.
-    let lines = (long / (w - side) * 1.12).ceil().max(1.0);
+    let tall = |room: f64| (long / room * 1.12).ceil().max(1.0) * 20.4;
     let h = match look(s) {
-        "diamond" => lines * 54.0,
-        "oval" => lines * 20.4 + 44.0,
-        _ => lines * 20.4 + 28.0,
+        narrow @ ("diamond" | "oval") => shape::tall_for(narrow, w, low, tall),
+        _ => (tall(w - side) + 28.0).max(low),
     };
-    (w, h.max(low).ceil())
+    (w, h.ceil())
 }
 
-fn short(text: &str, most: usize) -> String {
+pub(crate) fn short(text: &str, most: usize) -> String {
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     if text.chars().count() <= most { text } else { text.chars().take(most - 1).chain(['…']).collect() }
 }

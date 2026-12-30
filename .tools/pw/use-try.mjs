@@ -17,7 +17,7 @@ const tab = async (p, i) => { await p.locator('nav[aria-label="Màn chính"]').l
 
 async function first(p) {
   await step('chào: gõ tên', async () => { await p.locator('input').first().fill('An'); await p.getByText('Tiếp', { exact: true }).click(); });
-  await step('chào: chọn nhân vật và màu', async () => { await p.getByLabel('Cún', { exact: true }).click(); await p.getByLabel('Cam', { exact: true }).click(); await shot(p, '1-chao'); await p.getByText('Vào BlitzBlitz').click(); });
+  await step('chào: chọn nhân vật và màu', async () => { await p.getByLabel('Cún', { exact: true }).click(); await p.getByLabel('Cam', { exact: true }).click(); await shot(p, '1-chao'); await p.getByText('Tiếp', { exact: true }).click(); await p.getByText('Vào BlitzBlitz').click(); });
   await step('vào thẳng Inbox có việc mẫu', () => until(() => has(p, 'Đóng tiền điện')));
   await step('Zét mời xóa hay giữ việc mẫu', async () => { await p.getByText('Xóa việc mẫu').click(); return until(async () => !(await has(p, 'Đóng tiền điện'))); });
   const add = p.getByLabel('Add task', { exact: true });

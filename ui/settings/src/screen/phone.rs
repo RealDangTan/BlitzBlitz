@@ -3,6 +3,7 @@
 use super::desk::EmptyBin;
 use super::popups::{PhoneSheets, SaidToast};
 use super::ui::{Card, Ui};
+use super::widget_list::WidgetList;
 use crate::prelude::*;
 
 #[component]
@@ -18,7 +19,6 @@ pub fn Phone(u: Ui, cards: Memo<Vec<Card>>) -> impl IntoView {
     let bin_note = calc(move || is_bin.get() && count.get() > 0);
     let bin_empty = calc(move || is_bin.get() && count.get() == 0);
     let can_pair = calc(move || page.get() == Some(Tab::Devices));
-    let tiles = Memo::new(move |_| u.tiles());
     let up = On::from(move |_: ev::MouseEvent| st.open(Way::Out, None));
     let inside = calc(move || !home.get());
     view! {
@@ -60,11 +60,7 @@ pub fn Phone(u: Ui, cards: Memo<Vec<Card>>) -> impl IntoView {
                         </nav>
                     </Show>
                     <Show when=yes!(is_widget)>
-                        <div style="display: flex; flex-direction: column; gap: 12px">
-                            <Each list=tiles key=|i, _| i let:w>
-                                <WidgetCard phone=true title=calc(move || w.with(|w| w.title.to_owned())) text=calc(move || w.with(|w| w.text.to_owned())) art=sig!(w.kind) on=sig!(w.on) places=sig!(w.places) on_toggle=sig!(w.toggle) on_tune=sig!(w.tune) />
-                            </Each>
-                        </div>
+                        <WidgetList u=u />
                     </Show>
                     <Show when=yes!(bin_note)>
                         <div style="margin: 0 4px -10px; font: 700 15px/1.3 Nunito, sans-serif; color: var(--ink-mid)">

@@ -1,7 +1,7 @@
 //! Hình thu nhỏ của một board: mọi món rút lại thành vài nét, chữ nhỏ quá thì thành gạch ngang.
 
 use crate::geo::{Rect, bound, near, num, spun};
-use crate::style::{self, Font, Skin};
+use crate::style::{self, Font, Skin, aligned, lean};
 use crate::thing::{INK, Thing, WIRE_INK, What, pen, picture_url, plain, width_of};
 use crate::wire::{Wire, wire_of};
 use blitz_core::{shape, stamp};
@@ -183,6 +183,9 @@ pub fn mini(all: &[Thing]) -> Mini {
 struct Dashes {
     x: f64,
     y: f64,
+    /// Chỗ dành cho chữ rộng chừng này, và chữ canh về đâu trong đó, xem [`lean`].
+    wide: f64,
+    to: f64,
     /// Số chữ mỗi dòng, bề rộng mỗi chữ, bề cao mỗi dòng.
     n: f64,
     one: f64,
@@ -193,7 +196,8 @@ struct Dashes {
 
 fn dashes(t: &Thing, r: &Rect, l: Dashes, out: &mut Vec<Mark>) {
     for (i, line) in wrap(&plain(&t.words()), l.n).iter().take(l.most.max(0.0) as usize).enumerate().filter(|(_, line)| !line.is_empty()) {
-        let d = format!("M{} {}h{}", l.x, round(l.y + i as f64 * l.step), round(width_of(line).min(l.n) * l.one));
+        let long = width_of(line).min(l.n) * l.one;
+        let d = format!("M{} {}h{}", round(l.x + (l.wide - long).max(0.0) * l.to), round(l.y + i as f64 * l.step), round(long));
         out.push(mark(t, r, d, "none", l.ink, 7.5, 0.55));
     }
 }
@@ -218,7 +222,7 @@ fn draw(t: &Thing, r: &Rect, px: f64, out: &mut Mini) {
             over.push(mark(t, r, rounded(x, y + 5.0, w, h, 6.0), "var(--edge)", "none", 0.0, 1.0));
             over.push(mark(t, r, rounded(x, y, w, h, 6.0), "var(--face)", "none", 0.0, 1.0));
             let most = ((h - if t.task.is_some() { 60.0 } else { 24.0 }) / 23.0).floor();
-            let l = Dashes { x: x + 16.0, y: y + 28.0, n: near(w / 11.7).max(6.0), one: 8.6, step: 23.0, most, ink: "var(--hink)" };
+            let l = Dashes { x: x + 16.0, y: y + 28.0, wide: w - 32.0, to: lean(aligned(t)), n: near(w / 11.7).max(6.0), one: 8.6, step: 23.0, most, ink: "var(--hink)" };
             dashes(t, r, l, over);
             if t.task.is_some() {
                 tick(t, r, x + 14.0, y + h - 36.0, over);
@@ -256,8 +260,8 @@ fn draw(t: &Thing, r: &Rect, px: f64, out: &mut Mini) {
             let [top, right, bottom, left] = shape::inset(look, w, h);
             let n = (w - left - right - 14.0).min(width_of(&t.text) * 8.6);
             if n > 0.0 {
-                let (mid, y) = (x + (left + w - right) / 2.0, y + (top + h - bottom) / 2.0);
-                over.push(mark(t, r, format!("M{} {}h{}", round(mid - n / 2.0), round(y), round(n)), "none", ink, 7.5, 0.7));
+                let (from, y) = (x + left + 7.0 + (w - left - right - 14.0 - n) * lean(skin.align), y + (top + h - bottom) / 2.0);
+                over.push(mark(t, r, format!("M{} {}h{}", round(from), round(y), round(n)), "none", ink, 7.5, 0.7));
             }
         }
         What::Card => {
@@ -265,7 +269,7 @@ fn draw(t: &Thing, r: &Rect, px: f64, out: &mut Mini) {
             over.push(mark(t, r, rounded(x + 3.0, y + 3.0, w - 6.0, h - 12.0, 15.0), "var(--paper)", "none", 0.0, 1.0));
             over.push(mark(t, r, format!("M{} {}h110", x + 20.0, y + 26.0), "none", "var(--blue)", 7.0, 0.7));
             tick(t, r, x + 18.0, y + 48.0, over);
-            dashes(t, r, Dashes { x: x + 58.0, y: y + 60.0, n: 26.0, one: 8.8, step: 25.0, most: 3.0, ink: pen(INK) }, over);
+            dashes(t, r, Dashes { x: x + 58.0, y: y + 60.0, wide: w - 78.0, to: 0.0, n: 26.0, one: 8.8, step: 25.0, most: 3.0, ink: pen(INK) }, over);
         }
         What::Dot => {
             let round = |dy: f64, k: f64| format!("M{} {}a{k} {k} 0 1 0 {} 0a{k} {k} 0 1 0 -{} 0z", x + w / 2.0 - k, y + h / 2.0 + dy, 2.0 * k, 2.0 * k);
@@ -294,17 +298,20 @@ fn text(t: &Thing, r: &Rect, px: f64, out: &mut Mini) {
     let (ink, font) = (pen(&t.ink_or(INK)).to_owned(), Font::of(t));
     let by_hand = matches!(font.key, "hand" | "marker");
     let n = (r.w / (size * 0.37)).floor().max(4.0);
+    let to = lean(aligned(t));
+    let anchor = ["start", "middle", "end"][(to * 2.0) as usize];
     for (i, line) in wrap(&t.text, n).into_iter().enumerate() {
         let i = i as f64;
         if size / px >= 13.0 {
             let y = round(r.y + size * 0.86 + i * size * 1.12);
             let turn = if t.turn() == 0.0 { String::new() } else { format!("; transform: rotate({}deg); transform-origin: {}px {}px", t.turn(), round(r.cx()), round(r.cy())) };
-            out.words.push(Line { text: line, x: r.x, y, look: format!("fill: {ink}; font: {} {size}px {}{turn}", font.weight, font.css) });
+            out.words.push(Line { text: line, x: round(r.x + r.w * to), y, look: format!("fill: {ink}; text-anchor: {anchor}; font: {} {size}px {}{turn}", font.weight, font.css) });
             continue;
         }
         let k = near(width_of(&line) * size * 0.37 / 16.0).max(1.0);
         let run = if by_hand { format!("q4 -9 8 0t8 0{}", "t8 0".repeat(2 * k as usize - 2)) } else { format!("h{}", 16.0 * k) };
-        let d = format!("M{} {}{run}", r.x, round(r.y + size * 0.6 + i * size * 1.12));
+        let from = r.x + (r.w - 16.0 * k).max(0.0) * to;
+        let d = format!("M{} {}{run}", round(from), round(r.y + size * 0.6 + i * size * 1.12));
         out.over.push(mark(t, r, d, "none", &ink, size * if by_hand { 0.15 } else { 0.28 }, 0.85));
     }
 }
@@ -347,6 +354,22 @@ mod tests {
         // Bỏ viền thì chỉ còn nền.
         let bare = mini(&[Thing { item: BoardItem { line: "none".into(), ..item }, task: None }]);
         assert!(bare.over[0].look.ends_with("stroke: none"));
+    }
+
+    #[test]
+    fn words_line_up_the_way_they_were_told() {
+        let shape = |align: &str| {
+            let item = BoardItem { kind: ItemKind::Shape, w: 200.0, h: 64.0, text: "một".into(), align: align.into(), ..BoardItem::default() };
+            mini(&[Thing { item, task: None }]).over.last().unwrap().d.clone()
+        };
+        // Chữ rộng 25,8, chỗ trống từ 18 tới 182.
+        assert_eq!((shape("left"), shape(""), shape("right")), ("M18 32h25.8".into(), "M87.1 32h25.8".into(), "M156.2 32h25.8".into()));
+        let text = |align: &str| {
+            let item = BoardItem { kind: ItemKind::Text, w: 300.0, h: 60.0, size: 42.0, text: "một".into(), align: align.into(), ..BoardItem::default() };
+            mini(&[Thing { item, task: None }]).words[0].clone()
+        };
+        assert_eq!((text("").x, text("center").x, text("right").x), (0.0, 150.0, 300.0));
+        assert!(text("right").look.contains("text-anchor: end"));
     }
 
     #[test]

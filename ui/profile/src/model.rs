@@ -233,9 +233,10 @@ fn copies(d: &Data, tree: Option<&Tree>, project: &str) -> Vec<Item> {
         .collect()
 }
 
-fn boards(d: &Data, project: &str) -> Vec<Item> {
+/// Các board gắn với một Project, theo tên.
+pub fn boards(d: &Data, project: &str) -> Vec<Item> {
     let mine = d.boards.values().filter(|b| b.trashed.is_none() && b.project.as_deref() == Some(project));
-    mine.map(|b| {
+    let mut all: Vec<Item> = mine.map(|b| {
         let pic = d.items_of(&b.id).into_iter().find(|i| i.kind == blitz_core::ItemKind::Image && (i.media.is_some() || i.file.is_some() || !i.look.is_empty()));
         let face = pic.map(|i| match (&i.media, &i.file) {
             (Some(id), _) => format!("media:{id}"),
@@ -245,7 +246,7 @@ fn boards(d: &Data, project: &str) -> Vec<Item> {
         Item {
             key: format!("board:{}", b.id),
             project: project.to_owned(),
-            title: b.name.clone(),
+            title: if b.name.trim().is_empty() { t!("Board mới").into() } else { b.name.clone() },
             ext: "BOARD".into(),
             kind: FileKind::Other,
             from: Source::Board(b.id.clone()),
@@ -255,7 +256,17 @@ fn boards(d: &Data, project: &str) -> Vec<Item> {
             face: face.unwrap_or_default(),
         }
     })
-    .collect()
+    .collect();
+    all.sort_by_key(|i| fmt::fold(&i.title));
+    all
+}
+
+/// Các file người dùng đã ghim của một Project, theo tên. File nằm sâu trong thư mục con cũng có.
+pub fn pinned(d: &Data, tree: Option<&Tree>, project: &str) -> Vec<Item> {
+    let pins: Vec<&str> = d.file_marks.values().filter(|m| m.project == project && m.pinned).map(|m| m.path.as_str()).collect();
+    let mut all: Vec<Item> = tree.into_iter().flat_map(|t| &t.files).filter(|f| pins.contains(&f.path.as_str())).map(|f| Item::disk(project, f)).collect();
+    all.sort_by_key(|i| fmt::fold(&i.title));
+    all
 }
 
 /// Thư mục con ngay trong một chỗ, trừ những thư mục đã là Project riêng.
@@ -586,6 +597,23 @@ mod tests {
         assert_eq!(left, ["Gốm"]);
         assert_eq!(count_in(&tree, "Gốm"), 1);
         assert_eq!(count_in(&tree, ""), 2);
+    }
+
+    #[test]
+    fn the_dock_knows_the_boards_and_pinned_files_of_a_project() {
+        let (mut d, _) = some(&[("a", r"D:\Quán"), ("b", r"D:\Khác")]);
+        for (id, name, project, trashed) in [("1", "Thực đơn", "a", None), ("2", "Bảng màu", "a", None), ("3", "", "a", None), ("4", "Đã xóa", "a", Some(5)), ("5", "Của b", "b", None)] {
+            d.put(blitz_core::Board { id: id.into(), created: Some(1), name: name.into(), project: Some(project.into()), trashed, ..Default::default() }.into());
+        }
+        let names = |all: Vec<Item>| all.into_iter().map(|i| i.title).collect::<Vec<_>>();
+        assert_eq!(names(boards(&d, "a")), ["Bảng màu", "Board mới", "Thực đơn"]);
+
+        for (path, pinned) in [("menu.pdf", true), ("ảnh/bìa.png", true), ("index.md", false), ("đã mất.md", true)] {
+            d.put(FileMark { id: mark_id("a", path), created: Some(1), project: "a".into(), path: path.into(), pinned, ..FileMark::default() }.into());
+        }
+        let tree = Tree { files: vec![file("index.md", "MD"), file("menu.pdf", "PDF"), file("ảnh/bìa.png", "PNG")], ..Tree::default() };
+        assert_eq!(names(pinned(&d, Some(&tree), "a")), ["bìa", "menu"]);
+        assert!(pinned(&d, Some(&tree), "b").is_empty() && pinned(&d, None, "a").is_empty());
     }
 
     #[test]

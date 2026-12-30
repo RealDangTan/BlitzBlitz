@@ -314,7 +314,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-ai"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "blitz-core",
  "chrono",
@@ -326,15 +326,15 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.3",
+ "tinyasr",
  "unicode-normalization",
  "ureq",
  "windows-sys 0.101.0",
- "zip",
 ]
 
 [[package]]
 name = "blitz-core"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "chrono",
  "hmac 0.13.0",
@@ -348,7 +348,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-files"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "blitz-core",
  "dirs 7.0.0",
@@ -367,7 +367,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-shell"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "arboard",
  "blitz-ai",
@@ -401,7 +401,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-store"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "blitz-core",
  "chrono",
@@ -415,7 +415,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-sync"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "blitz-core",
  "chacha20poly1305",
@@ -770,15 +770,6 @@ name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a"
-
-[[package]]
-name = "constant_time_eq"
-version = "0.6.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "144e7f1de087984240b7816d47f698b414979faa6f40839c5b86d6bd47db57b7"
-dependencies = [
- "rustversion",
-]
 
 [[package]]
 name = "cookie"
@@ -1681,11 +1672,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f"
 dependencies = [
  "cfg-if",
- "js-sys",
  "libc",
  "r-efi 7.2.0",
  "rand_core 0.10.1",
- "wasm-bindgen",
 ]
 
 [[package]]
@@ -2763,18 +2752,6 @@ name = "nix"
 version = "0.31.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2bc81ce8148d3b4f3274da811f11cdd824ae661ee4ef732cdb229825cf5be7f7"
-dependencies = [
- "bitflags",
- "cfg-if",
- "cfg_aliases",
- "libc",
-]
-
-[[package]]
-name = "nix"
-version = "0.32.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "77730ed34f01f4990cb2ea67fec715ecebc6fab9a6396cf83c5529b13f581bdc"
 dependencies = [
  "bitflags",
  "cfg-if",
@@ -4806,6 +4783,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "tinyasr"
+version = "0.1.0"
+
+[[package]]
 name = "tinystr"
 version = "0.8.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5054,12 +5035,6 @@ dependencies = [
  "sha1 0.11.0",
  "thiserror 2.0.24",
 ]
-
-[[package]]
-name = "typed-path"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9ce898823d8cd0f028662d2f349694b1af0a5cc9be83f1d213a00d3147445e1e"
 
 [[package]]
 name = "typeid"
@@ -6258,25 +6233,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
-]
-
-[[package]]
-name = "zip"
-version = "9.10.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2818a6b0a5ec71ca380f55ac6af397b26bfdb8e3764115e2e628245e096a6611"
-dependencies = [
- "constant_time_eq",
- "crc32fast",
- "flate2",
- "getrandom 0.4.4",
- "indexmap 2.15.0",
- "libc",
- "memchr",
- "nix 0.32.0",
- "typed-path",
- "windows-sys 0.101.0",
- "zeroize",
 ]
 
 [[package]]

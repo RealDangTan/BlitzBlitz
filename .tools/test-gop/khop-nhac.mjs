@@ -26,7 +26,7 @@ try {
   const card = (d) => d.locator('[role=alertdialog]').first().innerText({ timeout: 400 }).catch(() => '');
   const press = (d, name) => d.locator('[role=alertdialog]').first().getByRole('button', { name, exact: true }).click({ timeout: 4000 });
   await wait(1500);
-  await pa.locator('input').first().fill('An'); await pa.getByText('Tiếp', { exact: true }).click(); await pa.getByText('Vào BlitzBlitz').click(); await wait(800);
+  await pa.locator('input').first().fill('An'); await pa.getByText('Tiếp', { exact: true }).click(); await pa.getByText('Tiếp', { exact: true }).click(); await pa.getByText('Vào BlitzBlitz').click(); await wait(800);
   await call(pa, 'pair_first', { server: `http://127.0.0.1:${server.port}` });
   await call(pb, 'pair_join', { code: (await call(pa, 'pair_code')).text });
   ok('đã ghép hai máy', await until(async () => (await call(pa, 'pairing'))?.devices?.length === 2));

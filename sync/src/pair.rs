@@ -106,7 +106,7 @@ pub fn parse_pair(text: &str) -> Result<(String, Secret), Oops> {
     let (server, code) = text
         .trim()
         .rsplit_once('/')
-        .ok_or_else(|| Oops(t!("Mã ghép thiếu địa chỉ máy chủ. Mã đúng có dạng TEN-MIEN/XXXX-XXXX-…").into()))?;
+        .ok_or_else(|| Oops(t!("Mã ghép thiếu địa chỉ của kho. Mã đúng có dạng TEN-MIEN/XXXX-XXXX-…").into()))?;
     let server = host(server)?;
     let wrong = || Oops(t!("Mã ghép có chữ chưa đúng. Bạn xem lại từng nhóm 4 chữ giúp mình nhé.").into());
     let bytes = LETTERS.decode(code.as_bytes()).map_err(|_| wrong())?;
@@ -126,12 +126,17 @@ fn host(text: &str) -> Result<String, Oops> {
     let text = text.trim().to_lowercase();
     let text = ["https://", "http://", "wss://", "ws://"].iter().find_map(|s| text.strip_prefix(s)).unwrap_or(&text);
     let text = text.trim_end_matches('/');
+    // Người mới hay chép nhầm địa chỉ của trang quản lý đang mở.
+    let site = text.split('/').next().unwrap_or(text);
+    if ["dash.cloudflare.com", "deploy.workers.cloudflare.com", "github.com", "gitlab.com"].contains(&site) {
+        return Err(Oops(t!("Đây là trang quản lý, chưa phải địa chỉ của kho. Địa chỉ của kho có đuôi workers.dev.").into()));
+    }
     let (name, port) = text.split_once(':').map_or((text, None), |(name, port)| (name, Some(port)));
     let ok = !name.is_empty()
         && (name.contains('.') || name == "localhost")
         && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
         && port.is_none_or(|p| p.parse::<u16>().is_ok());
-    if ok { Ok(text.to_owned()) } else { Err(Oops(t!("Địa chỉ máy chủ chưa đúng. Ví dụ: blitzblitz.ten-ban.workers.dev").into())) }
+    if ok { Ok(text.to_owned()) } else { Err(Oops(t!("Địa chỉ của kho chưa đúng. Ví dụ: blitzblitz.ten-ban.workers.dev").into())) }
 }
 
 /// Máy chủ chạy thử trên chính máy này hoặc trong mạng nhà thì không có chứng chỉ, nên nối không qua TLS.
@@ -213,6 +218,14 @@ mod tests {
         assert_eq!(url("http://192.168.1.5:8787"), "ws://192.168.1.5:8787/v1/room/r");
         assert_eq!(url("http://blitz.a.workers.dev"), "wss://blitz.a.workers.dev/v1/room/r");
         assert_eq!(url("8.8.8.8"), "wss://8.8.8.8/v1/room/r");
+    }
+
+    #[test]
+    fn an_admin_page_is_not_taken_for_a_server() {
+        for page in ["https://dash.cloudflare.com/abc123/workers/services/view/blitzblitz", "github.com/ten-ban/blitzblitz", "dash.cloudflare.com"] {
+            assert!(host(page).unwrap_err().0.contains("workers.dev"), "{page}");
+        }
+        assert_eq!(host("https://blitzblitz.ten-ban.workers.dev/").unwrap(), "blitzblitz.ten-ban.workers.dev");
     }
 
     #[test]

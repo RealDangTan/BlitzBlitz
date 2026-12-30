@@ -12,7 +12,10 @@ mod panels;
 mod phone;
 mod popups;
 mod remote;
+mod support;
+mod tongues;
 mod ui;
+mod widget_list;
 mod widgets;
 
 use crate::prelude::*;
@@ -104,7 +107,19 @@ pub fn SettingsScreen() -> impl IntoView {
         if let Some(Go::Settings(page)) = app.go.get() {
             // Widget Flashcard trên màn hình chính của Android nhờ mở thẳng bảng tùy chỉnh của nó.
             let flash = page == WidgetKind::Flash.as_str();
-            st.open(Way::Swap, if flash { Some(Tab::Widget) } else { Tab::parse(&page) });
+            // Màn chào nhờ mở hướng dẫn nối máy, cho người muốn dùng trên nhiều máy.
+            let pair = page == PAIR;
+            let tab = if flash {
+                Some(Tab::Widget)
+            } else if pair {
+                Some(Tab::Devices)
+            } else {
+                Tab::parse(&page)
+            };
+            st.open(Way::Swap, tab);
+            if pair {
+                u.open_pair();
+            }
             if flash {
                 // Điện thoại mở tấm trượt nên không cần chỗ; tablet nằm ngang thì cần.
                 st.setup.set(Some((WidgetKind::Flash, Spot { x: 260.0, y: 60.0, w: 430.0 })));
@@ -145,8 +160,6 @@ pub fn SettingsScreen() -> impl IntoView {
     }
 }
 
-/// Bản vẽ rộng 1440, cao 900. Cửa sổ nhỏ hơn thì bớt lề và bớt cột, để không gì tràn ra ngoài.
-/// Dưới 1330 hai thẻ widget cạnh nhau chỉ vừa khi hình nhỏ lại; dưới 1270 thì mỗi thẻ một hàng.
+/// Bản vẽ rộng 1440, cao 900. Cửa sổ nhỏ hơn thì bớt lề, để không gì tràn ra ngoài.
 const SMALL: &str = "[data-screen]:not([data-phone]),[data-screen]:not([data-phone])>*>nav{min-width:0!important;min-height:0!important}\
-@media (max-width:1330px){.set-page{padding:20px 24px 80px!important}.set-tile{padding:12px!important;gap:12px!important}.set-art{zoom:.8}}\
-@media (max-width:1270px){.set-tiles{grid-template-columns:minmax(0,1fr)!important}}";
+@media (max-width:1330px){.set-page{padding:20px 24px 80px!important}}";

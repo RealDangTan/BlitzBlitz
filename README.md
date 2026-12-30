@@ -70,7 +70,7 @@ Point Profile at a project folder and it reads the files right there. Nothing is
 </tr>
 </table>
 
-Setting up sync takes one sitting and no credit card. The steps are in [server/README.md](server/README.md). If you only use one device, you never need it.
+Setting up sync takes one sitting and no credit card. The app walks you through it: open Settings, go to Devices and backup, and press Add device. If you only use one device, you never need it.
 
 ## Tasks
 
@@ -267,7 +267,7 @@ Desktop widgets, wallpapers, app icons, outfits and furniture for the isle, paid
 
 ## On your desktop
 
-41 widgets you can pin straight to the Windows desktop. Eleven are there from the start, and the rest come from the Shop or from leveling up.
+41 widgets you can pin straight to the Windows desktop. Thirty-one are there from the start. The other ten are just for fun, and come from the Shop or from leveling up.
 
 <table>
 <tr>
@@ -315,7 +315,7 @@ Everything above works without AI. Connect one on your PC or your Android phone,
 <td width="50%" valign="top">
 <img src="docs/anh/voice.webp" alt="A spoken sentence turned into a task with folder, date, time, priority and effort filled in">
 <h4>Say it</h4>
-"Tomorrow at three, call the client, urgent, probably an hour." Say it straight into the Add task bar, and the date, time and priority fill in by themselves. Name two things and you get two tasks. You check the result, then add it. On PC, speech becomes text right on the machine by default. On Android it goes through the API you choose, which usually costs money, so it's off until you turn it on.
+"Tomorrow at three, call the client, urgent, probably an hour." Say it straight into the Add task bar, and the date, time and priority fill in by themselves. Name two things and you get two tasks. You check the result, then add it. Speech becomes text right on your device, on PC and on Android, once you pick the languages you speak and download a free voice pack, about 39 MB for English and 30 to 40 MB for each language you add. It works with no internet, and it can follow a sentence that mixes two of your languages. An API you choose usually hears mixed speech better, but it often costs money.
 </td>
 <td width="50%" valign="top">
 <img src="docs/anh/zet-chat.webp" alt="Zét chat proposes moving two tasks to tomorrow and waits for a click on Do it">
@@ -326,7 +326,7 @@ Ask for a change and it shows you the plan first. Nothing moves until you press 
 </table>
 
 - **Pick what it runs on.** On PC, use Codex or Claude Code if you have one, or an API you choose, such as OpenRouter or a local Ollama. On Android, use an API with your own key, stored encrypted on the phone. The app never switches to a paid API by itself.
-- **Connect other tools over MCP.** Let an AI tool on your PC see, add and edit your tasks, or let Zét use other systems. Both are off until you turn them on, and an outside tool can never permanently delete anything in the app.
+- **Connect other tools over MCP.** Let an AI tool on your PC see, add and edit your tasks, lay out a whole board or write your Profile blocks, or let Zét use other systems. Both are off until you turn them on, and an outside tool can never permanently delete anything in the app.
 - **Know what it sees.** When you message Zét, your question goes to the AI you picked, together with your open tasks and the board on screen, so it can answer. Nothing is sent before that.
 
 ## Download
@@ -336,8 +336,8 @@ Ask for a change and it shows you the plan first. Nothing moves until you press 
 | **Windows** | [**BlitzBlitz-cai-dat.exe**](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz-cai-dat.exe) | Installer, about 11 MB |
 | **Windows**, no install | [BlitzBlitz.exe](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.exe) | Open it and it runs |
 | **Android 7 or later**, 64-bit | [BlitzBlitz.apk](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.apk) | Phones and tablets |
-| **macOS 13 or later**, beta | [BlitzBlitz.dmg](https://github.com/RealDangTan/BlitzBlitz/releases/download/v1.5.0-mac-linux-beta.1/BlitzBlitz.dmg) | Apple silicon and Intel |
-| **Linux** x86-64, beta | [BlitzBlitz.AppImage](https://github.com/RealDangTan/BlitzBlitz/releases/download/v1.5.0-mac-linux-beta.1/BlitzBlitz.AppImage) or [BlitzBlitz.deb](https://github.com/RealDangTan/BlitzBlitz/releases/download/v1.5.0-mac-linux-beta.1/BlitzBlitz.deb) | Main window only, no desktop widgets yet |
+| **macOS 13 or later**, beta | [BlitzBlitz.dmg](https://github.com/RealDangTan/BlitzBlitz/releases/download/v1.5.1-mac-linux-beta.1/BlitzBlitz.dmg) | Apple silicon and Intel |
+| **Linux** x86-64, beta | [BlitzBlitz.AppImage](https://github.com/RealDangTan/BlitzBlitz/releases/download/v1.5.1-mac-linux-beta.1/BlitzBlitz.AppImage) or [BlitzBlitz.deb](https://github.com/RealDangTan/BlitzBlitz/releases/download/v1.5.1-mac-linux-beta.1/BlitzBlitz.deb) | Main window only, no desktop widgets yet |
 
 The files aren't signed with a paid certificate, so Windows may say "Windows protected your PC". Click **More info**, then **Run anyway**. Android will ask whether to allow installs from this source. See [Releases](https://github.com/RealDangTan/BlitzBlitz/releases) for what changed in each version.
 
@@ -386,6 +386,6 @@ The developer docs are in Vietnamese:
 
 ## Credits
 
-Built on [Tauri](https://tauri.app), [Leptos](https://leptos.dev), [SQLite](https://sqlite.org) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Icons by [Lucide](https://lucide.dev). Fonts are Baloo 2, Nunito, Patrick Hand, Inter and Shantell Sans, under the OFL.
+Built on [Tauri](https://tauri.app), [Leptos](https://leptos.dev), [SQLite](https://sqlite.org) and [TinyASR](https://github.com/dkaraush/tinyasr) by Telegram, under the [Apache License 2.0](vendor/tinyasr/LICENSE). Icons by [Lucide](https://lucide.dev). Fonts are Baloo 2, Nunito, Patrick Hand, Inter and Shantell Sans, under the OFL.
 
 <sub>The people, cafés and projects in the pictures are sample data.</sub>

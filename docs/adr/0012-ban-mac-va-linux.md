@@ -18,7 +18,7 @@ Ngày 30/12/2026 người dùng muốn có bản macOS và Linux để đăng l�
 | Widget nhạc | Chưa: macOS không cho hỏi app khác đang phát gì | Chưa |
 | Kéo file ra ngoài | Chưa | Chưa |
 | Chép tài khoản mã xác thực sang máy khác | Chưa: chưa có bước hỏi Touch ID | Chưa |
-| Gói nghe tiếng Việt trên máy | Chưa: whisper.cpp không phát hành sẵn. Nghe qua API thì được | Như macOS |
+| Gói nghe trên máy | Có, TinyASR chạy cùng một code như Windows. Chưa ai thử bằng micro thật | Như macOS |
 | Tự cập nhật | Chỉ báo có bản mới rồi mở trang tải | Như macOS |
 
 Shop và Cài đặt không bày những widget mà máy đó chưa dùng được.

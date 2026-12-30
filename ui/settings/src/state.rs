@@ -4,7 +4,11 @@
 //! và những gì phần nền trả lời khi được hỏi.
 
 use crate::prelude::*;
+use blitz_core::wire::WidgetGroup;
 use leptos::reactive::owner::WeakOwner;
+
+/// Tên trong `Go::Settings` để mở trang Máy và sao lưu cùng bảng nối máy.
+pub const PAIR: &str = "noi-may";
 
 /// Một trang của Cài đặt.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -127,12 +131,16 @@ pub enum Panel {
     /// Model trả lời, và model nghe.
     Model,
     Ear,
+    /// Những tiếng gói nghe trên máy cần hiểu.
+    Tongues,
     /// Thêm một hệ thống ngoài cho Zét dùng.
     Link,
     /// Hình nền của màn Tasks.
     Walls,
     /// Icon của app trên máy này.
     Icons,
+    /// Mã QR để ủng hộ chủ dự án.
+    Support,
 }
 
 impl Panel {
@@ -144,11 +152,23 @@ impl Panel {
             Panel::Api => t!("AI qua API"),
             Panel::Model => t!("Chọn model trả lời"),
             Panel::Ear => t!("Chọn model nghe"),
+            Panel::Tongues => t!("Chọn tiếng bạn nói"),
             Panel::Link => t!("Nối Zét với một hệ thống"),
             Panel::Walls => t!("Chọn hình nền"),
             Panel::Icons => t!("Chọn icon app"),
+            Panel::Support => t!("Ủng hộ tác giả"),
         }
     }
+}
+
+/// Chip lọc ở khu "Có sẵn" của trang Widget.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum WidgetPick {
+    #[default]
+    All,
+    /// Chỉ những widget đang bật.
+    On,
+    Group(WidgetGroup),
 }
 
 #[derive(Clone, Copy)]
@@ -160,6 +180,9 @@ pub struct State {
     pub listen: RwSignal<Option<Key>>,
     /// Widget đang mở bảng tùy chỉnh.
     pub setup: RwSignal<Option<(WidgetKind, Spot)>>,
+    /// Chữ trong ô tìm widget, và chip lọc đang chọn.
+    pub widget_q: RwSignal<String>,
+    pub widget_pick: RwSignal<WidgetPick>,
     pub ask: RwSignal<Option<Ask>>,
     pub panel: RwSignal<Option<Panel>>,
 
@@ -200,6 +223,8 @@ impl State {
             menu: RwSignal::new(None),
             listen: RwSignal::new(None),
             setup: RwSignal::new(None),
+            widget_q: RwSignal::new(String::new()),
+            widget_pick: RwSignal::new(WidgetPick::All),
             ask: RwSignal::new(None),
             panel: RwSignal::new(None),
             ai: RwSignal::new(AiState::default()),
@@ -230,6 +255,7 @@ impl State {
     /// Sang trang khác. `way` là trang mới tới từ phía nào.
     pub fn open(self, way: Way, page: Option<Tab>) {
         self.close_all();
+        self.widget_q.set(String::new());
         scene(way, move || self.page.set(page));
     }
 }

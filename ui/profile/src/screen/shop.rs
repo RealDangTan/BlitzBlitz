@@ -350,11 +350,19 @@ mod tests {
 
     #[test]
     fn a_good_on_the_stall_is_not_listed_twice_and_empty_groups_are_gone() {
-        let all = [ware(Some(WidgetKind::Week), false, 1), ware(None, true, 0), ware(None, false, 0)];
+        let all = [ware(Some(WidgetKind::Dice), false, 1), ware(None, true, 0), ware(None, false, 0)];
         let count = |tab| groups(tab, &all, 4).iter().map(|g| (g.stall, g.wares.len())).collect::<Vec<_>>();
         assert_eq!(count("all"), [(true, 1), (false, 1), (false, 1)]);
         assert_eq!(count("isle"), [(false, 2)]);
         assert_eq!(count("mine"), [(false, 1)]);
         assert!(groups("mine", &all[1..], 4).is_empty());
+    }
+
+    #[test]
+    fn every_widget_for_sale_has_a_place_and_no_group_is_bare() {
+        let all: Vec<_> = shop::WIDGETS.iter().map(|w| ware(Some(w.0), false, 0)).collect();
+        let shown = groups("widget", &all, 4);
+        assert_eq!(shown.iter().map(|g| g.wares.len()).sum::<usize>(), shop::WIDGETS.len());
+        assert!(shown.iter().all(|g| !g.wares.is_empty() && !g.title.is_empty()));
     }
 }

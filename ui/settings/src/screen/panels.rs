@@ -1,10 +1,12 @@
 //! Các bảng mở ngay trong một nhóm cài đặt. Ở đây có các bảng của trang Máy và sao lưu: nối máy, đổi tên máy, chọn thư
-//! mục sao lưu. Bảng của trang AI nằm ở `remote.rs` và `links.rs`, bảng hình nền và bảng
-//! icon app ở `looks.rs`.
+//! mục sao lưu. Bảng của trang AI nằm ở `remote.rs`, `tongues.rs` và `links.rs`, bảng hình nền và bảng icon app ở
+//! `looks.rs`, mã QR để ủng hộ ở `support.rs`.
 
 use super::links::LinkPanel;
 use super::looks::{IconPanel, WallPanel};
 use super::remote::{ApiPanel, ModelPanel};
+use super::support::SupportPanel;
+use super::tongues::TonguePanel;
 use super::ui::Ui;
 use crate::join::{Field, JoinForm};
 use crate::prelude::*;
@@ -21,9 +23,11 @@ pub fn PanelBody(u: Ui, panel: Panel) -> impl IntoView {
         Panel::Api => view! { <ApiPanel u=u /> }.into_any(),
         Panel::Model => view! { <ModelPanel u=u ear=false /> }.into_any(),
         Panel::Ear => view! { <ModelPanel u=u ear=true /> }.into_any(),
+        Panel::Tongues => view! { <TonguePanel u=u /> }.into_any(),
         Panel::Link => view! { <LinkPanel u=u /> }.into_any(),
         Panel::Walls => view! { <WallPanel u=u /> }.into_any(),
         Panel::Icons => view! { <IconPanel u=u /> }.into_any(),
+        Panel::Support => view! { <SupportPanel u=u /> }.into_any(),
     }
 }
 
@@ -55,10 +59,15 @@ fn PairPanel(u: Ui) -> impl IntoView {
     }
 }
 
-/// Lần đầu nối máy: máy này mở phòng mới, hay vào phòng của máy khác.
+/// Trang đăng ký Cloudflare, và trang dựng kho từ thư mục `server/` của repo này. Cloudflare tự chép code và chạy
+/// `npm run deploy`, nên người dùng không phải gõ lệnh nào.
+const SIGN_UP: &str = "https://dash.cloudflare.com/sign-up";
+const DEPLOY: &str = "https://deploy.workers.cloudflare.com/?url=https://github.com/RealDangTan/BlitzBlitz/tree/main/server";
+
+/// Lần đầu nối máy: máy này dựng kho mới, hay vào kho của máy khác.
 #[component]
 fn PairSetup(u: Ui, close: On) -> impl IntoView {
-    // Địa chỉ server phải dán vào một lần. Làm việc đó trên PC dễ hơn nhiều, nên máy Android mở ở ô nhập mã.
+    // Dựng kho phải qua vài trang web. Làm việc đó trên PC dễ hơn nhiều, nên máy Android mở ở ô nhập mã.
     let first = RwSignal::new(!u.touch);
     let server = RwSignal::new(u.st.pair.with_untracked(|p| p.server.clone()));
     let busy = u.st.busy;
@@ -84,11 +93,25 @@ fn PairSetup(u: Ui, close: On) -> impl IntoView {
                 </Segmented>
             </div>
             <Show when=yes!(first)>
-                <p style="margin: 0 0 12px; font: 700 15px/1.5 Nunito, sans-serif; color: var(--ink-2); text-wrap: pretty">
-                    {t!("Dán địa chỉ server của bạn. Chỉ máy đầu tiên cần làm bước này, các máy sau quét mã là xong.")}
+                <p style="margin: 0 0 8px; font: 700 15px/1.5 Nunito, sans-serif; color: var(--ink-2); text-wrap: pretty">
+                    {t!("Các máy khớp nhau qua một kho nhỏ trên mạng. Kho là của riêng bạn, đặt ở Cloudflare, miễn phí và không cần thẻ. Dữ liệu được khóa trước khi rời máy nên Cloudflare không đọc được.")}
                 </p>
-                <Field label=t!("Địa chỉ server") hint="blitz.ten-cua-ban.workers.dev" value=server on_enter=move |()| start() />
-                <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px">
+                <p style="margin: 0 0 18px; font: 700 15px/1.5 Nunito, sans-serif; color: var(--ink-2); text-wrap: pretty">
+                    {t!("Chỉ dùng một máy thì bạn không cần kho. Kho chỉ dựng một lần, các máy sau quét mã là xong.")}
+                </p>
+                <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px">
+                    <GuideStep n=1 title=t!("Tạo tài khoản Cloudflare") note=t!("Có tài khoản rồi thì qua bước 2.")>
+                        <Button label=t!("Mở trang đăng ký") kind="soft" icon="log-in" on_press=On::from(move |_| u.open_page(SIGN_UP)) />
+                    </GuideStep>
+                    <GuideStep n=2 title=t!("Dựng kho") note=t!("Cloudflare nhờ bạn đăng nhập GitHub hoặc GitLab để giữ một bản mã nguồn của kho; chưa có thì tạo miễn phí. Các ô khác để nguyên rồi bấm nút Deploy. Thấy mời nâng lên gói trả tiền thì bỏ qua.")>
+                        <Button label=t!("Mở trang dựng kho") kind="soft" icon="cloud" on_press=On::from(move |_| u.open_page(DEPLOY)) />
+                    </GuideStep>
+                    <GuideStep n=3 title=t!("Chép địa chỉ của kho") note=t!("Dựng xong, Cloudflare hiện một địa chỉ có đuôi workers.dev. Bạn chép cả địa chỉ đó.") />
+                    <GuideStep n=4 title=t!("Dán địa chỉ vào đây") note=t!("Kho vừa dựng có thể cần vài phút mới nối được, app tự thử lại. Dòng tên máy này ghi “Đang dùng” là đã nối.")>
+                        <Field label=t!("Địa chỉ của kho") hint="blitzblitz.ten-cua-ban.workers.dev" value=server on_enter=move |()| start() />
+                    </GuideStep>
+                </ol>
+                <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px">
                     <Button label=act kind="primary" on_press=On::from(move |_| start()) />
                     {desk.then(|| view! { <Button label=t!("Đóng") kind="soft" on_press=close /> })}
                 </div>
@@ -97,6 +120,27 @@ fn PairSetup(u: Ui, close: On) -> impl IntoView {
                 <JoinForm on_join=move |()| u.joined() on_close=if desk { close } else { On::default() } />
             </Show>
         </div>
+    }
+}
+
+/// Một bước trong hướng dẫn dựng kho.
+#[component]
+fn GuideStep(n: u8, title: &'static str, note: &'static str, #[prop(optional)] children: Option<Children>) -> impl IntoView {
+    view! {
+        <li style="display: flex; gap: 14px">
+            <span aria-hidden="true" style="flex: none; width: 34px; height: 34px; display: grid; place-items: center; background: #2560f0; border-radius: 12px; color: #ffffff; font: 800 17px/1 Nunito, sans-serif">
+                {n}
+            </span>
+            <div style="flex: 1; min-width: 0">
+                <h5 style="margin: 5px 0 0; font: 800 17px/1.35 Nunito, sans-serif; color: var(--ink)">
+                    {title}
+                </h5>
+                <p style="margin: 3px 0 10px; font: 700 15px/1.5 Nunito, sans-serif; color: var(--ink-2); text-wrap: pretty">
+                    {note}
+                </p>
+                {children.map(|c| c())}
+            </div>
+        </li>
     }
 }
 

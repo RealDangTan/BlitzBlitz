@@ -14,35 +14,41 @@ use crate::time::Clock;
 use crate::wire::{Local, WidgetKind};
 use crate::{t, vi};
 
-/// Widget bán bằng Xu, xếp theo nhóm. Các widget có từ đầu, Flashcard, Mã xác thực, ô thêm nhanh (gắn với phím tắt) và
-/// thẻ nhắc to (gắn với lời nhắc) thì có sẵn, không phải mua. Món rẻ nhất vừa đúng số xu ai cũng có sẵn.
-pub const WIDGETS: [(WidgetKind, Good); 30] = [
-    sold(WidgetKind::Now, "widget-now", vi!("Việc đang làm"), vi!("Luôn thấy việc đang làm, xong thì tick ngay tại chỗ."), 40),
-    sold(WidgetKind::Three, "widget-three", vi!("Ba việc hôm nay"), vi!("Ba việc trọng tâm của hôm nay, to và dễ thấy."), 60),
-    sold(WidgetKind::Resume, "widget-resume", vi!("Dừng ở đâu rồi?"), vi!("Dừng tay thì ghi một câu, lần sau biết làm tiếp từ đâu."), 80),
-    sold(WidgetKind::Pile, "widget-pile", vi!("Chồng việc"), vi!("Có việc chen ngang thì việc cũ nằm chờ ở đây."), 80),
-    sold(WidgetKind::Free, "widget-free", vi!("Bạn còn bao lâu?"), vi!("Chọn bạn còn bao lâu, app đưa một việc vừa khít."), 120),
+/// Widget giúp làm việc thì ai cũng có sẵn, không bán. Bản 1.5.0 trở về trước còn bán chúng, nên xu ai đã trả thì tự về lại
+/// ví, xem [`crate::coins::purse`]. Tên lấy từ [`WidgetKind::label`], ở đây chỉ có câu tả.
+pub const FREE: [(WidgetKind, &str); 20] = [
+    (WidgetKind::Now, vi!("Luôn thấy việc đang làm, xong thì tick ngay tại chỗ.")),
+    (WidgetKind::Three, vi!("Ba việc trọng tâm của hôm nay, to và dễ thấy.")),
+    (WidgetKind::Resume, vi!("Dừng tay thì ghi một câu, lần sau biết làm tiếp từ đâu.")),
+    (WidgetKind::Pile, vi!("Có việc chen ngang thì việc cũ nằm chờ ở đây.")),
+    (WidgetKind::Free, vi!("Chọn bạn còn bao lâu, app đưa một việc vừa khít.")),
+    (WidgetKind::Flow, vi!("Làm tới khi muốn nghỉ, không cần đặt giờ trước.")),
+    (WidgetKind::Soon, vi!("Việc có giờ kế tiếp, đổi màu khi gần tới.")),
+    (WidgetKind::Line, vi!("Một vạch mảnh ở mép trên màn hình, chạy theo lượt đang làm.")),
+    (WidgetKind::Day, vi!("Hôm nay đã đi tới đâu, việc có giờ nằm ở đoạn nào.")),
+    (WidgetKind::Pace, vi!("Mỗi habit còn mấy ngày nữa là đủ tuần này.")),
+    (WidgetKind::Days, vi!("Còn bao nhiêu ngày nữa tới Tết, sinh nhật hay ngày nộp bài.")),
+    (WidgetKind::Week, vi!("Bảy ngày trên một hàng, bấm ngày nào thì xem việc ngày đó.")),
+    (WidgetKind::Park, vi!("Ghi vội một ý lúc đang làm, hết lượt mới xem lại.")),
+    (WidgetKind::Log, vi!("Viết một dòng về việc vừa làm được.")),
+    (WidgetKind::Month, vi!("Lịch tháng nhỏ, bấm một ngày để xem việc hôm đó.")),
+    (WidgetKind::Board, vi!("Board vừa sửa, bấm là mở đúng board đó.")),
+    (WidgetKind::Shelf, vi!("Kéo file lại gần để gửi tạm, lúc cần thì mở.")),
+    (WidgetKind::Done, vi!("Những việc và habit đã xong hôm nay, mới nhất ở trên.")),
+    (WidgetKind::Old, vi!("Mỗi ngày hỏi về một việc cũ: làm, để sau hay thôi.")),
+    (WidgetKind::Close, vi!("Từ 18:00, nhìn lại việc đã xong rồi chọn việc cho ngày mai.")),
+];
+
+/// Widget cho vui, bán bằng Xu. Món đứng đầu là món Shop bày sẵn trên bục, và nó vừa đúng số xu ai cũng có từ đầu
+/// ([`START_COINS`](crate::rules::START_COINS)). Thêm một widget vào app thì ghi nó vào đúng một trong hai danh sách này;
+/// widget có từ đầu, Flashcard, Mã xác thực, ô thêm nhanh và thẻ nhắc to thì Cài đặt tự có câu tả riêng.
+pub const WIDGETS: [(WidgetKind, Good); 10] = [
+    sold(WidgetKind::Break, "widget-break", vi!("Zét rủ nghỉ"), vi!("Làm lâu thì Zét rủ nghỉ, và chờ tới khi bạn ngừng gõ."), 40),
     sold(WidgetKind::Dice, "widget-dice", vi!("Bốc một việc"), vi!("Chưa biết làm gì thì bốc thử một việc nhỏ."), 200),
-    sold(WidgetKind::Flow, "widget-flow", vi!("Đếm xuôi"), vi!("Làm tới khi muốn nghỉ, không cần đặt giờ trước."), 60),
-    sold(WidgetKind::Soon, "widget-soon", vi!("Sắp tới giờ"), vi!("Việc có giờ kế tiếp, đổi màu khi gần tới."), 60),
-    sold(WidgetKind::Line, "widget-line", vi!("Vạch thời gian"), vi!("Một vạch mảnh ở mép trên màn hình, chạy theo lượt đang làm."), 80),
-    sold(WidgetKind::Day, "widget-day", vi!("Vạch của ngày"), vi!("Hôm nay đã đi tới đâu, việc có giờ nằm ở đoạn nào."), 100),
-    sold(WidgetKind::Pace, "widget-pace", vi!("Nhịp tuần này"), vi!("Mỗi habit còn mấy ngày nữa là đủ tuần này."), 100),
-    sold(WidgetKind::Days, "widget-days", vi!("Đếm ngày"), vi!("Còn bao nhiêu ngày nữa tới Tết, sinh nhật hay ngày nộp bài."), 120),
-    sold(WidgetKind::Week, "widget-week", vi!("Tuần này"), vi!("Bảy ngày trên một hàng, bấm ngày nào thì xem việc ngày đó."), 180),
-    sold(WidgetKind::Park, "widget-park", vi!("Chợt nghĩ ra gì à?"), vi!("Ghi vội một ý lúc đang làm, hết lượt mới xem lại."), 60),
-    sold(WidgetKind::Log, "widget-log", vi!("Nhật ký công việc"), vi!("Viết một dòng về việc vừa làm được."), 100),
-    sold(WidgetKind::Month, "widget-month", vi!("Lịch tháng"), vi!("Lịch tháng nhỏ, bấm một ngày để xem việc hôm đó."), 120),
-    sold(WidgetKind::Board, "widget-board", vi!("Board gần đây"), vi!("Board vừa sửa, bấm là mở đúng board đó."), 120),
-    sold(WidgetKind::Shelf, "widget-shelf", vi!("Kệ thả file"), vi!("Kéo file lại gần để gửi tạm, lúc cần thì mở."), 150),
-    sold(WidgetKind::Break, "widget-break", vi!("Zét rủ nghỉ"), vi!("Làm lâu thì Zét rủ nghỉ, và chờ tới khi bạn ngừng gõ."), 80),
     sold(WidgetKind::Sound, "widget-sound", vi!("Âm nền"), vi!("Tiếng mưa, sóng biển, quán cà phê để nghe lúc làm việc."), 160),
     sold(WidgetKind::Music, "widget-music", vi!("Nút nhạc"), vi!("Bài đang phát trên máy, kèm nút dừng và chuyển bài."), 160),
     sold(WidgetKind::Mate, "widget-mate", vi!("Zét ngồi làm cùng"), vi!("Zét ngồi làm việc cạnh bạn trong lượt tập trung."), 200),
-    sold(WidgetKind::Done, "widget-done", vi!("Đã xong hôm nay"), vi!("Những việc và habit đã xong hôm nay, mới nhất ở trên."), 60),
-    sold(WidgetKind::Old, "widget-old", vi!("Còn muốn làm không?"), vi!("Mỗi ngày hỏi về một việc cũ: làm, để sau hay thôi."), 80),
     sold(WidgetKind::Jar, "widget-jar", vi!("Hũ quà"), vi!("Để dành giờ công sức cho một món quà thật."), 100),
-    sold(WidgetKind::Close, "widget-close", vi!("Khép ngày"), vi!("Từ 18:00, nhìn lại việc đã xong rồi chọn việc cho ngày mai."), 120),
     sold(WidgetKind::Year, "widget-year", vi!("Năm của tôi"), vi!("Mỗi ô một ngày, càng nhiều việc xong càng đậm."), 180),
     sold(WidgetKind::Weeks, "widget-weeks", vi!("Đời theo tuần"), vi!("Mỗi ô một tuần, tô theo Project được làm nhiều nhất."), 240),
     sold(WidgetKind::Photo, "widget-photo", vi!("Khung ảnh"), vi!("Ảnh bạn đã thêm vào Habit, Task hay Profile. Bấm vào để đổi tấm khác."), 150),
@@ -111,6 +117,16 @@ const fn icon(art: &'static str, code: &'static str, name: &'static str, line: &
 /// Widget này bán dưới tên và giá nào. `None` là có sẵn.
 pub fn good(kind: WidgetKind) -> Option<Good> {
     WIDGETS.iter().find(|w| w.0 == kind).map(|w| w.1)
+}
+
+/// Câu tả của một widget, dùng chung cho Shop và Cài đặt. `None` là widget Cài đặt tự tả.
+pub fn line(kind: WidgetKind) -> Option<&'static str> {
+    FREE.iter().find(|w| w.0 == kind).map(|w| w.1).or_else(|| good(kind).map(|g| g.line))
+}
+
+/// Mã này là của một widget từng bán mà nay ai cũng có sẵn.
+pub(crate) fn is_freed(code: &str) -> bool {
+    code.strip_prefix("widget-").is_some_and(|name| FREE.iter().any(|w| w.0.as_str() == name))
 }
 
 /// Món mang mã này là thứ gì. `None` là đồ cho đảo.
@@ -326,17 +342,35 @@ pub fn app_icon<'a>(data: &Data, local: &'a Local) -> &'a str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::rules::START_COINS;
     use crate::wire::WidgetGroup;
 
     #[test]
-    fn every_widget_but_the_basic_ones_is_sold_under_its_own_name() {
+    fn a_widget_is_basic_or_free_or_sold_and_never_two_of_them() {
         for kind in WidgetKind::ALL {
             let basic = kind.group() == WidgetGroup::Main || matches!(kind, WidgetKind::Quick | WidgetKind::Loud | WidgetKind::Flash | WidgetKind::Codes);
-            match good(kind) {
-                Some(g) => assert_eq!((basic, g.code, g.name), (false, format!("widget-{}", kind.as_str()).as_str(), kind.label())),
-                None => assert!(basic, "{kind:?}"),
+            let free = FREE.iter().filter(|w| w.0 == kind).count();
+            let sold = WIDGETS.iter().filter(|w| w.0 == kind).count();
+            assert_eq!(usize::from(basic) + free + sold, 1, "{kind:?}");
+            assert_eq!(line(kind).is_some(), !basic, "{kind:?}");
+            // Có sẵn là dùng được ngay, không cần xu hay Level.
+            assert_eq!(locks(&Data::default())(Gift::Widget(kind)).is_none(), sold == 0, "{kind:?}");
+            if let Some(g) = good(kind) {
+                assert_eq!((g.code, g.name), (format!("widget-{}", kind.as_str()).as_str(), kind.label()));
             }
         }
+    }
+
+    #[test]
+    fn a_newcomer_can_buy_the_first_widget_at_once() {
+        assert_eq!(WIDGETS[0].1.price, START_COINS);
+        assert!(WIDGETS.iter().all(|w| w.1.price >= START_COINS));
+    }
+
+    #[test]
+    fn only_a_widget_that_was_sold_before_counts_as_freed() {
+        assert!(["widget-now", "widget-week", "widget-done"].into_iter().all(is_freed));
+        assert!(!["widget-jar", "widget-note", "widget-", "week", "wall-zet", "cay-tao"].into_iter().any(is_freed));
     }
 
     #[test]

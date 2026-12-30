@@ -1,4 +1,4 @@
-//! Tuần này, bán trong Shop: bảy ngày trên một hàng, bấm ngày nào thì xem việc ngày đó.
+//! Tuần này: bảy ngày trên một hàng, bấm ngày nào thì xem việc ngày đó.
 
 use super::{Brief, Pinned};
 use crate::desk::State;

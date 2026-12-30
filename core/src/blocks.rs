@@ -157,6 +157,34 @@ pub fn gone_with<'a>(data: &'a Data, block: &str) -> Vec<&'a Hobby> {
     hobbies_in(data, block).into_iter().filter(|h| h.created <= at).collect()
 }
 
+/// Các thẻ của một dòng trong khối [`BlockKind::Chips`], cách nhau bằng dấu phẩy. Dấu phẩy trong ngoặc là chữ của thẻ, nên
+/// "Figma (icon, ảnh), Notion" là hai thẻ. Ngoặc mở mà không đóng thì là chữ thường, để phần sau vẫn tách được.
+pub fn chips(text: &str) -> Vec<&str> {
+    let mut open: Vec<(char, usize)> = vec![];
+    let mut commas: Vec<usize> = vec![];
+    for (at, c) in text.char_indices() {
+        match c {
+            ',' => commas.push(at),
+            '(' | '（' => open.push((')', at)),
+            '[' => open.push((']', at)),
+            '{' => open.push(('}', at)),
+            ')' | '）' | ']' | '}' => {
+                let shut = if c == '）' { ')' } else { c };
+                // Một cặp vừa khép lại: những dấu phẩy nằm trong nó không tách thẻ nữa.
+                if let Some(i) = open.iter().rposition(|(want, _)| *want == shut) {
+                    let from = open[i].1;
+                    open.truncate(i);
+                    commas.retain(|comma| *comma < from);
+                }
+            }
+            _ => {}
+        }
+    }
+    let starts = std::iter::once(0).chain(commas.iter().map(|comma| comma + 1));
+    let ends = commas.iter().copied().chain(std::iter::once(text.len()));
+    starts.zip(ends).map(|(from, to)| text[from..to].trim()).filter(|chip| !chip.is_empty()).collect()
+}
+
 /// Icon và màu của một ô mới, đoán từ tên. Tên lạ thì là ngôi sao, màu đổi lần lượt.
 pub fn hobby_look(name: &str, i: usize) -> (String, Hue) {
     let (icon, hue) = match fold(name.trim()).as_str() {
@@ -192,4 +220,32 @@ pub fn on_main(data: &Data) -> Vec<&Outcome> {
     let mut out: Vec<&Outcome> = picked.chain(fresh).copied().collect();
     out.sort_by_key(|o| Reverse((o.day, o.created)));
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_comma_inside_brackets_belongs_to_its_chip() {
+        let figma = "Figma (interactive UI prototypes, UX brainstorming), Obsidian/Notion";
+        assert_eq!(chips(figma), ["Figma (interactive UI prototypes, UX brainstorming)", "Obsidian/Notion"]);
+        assert_eq!(chips("Agentic CLI (Claude Code, Cursor, ...)"), ["Agentic CLI (Claude Code, Cursor, ...)"]);
+        assert_eq!(chips("Web [HTML, CSS], App {Swift, Kotlin}, Vẽ"), ["Web [HTML, CSS]", "App {Swift, Kotlin}", "Vẽ"]);
+        assert_eq!(chips("Thiết kế（Figma, Sketch）, Ảnh"), ["Thiết kế（Figma, Sketch）", "Ảnh"]);
+        assert_eq!(chips("Rust (web (Leptos, Yew), game [Bevy, wgpu]), Go"), ["Rust (web (Leptos, Yew), game [Bevy, wgpu])", "Go"]);
+    }
+
+    #[test]
+    fn a_bracket_with_no_partner_is_just_a_letter() {
+        assert_eq!(chips("Figma (icon, Notion, Excel"), ["Figma (icon", "Notion", "Excel"]);
+        assert_eq!(chips("Figma (icon, web (HTML, CSS), Excel"), ["Figma (icon", "web (HTML, CSS)", "Excel"]);
+        assert_eq!(chips("a) Figma, b) Notion"), ["a) Figma", "b) Notion"]);
+    }
+
+    #[test]
+    fn plain_chips_split_as_before() {
+        assert_eq!(chips(" Figma ,Icon,, Minh họa, "), ["Figma", "Icon", "Minh họa"]);
+        assert!(chips("  ").is_empty() && chips(" , ,").is_empty());
+    }
 }

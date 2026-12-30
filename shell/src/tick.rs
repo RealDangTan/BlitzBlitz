@@ -149,8 +149,10 @@ impl Beat {
         let home = shell.home();
         let _ = home.store.trim_log(now, paired);
         let _ = home.store.media_sweep(home.data(), now);
+        let tongues = home.local.tongues.clone();
         drop(home);
         let _ = blitz_files::sweep_thumbs(&shell.places.cache.join("thumbs"), THUMBS);
+        shell.brain.tidy(&tongues);
     }
 }
 

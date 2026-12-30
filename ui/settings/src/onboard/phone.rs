@@ -1,9 +1,11 @@
 //! Màn chào trên điện thoại: phần màu ở trên, câu hỏi ở dưới và luôn nằm trên bàn phím.
 
-use super::{Bars, Hello, JoinStep, NameField, Step, Trouble};
+use super::{Bars, Hello, JoinStep, KeepPick, NameField, Step, Trouble};
 use crate::prelude::*;
 
 const H1: &str = "margin: 0; font-size: 32px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance";
+/// Nút chính, đứng cạnh nút Quay lại.
+const GO: &str = "flex: 1; min-width: 0; box-sizing: border-box; height: 58px; padding: 0 20px; background: #2560f0; border: 2px solid #1a3fa8; border-bottom: 7px solid #1a3fa8; border-radius: 18px; color: #ffffff; font: 800 18px/1 Nunito, sans-serif; white-space: nowrap; cursor: pointer";
 
 /// Màu nền sau thanh trạng thái, cùng màu với phần trên.
 fn cap(hue: &str) -> &'static str {
@@ -24,6 +26,8 @@ pub fn Phone(h: Hello) -> impl IntoView {
     let naming = calc(move || h.step.get() == Step::Name);
     let joining = calc(move || h.step.get() == Step::Join);
     let face = calc(move || h.step.get() == Step::Face);
+    let keeping = calc(move || h.step.get() == Step::Keep);
+    let go = calc(move || if h.joined.get() { t!("Vào BlitzBlitz") } else { t!("Tiếp") }.to_owned());
     let hue = calc(move || if hello.get() { "yellow" } else { me.with(|m| m.hue) });
     let back_color = calc(move || cap(hue.get()).to_owned());
     let shown = calc(move || h.shown());
@@ -111,7 +115,24 @@ pub fn Phone(h: Hello) -> impl IntoView {
                             </div>
                             <div style="margin-top: 20px; display: flex; align-items: center; gap: 12px">
                                 <Button label=t!("Quay lại") kind="plain" icon="chevron-left" on_press=On::from(move |_| h.back()) />
-                                <button type="button" on:click=move |_| h.finish() style="flex: 1; min-width: 0; box-sizing: border-box; height: 58px; padding: 0 20px; background: #2560f0; border: 2px solid #1a3fa8; border-bottom: 7px solid #1a3fa8; border-radius: 18px; color: #ffffff; font: 800 18px/1 Nunito, sans-serif; white-space: nowrap; cursor: pointer">
+                                <button type="button" on:click=move |_| h.faced() style=GO>
+                                    <span>{txt!(go)}</span>
+                                </button>
+                            </div>
+                            <Trouble h=h />
+                        </div>
+                    </Show>
+                    <Show when=yes!(keeping)>
+                        <div style="animation: bz-rise .24s ease">
+                            <h1 style=H1>
+                                {t!("Dữ liệu ở trên máy bạn")}
+                            </h1>
+                            <div style="margin-top: 10px">
+                                <KeepPick h=h small=true />
+                            </div>
+                            <div style="margin-top: 16px; display: flex; align-items: center; gap: 12px">
+                                <Button label=t!("Quay lại") kind="plain" icon="chevron-left" on_press=On::from(move |_| h.back()) />
+                                <button type="button" on:click=move |_| h.finish() style=GO>
                                     {t!("Vào BlitzBlitz")}
                                 </button>
                             </div>
@@ -134,7 +155,7 @@ pub fn Phone(h: Hello) -> impl IntoView {
     }
 }
 
-/// Nút Back của Android đưa về bước hỏi tên.
+/// Nút Back của Android đưa về bước trước.
 #[component]
 fn BackStep(h: Hello) -> impl IntoView {
     back_closes(move |()| h.back());

@@ -4,6 +4,7 @@
 use super::bench::Bench;
 use super::history::History;
 use super::scene::One;
+use crate::export::Reach;
 use crate::prelude::*;
 use crate::snap::Guide;
 use ::parts::TaskPop;
@@ -318,6 +319,8 @@ pub struct State {
     pub menu: RwSignal<Option<OpenMenu>>,
     /// Thư viện mẫu đang mở.
     pub presets: RwSignal<bool>,
+    /// Bảng xuất file đang mở, và phạm vi đang chọn trong bảng.
+    pub(super) export: RwSignal<Option<Reach>>,
     /// "Đang lưu", "Đã lưu", hoặc trống khi chưa đổi gì.
     pub saved: RwSignal<&'static str>,
     /// Còn bước để hoàn tác, còn bước để làm lại.
@@ -395,6 +398,7 @@ impl State {
             task_saved: RwSignal::new(false),
             menu: RwSignal::new(None),
             presets: RwSignal::new(false),
+            export: RwSignal::new(None),
             saved: RwSignal::new(""),
             can: RwSignal::new((false, false)),
             shadow: RwSignal::new(HashMap::new()),

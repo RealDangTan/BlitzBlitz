@@ -38,3 +38,12 @@ Người dùng bấm Xong ở máy tính mà điện thoại vẫn hiện thông
 - **Trả lời lời nhắc là dữ liệu.** `Task::heard` và `Habit::heard` nhớ lời nhắc tới lúc nào thì đã được trả lời; "Báo lại" của Habit nằm ở `Habit::snoozed`. Đóng, Báo lại hay Xong ở máy nào thì mọi máy cất thẻ. Trước khi ghi một lần bấm, máy xem lời nhắc đó còn hiệu lực không, nên bấm trên một thông báo cũ không ghi thêm gì.
 - **Android giữ kết nối bằng foreground service.** Đã xét: FCM (cần dự án Firebase và đổi server), kiểm tra theo nhịp (WorkManager nhanh nhất là 15 phút một lần), và kiểu `dataSync` (chỉ được chạy 6 giờ một ngày). Service kiểu `specialUse` không bị giới hạn đó, không cần gì ở server, đổi lại có một thông báo thường trực và tốn thêm ít pin. Người dùng tắt được.
 - Server không đổi.
+
+## Đổi ngày 30/12/2026: người dùng tự dựng server bằng vài lần bấm
+
+Người dùng thấy phần dựng server quá kỹ thuật với người mới. Server vẫn là của riêng từng người, trên gói miễn phí của họ, vì chủ dự án không đứng ra trả hay giữ dữ liệu cho ai.
+
+- App dẫn từng bước và mở trang "Deploy to Cloudflare" với thư mục `server/` của repo này, thay cho Wrangler và dòng lệnh.
+- Đổi lại, Cloudflare bắt đăng nhập GitHub hoặc GitLab để giữ một bản chép của mã nguồn, và bản chép đó không tự cập nhật. Vì vậy đổi giao thức thì server cũ vẫn phải nói chuyện được với app mới.
+- Trên màn hình, server được gọi là "kho". Trong code và tài liệu vẫn là server.
+- Đã đọc tài liệu của Cloudflare, chưa bấm thử với một tài khoản mới.

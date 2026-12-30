@@ -162,6 +162,13 @@ impl Ui {
         self.lasting(|| self.app.say_button(text, t!("Hoàn tác"), move |()| back()));
     }
 
+    /// Mở một trang web bằng trình duyệt của máy.
+    pub fn open_page(self, url: &str) {
+        if window().open_with_url_and_target(url, "_blank").is_err() {
+            self.app.say(t!("Chưa mở được trang này. Bạn thử lại nhé"));
+        }
+    }
+
     /// Chạy một lệnh của phần nền. Lỗi thì hiện nguyên câu, vì nó viết cho người dùng.
     pub fn run<T: 'static>(self, work: impl Future<Output = Result<T, blitz_core::wire::Oops>> + 'static, then: impl FnOnce(T) + 'static) {
         self.st.busy.set(true);

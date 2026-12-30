@@ -38,7 +38,7 @@ fn show(name: &str, p: &Props) -> Option<AnyView> {
         }.into_any(),
         "FolderForm" => view! { <FolderForm title=p.text("title") hue=p.word("hue") save=p.text("save") hint=p.text("hint") bare=p.flag("bare") icon=p.text("icon") on_icon=p.on("onIcon") on_text=p.on("onText") on_key=p.on("onKey") on_hue=p.on("onHue") on_cancel=p.on("onCancel") on_save=p.on("onSave") /> }.into_any(),
         "FolderGroup" => view! { 
-            <FolderGroup title=p.text("title") icon=p.text("icon") hue=p.word("hue") open=p.flag("open") selected=p.flag("selected") over=p.flag("over") menu_open=p.flag("menuOpen") cloud=p.flag("cloud") bare=p.flag("bare") phone=p.flag("phone") on_press=p.on("onPress") on_menu=p.on("onMenu") on_more=p.on("onMore") on_fold=p.on("onFold")>
+            <FolderGroup title=p.text("title") icon=p.text("icon") hue=p.word("hue") open=p.flag("open") leaf=p.flag("leaf") selected=p.flag("selected") over=p.flag("over") menu_open=p.flag("menuOpen") cloud=p.flag("cloud") bare=p.flag("bare") phone=p.flag("phone") on_press=p.on("onPress") on_menu=p.on("onMenu") on_more=p.on("onMore") on_fold=p.on("onFold")>
                 <FileRow title="File thứ nhất" ext="JPG" />
                 <FileRow title="File thứ hai" ext="MD" />
             </FolderGroup>

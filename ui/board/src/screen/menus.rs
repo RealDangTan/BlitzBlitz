@@ -6,6 +6,7 @@ use super::keys::{Cmd, DEL};
 use super::ops::Layer;
 use super::state::{Fit, Form, OpenMenu};
 use crate::dom::element;
+use crate::export::Reach;
 use crate::prelude::*;
 use wasm_bindgen::JsCast;
 use web_sys::HtmlElement;
@@ -133,12 +134,15 @@ impl Bench {
             Some((b, others, super::bench::all_boards(d).len()))
         });
         let Some((b, others, many)) = read else { return };
-        let (name, copy, bin) = (b.id.clone(), b.id.clone(), b.id.clone());
+        let (name, copy, out, bin) = (b.id.clone(), b.id.clone(), b.id.clone(), b.id.clone());
         let mut items = vec![
             Choice::new(t!("Đổi tên, gắn project"), "pencil", move || self.name_board(&name)),
             self.cloud_choice(Kind::Board, &b.id, b.cloud),
             Choice::new(t!("Nhân đôi"), "copy", move || self.copy_board(&copy)),
         ];
+        if self.can_export() {
+            items.push(Choice::new(t!("Xuất ra file"), "download", move || self.export_board(&out)));
+        }
         items.extend(others.into_iter().map(|(folder, title)| {
             let id = b.id.clone();
             Choice::new(t!("Chuyển sang {title}", title), "folder-input", move || self.move_board(&id, &folder))
@@ -283,6 +287,8 @@ impl Bench {
         let id = move || own.clone();
         let double = Choice::new(t!("Nhân đôi"), "copy", move || self.double()).keys(Cmd::Double.keys());
         let ids = if many { picked } else { vec![id()] };
+        let chosen = if t.what() == What::Frame && !many { Reach::Frame(id()) } else { Reach::Picked(ids.clone()) };
+        let export = self.can_export().then(|| Choice::new(t!("Xuất ra file"), "download", move || self.open_export(chosen.clone())));
         let layers = self.layer_choices(&ids);
         let bin = Choice::new(t!("Xóa"), "trash-2", move || self.remove(ids.clone())).danger().keys(DEL);
         if many {
@@ -292,6 +298,7 @@ impl Bench {
                 double,
             ];
             items.extend(layers);
+            items.extend(export);
             items.push(bin);
             self.open_menu("", from, t!("Các món đang chọn"), items);
             return;
@@ -344,6 +351,7 @@ impl Bench {
                 self.adding.set(true);
             }));
         }
+        items.extend(export);
         items.push(bin);
         self.open_menu("", from, t!("Món này"), items);
     }

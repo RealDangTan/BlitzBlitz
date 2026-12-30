@@ -97,6 +97,8 @@ function copy(el, { target, previousSibling: before, nextSibling: after }) {
   if (after?.parentNode === target) target.insertBefore(twin, after);
   else if (before?.parentNode === target) before.after(twin);
   else target.append(twin);
+  // Bảng ở lớp trên cùng thì bản sao cũng phải lên đó, không thì khung chứa nó cắt mất.
+  if (twin.popover) twin.showPopover?.();
   twin.querySelectorAll('dialog').forEach(onTop);
   old.forEach((a, i) => {
     if (rolled.has(a)) [now[i].scrollLeft, now[i].scrollTop] = rolled.get(a);

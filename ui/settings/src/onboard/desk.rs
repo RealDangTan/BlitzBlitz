@@ -1,6 +1,6 @@
 //! Màn chào trên máy tính: phần màu bên trái, câu hỏi bên phải.
 
-use super::{Bars, Hello, JoinStep, NameField, Step, Trouble};
+use super::{Bars, Hello, JoinStep, KeepPick, NameField, Step, Trouble};
 use crate::prelude::*;
 
 /// Nút chính, to hơn nút thường.
@@ -14,6 +14,8 @@ pub fn Desk(h: Hello) -> impl IntoView {
     let naming = calc(move || h.step.get() == Step::Name);
     let joining = calc(move || h.step.get() == Step::Join);
     let face = calc(move || h.step.get() == Step::Face);
+    let keeping = calc(move || h.step.get() == Step::Keep);
+    let go = calc(move || if h.joined.get() { t!("Vào BlitzBlitz") } else { t!("Tiếp") }.to_owned());
     let hue = calc(move || if hello.get() { "yellow" } else { me.with(|m| m.hue) });
     let shown = calc(move || h.shown());
     let stage = calc(move || if hello.get() { t!("Zét").to_owned() } else { t!("Avatar của {}", h.shown()) });
@@ -102,6 +104,23 @@ pub fn Desk(h: Hello) -> impl IntoView {
                                     <AvatarPick who=sig!(me.who) hue=sig!(me.hue) photo=sig!(me.photo) tile=tile on_pick=move |f| h.pick(f) />
                                 </div>
                                 <div class="hello-gap" style=css!("width: {}px; margin-top: 36px; display: flex; align-items: center; justify-content: space-between", row)>
+                                    <Button label=t!("Quay lại") kind="plain" icon="chevron-left" on_press=On::from(move |_| h.back()) />
+                                    <button type="button" on:click=move |_| h.faced() style=GO>
+                                        <span>{txt!(go)}</span>
+                                    </button>
+                                </div>
+                                <Trouble h=h />
+                            </div>
+                        </Show>
+                        <Show when=yes!(keeping)>
+                            <div style="animation: bz-rise .24s ease">
+                                <h1 class="hello-h1" style=H1>
+                                    {t!("Dữ liệu ở trên máy bạn")}
+                                </h1>
+                                <div class="hello-gap" style="margin-top: 22px">
+                                    <KeepPick h=h small=false />
+                                </div>
+                                <div class="hello-gap" style="margin-top: 32px; display: flex; align-items: center; justify-content: space-between">
                                     <Button label=t!("Quay lại") kind="plain" icon="chevron-left" on_press=On::from(move |_| h.back()) />
                                     <button type="button" on:click=move |_| h.finish() style=GO>
                                         {t!("Vào BlitzBlitz")}

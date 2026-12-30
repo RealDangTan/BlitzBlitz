@@ -21,6 +21,7 @@ use crate::remind::{Reminder, What};
 use crate::rewards;
 use crate::rules::*;
 use crate::samples;
+use crate::scene::Scene;
 use crate::time::*;
 use crate::today;
 use serde::{Deserialize, Serialize};
@@ -244,6 +245,9 @@ pub enum Action {
     Cloud { kind: Kind, id: Id, on: bool },
     /// Vẽ một sơ đồ vào chỗ trống của `board`, hoặc lên một board mới. Chỉ thêm món, không đụng món nào đang có.
     Draw { flow: Flow, board: Option<Id> },
+    /// Đặt cả một hình đã có chỗ đứng (ghi chú, chữ, hình, khung) vào chỗ trống của `board`, hoặc lên một board mới. Cũng
+    /// chỉ thêm món.
+    Stage { scene: Scene, board: Option<Id> },
     /// Viết chữ mới vào những món đang có trên `board`: id của món, và toàn bộ chữ mới. Món vừa bị xóa thì bỏ qua.
     Rewrite { board: Id, texts: Vec<(Id, String)> },
     /// Biến các ghi chú trên Board thành Task, mỗi ghi chú một Task.
@@ -642,6 +646,7 @@ impl Run<'_> {
             }
             Action::Cloud { kind, id, on } => self.cloud(kind, &id, on),
             Action::Draw { flow, board } => self.draw(&flow, board.as_deref()),
+            Action::Stage { scene, board } => self.stage(&scene, board.as_deref()),
             Action::Rewrite { board, texts } => self.rewrite(&board, texts),
             Action::NotesToTasks { items } => items.iter().try_for_each(|id| self.note_to_task(id)),
             Action::StickyToTask { id } => {

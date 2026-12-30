@@ -83,6 +83,8 @@ pub struct Local {
     /// Những hệ thống ngoài mà Zét dùng được qua MCP.
     pub links: Vec<Link>,
     pub mic: String,
+    /// Những tiếng mà gói nghe trên máy này cần hiểu, theo mã trong [`crate::tongue`].
+    pub tongues: Vec<String>,
     pub backup: bool,
     /// Trống là thư mục mặc định cạnh dữ liệu của app.
     pub backup_dir: String,
@@ -175,6 +177,7 @@ impl Default for Local {
             mcp: false,
             links: Vec::new(),
             mic: String::new(),
+            tongues: vec![crate::tongue::FIRST.into()],
             backup: true,
             backup_dir: String::new(),
             backup_at: None,
@@ -640,7 +643,7 @@ pub enum WidgetKind {
 /// Nhóm của widget trong Cài đặt.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WidgetGroup {
-    /// Những widget có từ đầu.
+    /// Những widget có từ đầu, ai cũng dùng tới.
     Main,
     Focus,
     Time,
@@ -663,7 +666,7 @@ impl WidgetGroup {
 
     pub fn label(self) -> &'static str {
         match self {
-            WidgetGroup::Main => t!("Các widget"),
+            WidgetGroup::Main => t!("Cơ bản"),
             WidgetGroup::Focus => t!("Giữ việc trước mắt"),
             WidgetGroup::Time => t!("Nhìn thấy thời gian"),
             WidgetGroup::Catch => t!("Bắt ý nghĩ và tài liệu"),
@@ -1282,13 +1285,19 @@ pub struct TextFile {
     pub cut: bool,
 }
 
-/// Gói nghe đã tải về máy chưa, và nặng bao nhiêu byte.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+/// Gói nghe trên máy, tính theo những tiếng đang chọn.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct VoicePack {
+    /// Nghe được rồi, dù có thể mới chỉ một trong các tiếng đã chọn.
     pub ready: bool,
-    pub bytes: u64,
+    /// Đã có đủ mọi tiếng đã chọn.
+    pub full: bool,
+    /// Còn phải tải bao nhiêu byte cho đủ.
+    pub left: u64,
     /// Đang tải hoặc tải dở, từ 0 tới 99.
     pub part: Option<u8>,
+    /// Mã của mọi tiếng đã có trên máy, kể cả tiếng không chọn.
+    pub have: Vec<String>,
     /// Nghe được bằng máy chủ API: người dùng đã bật, và đã có khóa.
     #[serde(default)]
     pub far: bool,
