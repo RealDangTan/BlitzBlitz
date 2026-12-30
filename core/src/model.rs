@@ -1492,6 +1492,7 @@ pub struct Prefs {
     pub theme: Theme,
     /// Mã hình nền của màn Tasks, tranh nằm ở `ui/parts/src/wall.rs`. Trống là nền trơn.
     pub wall: String,
+    /// Hỏi qua [`crate::Data::lang`], vì ở màn chào thì chưa có gì trong này.
     pub lang: Lang,
     /// Zét nhảy mừng khi xong việc.
     pub cheer: bool,

@@ -6,7 +6,7 @@ use blitz_core::id::Ctx;
 use blitz_core::ledger::{Change, Ledger, Stored, Write};
 use blitz_core::model::Media;
 use blitz_core::wire::{Done, Event, Local, Oops, Snapshot};
-use blitz_core::{Clock, Id};
+use blitz_core::{Clock, Id, Lang, lang};
 use serde_json::{Value, json};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -62,7 +62,8 @@ fn with<T>(f: impl FnOnce(&mut Fake) -> T) -> T {
             Fake {
                 ledger,
                 ctx: Ctx::new(clock(), (js_sys::Math::random() * u64::MAX as f64) as u64),
-                local: Local::default(),
+                // Trình duyệt không cất Local, nhưng `look.js` nhớ ngôn ngữ và lúc này nó đã được đặt.
+                local: Local { first_lang: if lang::english() { Lang::En } else { Lang::Vi }, ..Local::default() },
                 paths: BTreeMap::new(),
                 batches: BTreeMap::new(),
                 media: BTreeMap::new(),

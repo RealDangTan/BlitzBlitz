@@ -11,7 +11,7 @@ use blitz_core::ledger::{Stored, Touched};
 use blitz_core::model::PomoKind;
 use blitz_core::remind::{self, Reminder};
 use blitz_core::wire::{self, Desk, Done, Event, Go, Local, Oops, Snapshot, SyncState};
-use blitz_core::{Clock, Data, Id, Kind};
+use blitz_core::{Clock, Data, Id, Kind, Lang};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde_json::json;
@@ -431,6 +431,14 @@ impl App {
     fn tell(self, text: String, button: Option<(String, On<()>)>) {
         let no = self.said.with_untracked(|s| s.as_ref().map_or(0, |s| s.no)) + 1;
         self.said.set(Some(Said { text, button, no }));
+    }
+
+    /// Đổi ngôn ngữ ở màn chào. Đổi xong là trang tải lại, nên phải đợi phần nền cất rồi mới báo cho giao diện.
+    pub async fn greet_in(self, lang: Lang) -> Result<(), Oops> {
+        let local = Local { first_lang: lang, ..self.local.get_untracked() };
+        bridge::call::<Vec<String>>("set_local", json!({ "local": local })).await?;
+        self.local.set(local);
+        Ok(())
     }
 
     /// Đổi cài đặt riêng của máy này.

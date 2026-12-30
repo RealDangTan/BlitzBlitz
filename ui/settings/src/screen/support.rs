@@ -1,5 +1,5 @@
-//! Nhóm "Ủng hộ tác giả" cuối trang Chung: link và mã QR của chủ dự án, ai dùng app cũng thấy như nhau. Chỉ có trong code,
-//! chưa có trên bản vẽ.
+//! Nhóm "Ủng hộ tác giả" cuối trang Chung: link và mã QR của chủ dự án. Mã QR chỉ dùng được ở Việt Nam nên chỉ hiện khi app
+//! nói tiếng Việt. Chỉ có trong code, chưa có trên bản vẽ.
 //!
 //! Thêm link thì viết vào [`LINKS`]. Thêm mã QR thì để ảnh vào `ui/app/assets/support/` rồi viết vào [`CODES`]. README cũng
 //! có phần này, sửa thì sửa cả hai.
@@ -33,12 +33,13 @@ impl Ui {
         let bank = Line::new(t!("Chuyển khoản ở Việt Nam"), [Ctl::button(t!("Xem mã"), "soft", "hand-heart", show)])
             .note(t!("Chỉ dùng được với app ngân hàng ở Việt Nam. Ở nước ngoài thì dùng cách khác trong mục này nhé"));
         let mut out = vec![hello.note(t!("App miễn phí. Không ủng hộ thì bạn vẫn dùng đủ mọi thứ"))];
+        if !english() {
+            out.push(bank);
+        }
         out.extend(LINKS.iter().map(|&(name, url)| {
             let open = move |_: ev::MouseEvent| self.open_page(url);
             Line::new(name, [Ctl::button(t!("Mở trang"), "soft", "heart", open)]).note(url.trim_start_matches("https://"))
         }));
-        // Cách nào hợp với người đang đọc thì đứng trước. Dùng tiếng Anh vẫn có thể là người ở Việt Nam, nên không giấu đi.
-        out.insert(if english() { out.len() } else { 1 }, bank);
         out
     }
 

@@ -1,6 +1,6 @@
 //! Màn chào trên điện thoại: phần màu ở trên, câu hỏi ở dưới và luôn nằm trên bàn phím.
 
-use super::{Bars, Hello, JoinStep, KeepPick, NameField, Step, Trouble};
+use super::{Bars, Hello, JoinStep, KeepPick, LangButton, NameField, Step, Trouble};
 use crate::prelude::*;
 
 const H1: &str = "margin: 0; font-size: 32px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance";
@@ -82,7 +82,8 @@ pub fn Phone(h: Hello) -> impl IntoView {
                         </Show>
                     </Show>
                     <Show when=yes!(naming)>
-                        <div style="position: absolute; right: 12px; top: 12px; z-index: 2">
+                        <div style="position: absolute; left: 12px; right: 12px; top: 12px; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px">
+                            <LangButton h=h kind="soft" />
                             <Button label=t!("Nối với PC") kind="soft" icon="link" on_press=On::from(move |_| h.step.set(Step::Join)) />
                         </div>
                     </Show>
@@ -100,6 +101,7 @@ pub fn Phone(h: Hello) -> impl IntoView {
                             </h1>
                             <NameField h=h look="width: 100%; height: 64px; margin-top: 16px; box-sizing: border-box; padding: 0 18px; background: var(--paper); border: 3px solid {}; border-bottom-width: 7px; border-radius: 20px; outline-color: var(--blue); color: var(--ink); font-size: 24px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15"
                                 tip_look="margin: 8px 4px 0; min-height: 22px; font-size: 15px; line-height: 1.4; font-weight: 700" />
+                            <Trouble h=h />
                             <button type="button" on:click=move |_| h.next() style="display: block; width: 100%; margin-top: 14px; box-sizing: border-box; height: 58px; padding: 0 20px; background: #2560f0; border: 2px solid #1a3fa8; border-bottom: 7px solid #1a3fa8; border-radius: 18px; color: #ffffff; font: 800 18px/1 Nunito, sans-serif; white-space: nowrap; cursor: pointer">
                                 {t!("Tiếp")}
                             </button>

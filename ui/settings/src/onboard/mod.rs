@@ -7,6 +7,8 @@ mod stage;
 use crate::prelude::*;
 use desk::Desk;
 use phone::Phone;
+use blitz_core::Lang;
+use blitz_core::lang::english;
 use stage::Room;
 use std::time::Duration;
 use wasm_bindgen::{JsCast, prelude::Closure};
@@ -128,6 +130,15 @@ impl Hello {
         }
     }
 
+    fn speak(self, lang: Lang) {
+        self.trouble.set(String::new());
+        spawn_local(async move {
+            if let Err(e) = self.app.greet_in(lang).await {
+                self.trouble.set(e.0);
+            }
+        });
+    }
+
     fn back(self) {
         self.trouble.set(String::new());
         if self.step.get_untracked() == Step::Keep {
@@ -156,12 +167,14 @@ impl Hello {
         let many = self.many.get_untracked();
         // Máy đã nối thì dữ liệu thật đang về, không trộn việc mẫu vào. Máy cầm tay chọn nhiều máy cũng vậy: phần lớn là
         // sắp quét mã của PC.
-        let samples = !self.joined.get_untracked() && !(many && self.touch);
+        let joined = self.joined.get_untracked();
+        let samples = !joined && !(many && self.touch);
+        let lang = (!joined).then(|| self.app.local.with_untracked(|l| l.first_lang));
         spawn_local(async move {
             let done = async {
                 let photo = if me.photo.is_empty() { None } else { Some(keep_photo(&me.photo).await?) };
                 let hue = Hue::parse(me.hue).unwrap_or_default();
-                self.app.act(Action::Welcome { name, face: me.who, hue, photo, samples }).await
+                self.app.act(Action::Welcome { name, face: me.who, hue, photo, samples, lang }).await
             };
             match done.await {
                 Ok(_) if many => self.app.go.set(Some(Go::Settings(crate::state::PAIR.into()))),
@@ -309,6 +322,13 @@ fn Bars(h: Hello, gap: u8) -> impl IntoView {
             {move || (1..=all.get()).map(bar).collect_view()}
         </div>
     }
+}
+
+/// Nút đổi ngôn ngữ ở bước đầu. Tên trên nút viết bằng chính ngôn ngữ đó, để người chưa đọc được màn này vẫn nhận ra.
+#[component]
+fn LangButton(h: Hello, kind: &'static str) -> impl IntoView {
+    let (name, lang) = if english() { ("Tiếng Việt", Lang::Vi) } else { ("English", Lang::En) };
+    view! { <Button label=name kind=kind icon="languages" on_press=On::from(move |_| h.speak(lang)) /> }
 }
 
 /// Ô nhập tên và lời nhắn dưới nó.

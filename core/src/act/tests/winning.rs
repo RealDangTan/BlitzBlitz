@@ -103,7 +103,7 @@ fn sizes_done_far_apart_do_not_add_up() {
 #[test]
 fn samples_earn_nothing() {
     let mut a = app();
-    a.go(Action::Welcome { name: "An".into(), face: "meo".into(), hue: Hue::Sky, photo: None, samples: true });
+    a.go(Action::Welcome { name: "An".into(), face: "meo".into(), hue: Hue::Sky, photo: None, samples: true, lang: None });
     let sample = a.data().tasks.values().find(|t| t.sample && t.is_open() && !t.is_sub() && t.form == Form::Todo).unwrap().id.clone();
     a.go(Action::Done { id: sample, on: None });
     assert!(a.won().is_empty(), "{:?}", a.won());

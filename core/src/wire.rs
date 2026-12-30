@@ -2,7 +2,7 @@
 //!
 //! Hai bên cùng giữ một [`Data`](crate::Data) và cùng gọi các hàm trong crate này, nên chỉ cần gửi các ô đã đổi.
 
-use crate::t;
+use crate::{Lang, t};
 use crate::act::{Action, Refused, Reply};
 use crate::ledger::{Stored, Touched};
 use crate::model::*;
@@ -42,6 +42,9 @@ pub struct Local {
     /// này nên đọc ra 0.
     #[serde(default)]
     pub version: u8,
+    /// Ngôn ngữ ở màn chào, đổi được ngay tại đó. Mặc định là tiếng Anh, vì app cho cả người ngoài Việt Nam. Qua màn chào
+    /// rồi thì theo [`Prefs::lang`], chung cho mọi máy. Xem [`crate::Data::lang`].
+    pub first_lang: Lang,
     /// Mở cùng Windows.
     pub boot: bool,
     /// Đóng cửa sổ thì vẫn chạy ngầm.
@@ -157,6 +160,7 @@ impl Default for Local {
     fn default() -> Self {
         Self {
             version: Self::VERSION,
+            first_lang: Lang::En,
             boot: true,
             tray: true,
             popup: true,

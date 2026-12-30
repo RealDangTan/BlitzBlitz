@@ -69,6 +69,9 @@ pub fn set_local(shell: Me<'_>, mut local: Local) -> Result<Vec<String>, Oops> {
         old
     };
     shell.tell(Event::Local(Box::new(local.clone())));
+    if old.first_lang != local.first_lang {
+        shell.look();
+    }
     if old.icon != local.icon {
         crate::badge::set(&shell);
     }

@@ -1,6 +1,6 @@
 //! Màn chào trên máy tính: phần màu bên trái, câu hỏi bên phải.
 
-use super::{Bars, Hello, JoinStep, KeepPick, NameField, Step, Trouble};
+use super::{Bars, Hello, JoinStep, KeepPick, LangButton, NameField, Step, Trouble};
 use crate::prelude::*;
 
 /// Nút chính, to hơn nút thường.
@@ -71,7 +71,8 @@ pub fn Desk(h: Hello) -> impl IntoView {
                 </section>
                 <main class="hello-main" style="flex: 1; min-width: 0; box-sizing: border-box; padding: 0 64px; display: flex; flex-direction: column; align-items: center; justify-content: center">
                     <Show when=yes!(naming)>
-                        <div style="position: absolute; right: 28px; top: 24px">
+                        <div style="position: absolute; right: 28px; top: 24px; display: flex; gap: 8px">
+                            <LangButton h=h kind="plain" />
                             <Button label=t!("Nối với máy khác") kind="plain" icon="link" on_press=On::from(move |_| h.step.set(Step::Join)) />
                         </div>
                     </Show>
@@ -88,6 +89,7 @@ pub fn Desk(h: Hello) -> impl IntoView {
                                 </h1>
                                 <NameField h=h look="width: 100%; height: 76px; margin-top: 34px; box-sizing: border-box; padding: 0 22px; background: var(--paper); border: 3px solid {}; border-bottom-width: 8px; border-radius: 22px; outline-color: var(--blue); color: var(--ink); font-size: 30px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15"
                                     tip_look="margin: 12px 4px 0; min-height: 24px; font-size: 16px; font-weight: 700" />
+                                <Trouble h=h />
                                 <div style="margin-top: 30px; display: flex; justify-content: flex-end">
                                     <button type="button" on:click=move |_| h.next() style=GO>
                                         {t!("Tiếp")}

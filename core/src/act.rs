@@ -11,6 +11,7 @@ use crate::data::{Data, Kind, ME, Record};
 use crate::flow::Flow;
 use crate::habits;
 use crate::id::{self, Ctx};
+use crate::lang::Lang;
 use crate::ledger::{Change, Commit, Ledger, Write};
 use crate::list::{self, Group, Order, Place, Sort, View};
 use crate::model::*;
@@ -263,7 +264,8 @@ pub enum Action {
     Remove { items: Vec<(Kind, Id)> },
 
     // ---- Lần đầu mở app
-    Welcome { name: String, face: String, hue: Hue, photo: Option<Id>, samples: bool },
+    /// `lang` là `None` khi máy vừa nối với máy khác: ngôn ngữ nằm trong dữ liệu đang về, đừng đè lên.
+    Welcome { name: String, face: String, hue: Hue, photo: Option<Id>, samples: bool, lang: Option<Lang> },
     KeepSamples,
     ClearSamples,
 
@@ -670,9 +672,13 @@ impl Run<'_> {
                 self.write(items.into_iter().map(|(kind, id)| Write::Gone(kind, id)).collect());
                 Ok(())
             }
-            Action::Welcome { name, face, hue, photo, samples } => {
+            Action::Welcome { name, face, hue, photo, samples, lang } => {
                 let me = Me { name, face, hue, photo, onboarded: Some(self.now()), samples_settled: !samples, ..self.data().me() };
                 self.put(Me { id: ME.into(), created: me.created.or(Some(self.now())), ..me });
+                if let Some(lang) = lang {
+                    let prefs = self.data().prefs();
+                    self.put_prefs(Prefs { lang, ..prefs });
+                }
                 if samples {
                     let clock = self.ctx.clock;
                     self.write(samples::first_day(&clock).into_iter().map(Write::put).collect());

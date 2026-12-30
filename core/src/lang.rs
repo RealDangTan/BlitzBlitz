@@ -38,8 +38,9 @@ pub fn set(lang: Lang) {
     ENGLISH.store(lang == Lang::En, Ordering::Relaxed);
 }
 
+/// Chưa nạp bảng dịch thì vẫn là tiếng Việt, để không có chuyện ngày giờ tiếng Anh đi với câu tiếng Việt.
 pub fn english() -> bool {
-    ENGLISH.load(Ordering::Relaxed)
+    ENGLISH.load(Ordering::Relaxed) && TABLE.get().is_some()
 }
 
 /// Câu này trong ngôn ngữ đang dùng. Gọi qua [`t!`](crate::t).

@@ -3,6 +3,7 @@
 //! Dữ liệu chữ của một người chỉ vài MB, nên mỗi bên (backend, giao diện, widget) giữ trọn một bản và
 //! mọi câu hỏi ("hôm nay có gì", "level mấy") là hàm thuần trên bản đó.
 
+use crate::Lang;
 use crate::model::*;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -157,6 +158,12 @@ pub const FRONT: &str = "front";
 impl Data {
     pub fn prefs(&self) -> Prefs {
         self.prefs.get(PREFS).cloned().unwrap_or_default()
+    }
+
+    /// Ngôn ngữ của app. Chưa ai qua màn chào thì là `first`, tức [`crate::wire::Local::first_lang`]. Qua rồi thì theo
+    /// [`Prefs::lang`]. Ô đó trống nghĩa là tiếng Việt và phải giữ như vậy: người dùng từ trước 1.5.2 không có ô này.
+    pub fn lang(&self, first: Lang) -> Lang {
+        if self.me().onboarded.is_some() { self.prefs().lang } else { first }
     }
 
     pub fn me(&self) -> Me {

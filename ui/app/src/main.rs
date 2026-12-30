@@ -94,8 +94,8 @@ fn seed() {
 /// Giao diện sáng hay tối, và ngôn ngữ. `look.js` đọc lại hai thứ này ở lần mở sau, trước khi dữ liệu kịp mở.
 /// Đổi ngôn ngữ thì tải lại trang, nên không câu nào còn sót ở ngôn ngữ cũ.
 fn look(app: App) {
-    lang::set(app.peek(|d| d.prefs().lang));
-    let look = app.memo(|d, _| (d.prefs().theme, d.prefs().lang));
+    let look = app.memo(move |d, _| (d.prefs().theme, d.lang(app.local.with(|l| l.first_lang))));
+    lang::set(look.get_untracked().1);
     Effect::new(move |was: Option<Lang>| {
         let (theme, lang) = look.get();
         if let Ok(Some(store)) = window().local_storage() {

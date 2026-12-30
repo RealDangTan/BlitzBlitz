@@ -3,7 +3,7 @@
 {
   const root = document.documentElement;
   const night = matchMedia('(prefers-color-scheme: dark)');
-  const { theme = 'auto', lang = 'vi' } = JSON.parse(localStorage.getItem('blitz-look') ?? '{}');
+  const { theme = 'auto', lang = 'en' } = JSON.parse(localStorage.getItem('blitz-look') ?? '{}');
   root.dataset.theme = theme;
   root.lang = lang;
   // Chỉ có trên Android: báo cho MainActivity.kt đổi màu chữ trên thanh trạng thái.

@@ -7,7 +7,7 @@ use blitz_core::id::Ctx;
 use blitz_core::ledger::{Change, Commit, Ledger, Stamp, Stored, Touched, Write};
 use blitz_core::model::Media;
 use blitz_core::wire::{AiKind, ChatSaved, Done, Local, Oops, Snapshot, Spent};
-use blitz_core::{Clock, Data, Id, Kind, lang};
+use blitz_core::{Clock, Data, Id, Kind, Lang, lang};
 use blitz_store::Store;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -64,10 +64,10 @@ impl Home {
     fn from(store: Store) -> Result<Home, Oops> {
         let mut ledger = Ledger::new(store.device_id());
         ledger.load(store.load()?);
-        lang::set(ledger.data().prefs().lang);
         let local = Home::local_of(&store)?;
         let paths = store.get(PATHS)?.unwrap_or_default();
         let mut home = Home { ledger, store, local, paths, rev: 1, note: None };
+        lang::set(home.lang());
         home.act(Action::Roll)?;
         Ok(home)
     }
@@ -80,6 +80,10 @@ impl Home {
             local.ai = AiKind::Api;
         }
         Ok(local)
+    }
+
+    fn lang(&self) -> Lang {
+        self.data().lang(self.local.first_lang)
     }
 
     pub fn data(&self) -> &Data {
@@ -138,7 +142,7 @@ impl Home {
             return Err(e.into());
         }
         self.rev += 1;
-        lang::set(self.data().prefs().lang);
+        lang::set(self.lang());
         Ok(Done { rev: self.rev, touched: commit.touched, reply })
     }
 
@@ -228,6 +232,7 @@ impl Home {
     pub fn set_local(&mut self, local: Local) -> Result<(), Oops> {
         self.store.set(LOCAL, &local)?;
         self.local = local;
+        lang::set(self.lang());
         Ok(())
     }
 
@@ -313,6 +318,19 @@ mod tests {
         assert_eq!(home.data().tasks.len(), 2);
         home.undo(&batch).unwrap();
         assert!(home.data().tasks.values().all(|t| t.title == "Đọc sách"));
+        drop(home);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn a_language_picked_before_anyone_is_welcomed_survives_a_restart() {
+        let d = dir("tieng");
+        let mut home = Home::open(&d, &d.join("backups")).unwrap();
+        assert_eq!(home.lang(), Lang::En);
+        home.set_local(Local { first_lang: Lang::Vi, ..home.local.clone() }).unwrap();
+        drop(home);
+        let home = Home::open(&d, &d.join("backups")).unwrap();
+        assert_eq!(home.lang(), Lang::Vi);
         drop(home);
         std::fs::remove_dir_all(&d).unwrap();
     }

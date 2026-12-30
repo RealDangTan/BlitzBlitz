@@ -842,7 +842,7 @@ fn two_open_rounds_from_two_devices_end_together() {
 #[test]
 fn the_first_day_has_samples_that_clear_in_one_undoable_step() {
     let mut a = app();
-    let hello = Action::Welcome { name: "Bạn".into(), face: "meo".into(), hue: Hue::Sky, photo: None, samples: true };
+    let hello = Action::Welcome { name: "Bạn".into(), face: "meo".into(), hue: Hue::Sky, photo: None, samples: true, lang: None };
     a.go(hello);
     assert_eq!(a.data().open_tasks().count(), 6);
     assert_eq!((a.data().live_habits().len(), a.data().boards.len(), a.data().board_items.len()), (3, 1, 2));
@@ -853,6 +853,19 @@ fn the_first_day_has_samples_that_clear_in_one_undoable_step() {
     assert!(a.data().me().samples_settled);
     a.undo(&commit);
     assert_eq!(a.data().open_tasks().count(), 7);
+}
+
+#[test]
+fn newcomers_keep_the_language_they_were_greeted_in_and_old_data_stays_vietnamese() {
+    let hello = |lang| Action::Welcome { name: "An".into(), face: "meo".into(), hue: Hue::Sky, photo: None, samples: false, lang };
+    let mut new = app();
+    assert_eq!(new.data().lang(Lang::En), Lang::En);
+    new.go(hello(Some(Lang::En)));
+    assert_eq!(new.data().lang(Lang::Vi), Lang::En);
+    // Dữ liệu có từ trước khi app hỏi ngôn ngữ thì không có ô nào nói về nó.
+    let mut old = app();
+    old.go(hello(None));
+    assert_eq!(old.data().lang(Lang::En), Lang::Vi);
 }
 
 #[test]
