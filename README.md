@@ -10,7 +10,7 @@
 [![Made with Rust](https://img.shields.io/badge/made%20with-Rust-ff8a65?style=for-the-badge&labelColor=23284a)](#under-the-hood)
 [![Price: free](https://img.shields.io/badge/price-free-c794ff?style=for-the-badge&labelColor=23284a)](#download)
 
-**[Download](#download)** · **[Why](#why-it-exists)** · **[Tasks](#tasks)** · **[Habit](#habit)** · **[Board](#board)** · **[Profile](#profile)** · **[Privacy](#everything-stays-on-your-device)** · **[Desktop widgets](#on-your-desktop)** · **[Phone](#on-your-phone)** · **[Under the hood](#under-the-hood)**
+**[Download](#download)** · **[Why](#why-it-exists)** · **[Tasks](#tasks)** · **[Habit](#habit)** · **[Board](#board)** · **[Profile](#profile)** · **[Privacy](#everything-stays-on-your-device)** · **[Desktop widgets](#on-your-desktop)** · **[Phone](#on-your-phone)** · **[Under the hood](#under-the-hood)** · **[Support](#support-the-project)**
 
 </div>
 
@@ -374,6 +374,18 @@ The developer docs are in Vietnamese:
 | Rules of the pet game | [docs/game-nuoi-thu.md](docs/game-nuoi-thu.md) |
 | The Android build | [docs/android.md](docs/android.md) |
 | Names used in the code | [GLOSSARY.md](GLOSSARY.md) |
+
+## Support the project
+
+BlitzBlitz is free, and every feature works whether you chip in or not. If it helps you, you can buy me a coffee:
+
+- **[GitHub Sponsors](https://github.com/sponsors/RealDangTan)**
+- **[Buy Me a Coffee](https://buymeacoffee.com/ledangtan53)**
+- **Bank transfer in Vietnam:** Techcombank, account `8383838354`, or scan this VietQR code with your banking app.
+
+<img src="ui/app/assets/support/techcombank.svg" alt="VietQR code for a transfer to Techcombank account 8383838354" width="220">
+
+The same links and code are in the app, under Settings, then General.
 
 ## Credits
 

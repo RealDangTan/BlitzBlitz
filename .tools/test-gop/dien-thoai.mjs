@@ -470,6 +470,15 @@ await part('Vuốt và mở lại mười lần: bộ nhớ', async () => {
 });
 
 // Khóa giả, nên không lần nào mất tiền: máy chủ từ chối trước khi làm gì.
+await part('Ủng hộ tác giả', async () => {
+  await join(); await wait(1500); await greet(); await goto({ settings: 'general' }); await wait(1500);
+  const cuon = (chu) => run(`(() => { const e = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === '${chu}'); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);
+  ok('có nút Xem mã', await cuon('Xem mã')); await wait(700); shot('22-muc');
+  await click('/^Xem mã$/'); ok('bảng mã mở, ảnh hiện', await until(`(() => { const i = document.querySelector('img[src$="support/techcombank.svg"]'); return !!i && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 200; })()`)); ok('có tên và số', await says('/Techcombank/') && await says('/8383838354/')); await wait(700); shot('22-bang');
+  await cuon('Chép số tài khoản'); await wait(500); await click('/^Chép số tài khoản$/'); ok('chép được, có báo', await says('/Đã chép số tài khoản/')); shot('22-chep');
+  sh('input keyevent KEYCODE_BACK'); await wait(1200); ok('Back đóng bảng mã, app còn mở', opened() && !(await run(`!!document.querySelector('img[src$="support/techcombank.svg"]')`)));
+  await cuon('Mở trang'); await wait(700); await click('/^Mở trang$/'); await wait(5000); ok('Mở trang ra khỏi app, sang trình duyệt', !opened(), front()); shot('22-trang');
+});
 const GIA = 'sk-or-v1-' + '0'.repeat(64);
 await part('AI và micro qua API, khóa giả', async () => {
   await join(); await wait(1500); await greet(); sh(`pm revoke ${APP} android.permission.RECORD_AUDIO`); await wait(1500); await join(); await wait(1500);
