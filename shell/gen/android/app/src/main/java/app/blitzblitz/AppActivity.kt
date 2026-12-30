@@ -23,6 +23,8 @@ class AppActivity : TauriActivity() {
   /** Đang mở một màn của app khác để lấy kết quả về, như màn chọn ảnh. */
   private var asking = false
   private var page: WebView? = null
+  /** Mép máy lúc này, dạng CSS. Trống khi chưa đo. Trang đọc nó từ một luồng khác. */
+  @Volatile private var edges = ""
 
   override fun onCreate(savedInstanceState: Bundle?) {
     // Lúc mới mở thì theo máy. Trang nạp xong sẽ báo lại qua `BlitzBars`, vì người dùng có thể chọn khác máy.
@@ -97,27 +99,26 @@ class AppActivity : TauriActivity() {
     }
     webView.addJavascriptInterface(Bars(), "BlitzBars")
     val root = window.decorView.findViewById<android.view.View>(android.R.id.content)
-    var css = ""
-    val tell = {
-      if (css.isNotEmpty()) webView.evaluateJavascript(css, null)
-    }
     ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
       val keys = insets.getInsets(WindowInsetsCompat.Type.ime())
       view.updatePadding(left = bars.left, right = bars.right, bottom = keys.bottom)
       val scale = resources.displayMetrics.density
       val bottom = if (keys.bottom > 0) 0f else bars.bottom / scale
-      css = "document.documentElement.style.cssText += ';--safe-top:${bars.top / scale}px;--safe-bottom:${bottom}px'"
-      tell()
+      edges = ";--safe-top:${bars.top / scale}px;--safe-bottom:${bottom}px"
+      webView.evaluateJavascript("document.documentElement.style.cssText += '$edges'", null)
       insets
     }
-    // Trang nạp xong sau lần báo đầu tiên thì biến vừa đặt đã mất.
-    for (wait in longArrayOf(300, 1000, 2500)) webView.postDelayed({ tell() }, wait)
     ViewCompat.requestApplyInsets(root)
   }
 
-  /** `look.js` gọi mỗi khi giao diện đổi sáng tối, để chữ trên thanh trạng thái vẫn đọc được. */
+  /** Phần `look.js` gọi tới. */
   inner class Bars {
+    /** Gọi mỗi khi trang nạp. Trang tải lại, như lúc đổi ngôn ngữ, thì các biến đã báo cho trang cũ không còn. */
+    @JavascriptInterface
+    fun edges(): String = this@AppActivity.edges
+
+    /** Gọi mỗi khi giao diện đổi sáng tối, để chữ trên thanh trạng thái vẫn đọc được. */
     @JavascriptInterface
     fun dark(on: Boolean) = runOnUiThread {
       WindowCompat.getInsetsController(window, window.decorView).apply {

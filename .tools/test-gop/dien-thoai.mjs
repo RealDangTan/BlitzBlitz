@@ -513,6 +513,23 @@ await part('Gói nghe trên điện thoại', async () => {
   sh('cmd connectivity airplane-mode enable'); await wait(2500); const im = await run(`(async () => { try { return JSON.stringify(await window.__TAURI__.core.invoke('voice_pack', { tongues: ['en'] })); } catch (e) { return 'lỗi ' + JSON.stringify(e); } })()`); ok('mất mạng: gói vẫn dùng được', /"ready":true/.test(im), im); sh('cmd connectivity airplane-mode disable'); await wait(2500);
   sh(`pm grant ${APP} android.permission.RECORD_AUDIO`); await wait(1000); await join(); await wait(1500); await goto('voice'); await wait(4000); shot('23-dang-nghe'); ok('micro mở bằng gói trên máy', await run(`[...document.querySelectorAll('button')].some((b) => b.getAttribute('aria-label') === 'Nói xong')`)); ok('app không bị tắt vì hết bộ nhớ', !!pid(), `${ram()} MB`);
 });
+await part('Mép máy: thanh trạng thái và bàn phím', async () => {
+  const mep = (n) => run(`parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-${n}')) || 0`);
+  // Không chỉ có biến: hàng trên cùng của màn phải nằm hẳn dưới thanh trạng thái.
+  const dung = async (ten) => { const cao = await mep('top'), nut = await run(`Math.min(...[...document.querySelectorAll('button')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height && r.right > 0 && r.x < innerWidth && r.y > -5).map((r) => r.y))`); ok(`${ten}: đầu màn hình nằm dưới thanh trạng thái`, cao > 10 && nut >= cao, `mép ${cao}, nút trên cùng ở ${nut}`); shot(`25-${ten.replace(/\W+/g, '-')}`); };
+  await join(); await wait(1500); await greet(); await dung('sau man chao');
+  for (let i = 0; i < 3; i++) { sh(`am force-stop ${APP}`); await wait(1200); await icon(); await join(false); await until(`!!document.querySelector('nav')`, 15000); await dung(`mo tu tat han ${i + 1}`); }
+  for (const [chu, ma] of [['English', 'en'], ['Tiếng Việt', 'vi']]) {
+    await goto({ settings: 'chung' }); await wait(1500); await run(`[...document.querySelectorAll('button')].find((e) => e.innerText.trim() === '${chu}')?.scrollIntoView({ block: 'center' })`); await wait(600); await click(`/^${chu}$/`);
+    ok(`Cài đặt: đổi sang ${chu}`, await until(`document.documentElement.lang === '${ma}' && !!document.querySelector('nav')`, 12000)); await wait(2500); await dung(`cai dat ${ma}`);
+  }
+  await tabAt(2); await wait(1500); ok('nút menu ở đầu màn bấm được', (await drawer()) && (await until(ngan, 4000))); shot('25-ngan'); sh('input keyevent KEYCODE_BACK'); await wait(1000);
+  const day = await mep('bottom'); await drawer(); await wait(1200); await tapAt(`[...document.querySelectorAll('input')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0; })`); await wait(2500); const go = /mInputShown=true/.test(sh('dumpsys input_method')), luc = await mep('bottom'); shot('25-ban-phim'); sh('input keyevent KEYCODE_BACK'); await wait(2000); const sau = await mep('bottom');
+  ok('bàn phím mở thì mép dưới về 0, đóng thì trở lại', go && luc === 0 && sau === day, `bàn phím ${go}, ${day} → ${luc} → ${sau}`);
+  await run('location.reload()').catch(() => {}); await wait(4000); await join(false); await dung('trang tai lai');
+  const at = await add('Viec xem mep'); await swipe(); const tre = await came(at, 'Viec xem mep'); ok('vuốt bỏ rồi vẫn nhắc', tre !== null, `trễ ${tre}s`); await wait(3000); await press('Đóng'); await wait(1500); await icon(); await join(false); await until(`!!document.querySelector('nav')`, 15000); await dung('mo lai sau khi duoc nhac');
+});
+
 await part('Ủng hộ tác giả', async () => {
   await join(); await wait(1500); await greet(); await goto({ settings: 'chung' }); await wait(1500);
   const cuon = (chu) => run(`(() => { const e = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === '${chu}'); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);

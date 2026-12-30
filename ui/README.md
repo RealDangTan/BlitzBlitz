@@ -286,4 +286,4 @@ Màn Tasks tự thu gọn theo bề rộng còn lại của bảng việc, khôn
 - Xoay máy là dựng lại màn. Thứ cần sống qua lần xoay thì để trong `State` của màn đó.
 - Bố cục máy tính trên tablet: `back_escapes(root, ...)` cho nút Back làm thay phím Esc, còn CSS cho ngón tay nằm ở nhóm `[data-tablet]` trong `app.css`. Bản vẽ không có màn tablet, nên có hai chỗ khác bản desktop: ẩn gợi ý phím `Ctrl K`, và trong Project có nút dấu cộng để chép file vì không kéo file vào được.
 - Thứ gì mở đè lên màn thì gọi `back_closes(...)` lúc dựng, để nút Back của Android đóng nó thay vì đưa app xuống nền. `Sheet` và `Page` tự lo.
-- Mép máy: `var(--safe-top)` và `var(--safe-bottom)` do `MainActivity.kt` đặt.
+- Mép máy: `var(--safe-top)` và `var(--safe-bottom)` do `AppActivity.kt` đo. `look.js` lấy mỗi khi trang nạp, và `AppActivity.kt` báo lại khi mép máy đổi.
