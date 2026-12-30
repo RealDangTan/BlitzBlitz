@@ -279,6 +279,40 @@ await part('Board: bút vẽ, ngón tay dời mặt vẽ', async () => {
   ok('ngón tay không vẽ mà dời mặt vẽ', (await strokes()) === n + 1 && (await eye()) !== e, `${await strokes()} nét`);
 });
 
+await part('Xuất board ra ảnh', async () => {
+  await join(); await wait(1500); await greet();
+  const anh = () => [...sh('content query --uri content://media/external/images/media --projection _display_name:relative_path:_size:is_pending').matchAll(/_display_name=(.*?), relative_path=(.*?), _size=(\d+), is_pending=(\d)/g)].filter((m) => /Pictures\/BlitzBlitz/.test(m[2])).map((m) => ({ ten: m[1], to: +m[3], cho: +m[4] }));
+  const lay = (ten, luu) => { const b = execFileSync('adb', ['exec-out', 'cat', `"/sdcard/Pictures/BlitzBlitz/${ten}"`], { maxBuffer: 1 << 28 }); writeFileSync(`${ANH}/${luu}.png`, b); return { png: b.toString('latin1', 1, 4) === 'PNG', w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
+  const chu = (re) => run(`${re}.test(document.body.innerText)`), bang = `document.querySelector('section[role="dialog"][aria-label="Xuất ra ảnh"]')`;
+  const nut = (re) => tapAt(`[...${bang}.querySelectorAll('button')].find((e) => ${re}.test(e.innerText.trim()))`);
+  const moBang = async () => { await run(`document.querySelector('nav[aria-label="Màn chính"]') && 1`); if (!(await run(ngan))) { await drawer(); await wait(1000); } await tapAt(`[...document.querySelectorAll('button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && /^Tùy chọn/.test(e.getAttribute('aria-label') ?? ''); }).at(-1)`); await wait(900); if (!(await click('/^Xuất ra file$/'))) shot('20-khong-menu'); await wait(1800); return run(`!!${bang}`); };
+  const luu = async () => { const n = anh().length; await nut('/^Xuất$/'); for (const e = Date.now() + 40000; Date.now() < e; await wait(700)) { const a = anh().filter((x) => !x.cho); if (a.length > n) return a.at(-1); } return null; };
+  await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await drawer(); await wait(900); await click('/^Board mới$/'); } await den(async () => !(await run(ngan)), () => click('/^Board mới$/'), 'Board mới'); await wait(1800);
+  await run(`document.activeElement?.blur()`); await wait(900); if (await run(`!!document.querySelector('[role="dialog"]')`)) { sh('input keyevent KEYCODE_BACK'); await wait(1200); }
+  await click('/^Xem cả \\d+ mẫu$/'); await wait(1500); shot('20-mau'); await tapAt(`[...document.querySelectorAll('[role="dialog"] button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 90 && r.height > 60 && r.y > 120 && r.y < innerHeight - 80; })[0]`); await wait(2500); shot('20-board');
+  const mon = async () => (await call('open')).stored.filter((s) => s.kind === 'item'); const goc = await mon(); ok('đặt được một mẫu lên board', goc.length > 3, goc.length);
+  ok('bảng xuất mở từ menu của board', await moBang()); shot('20-bang'); ok('điện thoại chỉ có PNG', !(await run(`/PDF|SVG|Loại file/.test(${bang}.innerText)`)));
+  const a = await luu(); ok('ảnh vào thư viện, album BlitzBlitz', !!a, JSON.stringify(anh())); await wait(800); ok('app báo đã lưu', await chu('/thư viện ảnh/')); shot('20-da-luu'); if (!a) return;
+  const ca = lay(a.ten, '20-anh-ca'); ok('file là PNG thật', ca.png && ca.w > 300, JSON.stringify(ca)); await wait(4000);
+  await moBang(); await nut('/^Trong suốt$/'); await wait(400); const b = await luu(); ok('xuất lần hai ra ảnh khác, không đè', !!b && b.ten !== a.ten && anh().length === 2, JSON.stringify(anh())); if (b) lay(b.ten, '20-anh-trong-suot'); await wait(4000);
+  await moBang(); if (await tapAt(`[...${bang}.querySelectorAll('[role="group"][aria-label="Xuất phần nào"] button')].at(1)`)) { await wait(400); const c = await luu(); const k = c && lay(c.ten, '20-anh-khung'); ok('xuất một khung', !!k && k.w <= ca.w, JSON.stringify(k)); } else console.log('LOG: mẫu này không có khung'); await wait(4000);
+  await moBang(); await nut('/^Xuất$/'); await wait(120); sh('input keyevent KEYCODE_BACK'); await wait(9000); ok('đóng bảng giữa chừng: app không văng', !!sh(`pidof ${APP}`).trim() && (await run('1')) === 1);
+  // Nhân mẫu ra thật rộng: ảnh phải tự nhỏ lại, app không bị Android tắt.
+  const pid = sh(`pidof ${APP}`).trim(), save = []; for (let i = 1; i < 40; i++) for (const s of goc) { const g = s.body ?? s, id = `to${i}${g.id}`.slice(0, 40), m = JSON.parse(JSON.stringify(g)); if (m.from || m.to || typeof m.x !== 'number') continue; save.push({ kind: 'item', body: { ...m, id, frame: null, x: m.x + (i % 8) * 1800, y: m.y + (i >> 3) * 1800 } }); }
+  await call('act', { action: { save } }).catch((e) => ok('nhân board lên', false, String(e).slice(0, 300))); await wait(4000); console.log('LOG: board có', (await mon()).length, 'món'); ok('mở bảng ở board lớn', await moBang()); const d = await luu(); const to = d && lay(d.ten, '20-anh-to'); ok('board lớn: ảnh dưới 25 triệu điểm ảnh', !!to && to.png && to.w * to.h <= 25.1e6, JSON.stringify(to)); shot('20-to'); ok('app vẫn là tiến trình cũ', sh(`pidof ${APP}`).trim() === pid, `${pid} → ${sh(`pidof ${APP}`).trim()}`);
+});
+await part('Quét mã QR trong app', async () => {
+  ok('APK xin quyền camera', /android\.permission\.CAMERA/.test(sh(`dumpsys package ${APP}`))); sh(`pm revoke ${APP} android.permission.CAMERA`); await wait(1500);
+  await join(); await wait(1500); await greet(); const mo = async () => { await click('/^Cài đặt$/'); await wait(1500); await click('/Máy và sao lưu/'); await wait(1500); await click('/^(Nối với máy|Ghép|Vào|Nối|Đã có máy)/'); await wait(1500); shot('21-ghep'); return click('/^Quét mã QR$/'); };
+  const hinh = () => run(`(() => { const v = document.querySelector('video'); return v ? v.videoWidth : -1; })()`), khung = () => run(`!!document.querySelector('video')`);
+  if (!(await mo())) { shot('21-khong-thay'); return ok('thấy nút Quét mã QR', false, await run('document.body.innerText.slice(0, 500)')); }
+  await wait(3000); shot('21-hoi-quyen'); ok('Android hỏi quyền camera', /permissioncontroller/.test(sh('dumpsys activity activities | grep -m3 -i resumed')) || nodes().some((n) => /camera/i.test(n.say))); ok('hộp hỏi quyền không đóng khung quét', await khung());
+  ok('bấm cho phép', (await press('While using the app')) || (await press('Only this time'))); await wait(5000); shot('21-dang-quet'); ok('camera lên hình', (await hinh()) > 0, String(await hinh()));
+  sh('input keyevent KEYCODE_BACK'); await wait(1500); ok('Back đóng khung quét, app còn mở', !(await khung()) && front().includes(APP), front());
+  ok('mở lại khung quét', await click('/^Quét mã QR$/')); await wait(4000); ok('lần sau không hỏi nữa, có hình', (await hinh()) > 0); home(); await wait(2500); await join(); await wait(1500); ok('rời app thì trả camera', !(await khung())); shot('21-quay-lai');
+  sh(`pm revoke ${APP} android.permission.CAMERA`); await wait(2000); await join(); await wait(1500); await greet(); await mo(); await wait(3000); for (const n of ["Don't allow", 'Don’t allow']) if (nodes().some((x) => x.say === n)) await press(n); await wait(2500); shot('21-tu-choi'); ok('từ chối thì nói rõ và còn đường dán mã', await run(`/chưa được dùng camera/.test(document.body.innerText)`), await run('document.body.innerText.slice(0, 400)'));
+});
+
 /** Bấm icon đúng một lần rồi chỉ nhìn: mấy giây sau thì app đứng trên cùng và ở yên đó. */
 await part('Sticker, tên Board và ghi chú Habit trên điện thoại', async () => {
   await join(); await wait(1500); await greet(); for (let i = 0; i < 4 && (await run(`/đến giờ rồi/.test(document.body.innerText)`)); i++) { await click('/^Xong$/'); await wait(1500); } await wait(9000); // lời nhắc của phần trước và câu báo của nó che mất khay

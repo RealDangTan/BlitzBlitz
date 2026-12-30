@@ -100,7 +100,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -timezone Asia/Ho_Chi_Minh
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -timezone Asia/Ho_Chi_Minh
           script: |
             adb install -r "$(find apk -name '*.apk' | head -1)"
             MAY_BAN=target/debug/examples/may-ban node .tools/test-gop/dien-thoai.mjs

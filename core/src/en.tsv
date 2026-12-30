@@ -5388,6 +5388,10 @@ Sắc màu	Hue
 Mã màu	Color code
 Hút màu trên màn hình	Pick a color from the screen
 Xuất ra file	Export to a file
+Xuất ra ảnh	Export as an image
+Đã lưu {name} vào thư viện ảnh	Saved {name} to your photos
+Không lưu được ảnh vào thư viện ảnh. Bạn xem máy còn chỗ trống không rồi thử lại nhé.	The image couldn't be saved to your photos. Check that the device has free space, then try again.
+Máy này cần Android 10 trở lên mới lưu được ảnh vào thư viện ảnh.	This device needs Android 10 or later to save images to your photos.
 Xuất	Export
 Đang xuất	Exporting
 Xuất phần nào	What to export
@@ -5403,7 +5407,7 @@ Mở ra sửa tiếp được trong Figma hay Illustrator.	Opens in Figma or Ill
 Chỗ này chưa có gì để xuất.	There's nothing here to export yet.
 App chưa đọc được mặt vẽ. Bạn mở lại board rồi xuất lần nữa nhé.	The app couldn't read the canvas. Reopen the board, then export again.
 Không lưu được file vào thư mục Tải về. Bạn thử lại nhé.	The file couldn't be saved to Downloads. Please try again.
-Máy không dựng nổi ảnh này, có thể vì board quá lớn. Bạn thử xuất từng khung, hoặc chọn SVG nhé.	This device couldn't make the picture, maybe because the board is too big. Try one frame at a time, or pick SVG.
+Máy không dựng nổi ảnh này, có thể vì board quá lớn. Bạn thử xuất từng khung nhé.	This device couldn't make the picture, maybe because the board is too big. Try one frame at a time.
 Board lớn quá nên ảnh chỉ bằng {}% cỡ thật	The board is very big, so the picture is {}% of its real size
 Còn {} ảnh chưa có trên máy này nên để trống	{} {0:picture isn't|pictures aren't} on this device yet, so {0:it was|they were} left blank
 Tiếng Nga	Russian

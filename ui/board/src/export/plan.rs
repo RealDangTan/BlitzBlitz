@@ -36,11 +36,13 @@ pub const EDGE: f64 = 24.0;
 /// Trình duyệt không vẽ được ảnh có cạnh dài hơn chừng này.
 const SIDE: f64 = 16_384.0;
 /// Ảnh nhiều điểm hơn nữa thì ngốn cả GB bộ nhớ và máy yếu sẽ báo lỗi.
-const AREA: f64 = 100_000_000.0;
+pub const AREA: f64 = 100_000_000.0;
+/// Trên điện thoại: chừng 100 MB bộ nhớ. Quá mức thì Android tắt luôn app chứ không báo lỗi.
+pub const AREA_TOUCH: f64 = 25_000_000.0;
 
-/// Ảnh to gấp mấy lần cỡ thật: gấp đôi cho nét, trừ khi board lớn quá mức vẽ được.
-pub fn scale(w: f64, h: f64) -> f64 {
-    2.0_f64.min(SIDE / w.max(h)).min((AREA / (w * h)).sqrt())
+/// Ảnh to gấp mấy lần cỡ thật: gấp đôi cho nét, trừ khi board lớn quá mức vẽ được. `area` là số điểm ảnh nhiều nhất.
+pub fn scale(w: f64, h: f64, area: f64) -> f64 {
+    2.0_f64.min(SIDE / w.max(h)).min((area / (w * h)).sqrt())
 }
 
 /// Các món trên từng trang, giữ đúng lớp của board. `split` thì mỗi khung một trang, và những món còn lại chung một trang.
@@ -141,10 +143,12 @@ mod tests {
 
     #[test]
     fn a_huge_board_comes_out_smaller() {
-        assert_eq!(scale(1000.0, 800.0), 2.0);
+        assert_eq!((scale(1000.0, 800.0, AREA), scale(1000.0, 800.0, AREA_TOUCH)), (2.0, 2.0));
         for (w, h) in [(40_000.0, 300.0), (300.0, 40_000.0), (20_000.0, 20_000.0)] {
-            let k = scale(w, h);
-            assert!(k < 2.0 && w * k <= SIDE + 0.01 && h * k <= SIDE + 0.01 && w * h * k * k <= AREA * 1.001, "{w} x {h}");
+            for area in [AREA, AREA_TOUCH] {
+                let k = scale(w, h, area);
+                assert!(k < 2.0 && w * k <= SIDE + 0.01 && h * k <= SIDE + 0.01 && w * h * k * k <= area * 1.001, "{w} x {h}");
+            }
         }
     }
 

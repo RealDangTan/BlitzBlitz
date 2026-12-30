@@ -313,6 +313,8 @@ pub fn run() {
             commands::import_piece,
             commands::import_end,
             commands::media_add,
+            #[cfg(target_os = "android")]
+            commands::picture_save,
             commands::open_media,
             brain::ai_state,
             brain::ai_login,

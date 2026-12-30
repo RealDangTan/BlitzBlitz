@@ -62,7 +62,7 @@ fn voice_pack_hears_real_speech() {
         let heard = pack.transcribe(&wav, &tongues, &Stop::new()).unwrap();
         println!("{} ({} ms): {heard}", file.file_name().unwrap().display(), since.elapsed().as_millis());
         // Từng model nghe gì và chắc bao nhiêu phần trăm, để chỉnh `UNSURE` và `SURE` trong `voice.rs`.
-        let sound: Vec<f32> = wav[44..].chunks_exact(2).map(|b| f32::from(i16::from_le_bytes([b[0], b[1]])) / 32768.0).collect();
+        let sound: Vec<f32> = wav[44..].as_chunks::<2>().0.iter().map(|b| f32::from(i16::from_le_bytes(*b)) / 32768.0).collect();
         for tongue in &tongues {
             let model = blitz_core::tongue::find(tongue).unwrap().model;
             let models = tinyasr::Models::load_file(home.join(model.file), home.join(blitz_core::tongue::VAD.file)).unwrap();

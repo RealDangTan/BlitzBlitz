@@ -71,6 +71,12 @@ pub async fn media_add(file: &web_sys::Blob, name: &str) -> Got<Id> {
     send_bytes("media_add", name, &photo::ready(file, name).await?).await
 }
 
+/// Lưu một ảnh PNG vào thư viện ảnh của điện thoại. Chỉ app Android có lệnh này.
+pub async fn picture_save(file: &web_sys::Blob, name: &str) -> Got<()> {
+    let bytes = js_sys::Uint8Array::new(&JsFuture::from(file.array_buffer()).await.map_err(broken)?).to_vec();
+    send_bytes("picture_save", name, &bytes).await
+}
+
 /// Mở một file đã cất bằng app mặc định của máy.
 pub async fn open_media(id: &str) -> Got<()> {
     call("open_media", json!({ "id": id })).await

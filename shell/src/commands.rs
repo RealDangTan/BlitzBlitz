@@ -298,6 +298,24 @@ pub async fn media_add(shell: Me<'_>, request: Request<'_>) -> Result<Id, Oops> 
     .await
 }
 
+/// Lưu một ảnh PNG trang vừa dựng vào thư viện ảnh của điện thoại. Ảnh đi qua một file tạm, vì cửa sang Kotlin chỉ chở được
+/// chữ. Trên PC thì trang tự lưu được vào thư mục Tải về.
+#[cfg(target_os = "android")]
+#[tauri::command]
+pub async fn picture_save(shell: Me<'_>, request: Request<'_>) -> Result<(), Oops> {
+    let (name, bytes) = raw(&request)?;
+    let me = shell.inner().clone();
+    away(move || {
+        let name = plain_name(&name)?;
+        let ticket = getrandom::u64().map_err(|e| Oops(e.to_string()))?;
+        let temp = me.places.cache.join(format!("anh-{ticket:016x}.png"));
+        let done = std::fs::write(&temp, &bytes).map_err(disk).and_then(|()| crate::phone::picture(&me, &temp, &name));
+        let _ = std::fs::remove_file(&temp);
+        done
+    })
+    .await
+}
+
 /// Mở một file đã cất bằng app mặc định của máy.
 #[tauri::command]
 pub async fn open_media(shell: Me<'_>, id: Id) -> Result<(), Oops> {
