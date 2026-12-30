@@ -9,8 +9,8 @@ const xu = async (m) => +((await text(m)).match(/Bạn có (\d+) xu/)?.[1] ?? -1
 
 await part('Mua Tuần này ở 1.5.0, lên bản mới thì xu tự về', async () => {
   const data = `${T}/xu-cu`; let a = await start({ exe: cu, data, port: 9501 });
-  for (let i = 0; i < 40; i++) await act(a.m, { add: { title: `Việc ${i}` } });
-  for (const t of (await stored(a.m, 'task')).slice(0, 45)) await act(a.m, { done: { id: t.id, on: null } }).catch(() => {});
+  for (let i = 0; i < 90; i++) await act(a.m, { add: { title: `Việc ${i}` } });
+  for (const t of (await stored(a.m, 'task')).slice(0, 95)) await act(a.m, { done: { id: t.id, on: null } }).catch(() => {});
   await act(a.m, { isle: { buy: { item: 'widget-week' } } }).then(() => ok('bản 1.5.0 mua được Tuần này', true), (e) => ok('bản 1.5.0 mua được Tuần này', false, String(e)));
   const mon = (await stored(a.m, 'decor')).length; ok('có ghi lần mua', mon === 1, mon); await a.done('bản 1.5.0');
   // Chép dữ liệu ra, bỏ lần mua bằng cách trả lại ở bản mới sẽ khác, nên so với tổng xu tính tay: xu còn lại phải bằng xu trước khi mua.
@@ -55,7 +55,7 @@ await part('MCP: dựng board, đọc và viết Profile, hoàn tác', async () 
   const goi = async (name, args = {}) => { const { j } = await hoi('tools/call', { name, arguments: args }), r = j?.result; if (!r || r.isError) throw new Error(JSON.stringify(j).slice(0, 300)); return r.content.map((c) => c.text).join('\n'); };
   ok('không có mã thì không vào được', (await hoi('tools/list', {}, {})).st === 401); await hoi('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'thu', version: '1' } });
   const ten = (await hoi('tools/list', {})).j.result.tools.map((t) => t.name); ok('có đủ ba công cụ mới', ['draw_board', 'read_profile', 'write_profile'].every((t) => ten.includes(t)), ten);
-  const dem = async () => [(await stored(m, 'board')).length, (await stored(m, 'item')).length], d0 = await dem(); await goi('draw_board', { name: 'Ý tưởng', items: [{ key: 'a', kind: 'note', text: 'Màu ấm', x: 0, y: 0 }, { key: 'b', kind: 'text', text: 'Chữ tròn', x: 300, y: 0 }], arrows: [{ from: 'a', to: 'b' }] }); await wait(600); const d1 = await dem(); ok('board mới hiện trong dữ liệu', d1[0] === d0[0] + 1, [d0, d1]);
+  const dem = async () => [(await stored(m, 'board')).length, (await stored(m, 'item')).length], d0 = await dem(); await goi('draw_board', { name: 'Ý tưởng', items: [{ key: 'a', kind: 'note', text: 'Màu ấm', x: 0, y: 0 }, { key: 'b', kind: 'shape', text: 'Chữ tròn', x: 300, y: 0 }], arrows: [{ from: 'a', to: 'b' }] }); await wait(600); const d1 = await dem(); ok('board mới hiện trong dữ liệu', d1[0] === d0[0] + 1, [d0, d1]);
   await goi('write_profile', { markdown: '## Kỹ năng\n- Thiết kế: Figma (prototype, brainstorm), Giấy bút' }); await wait(600); ok('đọc lại thấy khối vừa viết', /Figma \(prototype, brainstorm\)/.test(await goi('read_profile')), await goi('read_profile'));
   await m.locator('nav[aria-label="Màn chính"]').locator('a, button').nth(3).click(); await wait(1200); await a.shot('mcp-profile'); const the = await m.evaluate(() => [...document.querySelectorAll('*')].some((e) => !e.children.length && e.textContent.trim() === 'Figma (prototype, brainstorm)')); ok('"Figma (prototype, brainstorm)" là một thẻ', the, (await text(m)).slice(0, 500));
   const hoan = m.getByRole('button', { name: 'Hoàn tác' }).first(); if (await hoan.isVisible().catch(() => false)) { await hoan.click(); await wait(800); ok('Hoàn tác trong app thì khối mất', !/Figma/.test(await goi('read_profile')), await goi('read_profile')); } else console.log('      nút Hoàn tác không hiện lúc xem, phần này đã có test trong code');

@@ -50,7 +50,7 @@ const widget = async ({ p, step, shot }) => {
 };
 const chao = async ({ p, step, shot }) => {
   await step('màn chào ba bước, nút không bị khuất', async () => { await p.locator('input').first().fill('An'); await shot('1'); await p.getByText('Tiếp', { exact: true }).click(); await wait(700); await shot('2'); await p.getByText('Tiếp', { exact: true }).click(); await wait(700); await shot('3'); const nut = p.getByText(/^(Vào BlitzBlitz|Tiếp|Xong)$/).last(), r = await nut.boundingBox(), v = p.viewportSize(); const co = (await p.getByText('Chỉ dùng máy này').count()) && (await p.getByText('Dùng trên nhiều máy').count()); return (!!co && !!r && r.y + r.height <= v.height && r.y >= 0) || { co, r, v }; });
-  await step('chọn nhiều máy thì vào Cài đặt, bảng nối máy mở sẵn', async () => { await p.getByText('Dùng trên nhiều máy').click(); await wait(300); await p.getByText(/^(Vào BlitzBlitz|Tiếp|Xong)$/).last().click(); await wait(2000); await shot('4'); const s = await p.evaluate(() => document.body.innerText); return /Máy và sao lưu/.test(s) && /kho/i.test(s) || s.slice(0, 300); });
+  await step('chọn nhiều máy thì vào Cài đặt, bảng nối máy mở sẵn', async () => { await p.getByText('Dùng trên nhiều máy').click(); await wait(300); await p.getByText(/^(Vào BlitzBlitz|Tiếp|Xong)$/).last().click(); await wait(2000); await shot('4'); const s = await p.evaluate(() => document.body.innerText); return (/Máy và sao lưu/.test(s) && (/Dựng kho/.test(s) || (await p.getByRole('button', { name: 'Quét mã QR' }).isVisible()))) || s.slice(0, 600); });
 };
 const V = (ten, o, f) => visit(ten, o, (t) => f({ ...t, ten }));
 const nhom = [[V.bind(null, 'xuat', {}, xuat), V.bind(null, 'xuat-toi', { dark: true }, xuat), V.bind(null, 'widget', {}, widget)],
