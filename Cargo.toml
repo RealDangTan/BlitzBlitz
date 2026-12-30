@@ -1,12 +1,12 @@
 [workspace]
 resolver = "3"
 members = ["core", "store", "files", "sync", "ai", "shell"]
-# Giao diện chạy bằng WebAssembly nên là một workspace riêng, xem ui/README.md
-exclude = ["ui"]
+# Giao diện chạy bằng WebAssembly nên là một workspace riêng, xem ui/README.md. `vendor` là code của người khác.
+exclude = ["ui", "vendor"]
 default-members = ["core", "store", "files", "sync", "ai"]
 
 [workspace.package]
-version = "1.5.0"
+version = "1.5.1"
 edition = "2024"
 license = "MIT"
 publish = false
@@ -25,6 +25,10 @@ incremental = true
 [profile.dev.package."*"]
 debug = false
 opt-level = 1
+# Nghe giọng nói mà không tối ưu thì chậm hơn cả lời nói
+[profile.dev.package.tinyasr]
+debug = false
+opt-level = 3
 
 [profile.release]
 opt-level = 3

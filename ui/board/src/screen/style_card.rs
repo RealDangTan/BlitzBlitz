@@ -82,10 +82,10 @@ pub fn StyleCard() -> impl IntoView {
     let what = Memo::new(move |_| now.with(|n| n.as_ref().map(|(what, _)| *what)));
     move || {
         let rows = match what.get()? {
-            What::Box => view! { {form(b, now)}{paper(b, now)}{border(b, now)}{fonts(b, now)}{letters(b, now, &LETTERS)} }.into_any(),
-            What::Text => view! { {inks(b, now, t!("Màu chữ"))}{fonts(b, now)}{letters(b, now, &HEADINGS)} }.into_any(),
+            What::Box => view! { {form(b, now)}{paper(b, now)}{border(b, now)}{fonts(b, now)}{letters(b, now, &LETTERS)}{aligns(b, now)} }.into_any(),
+            What::Text => view! { {inks(b, now, t!("Màu chữ"))}{fonts(b, now)}{letters(b, now, &HEADINGS)}{aligns(b, now)} }.into_any(),
             What::Link => view! { {inks(b, now, t!("Màu"))}{route(b, now)}{ends(b, now)} }.into_any(),
-            _ => fonts(b, now).into_any(),
+            _ => view! { {fonts(b, now)}{aligns(b, now)} }.into_any(),
         };
         Some(view! {
             <div role="dialog" aria-label=t!("Kiểu") style="box-sizing: border-box; width: 100%; max-height: inherit; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; background: var(--paper); border: 2px solid var(--line-2); border-bottom-width: 6px; border-radius: 20px; padding: 10px 10px 8px; box-shadow: 0 14px 34px rgba(35, 40, 74, .18); display: flex; flex-direction: column; gap: 8px">
@@ -249,6 +249,24 @@ fn letters(b: Bench, now: Now, sizes: &'static [(f64, &'static str); 4]) -> impl
         }
     };
     group(t!("Cỡ chữ"), sizes.iter().enumerate().map(one).collect_view())
+}
+
+fn aligns(b: Bench, now: Now) -> impl IntoView {
+    let one = move |(key, label): (&'static str, &'static str)| {
+        view! {
+            <PickBox label=t!(label) on=is(now, move |i| aligned(i) == key) wide="50px" on_press=move |_| b.restyle(|i| i.align = key.into())>
+                {align_art(key)}
+            </PickBox>
+        }
+    };
+    group(t!("Canh chữ"), ALIGNS.map(one).collect_view())
+}
+
+/// Ba dòng chữ dài ngắn khác nhau, đứng về phía của `key`.
+fn align_art(key: &str) -> impl IntoView + use<> {
+    let to = lean(key);
+    let rows = [(6.5, 18.0), (13.0, 10.0), (19.5, 14.0)].map(|(y, long)| format!("M{} {y}h{long}", 4.0 + (18.0 - long) * to));
+    icon(view! { <path d=rows.concat()></path> })
 }
 
 // ---- Mũi tên

@@ -30,7 +30,7 @@ impl Ui {
         let (on, links) = self.app.local.with(|l| (l.mcp, l.links.clone()));
         let door = self.st.door.get();
         let what = t!("Cho hệ thống khác dùng app này");
-        let note = t!("Claude Code, Codex hay app khác trên máy này xem, thêm và sửa được task, habit và board, nhưng không xóa được gì");
+        let note = t!("Claude Code, Codex hay app khác trên máy này xem, thêm và sửa được task, habit, board và khối trong Profile, nhưng không xóa được gì");
         let flip = move |_: ev::MouseEvent| {
             self.app.set_local(|l| l.mcp = !l.mcp);
             self.load_door();

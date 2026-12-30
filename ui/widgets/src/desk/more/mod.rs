@@ -1,4 +1,4 @@
-//! Ba mươi widget D1 tới D30 trên bản vẽ, thêm Tuần này và Bốc một việc bán trong Shop, và hai cái có sẵn là Flashcard và Mã xác thực. Mỗi file một widget, ai cần sửa cái nào thì mở đúng file đó.
+//! Ba mươi widget D1 tới D30 trên bản vẽ, thêm Tuần này, Bốc một việc, Flashcard và Mã xác thực. Mỗi file một widget, ai cần sửa cái nào thì mở đúng file đó.
 //!
 //! Sáu điều chung cho mọi widget ở đây, theo `reports/Widget desktop giúp tập trung.md`:
 //!

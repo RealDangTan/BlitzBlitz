@@ -125,7 +125,8 @@ pub(super) enum Heard {
 /// Một lượt nghe: micro đang mở và những gì đã chép được.
 pub(super) struct Ear {
     mic: Mic,
-    /// Chép dần trong lúc nói. Gói trên máy chậm hơn lời nói nên chỉ nghe một lần, lúc đã nói xong.
+    /// Chép dần trong lúc nói. Gói trên máy thì nghe một lần, lúc đã nói xong: có cả câu thì mới đoán đúng đang nói
+    /// tiếng nào.
     live: bool,
     track: Track,
     /// Người dùng đã nói xong.

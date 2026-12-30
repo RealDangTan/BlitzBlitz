@@ -5,6 +5,7 @@ use super::ear::{Ear, Heard, Piece, Rest, join};
 use super::mic::Mic;
 use super::spoken::{ask_zet, call_back, in_sight, lay, read};
 use crate::prelude::*;
+use blitz_core::fmt::bytes;
 use blitz_core::list::Place;
 use blitz_core::wire::{Go, Oops};
 use kit::bridge::api;
@@ -104,7 +105,8 @@ pub(super) fn to_the_bar(s: State) {
 
 /// Micro đã mở cho lượt `turn`. `None` là lượt đã bị bỏ, hoặc không mở được và người dùng đã được báo.
 async fn ear_for(s: State, turn: u32) -> Option<Ear> {
-    let pack = api::voice_pack().await;
+    let tongues = s.app.local.with_untracked(|l| l.tongues.clone());
+    let pack = api::voice_pack(&tongues).await;
     if over(turn) {
         return None;
     }
@@ -118,11 +120,12 @@ async fn ear_for(s: State, turn: u32) -> Option<Ear> {
     };
     if !pack.ready && !pack.far {
         close_voice(s);
-        let text = match pack.part {
-            // Android không có gói nghe, chỉ có đường API.
-            _ if s.touch => t!("Muốn nói thì bạn thêm khóa API và bật nghe qua API trong Cài đặt nhé.").into(),
-            Some(p) => t!("Gói nghe tiếng Việt đang tải, được {p}%.", p),
-            None => t!("Máy chưa nghe được tiếng Việt. Bạn tải gói nghe, hoặc bật nghe qua API trong Cài đặt nhé.").into(),
+        let text = match s.app.voice.get_untracked() {
+            Some(p) => t!("Gói nghe đang tải, được {p}%.", p),
+            None => {
+                let size = bytes(pack.left);
+                t!("Bạn chọn tiếng mình nói rồi tải gói nghe trong Cài đặt nhé. Khoảng {size}, miễn phí, tải xong là nói được cả khi mất mạng.", size)
+            }
         };
         s.app.say_button(text, t!("Mở Cài đặt"), move |()| s.app.go.set(Some(Go::Settings("ai".into()))));
         return None;

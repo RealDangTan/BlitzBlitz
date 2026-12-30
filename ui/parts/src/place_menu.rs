@@ -34,7 +34,6 @@ struct Row {
     hue: Hue,
     on: bool,
     open: bool,
-    flex: &'static str,
     chevron: &'static str,
     secs: Vec<PlaceSection>,
 }
@@ -56,7 +55,8 @@ pub fn PlaceMenu(
         if phone.get() {
             return String::new();
         }
-        format!("max-height: min({}px, max(360px, calc(100vh - 342px))); background: var(--paper); border: 2px solid var(--line-2); border-bottom: 6px solid var(--line-2); border-radius: 20px; padding: 8px", tall.get())
+        // Chỉ cả bảng cuộn. Danh sách Section mà cuộn riêng thì lồng hai thanh cuộn, dòng cuối bị cắt ngang.
+        format!("max-height: min({}px, max(360px, calc(100vh - 342px))); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; background: var(--paper); border: 2px solid var(--line-2); border-bottom: 6px solid var(--line-2); border-radius: 20px; padding: 8px", tall.get())
     });
     let row_h = calc(move || if phone.get() { 44 } else { 36 });
     // Thư mục đang mở. Chưa bấm gì thì là thư mục chứa chỗ đang chọn.
@@ -77,7 +77,6 @@ pub fn PlaceMenu(
                         hue: f.hue,
                         on: home.as_ref() == Some(&f.id),
                         open,
-                        flex: if open { "0 1 auto" } else { "none" },
                         chevron: if here { "open" } else { "closed" },
                         secs: f.sections.clone(),
                     }
@@ -93,30 +92,39 @@ pub fn PlaceMenu(
             on_pick.call(id);
         }
     };
-    // Mở ra là thấy ngay chỗ đang chọn.
-    let show = |el: &web_sys::HtmlButtonElement| {
-        if let Some(list) = el.parent_element()
-            && el.offset_top() + 40 > list.client_height()
-        {
-            list.set_scroll_top(el.offset_top() - 40);
+    // Cuộn vừa đủ để thấy đoạn từ `top` tới `end`. Đoạn dài hơn bảng thì ưu tiên đầu đoạn. Trên điện thoại bảng không tự
+    // cuộn nên hàm này không làm gì.
+    let group = NodeRef::<html::Div>::new();
+    let show = move |top: i32, end: i32| {
+        let Some(list) = group.get_untracked() else { return };
+        let (at, tall) = (list.scroll_top(), list.client_height());
+        if end > at + tall {
+            list.set_scroll_top(top.min(end - tall));
+        } else if top < at {
+            list.set_scroll_top(top);
         }
     };
     view! {
         <div>
-            <div role="group" aria-label=at!(label) style=css!("width: 100%; box-sizing: border-box; {}; display: flex; flex-direction: column; gap: 2px", shell)>
+            <div role="group" aria-label=at!(label) node_ref=group style=css!("position: relative; width: 100%; box-sizing: border-box; {}; display: flex; flex-direction: column; gap: 2px", shell)>
                 <Each list=rows key=|i, _| i let:f>
-                    <div style=css!("flex: {}; min-height: 0; display: flex; flex-direction: column", f.flex)>
-                        <div style="flex: none">
+                    {
+                    // Thư mục vừa bấm mở thì kéo cho thấy các Section của nó.
+                    let secs = NodeRef::<html::Div>::new();
+                    Effect::new(move |_| if let Some(el) = secs.get() && open.with_untracked(Option::is_some) { show(el.offset_top() - 48, el.offset_top() + el.offset_height()) });
+                    view! {
+                    <div style="flex: none">
+                        <div>
                             <DockItem title=sig!(f.title) icon=sig!(f.icon) hue=calc(move || f.with(|f| f.hue.as_str())) count="" chevron=sig!(f.chevron) selected=sig!(f.on) on_press=move |_| press(f.with_untracked(|f| f.id.clone())) />
                         </div>
                         <Show when=yes!(f.open)>
-                            <div role="menu" aria-label=at!(f.title) style="position: relative; flex: 0 1 auto; min-height: 90px; overflow: auto; overscroll-behavior: contain; margin: 2px 0 6px 19px; padding-left: 9px; border-left: 3px solid var(--line); background: linear-gradient(var(--paper), var(--paper)) 0 100% / 100% 20px no-repeat local, linear-gradient(0deg, var(--dot), transparent) 0 100% / 100% 16px no-repeat, var(--paper)">
+                            <div role="menu" aria-label=at!(f.title) node_ref=secs style="margin: 2px 0 6px 19px; padding-left: 9px; border-left: 3px solid var(--line)">
                                 <Each list=sig!(f.secs) key=|i, _| i let:s>
                                     {
                                     let on = calc(move || value.with(|v| s.with(|s| s.id == *v)));
                                     let bg = calc(move || if on.get() { "var(--sky)" } else { "transparent" });
-                                    let el = NodeRef::new();
-                                    Effect::new(move |_| if on.get() && let Some(el) = el.get() { show(&el) });
+                                    let el = NodeRef::<html::Button>::new();
+                                    Effect::new(move |_| if on.get() && let Some(el) = el.get() { show(el.offset_top() - 48, el.offset_top() + el.offset_height()) });
                                     view! {
                                     <button type="button" role="menuitemradio" aria-checked=at!(on) data-hue=at!(s.hue) node_ref=el on:click=move |_| on_pick.call(s.with_untracked(|s| s.id.clone())) style=css!("width: 100%; min-height: {}px; padding: 3px 10px; border: 0; border-radius: 12px; background: {}; display: flex; align-items: center; gap: 10px; color: var(--ink); font: 800 15px/1.25 Nunito, sans-serif; text-align: left; cursor: pointer", row_h, bg)>
                                         <span aria-hidden="true" style="flex: none; width: 16px; height: 16px; border-radius: 5px; background: var(--face); border-bottom: 3px solid var(--edge); box-sizing: border-box" />
@@ -132,6 +140,7 @@ pub fn PlaceMenu(
                             </div>
                         </Show>
                     </div>
+                    }}
                 </Each>
             </div>
         </div>

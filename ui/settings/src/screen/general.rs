@@ -81,6 +81,11 @@ impl Ui {
         if !update.is_empty() {
             cards.push(Card::new(t!("Bản cập nhật"), update));
         }
+        let support = self.support_lines();
+        if !support.is_empty() {
+            let open = self.st.panel.get().filter(|p| !self.phone && *p == Panel::Support);
+            cards.push(Card { panel: open, ..Card::new(t!("Ủng hộ tác giả"), support) });
+        }
         cards
     }
 

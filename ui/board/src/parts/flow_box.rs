@@ -1,5 +1,6 @@
 //! Từ FlowBox.dc.html của bản vẽ. Hình lấy từ thư viện hình trong `blitz_core::shape`, còn viền, nền và phông theo `skin`.
 use crate::prelude::*;
+use crate::words;
 use blitz_core::shape;
 use kit::parts::icons;
 
@@ -18,13 +19,13 @@ struct Drawn {
 }
 
 fn draw(look: &str, w: f64, h: f64, skin: &Skin) -> Drawn {
-    let (rim, lip) = (skin.rim, if shape::icon(look).is_some() { 0.0 } else { skin.lip() });
+    let (rim, lip) = (skin.rim, words::lip(look, skin));
     let shape::Outline { edge, lines } = shape::outline(look, w - rim, h - rim - lip, skin.raw);
-    let [top, right, bottom, left] = shape::inset(look, w, h);
-    Drawn { edge, lines, rim, lip, dash: dashes(skin.line, rim), join: skin.join(), glyph: shape::icon(look).map(|_| shape::glyph(w, h)), pad: [top, right, bottom + lip, left] }
+    Drawn { edge, lines, rim, lip, dash: dashes(skin.line, rim), join: skin.join(), glyph: shape::icon(look).map(|_| shape::glyph(w, h)), pad: words::pad(look, w, h, skin) }
 }
 
-/// Hình chưa có chữ thì để trống hẳn, kể cả lúc đang gõ: hình còn dùng để vẽ phác giao diện, chữ gợi ý làm rối bản vẽ.
+/// Hình chưa có chữ thì để trống hẳn, kể cả lúc đang gõ: hình còn dùng để vẽ phác giao diện, chữ gợi ý làm rối bản vẽ. Chữ
+/// dài hơn chỗ trống trong hình thì lúc xem dừng ở dòng cuối còn lọt, kèm dấu ba chấm; lúc gõ thì cuộn trong hình.
 #[component]
 pub fn FlowBox(
     #[prop(into, default = "Mở app".into())] text: Signal<String>,
@@ -35,7 +36,7 @@ pub fn FlowBox(
     #[prop(into, default = 150.0.into())] width: Signal<f64>,
     #[prop(into, default = 64.0.into())] height: Signal<f64>,
     #[prop(into, default = Skin::default().into())] skin: Signal<Skin>,
-    #[prop(into, optional)] input_ref: NodeRef<html::Input>,
+    #[prop(into, optional)] input_ref: NodeRef<html::Textarea>,
     #[prop(into, optional)] on_text: On<String>,
     #[prop(into, optional)] on_blur: On<ev::FocusEvent>,
 ) -> impl IntoView {
@@ -66,7 +67,9 @@ pub fn FlowBox(
     let outer = move || art.with(|a| a.edge.clone());
     let stroke = move || art.with(|a| format!("stroke: {}; stroke-width: {}; stroke-dasharray: {}; stroke-linejoin: {}", edge.get(), a.rim, a.dash, a.join));
     let font = calc(move || skin.with(|s| s.font.look(s.size)));
-    let pad = part(|a| a.pad.map(|v| format!("{}px", near(v))).join(" "));
+    let pad = part(|a| a.pad.map(|v| format!("{v}px")).join(" "));
+    let align = calc(move || skin.with(|s| s.align));
+    let rows = calc(move || skin.with(|s| words::rows(shape.get(), width.get(), height.get(), s)));
     let glyph = move || {
         let (name, (x, y, side)) = (icon.get()?, art.with(|a| a.glyph)?);
         let k = side / 24.0;
@@ -80,7 +83,7 @@ pub fn FlowBox(
     let plain = calc(move || icon.get().is_none());
     view! {
         <div>
-            <div data-hue=at!(hue) style=css!("position: relative; width: 100%; height: {}px; box-sizing: border-box; padding: {}; display: flex; align-items: center; justify-content: center; text-align: center; {}; color: {}", height, pad, font, ink)>
+            <div data-hue=at!(hue) style=css!("position: relative; width: 100%; height: {}px; box-sizing: border-box; padding: {}; display: flex; align-items: center; text-align: {}; {}; color: {}", height, pad, align, font, ink)>
                 <svg aria-hidden="true" width="1" height="1" style="position: absolute; left: 0; top: 0; overflow: visible; stroke-linejoin: round; stroke-linecap: round">
                     <Show when=yes!(plain)>
                         <g transform=at!(shift)>
@@ -94,12 +97,13 @@ pub fn FlowBox(
                     {glyph}
                 </svg>
                 <Show when=move || !edit>
-                    <span style="position: relative; min-width: 0; overflow-wrap: anywhere">
-                        <span>{txt!(text)}</span>
-                    </span>
+                    <div style="position: relative; flex: 1; min-width: 0">
+                        // Dấu của chữ hoa nhô khỏi dòng đầu, nên chừa thêm một chút ở trên cho khỏi bị cắt.
+                        <div style=css!("margin-top: -.12em; padding-top: .12em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: {}; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere", rows)>{txt!(text)}</div>
+                    </div>
                 </Show>
                 <Show when=move || edit>
-                    <input aria-label=t!("Tên ô") node_ref=input_ref prop:value=txt!(text) on:input=fire!(on_text) on:focusout=fire!(on_blur) style="position: relative; width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; text-align: center" />
+                    <textarea aria-label=t!("Chữ trong hình") node_ref=input_ref prop:value=txt!(text) on:input=fire!(on_text) on:focusout=fire!(on_blur) style="position: relative; flex: 1; min-width: 0; max-height: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0; resize: none; field-sizing: content; overflow: hidden auto; scrollbar-width: none; overflow-wrap: anywhere; background: transparent; color: inherit; font: inherit; text-align: inherit" />
                 </Show>
             </div>
         </div>

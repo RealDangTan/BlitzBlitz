@@ -40,7 +40,10 @@ pub fn purse(data: &Data) -> Purse {
     let level = Level::of(xp).level;
     // Mua rồi mới tới Level tặng đúng món đó thì số xu đã trả tự về lại, nên mua sớm không bao giờ thiệt.
     let gifted = |d: &Decor| shop::gift_level(&d.item).is_some_and(|n| level >= n);
-    let bought: i64 = data.decors.values().filter(|d| d.returned.is_none() && !gifted(d)).map(|d| d.paid).sum();
+    // Widget nay đã có sẵn cho mọi người cũng vậy: lần mua cũ không tính là đã tiêu nữa. Bản ghi vẫn nguyên, nên máy nào
+    // cũng tính ra như nhau và xu chỉ về một lần.
+    let back = |d: &Decor| d.returned.is_some() || gifted(d) || shop::is_freed(&d.item);
+    let bought: i64 = data.decors.values().filter(|d| !back(d)).map(|d| d.paid).sum();
     let land: i64 = data.plots.values().map(|p| p.paid).sum();
     Purse {
         work: xp / XP_PER_COIN,

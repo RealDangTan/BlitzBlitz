@@ -58,7 +58,7 @@ pub fn kind_icon(kind: &str) -> &'static str {
         "PDF" => "file-user",
         "FIG" => "pencil",
         "BOARD" => "presentation",
-        "SVG" => "image",
+        "SVG" | "JPG" | "JPEG" | "PNG" | "WEBP" | "GIF" | "AVIF" | "BMP" => "image",
         "" => "folder",
         _ => "file",
     }

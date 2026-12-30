@@ -6,7 +6,10 @@ MCP là cách chung để các hệ thống AI dùng công cụ của nhau. Ngư
 
 - App mở một địa chỉ cố định trong máy, `http://127.0.0.1:47820/mcp`. Bản thử dùng cổng 47821 nên chạy song song được.
 - Mặc định tắt. Muốn vào phải có mã khóa; mã nằm trong kho mật khẩu của Windows và đổi được.
-- Làm được: xem, thêm, sửa, tick task; xem và ghi habit; xem board và vẽ sơ đồ. Không xóa hẳn được gì và không đụng tới cài đặt.
+- Làm được: xem, thêm, sửa, tick task; xem và ghi habit; xem board, vẽ sơ đồ và dựng cả một board; đọc và viết khối trong Profile. Không xóa hẳn được gì và không đụng tới cài đặt.
+- Dựng cả một board (`draw_board`, người dùng chốt 30/12/2026): bên kia tự chọn chỗ đứng cho ghi chú, chữ, hình và khung. Bên đó không đo được chữ, nên `core/src/scene.rs` nới món cho vừa chữ, nới khung cho ôm hết món bên trong, rồi đẩy xuống món nào bị đè. Chỉ thêm món mới, không dời hay sửa món đang có.
+- Viết Profile (`write_profile`, cùng ngày) nhận một trang theo khung MYSELF.md rồi đi đúng đường của nút đưa MYSELF.md vào: khối trùng tên thì thay, khối khác giữ nguyên. Nhờ vậy AI ngoài đọc CV rồi tự xếp thành khối, không phải trông vào phần tách chữ của app. `read_profile` trả lại cũng khung đó, gồm cả tên và dòng liên hệ, để AI biết mình sắp thay gì.
+- AI ngoài chưa tạo được widget mới: việc đó cần một chỗ chạy widget an toàn, để dành cho bản sau.
 - Mỗi lần đổi đi qua `Action` như mọi thao tác trong app, nên hiện ngay, có câu báo và có Hoàn tác.
 - Người dùng bật cửa và đưa mã cho nơi nào thì nơi đó được đổi luôn, app không hỏi lại từng việc.
 
@@ -21,7 +24,7 @@ MCP là cách chung để các hệ thống AI dùng công cụ của nhau. Ngư
 
 ## Zét vẽ lên Board
 
-Cả hai chiều dùng chung một cách vẽ, ở `core/src/flow.rs`. AI chỉ kể có những bước nào và bước nào dẫn tới bước nào; app tính chỗ đứng của từng ô. Nhờ vậy model yếu cũng vẽ được hình ngay ngắn.
+Cả hai chiều dùng chung một cách vẽ sơ đồ, ở `core/src/flow.rs`. AI chỉ kể có những bước nào và bước nào dẫn tới bước nào; app tính chỗ đứng của từng ô. Nhờ vậy model yếu cũng vẽ được hình ngay ngắn.
 
 Thứ Zét ghi lên Board là việc duy nhất không đợi "Làm đi", vì người dùng thấy ngay và hoàn tác được bằng một nút: vẽ sơ đồ mới, và từ 27/12/2026 là viết lại chữ của những món đang có (`Action::Rewrite`). AI chỉ sửa được món mà app đã gửi trọn chữ cho nó; ghi chú quá dài và thẻ Task thì chỉ để đọc. Nó không dời hay xóa món được. Thêm, sửa hay tick task vẫn phải đợi (người dùng chốt 25/12/2026).
 

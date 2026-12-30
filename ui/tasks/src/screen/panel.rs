@@ -58,8 +58,12 @@ fn open_link(s: State, link: DocLink) {
         });
         return;
     }
-    if link.target.starts_with("board:") {
-        Frame::here().go.call("board");
+    if let Some(id) = link.target.strip_prefix("board:") {
+        if s.app.peek(|d| d.boards.get(id).is_some_and(|b| b.trashed.is_none())) {
+            s.app.go.set(Some(Go::Board { id: id.into(), show: Id::new() }));
+        } else {
+            s.app.say(say);
+        }
         return;
     }
     if let Some(id) = link.target.strip_prefix("media:") {

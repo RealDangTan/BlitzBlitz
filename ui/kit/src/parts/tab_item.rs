@@ -29,7 +29,7 @@ pub fn TabItem(
                             <Icon icon=icon size=26.0 fill="#ffffff" stroke="var(--hink)" w=2.0 />
                         </Show>
                         <Show when=yes!(me)>
-                            <Avatar who=sig!(face.who) hue=sig!(face.hue) photo=sig!(face.photo) size=32.0 />
+                            <Avatar who=sig!(face.who) hue=sig!(face.hue) photo=sig!(face.photo) size=26.0 />
                         </Show>
                         <Show when=yes!(has_label)>
                             <span style="font: 800 13px/1 Nunito, sans-serif; letter-spacing: .03em; text-transform: uppercase">
@@ -44,7 +44,7 @@ pub fn TabItem(
                             <Icon icon=icon size=26.0 fill="var(--fill)" stroke="var(--tink)" w=2.0 />
                         </Show>
                         <Show when=yes!(me)>
-                            <Avatar who=sig!(face.who) hue=sig!(face.hue) photo=sig!(face.photo) size=32.0 />
+                            <Avatar who=sig!(face.who) hue=sig!(face.hue) photo=sig!(face.photo) size=26.0 />
                         </Show>
                         <Show when=yes!(has_label)>
                             <span style="font: 800 13px/1 Nunito, sans-serif; letter-spacing: .03em; text-transform: uppercase">

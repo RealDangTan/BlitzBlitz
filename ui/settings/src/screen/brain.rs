@@ -3,14 +3,15 @@
 //! Với Codex và Claude Code, app không giữ khóa nào: nút đăng nhập mở công cụ của hãng, người dùng tự đăng nhập ở đó.
 //! AI và nghe qua API nằm ở `remote.rs`, MCP nằm ở `links.rs`.
 //!
-//! Android chỉ có đường API: Codex, Claude Code, gói nghe và cửa MCP đều cần máy tính, nên không hiện ra ở đó.
+//! Trên Android, AI chỉ có đường API: Codex, Claude Code và cửa MCP đều cần máy tính, nên không hiện ra ở đó. Gói nghe thì
+//! máy nào cũng có.
 
 use super::ui::{Card, Ui};
 use crate::prelude::*;
+use blitz_core::fmt::bytes;
+use blitz_core::tongue::weight;
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::JsFuture;
-
-const HEAR: &str = vi!("Đổi giọng nói thành chữ ngay trên máy, không cần mạng");
 
 fn name(kind: AiKind) -> &'static str {
     match kind {
@@ -62,13 +63,30 @@ impl Ui {
             self.load_door();
         }
         spawn_local(async move {
-            if let Ok(pack) = api::voice_pack().await {
-                self.st.pack.set(pack);
-            }
+            self.load_pack().await;
             if let Some(mics) = microphones().await {
                 self.st.mics.set(mics);
             }
         });
+    }
+
+    /// Hỏi máy đang có gì cho những tiếng đã chọn.
+    pub async fn load_pack(self) {
+        let tongues = self.app.local.with_untracked(|l| l.tongues.clone());
+        if let Ok(pack) = api::voice_pack(&tongues).await {
+            // Người dùng vừa đổi tiếng thì câu trả lời này cũ rồi.
+            if self.app.local.with_untracked(|l| l.tongues == tongues) {
+                self.st.pack.set(pack);
+            }
+        }
+    }
+
+    /// Còn phải tải bao nhiêu byte. Chưa hỏi được máy thì kể cả gói.
+    pub fn pack_left(self) -> u64 {
+        self.st.pack.with(|p| match p.left {
+            0 if !p.full => self.app.local.with(|l| weight(&l.tongues)),
+            left => left,
+        })
     }
 
     pub fn check_ai(self) {
@@ -93,11 +111,8 @@ impl Ui {
         let open = self.st.panel.get().filter(|_| !self.phone);
         let brain = Card { panel: open.filter(|p| matches!(p, Panel::Api | Panel::Model)), ..Card::new("AI", rows) };
         let mut voice = self.ear_lines();
-        if !self.touch {
-            voice.push(self.pack_line());
-        }
-        voice.push(self.mic_line());
-        let voice = Card { panel: open.filter(|p| *p == Panel::Ear), ..Card::new(t!("Giọng nói"), voice) };
+        voice.extend([self.tongue_line(), self.pack_line(), self.mic_line()]);
+        let voice = Card { panel: open.filter(|p| matches!(p, Panel::Ear | Panel::Tongues)), ..Card::new(t!("Giọng nói"), voice) };
         let mut cards = vec![brain, voice];
         if !self.touch {
             cards.push(self.link_card(open));
@@ -194,7 +209,14 @@ impl Ui {
 
     fn pack_line(self) -> Line {
         let pack = self.st.pack.get();
-        let hear = t!(HEAR);
+        let hear = t!("Nghe ngay trên máy, miễn phí và không cần mạng");
+        let more = || {
+            Ctl::more(t!("Tùy chọn gói nghe"), move |e: ev::MouseEvent| {
+                self.menu(self.near(&e), t!("Gói nghe"), || {
+                    vec![MenuItem::new(t!("Xóa khỏi máy"), "trash-2", move |_| self.drop_pack()).danger()]
+                });
+            })
+        };
         let (note, controls) = match self.app.voice.get() {
             Some(part) => {
                 let stop = Ctl::button(t!("Dừng"), "soft", "", move |_: ev::MouseEvent| {
@@ -203,39 +225,36 @@ impl Ui {
                     });
                 });
                 let done = f64::from(part);
-                (t!("Khoảng 466 MB. {hear}", hear), vec![Ctl::meter(t!("Đang tải gói nghe"), done, "sky"), Ctl::text(format!("{part}%")), stop])
+                (hear.to_owned(), vec![Ctl::meter(t!("Đang tải gói nghe"), done, "sky"), Ctl::text(format!("{part}%")), stop])
             }
-            None if pack.ready => {
-                let more = Ctl::more(t!("Tùy chọn gói nghe"), move |e: ev::MouseEvent| {
-                    self.menu(self.near(&e), t!("Gói nghe"), || {
-                        vec![MenuItem::new(t!("Xóa khỏi máy"), "trash-2", move |_| self.drop_pack()).danger()]
-                    });
-                });
-                (hear.to_owned(), vec![Ctl::state(t!("Đã có trên máy"), "mint"), more])
-            }
+            None if pack.full => (hear.to_owned(), vec![Ctl::state(t!("Đã có trên máy"), "mint"), more()]),
             None => {
-                let (label, note) = match pack.part {
-                    Some(p) => (t!("Tải tiếp"), t!("Đã tải {p}% của khoảng 466 MB. {hear}", p, hear)),
-                    None => (t!("Tải về"), t!("Khoảng 466 MB. {hear}", hear)),
+                let label = if pack.ready {
+                    t!("Tải thêm")
+                } else if pack.part.is_some() {
+                    t!("Tải tiếp")
+                } else {
+                    t!("Tải về")
                 };
-                (note, vec![Ctl::button(label, "primary", "download", move |_: ev::MouseEvent| self.get_pack())])
+                let get = Ctl::button(label, "primary", "download", move |_: ev::MouseEvent| self.get_pack());
+                let size = bytes(self.pack_left());
+                (t!("Cần tải {size}. {hear}", size, hear), std::iter::once(get).chain(pack.ready.then(more)).collect())
             }
         };
-        Line::new(t!("Gói nghe tiếng Việt"), controls).note(note)
+        Line::new(t!("Gói nghe"), controls).note(note)
     }
 
-    fn get_pack(self) {
+    pub fn get_pack(self) {
+        let tongues = self.app.local.with_untracked(|l| l.tongues.clone());
         spawn_local(async move {
-            if let Err(e) = api::voice_get().await {
+            if let Err(e) = api::voice_get(&tongues).await {
                 self.app.say(e.0);
                 return;
             }
             // Người dùng bấm Dừng cũng về tới đây, nên hỏi lại phần nền thay vì đoán là đã xong.
-            if let Ok(pack) = api::voice_pack().await {
-                self.st.pack.set(pack);
-                if pack.ready {
-                    self.app.say(t!("Gói nghe tiếng Việt đã sẵn sàng"));
-                }
+            self.load_pack().await;
+            if self.st.pack.with_untracked(|p| p.full) {
+                self.app.say(t!("Gói nghe đã sẵn sàng"));
             }
         });
     }

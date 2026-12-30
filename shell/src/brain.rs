@@ -1,14 +1,14 @@
 //! AI, giọng nói và các hệ thống ngoài. AI chạy bằng công cụ có sẵn trên máy, hoặc bằng máy chủ API khi người dùng tự chọn.
 //! Mọi thứ ở đây chỉ đề nghị; giao diện mới gửi lệnh ghi.
 //!
-//! Điện thoại chỉ có đường API (xem `Home::local_of`), và nghe cũng qua API.
+//! Điện thoại chỉ có đường API cho AI (xem `Home::local_of`). Nghe thì máy nào cũng có gói nghe chạy ngay trên máy.
 
 use blitz_core::t;
 use crate::commands::{Me, away, raw};
 #[cfg(desktop)]
 use crate::door;
 use crate::{Places, Shell, lock, vault};
-use blitz_ai::voice::{Pack, State};
+use blitz_ai::voice::{BUILD, Pack, State};
 use blitz_ai::{Api, Around, Stop, Tool};
 use blitz_core::act::{Action, Draft};
 use blitz_core::wire::{
@@ -51,6 +51,11 @@ impl Brain {
             loading: Mutex::default(),
             traces: Mutex::default(),
         }
+    }
+
+    /// Bỏ gói nghe của những bản app trước, và của những tiếng không còn chọn.
+    pub fn tidy(&self, tongues: &[String]) {
+        self.pack.tidy(tongues);
     }
 
     /// Câu hỏi mới thay câu cũ: câu đang chờ thì dừng.
@@ -242,15 +247,18 @@ pub fn spoken(shell: Me<'_>, said: String) -> Draft {
 }
 
 #[tauri::command]
-pub async fn voice_pack(shell: Me<'_>) -> Result<VoicePack, Oops> {
+pub async fn voice_pack(shell: Me<'_>, tongues: Vec<String>) -> Result<VoicePack, Oops> {
     let me = shell.inner().clone();
     away(move || {
         let bytes = size(&me.places.data.join("voice"));
         let set = me.home().local.api.clone();
         let far = set.hears && (is_near(&set.base) || key_of(&set.base).and_then(|name| vault::get(&name)).is_some());
-        let state = me.brain.pack.state();
+        let pack = &me.brain.pack;
+        let state = pack.state(&tongues);
         let part = if let State::Part(p) = state { Some(p) } else { None };
-        Ok(VoicePack { ready: state == State::Ready, bytes, part, far })
+        let have = pack.have().into_iter().map(String::from).collect();
+        let ready = !pack.hears(&tongues).is_empty();
+        Ok(VoicePack { ready, full: state == State::Ready, left: pack.left(&tongues), part, have, bytes, far })
     })
     .await
 }
@@ -261,7 +269,7 @@ fn size(dir: &std::path::Path) -> u64 {
 }
 
 #[tauri::command]
-pub async fn voice_get(shell: Me<'_>) -> Result<(), Oops> {
+pub async fn voice_get(shell: Me<'_>, tongues: Vec<String>) -> Result<(), Oops> {
     let me: Arc<Shell> = shell.inner().clone();
     let stop = Stop::new();
     {
@@ -272,7 +280,7 @@ pub async fn voice_get(shell: Me<'_>) -> Result<(), Oops> {
         *loading = Some(stop.clone());
     }
     away(move || {
-        let done = me.brain.pack.download(&mut |p| me.tell(Event::Voice(Some(p))), &stop);
+        let done = me.brain.pack.download(&tongues, &mut |p| me.tell(Event::Voice(Some(p))), &stop);
         *lock(&me.brain.loading) = None;
         me.tell(Event::Voice(None));
         // Người dùng tự bấm dừng thì không phải là lỗi.
@@ -306,7 +314,7 @@ pub async fn voice_hear(shell: Me<'_>, request: Request<'_>) -> Result<String, O
     let me = shell.inner().clone();
     let stop = renew(&me.brain.hearing);
     away(move || {
-        let set = me.home().local.api.clone();
+        let Local { api: set, tongues, .. } = me.home().local.clone();
         if set.hears {
             let api = api(&set);
             let heard = blitz_ai::voice::hear(&api, &wav, &stop);
@@ -314,25 +322,19 @@ pub async fn voice_hear(shell: Me<'_>, request: Request<'_>) -> Result<String, O
             paid(&me, &api, heard.as_ref().map_or(0.0, |h| h.1));
             match heard {
                 // Mất mạng hay hết tiền mà máy có gói nghe thì nghe bằng gói đó, để người dùng khỏi phải nói lại.
-                Err(_) if !stop.is_on() && me.brain.pack.state() == State::Ready => {}
+                Err(_) if !stop.is_on() && !me.brain.pack.hears(&tongues).is_empty() => {}
                 done => return done.map(|h| h.0),
             }
         }
-        let dir = me.places.cache.join("noi");
-        let odd = |e: std::io::Error| Oops(t!("App không ghi được đoạn vừa nói: {e}", e));
-        std::fs::create_dir_all(&dir).map_err(odd)?;
-        let file = dir.join(format!("{}.wav", crate::home::now().now));
-        std::fs::write(&file, wav).map_err(odd)?;
         let since = Instant::now();
-        let text = me.brain.pack.transcribe(&file, &stop);
-        // Giọng nói của người dùng không nằm lại trên máy.
-        let _ = std::fs::remove_file(&file);
+        // Giọng nói chỉ nằm trong bộ nhớ, không ghi ra file nào.
+        let text = me.brain.pack.transcribe(&wav, &tongues, &stop);
         let (reply, error) = match &text {
             Ok(heard) => (heard.clone(), String::new()),
             Err(why) => (String::new(), why.0.clone()),
         };
         let ms = u64::try_from(since.elapsed().as_millis()).unwrap_or(u64::MAX);
-        let here = Trace { tool: t!("Whisper trên máy").into(), model: "ggml-small".into(), ms, dollars: Some(0.0), reply, error, ..Trace::default() };
+        let here = Trace { tool: t!("TinyASR trên máy").into(), model: BUILD.into(), ms, dollars: Some(0.0), reply, error, ..Trace::default() };
         note(&me, "hear", vec![here]);
         text
     })

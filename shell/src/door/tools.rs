@@ -6,9 +6,10 @@ use crate::home::Home;
 use blitz_core::act::{Action, Draft, Edit};
 use blitz_core::flow::Flow;
 use blitz_core::fmt::{self, fold};
+use blitz_core::scene::{PIECES, Scene, TIES};
 use blitz_core::time::{add_days, days_between};
 use blitz_core::wire::{Done, Oops};
-use blitz_core::{Data, Day, Every, Hue, Id, Minute, Plan, Repeat, Status, Task, habits, t};
+use blitz_core::{Data, Day, Every, Hue, Id, Minute, Plan, Repeat, Status, Task, habits, myself, shape, t};
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
 
@@ -51,6 +52,20 @@ pub fn all() -> Vec<Value> {
         "hue": {"type": "string", "enum": hues}}});
     let link = json!({"type": "object", "required": ["from", "to"], "properties": {
         "from": text("Key of a step."), "to": text("Key of a step."), "label": text("Short text on the arrow, such as Yes or No.")}});
+    let number = |note: &str| json!({"type": "number", "description": note});
+    let looks: Vec<&str> = shape::LIBRARY.iter().flat_map(|(_, shapes)| shapes.iter().map(|(look, _)| *look)).collect();
+    let piece = json!({"type": "object", "required": ["kind", "x", "y"], "additionalProperties": false, "properties": {
+        "key": text("Short unique name that arrows use."),
+        "kind": {"type": "string", "enum": ["note", "text", "shape", "frame"], "description": "note: a sticky note, Markdown. text: loose words, good for titles. shape: a box with words. frame: a titled section; every item whose top left corner is inside it belongs to it and moves with it."},
+        "text": text("What it says. For a frame, its title."),
+        "x": number("Left edge, in pixels."), "y": number("Top edge, in pixels. Down is larger."),
+        "w": number("Width. Default: note 180, shape 170, frame 320; text fits its words."),
+        "h": number("Height. Items grow taller when their words need it."),
+        "hue": {"type": "string", "enum": Hue::PICK.map(|h| h.as_str()), "description": "Colour of a note, shape or frame."},
+        "shape": {"type": "string", "enum": looks, "description": "For kind shape. Default: round."},
+        "size": number("Font size, for kind text. Default 18; 32 is a good title.")}});
+    let arrow = json!({"type": "object", "required": ["from", "to"], "additionalProperties": false, "properties": {
+        "from": text("Key of a note or shape."), "to": text("Key of a note or shape.")}});
 
     vec![
         tool("list_tasks", true, "List tasks, 100 at most unless limit says otherwise. `total` counts every match.", &[], json!({
@@ -78,6 +93,22 @@ pub fn all() -> Vec<Value> {
             "across": {"type": "boolean", "description": "true: left to right. false: top to bottom (default)."},
             "steps": {"type": "array", "items": step, "maxItems": blitz_core::flow::STEPS},
             "links": {"type": "array", "items": link}})),
+        tool("draw_board", false, "Fill a whiteboard with notes, words, shapes, frames and arrows that you place yourself: a mood board, a plan, a canvas. For a process with steps, use draw_flow. \
+            Positions only matter relative to each other: the drawing goes to free space on the board. A frame grows around its items, and an item that would cover the one above it is pushed down. Leave about 16 pixels between items and 48 between frames. One undo removes the whole drawing.",
+            &["name", "items"], json!({
+            "name": text("Name of the board, when a new one is made."),
+            "board_id": text("Board to draw on. Leave out to make a new board."),
+            "items": {"type": "array", "items": piece, "minItems": 1, "maxItems": PIECES},
+            "arrows": {"type": "array", "items": arrow, "maxItems": TIES}})),
+        tool("read_profile", true, "Read the user's Profile page (name, contact lines, and blocks such as skills and work) as Markdown, in the same format write_profile takes.", &[], json!({})),
+        tool("write_profile", false, "Write blocks on the user's Profile page, for example from their CV. A block with the same title is replaced whole, so call read_profile first and keep what should stay. Other blocks are not touched. Never invent facts about the user.",
+            &["markdown"], json!({"markdown": text("Format:\n\
+            # Name\nOne line about the user\n- Email: a@example.com\n\
+            ## Work\n### Job title, Company\n6/2026 to now\n- What they did\n\
+            ## Skills\n- Design: Figma, Prototyping (low, high)\n- Code: Rust\n\
+            ## Languages\n- English: fluent\n\
+            ## Hobbies\n- Pottery\n\
+            Each ## is one block, and how it is written picks its look: ### entries make a timeline, `- Group: a, b` makes chips (a comma inside parentheses does not split), `- Name: words` makes two columns, short bullets make tiles, anything else is text. The name, the line and the contact lines are optional.")})),
     ]
 }
 
@@ -107,6 +138,9 @@ pub fn run(home: &mut Home, name: &str, args: &Value) -> Result<(Value, Did), Oo
         "list_boards" => Ok((boards(home.data()), None)),
         "read_board" => Ok((board(home.data(), args.need("id")?)?, None)),
         "draw_flow" => draw(home, &args),
+        "draw_board" => stage(home, &args),
+        "read_profile" => Ok((profile(home.data()), None)),
+        "write_profile" => write_profile(home, &args),
         _ => no("Unknown tool"),
     }
 }
@@ -457,8 +491,13 @@ fn board(data: &Data, id: &str) -> Result<Value, Oops> {
     Ok(json!({"id": b.id, "name": b.name, "total": items.len(), "items": items.iter().take(300).map(one).collect::<Vec<_>>()}))
 }
 
+/// Board để vẽ lên. `None` là tạo board mới.
+fn onto(args: &Args) -> Result<Option<Id>, Oops> {
+    Ok(args.text("board_id")?.filter(|b| !b.is_empty()).map(Id::from))
+}
+
 fn draw(home: &mut Home, args: &Args) -> Result<(Value, Did), Oops> {
-    let board = args.text("board_id")?.filter(|b| !b.is_empty()).map(Id::from);
+    let board = onto(args)?;
     let flow: Flow = serde_json::from_value(Value::Object(args.0.clone())).map_err(|e| Oops(format!("Wrong shape: {e}")))?;
     let name = args.need("name")?.to_owned();
     // Đường nối gọi sai tên thì sơ đồ thiếu mũi tên mà bên kia không biết.
@@ -469,6 +508,48 @@ fn draw(home: &mut Home, args: &Args) -> Result<(Value, Did), Oops> {
     let done = home.act(Action::Draw { flow, board })?;
     let at = done.reply.drawn.first().cloned().unwrap_or_default();
     Ok((json!({"board_id": at.0, "frame_id": at.1}), Some((done, t!("Hệ thống ngoài vừa vẽ “{name}” lên Board", name)))))
+}
+
+fn stage(home: &mut Home, args: &Args) -> Result<(Value, Did), Oops> {
+    let (board, name) = (onto(args)?, args.need("name")?.to_owned());
+    let mut body = args.0.clone();
+    body.remove("board_id");
+    let scene: Scene = serde_json::from_value(Value::Object(body)).map_err(|e| Oops(format!("Wrong shape: {e}")))?;
+    if scene.items.is_empty() || scene.items.len() > PIECES || scene.arrows.len() > TIES {
+        return no(format!("`items` must have 1 to {PIECES} items, and `arrows` {TIES} at most"));
+    }
+    if let Some(p) = scene.items.iter().find(|p| !p.shape.is_empty() && shape::known(&p.shape) != p.shape) {
+        return no(format!("`shape` cannot be \"{}\"", p.shape));
+    }
+    // Mũi tên gọi sai tên, hay tên trùng nhau, thì hình thiếu mũi tên hoặc nối nhầm mà bên kia không biết.
+    let one = |key: &str| !key.trim().is_empty() && scene.items.iter().filter(|p| p.key.trim() == key.trim()).map(|p| p.takes_arrows()).collect::<Vec<_>>() == [true];
+    if let Some(w) = scene.arrows.iter().find(|w| !one(&w.from) || !one(&w.to)) {
+        return no(format!("The arrow \"{}\" to \"{}\" must join two notes or shapes, each with its own key in `items`", w.from, w.to));
+    }
+    let done = home.act(Action::Stage { scene, board })?;
+    let at = done.reply.drawn.first().cloned().unwrap_or_default();
+    Ok((json!({"board_id": at.0}), Some((done, t!("Hệ thống ngoài vừa vẽ “{name}” lên Board", name)))))
+}
+
+fn profile(data: &Data) -> Value {
+    let ids: Vec<Id> = myself::exports(data).into_iter().map(|s| s.block.id).collect();
+    json!({"markdown": myself::write(data, &ids)})
+}
+
+fn write_profile(home: &mut Home, args: &Args) -> Result<(Value, Did), Oops> {
+    let page = myself::read(args.need("markdown")?);
+    if page == myself::Page::default() {
+        return no("Found nothing to write. Each block starts with a line like `## Skills`");
+    }
+    let blocks = myself::preview(home.data(), &page).parts;
+    let told: Vec<Value> = blocks.iter().map(|(p, old)| json!({"title": p.title, "kind": p.kind, "replaced": old})).collect();
+    let action = myself::take(home.data(), &page);
+    let done = home.act(action)?;
+    let said = match told.len() {
+        0 => t!("Hệ thống ngoài vừa sửa phần đầu trang Profile").into(),
+        n => t!("Hệ thống ngoài vừa viết {n} khối vào Profile", n),
+    };
+    Ok((json!({"blocks": told}), Some((done, said))))
 }
 
 #[cfg(test)]
@@ -551,6 +632,13 @@ mod tests {
             ("read_board", json!({"id": "x"})),
             ("draw_flow", json!({"name": "a", "steps": [{"key": "a", "text": "A"}], "links": [{"from": "a", "to": "b"}]})),
             ("draw_flow", json!({"name": "a", "steps": [], "links": []})),
+            ("draw_board", json!({"name": "a", "items": []})),
+            ("draw_board", json!({"name": "a", "items": [{"kind": "note", "text": "a"}]})),
+            ("draw_board", json!({"name": "a", "items": [{"kind": "photo", "x": 0, "y": 0}]})),
+            ("draw_board", json!({"name": "a", "items": [{"kind": "note", "x": 0, "y": 0, "color": "red"}]})),
+            ("draw_board", json!({"name": "a", "items": [{"kind": "shape", "x": 0, "y": 0, "shape": "cloudy"}]})),
+            ("draw_board", json!({"name": "a", "items": [{"key": "a", "kind": "note", "x": 0, "y": 0}, {"key": "b", "kind": "text", "x": 0, "y": 200}], "arrows": [{"from": "a", "to": "b"}]})),
+            ("write_profile", json!({"markdown": " "})),
             ("empty_trash", json!({})),
         ] {
             assert!(run(&mut home, name, &args).is_err(), "{name} {args}");
@@ -570,6 +658,33 @@ mod tests {
         let board = seen(&mut home, "read_board", json!({"id": at["board_id"]}));
         assert_eq!((&board["total"], &board["items"][0]["id"]), (&json!(4), &at["frame_id"]));
         assert_eq!(seen(&mut home, "list_boards", json!({}))["boards"][0]["name"], "Đăng nhập");
+    }
+
+    #[test]
+    fn a_whole_board_is_placed_as_asked() {
+        let (_gone, mut home) = home("bang");
+        let items = json!([{"kind": "frame", "text": "Màu", "x": 0, "y": 0, "w": 420, "h": 200, "hue": "grape"},
+            {"key": "a", "kind": "note", "text": "Ấm", "x": 24, "y": 40, "hue": "coral"}, {"key": "b", "kind": "shape", "text": "Chốt", "x": 600, "y": 40, "shape": "oval"}]);
+        let at = did(&mut home, "draw_board", json!({"name": "Moodboard", "items": items, "arrows": [{"from": "a", "to": "b"}]}));
+        let board = seen(&mut home, "read_board", json!({"id": at["board_id"]}));
+        let all = &board["items"];
+        assert_eq!((&board["name"], &board["total"], &all[1]["frame_id"], &all[3]["to"]), (&json!("Moodboard"), &json!(4), &all[0]["id"], &all[2]["id"]));
+        assert_eq!(all[2]["x"].as_f64().unwrap() - all[1]["x"].as_f64().unwrap(), 576.0);
+        did(&mut home, "draw_board", json!({"name": "Thêm", "board_id": at["board_id"], "items": [{"kind": "text", "text": "Nháp", "x": 0, "y": 0}]}));
+        assert_eq!(seen(&mut home, "read_board", json!({"id": at["board_id"]}))["total"], 5);
+    }
+
+    #[test]
+    fn a_profile_is_written_from_markdown_and_read_back() {
+        let (_gone, mut home) = home("toi");
+        let md = "# An\nVẽ app\n## Đồ nghề\n- Design: Figma, Prototyping (low, high)\n## Nơi đã làm\n### Thiết kế, Quán Gió\n2026";
+        let new = did(&mut home, "write_profile", json!({"markdown": md}));
+        assert_eq!((&new["blocks"][0]["kind"], &new["blocks"][1]["kind"], &new["blocks"][0]["replaced"]), (&json!("chips"), &json!("stops"), &json!(false)));
+        let again = did(&mut home, "write_profile", json!({"markdown": "## Đồ nghề\n- Design: Figma"}));
+        assert_eq!(again["blocks"][0]["replaced"], true);
+        let now = seen(&mut home, "read_profile", json!({}));
+        let now = now["markdown"].as_str().unwrap();
+        assert!(now.starts_with("# An\n") && now.contains("### Thiết kế, Quán Gió") && !now.contains("Prototyping"), "{now}");
     }
 
     #[test]

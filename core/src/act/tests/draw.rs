@@ -1,5 +1,6 @@
 use super::*;
 use crate::flow::{Step, Way};
+use crate::scene::{Piece, PieceKind, Scene};
 
 fn login() -> Flow {
     let step = |key: &str| Step { key: key.into(), text: key.into(), ..Step::default() };
@@ -38,7 +39,24 @@ fn nothing_is_made_when_there_is_nothing_to_draw() {
     let mut a = app();
     assert_eq!(a.try_go(Action::Draw { flow: Flow::default(), board: None }).unwrap_err(), Refused::NothingToDraw);
     assert_eq!(a.try_go(Action::Draw { flow: login(), board: Some("đã xóa".into()) }).unwrap_err(), Refused::Missing);
+    assert_eq!(a.try_go(Action::Stage { scene: Scene::default(), board: None }).unwrap_err(), Refused::NothingToDraw);
     assert!(a.data().boards.is_empty() && a.data().board_folders.is_empty());
+}
+
+#[test]
+fn a_whole_board_is_set_out_beside_what_is_there_and_leaves_in_one_undo() {
+    let mut a = app();
+    let first = a.go(Action::Draw { flow: login(), board: None }).1.drawn[0].clone();
+    let note = |x: f64| Piece { kind: PieceKind::Note, text: "Màu ấm".into(), x, y: 0.0, ..Piece::default() };
+    let scene = Scene { name: "Moodboard".into(), items: vec![note(0.0), note(300.0)], arrows: vec![] };
+    let (commit, reply) = a.go(Action::Stage { scene: scene.clone(), board: Some(first.0.clone()) });
+    let (old, new) = (a.data().board_items[&first.1].clone(), a.data().board_items[&reply.drawn[0].1].clone());
+    assert!(new.x > old.x + old.w && new.z > old.z);
+    assert_eq!(a.data().items_of(&first.0).len(), 6);
+    a.undo(&commit);
+    assert_eq!(a.data().items_of(&first.0).len(), 4);
+    let own = a.go(Action::Stage { scene, board: None }).1.drawn[0].0.clone();
+    assert_eq!((a.data().boards[&own].name.as_str(), a.data().items_of(&own).len()), ("Moodboard", 2));
 }
 
 #[test]

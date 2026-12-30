@@ -208,13 +208,14 @@ pub async fn door_renew() -> Got<()> {
 
 // ---- Giọng nói
 
-pub async fn voice_pack() -> Got<VoicePack> {
-    call("voice_pack", json!({})).await
+/// Các tiếng đi kèm lệnh, vì người dùng có thể vừa đổi mà phần nền chưa kịp nhận.
+pub async fn voice_pack(tongues: &[String]) -> Got<VoicePack> {
+    call("voice_pack", json!({ "tongues": tongues })).await
 }
 
 /// Tải gói nghe. Tiến độ tới qua `App::voice`.
-pub async fn voice_get() -> Got<()> {
-    call("voice_get", json!({})).await
+pub async fn voice_get(tongues: &[String]) -> Got<()> {
+    call("voice_get", json!({ "tongues": tongues })).await
 }
 
 pub async fn voice_stop() -> Got<()> {

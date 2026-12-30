@@ -39,10 +39,35 @@ impl Font {
         i.font = if i.hand { String::new() } else { key.to_owned() };
     }
 
-    /// Phần CSS của chữ cỡ `size`. Chữ viết tay cỡ to thì các dòng sít lại.
+    /// Bề cao một dòng so với cỡ chữ. Chữ viết tay cỡ to thì các dòng sít lại.
+    pub fn leading(&self, size: f64) -> f64 {
+        if self.key == "hand" && size > 24.0 { 1.1 } else { self.line }
+    }
+
+    /// Phần CSS của chữ cỡ `size`.
     pub fn look(&self, size: f64) -> String {
-        let line = if self.key == "hand" && size > 24.0 { 1.1 } else { self.line };
-        format!("font-family: {}; font-weight: {}; line-height: {line}; font-size: {size}px", self.css, self.weight)
+        format!("font-family: {}; font-weight: {}; line-height: {}; font-size: {size}px", self.css, self.weight, self.leading(size))
+    }
+}
+
+/// Các cách canh chữ.
+pub const ALIGNS: [(&str, &str); 3] = [("left", vi!("Canh trái")), ("center", vi!("Canh giữa")), ("right", vi!("Canh phải"))];
+
+fn side(word: &str, other: &'static str) -> &'static str {
+    ALIGNS.iter().map(|(k, _)| *k).find(|k| *k == word).unwrap_or(other)
+}
+
+/// Chữ của món này canh về đâu. Chưa chọn thì hình canh giữa, chữ và ghi chú canh trái.
+pub fn aligned(i: &BoardItem) -> &'static str {
+    side(&i.align, if i.kind == ItemKind::Shape { "center" } else { "left" })
+}
+
+/// Dòng chữ đứng ở đâu trong chỗ còn thừa: 0 là sát trái, 1 là sát phải.
+pub fn lean(align: &str) -> f64 {
+    match align {
+        "center" => 0.5,
+        "right" => 1.0,
+        _ => 0.0,
     }
 }
 
@@ -55,10 +80,10 @@ pub const THICKS: [f64; 3] = [2.0, 3.0, 5.0];
 pub const LETTERS: [(f64, &str); 4] = [(14.0, vi!("Chữ nhỏ")), (17.0, vi!("Chữ vừa")), (24.0, vi!("Chữ to")), (34.0, vi!("Chữ rất to"))];
 pub const HEADINGS: [(f64, &str); 4] = [(18.0, vi!("Chữ nhỏ")), (26.0, vi!("Chữ vừa")), (42.0, vi!("Chữ to")), (64.0, vi!("Chữ rất to"))];
 
-/// Món `i` mặc kiểu của `from`: hình, màu, viền, phông, nét và hai đầu. Chỗ đứng, cỡ khung và chữ của `i` giữ nguyên.
+/// Món `i` mặc kiểu của `from`: hình, màu, viền, phông, cách canh chữ, nét và hai đầu. Chỗ đứng, cỡ khung và chữ của `i` giữ nguyên.
 pub fn dress(from: &BoardItem, i: BoardItem) -> BoardItem {
-    let BoardItem { look, hue, paint, ink, line, rim, hollow, raw, font, hand, size, start, end, .. } = from.clone();
-    BoardItem { look, hue, paint, ink, line, rim, hollow, raw, font, hand, size, start, end, ..i }
+    let BoardItem { look, hue, paint, ink, line, rim, hollow, raw, font, hand, align, size, start, end, .. } = from.clone();
+    BoardItem { look, hue, paint, ink, line, rim, hollow, raw, font, hand, align, size, start, end, ..i }
 }
 
 /// Chấm màu của Mood board. Nó là màu mẫu, nên màu của nó nằm thẳng trong `ink`.
@@ -128,11 +153,13 @@ pub struct Skin {
     pub raw: bool,
     pub font: &'static Font,
     pub size: f64,
+    /// Chữ canh về đâu: `left`, `center`, `right`.
+    pub align: &'static str,
 }
 
 impl Default for Skin {
     fn default() -> Self {
-        Skin { line: "", rim: RIMS[1], ink: String::new(), hollow: false, raw: false, font: &FONTS[0], size: LETTERS[1].0 }
+        Skin { line: "", rim: RIMS[1], ink: String::new(), hollow: false, raw: false, font: &FONTS[0], size: LETTERS[1].0, align: "center" }
     }
 }
 
@@ -152,7 +179,13 @@ impl Skin {
             raw: i.raw,
             font: Font::of(i),
             size: or(i.size, LETTERS[1].0),
+            align: side(&i.align, "center"),
         }
+    }
+
+    /// Bề cao một dòng chữ.
+    pub fn step(&self) -> f64 {
+        self.font.leading(self.size) * self.size
     }
 
     /// Đáy dày như mọi nút của app. Hình trơn, hình viền đứt, không viền hay không nền thì phẳng.
@@ -216,10 +249,27 @@ mod tests {
 
     #[test]
     fn dressing_keeps_the_place_and_the_words() {
-        let from = BoardItem { look: "star".into(), line: "dot".into(), font: "inter".into(), hollow: true, raw: true, x: 9.0, text: "cũ".into(), ..BoardItem::default() };
+        let from = BoardItem { look: "star".into(), line: "dot".into(), font: "inter".into(), align: "right".into(), hollow: true, raw: true, x: 9.0, text: "cũ".into(), ..BoardItem::default() };
         let now = dress(&from, BoardItem { id: "a".into(), x: 1.0, w: 50.0, text: "mới".into(), ..BoardItem::default() });
         assert_eq!((now.id.as_str(), now.x, now.w, now.text.as_str()), ("a", 1.0, 50.0, "mới"));
         assert_eq!((now.look.as_str(), now.line.as_str(), now.font.as_str(), now.hollow, now.raw), ("star", "dot", "inter", true, true));
+        assert_eq!(now.align, "right");
+    }
+
+    #[test]
+    fn words_line_up_as_before_until_someone_chooses() {
+        let item = |kind, align: &str| BoardItem { kind, align: align.into(), ..BoardItem::default() };
+        assert_eq!([ItemKind::Shape, ItemKind::Text, ItemKind::Note].map(|kind| aligned(&item(kind, ""))), ["center", "left", "left"]);
+        assert_eq!((aligned(&item(ItemKind::Shape, "left")), aligned(&item(ItemKind::Note, "right"))), ("left", "right"));
+        // Cách canh của một bản app mới hơn thì hiện như chưa chọn.
+        assert_eq!((aligned(&item(ItemKind::Shape, "justify")), Skin::read(&item(ItemKind::Shape, "justify")).align), ("center", "center"));
+        assert_eq!(["left", "center", "right"].map(lean), [0.0, 0.5, 1.0]);
+    }
+
+    #[test]
+    fn a_record_from_before_reads_without_the_new_field() {
+        let old: BoardItem = serde_json::from_str(r#"{"id":"a","kind":"shape","text":"Mở app","font":"inter"}"#).unwrap();
+        assert_eq!((old.align.as_str(), aligned(&old), old.text.as_str()), ("", "center", "Mở app"));
     }
 
     #[test]

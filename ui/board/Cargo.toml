@@ -29,4 +29,24 @@ kit = { workspace = true, features = ["demo"] }
 
 [dependencies.web-sys]
 workspace = true
-features = []
+features = [
+  "Blob",
+  "CanvasRenderingContext2d",
+  "CssStyleDeclaration",
+  "Document",
+  "DomRect",
+  "DomRectList",
+  "Element",
+  "FontFaceSet",
+  "HtmlCanvasElement",
+  "HtmlElement",
+  "HtmlImageElement",
+  "ImageData",
+  "Node",
+  "NodeList",
+  "Range",
+  "Response",
+  "TextMetrics",
+  "Url",
+  "Window",
+]

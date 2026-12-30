@@ -431,7 +431,7 @@ impl Bench {
     }
 
     /// Board này đang hiện trên mặt vẽ.
-    fn is_open(self, id: &str) -> bool {
+    pub fn is_open(self, id: &str) -> bool {
         self.page.get_untracked() == Page::Canvas && self.board_id() == id
     }
 

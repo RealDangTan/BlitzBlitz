@@ -164,10 +164,10 @@ pub fn key_guide() -> [KeyGroup; 3] {
     [(t!("Công cụ"), tools), (t!("Món đang chọn"), items), (t!("Mặt vẽ"), ground)]
 }
 
-/// Đang gõ vào một ô nào đó. Nút chọn màu cũng là một ô, nhưng không ai gõ vào đó.
+/// Đang gõ vào một ô nào đó.
 fn typing(target: Option<web_sys::EventTarget>) -> bool {
     use wasm_bindgen::JsCast;
-    element(target).is_some_and(|t| (matches!(t.tag_name().as_str(), "INPUT" | "TEXTAREA") && t.get_attribute("type").as_deref() != Some("color")) || t.dyn_ref::<web_sys::HtmlElement>().is_some_and(|t| t.is_content_editable()))
+    element(target).is_some_and(|t| matches!(t.tag_name().as_str(), "INPUT" | "TEXTAREA") || t.dyn_ref::<web_sys::HtmlElement>().is_some_and(|t| t.is_content_editable()))
 }
 
 pub fn keys(b: Bench, e: ev::KeyboardEvent) {
@@ -180,6 +180,12 @@ pub fn keys(b: Bench, e: ev::KeyboardEvent) {
     if b.presets.get_untracked() {
         if key == "Escape" {
             b.presets.set(false);
+        }
+        return;
+    }
+    if b.export.with_untracked(Option::is_some) {
+        if key == "Escape" {
+            b.shut_export();
         }
         return;
     }
@@ -266,10 +272,11 @@ pub fn keys(b: Bench, e: ev::KeyboardEvent) {
     }
 }
 
-/// Còn thứ gì để Esc đóng không. Menu và thư viện mẫu thì đã tự nghe nút Back.
+/// Còn thứ gì để Esc đóng không. Menu, thư viện mẫu và bảng xuất file thì đã tự nghe nút Back.
 pub fn can_escape(b: Bench) -> bool {
     b.menu.with(Option::is_none)
         && !b.presets.get()
+        && b.export.with(Option::is_none)
         && (!b.write.with(String::is_empty)
             || b.naming.with(Option::is_some)
             || b.pop.get() != TaskPop::Shut
@@ -328,7 +335,7 @@ pub fn clipboard(b: Bench) {
             b.hand.set(false);
         }
     };
-    let idle = move |e: &ClipboardEvent| b.page.get_untracked() == Page::Canvas && !b.presets.get_untracked() && !b.has_card() && !typing(e.target()) && !typing(document().active_element().map(Into::into));
+    let idle = move |e: &ClipboardEvent| b.page.get_untracked() == Page::Canvas && !b.presets.get_untracked() && b.export.with_untracked(Option::is_none) && !b.has_card() && !typing(e.target()) && !typing(document().active_element().map(Into::into));
     let copy = move |e: ClipboardEvent| {
         if !idle(&e) || b.picked.with_untracked(Vec::is_empty) {
             return;

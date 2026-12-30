@@ -114,7 +114,7 @@ pub fn CanvasView() -> impl IntoView {
         }
     };
     view! {
-        <style>"[data-busy=\"true\"],[data-busy=\"true\"] *{cursor:grabbing!important}html[data-alt] [data-free=\"true\"] [data-item]{cursor:copy!important}"</style>
+        <style>"[data-busy=\"true\"],[data-busy=\"true\"] *{cursor:grabbing!important}html[data-alt] [data-free=\"true\"] [data-item]{cursor:copy!important}[data-item] textarea{text-align:inherit}"</style>
         <div node_ref=b.view data-free=at!(free) data-busy=move || busy.get().to_string() on:pointerdown=move |e| b.down(e) on:pointermove=move |e| b.hover(&e) on:pointerleave=move |_| b.unhover() on:click=move |e| b.tap(e) on:dblclick=move |e| b.twice(e) on:dragover=move |e: ev::DragEvent| e.prevent_default() on:drop=move |e| b.dropped(e) on:contextmenu=move |e| b.right_click(e) style=ground>
             <div node_ref=b.world style=world>
                 <For each=move || wires.get() key=|id| id.clone() let:id>
@@ -308,7 +308,8 @@ fn ItemView(id: Id) -> impl IntoView {
         match what.get() {
             What::Note | What::Box | What::Frame | What::Text if writing.get() => write_view(b, t, what.get_untracked(), id).into_any(),
             What::Note => {
-                let tilt = calc(move || if on.get() || many.get() { 0.0 } else { of(t, |t| t.tilt).get() });
+                // Đang mở bảng xuất file thì tờ giấy đứng như lúc không chọn, vì file chép từ đây.
+                let tilt = calc(move || if (on.get() || many.get()) && b.export.with(Option::is_none) { 0.0 } else { of(t, |t| t.tilt).get() });
                 // Có tên nơi để thì tờ giấy có ô tick, mà ghi chú thì không có chuyện xong.
                 let place = of(t, |t| t.task.as_ref().filter(|t| t.form == Form::Todo).map(|t| t.place.clone()).unwrap_or_default());
                 view! { <Sticky text=of(t, |t| t.words()) hue=hue tilt=tilt width=of(t, |t| t.size().0) height=of(t, |t| t.size().1) fixed=of(t, |t| t.fixed) place=place done=done_of(t) on_tick=move |_| b.tick(&id) {..} style=paper_font(t) /> }.into_any()
@@ -370,12 +371,12 @@ fn written(t: Memo<Option<One>>) -> String {
 /// Kiểu chữ của một món chữ.
 pub fn type_look(t: &Thing) -> String {
     let ink = if t.hue.is_some() { "var(--hink)".to_owned() } else { pen(&t.ink_or(INK)).to_owned() };
-    format!("{}; color: {ink}", Font::of(t).look(t.item.size))
+    format!("{}; text-align: {}; color: {ink}", Font::of(t).look(t.item.size), aligned(t))
 }
 
-/// Phông của tờ giấy. Phông chỉ có một độ đậm thì để nguyên, không cho trình duyệt tự tô đậm thêm.
+/// Phông và cách canh chữ của tờ giấy. Phông chỉ có một độ đậm thì để nguyên, không cho trình duyệt tự tô đậm thêm.
 fn paper_font(t: Memo<Option<One>>) -> impl Fn() -> String + Clone + Send + Sync + 'static {
-    let look = of(t, |t| format!("font-family: {}; font-synthesis: none", Font::of(t).css));
+    let look = of(t, |t| format!("font-family: {}; font-synthesis: none; text-align: {}", Font::of(t).css, aligned(t)));
     move || look.get()
 }
 
@@ -394,7 +395,7 @@ fn write_view(b: Bench, t: Memo<Option<One>>, what: What, id: Id) -> impl IntoVi
             let place = of(t, |t| t.task.as_ref().map(|t| t.place.clone()).unwrap_or_default());
             view! { <Sticky text=text hue=hue tilt=0.0 width=of(t, |t| t.size().0) height=height input_ref=area on_text=on_text on_blur=on_blur fixed=of(t, |t| t.fixed) place=place done=done_of(t) {..} style=paper_font(t) /> }.into_any()
         }
-        What::Box => view! { <FlowBox text=text hue=hue shape=of(t, |t| t.shape()) width=of(t, |t| t.size().0) height=height skin=of(t, |t| Skin::read(t)) input_ref=line on_text=on_text on_blur=on_blur /> }.into_any(),
+        What::Box => view! { <FlowBox text=text hue=hue shape=of(t, |t| t.shape()) width=of(t, |t| t.size().0) height=height skin=of(t, |t| Skin::read(t)) input_ref=area on_text=on_text on_blur=on_blur /> }.into_any(),
         What::Frame => view! { <MoodFrame title=text hue=hue height=height input_ref=line on_text=on_text on_blur=on_blur /> }.into_any(),
         _ => {
             let look = move || format!("display: block; width: 100%; height: 100%; box-sizing: border-box; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; overflow-wrap: anywhere; background: transparent; {}", written(t));

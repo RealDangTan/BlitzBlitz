@@ -32,6 +32,8 @@ Các bài test trong `preset/mod.rs` soát mọi mẫu: đọc được file, m�
 
 Phông của Board nằm ở `FONTS` trong `board/src/style.rs`, file chữ ở `app/assets/fonts` kèm giấy phép. Phông mới phải đủ dấu tiếng Việt. Chỗ hút thẳng hàng tính ở `board/src/snap.rs`.
 
+Xuất board ra file nằm ở `board/src/export/`: nó đọc từng món đang vẽ trên trang rồi viết thành SVG, còn PNG và PDF là ảnh chụp SVG đó. Component nằm trong một món chỉ nên dùng nền trơn, viền, bóng không nhòe, ảnh nền, chữ và `<svg>`; gradient, `::before`, `::after` không ra được file.
+
 ## Bản vẽ là chuẩn
 
 Mỗi component ứng với một file `.dc.html` cùng tên trên bản vẽ. Chuỗi `style`, tên `keyframes`, thời lượng, thứ tự thẻ và chữ được chép nguyên văn. Màn mới hoặc đổi luồng lớn thì vẽ trước rồi mới code.
@@ -48,7 +50,7 @@ Ngày 25/12/2026 đã gửi lên phần Profile: Main xếp bằng khối (`Prof
 
 Sau bảy góp ý cùng ngày, phần này đã vẽ lại, gửi lên và được người dùng duyệt. Cùng ngày `ui/profile` đã có code của Main và trang Kết quả nổi bật (`Block`, `BlockChip`, `BlockForm`, `MeSection`, `Dialog`, `Banner`, `BannerPick`, `ResultDetail`, `ResultsView`, và `ProfileHero`, `HobbyTile`, `ResultCard` viết lại), chưa so bằng `same.mjs`. Ngày 26/12/2026 có nốt code của Thành tích (`WinMedal`, `WinShelf`, `WinDetail`, `WinsView`), `MyselfPanel` và Shop (`ShopStall`, `ShopCard`, `ShopGot`, `SaleTag`), cũng chưa so. `MyselfPanel` trên bản vẽ đã vẽ lại và gửi lên cùng ngày: dán chữ, thả file, nút "Để Zét xếp". Thêm sáu màn (`Profile-bia`, `Profile-sua`, `Profile-myself`, `Profile-thanh-tich`, `Profile-ket-qua`, `Profile-shop-mua`, có cả bản `M-`) và các component `Dialog`, `Banner`, `BannerPick`, `WinMedal`, `WinShelf`, `WinDetail`, `WinsView`, `ResultDetail`, `ResultsView`, `BlockForm`, `MyselfPanel`, `SaleTag`, `ShopCard`, `ShopGot`. `Shop` thôi dùng `ShopItem`; `PetGame` vẫn dùng. Vì `bz.css` trên mạng chưa có đủ biến, các file này được đổi `var(--…)` thành mã màu sáng lúc gửi, nên `art-diff.py` sẽ báo khác dù nội dung giống nhau.
 
-Cùng ngày đã gửi lên 30 mẫu widget desktop để chọn (`Dw*`), ba cảnh ghép (`Widget-dang-lam`, `Widget-ban-trong`, `Widget-cuoi-ngay`) và bốn mảnh dùng chung (`WidgetMini`, `DeskCut`, `EdgeBar`, `IsleStrip`). `WidgetBox` có thêm `onFold`. Cùng ngày người dùng bảo code cả 30 mẫu: code nằm trong `widgets/src/desk/more/`, mỗi mẫu một file, bảng tên ở đầu `more/mod.rs`. Ngày 26/12/2026 thêm Tuần này (`week.rs`) và Bốc một việc (`dice.rs`). Cùng ngày 30 widget thành món bán trong Shop: tên, câu tả và giá ở `core/src/shop.rs`, câu tả trong Cài đặt cũng lấy từ đó. `Shop` và `ShopArt` trên bản vẽ đã có đủ 30 món. Ba cảnh ghép thì không có code, chúng chỉ để xem thử.
+Cùng ngày đã gửi lên 30 mẫu widget desktop để chọn (`Dw*`), ba cảnh ghép (`Widget-dang-lam`, `Widget-ban-trong`, `Widget-cuoi-ngay`) và bốn mảnh dùng chung (`WidgetMini`, `DeskCut`, `EdgeBar`, `IsleStrip`). `WidgetBox` có thêm `onFold`. Cùng ngày người dùng bảo code cả 30 mẫu: code nằm trong `widgets/src/desk/more/`, mỗi mẫu một file, bảng tên ở đầu `more/mod.rs`. Ngày 26/12/2026 thêm Tuần này (`week.rs`) và Bốc một việc (`dice.rs`). Cùng ngày 30 widget thành món bán trong Shop; từ 30/12/2026 chỉ còn bán 10 cái cho vui. Câu tả của cả hai loại ở `core/src/shop.rs`, Cài đặt cũng lấy từ đó. `Shop` và `ShopArt` trên bản vẽ đã có đủ 30 món. Ba cảnh ghép thì không có code, chúng chỉ để xem thử.
 
 Ngày 25/12/2026, mã màu trong `.tools/design/` đổi thành `var(--…)` để có bản tối. Đợt này cũng chưa gửi lên mạng. Các bản vẽ `Dw*` vẫn còn mã màu cứng; code của chúng đã dùng `var(--…)`.
 
@@ -115,6 +117,14 @@ Cũng ngày 28/12/2026, sửa cả code lẫn `.tools/design/`: phím tắt củ
 Cũng ngày 28/12/2026, widget Flashcard (`FlashPin` trong `widgets/src/desk/more/flash.rs`) và phần tùy chỉnh của nó trong `SettingsScreen` mới chỉ có trong code, chưa có trên bản vẽ. `Go::Settings("flash")` mở thẳng phần tùy chỉnh đó.
 
 Cũng ngày 28/12/2026, widget Mã xác thực (`CodesPin` trong `widgets/src/desk/more/codes.rs`) và phần tùy chỉnh của nó trong `SettingsScreen` mới chỉ có trong code, chưa có trên bản vẽ. Tấm mã QR của `PairCard` tách thành `QrSheet` trong `parts` để hai nơi dùng chung, hình không đổi.
+
+Ngày 30/12/2026, sửa cả code lẫn `.tools/design/`: Avatar trong `TabItem` nhỏ bằng icon để chữ các tab thẳng hàng, và `PlaceMenu` chỉ còn một thanh cuộn cho cả bảng. Mục Ủng hộ tác giả của Cài đặt (`settings/src/screen/support.rs`) mới chỉ có trong code. Trên điện thoại, phần Giọng nói của Cài đặt giờ giống hệt máy tính (chọn "Gói trên máy" hay "Qua API", dòng Tiếng bạn nói và dòng Gói nghe), cũng mới chỉ có trong code. Chưa gửi lên mạng, chưa chạy `same.mjs`.
+
+Cũng ngày 30/12/2026, sửa cả code lẫn `.tools/design/`: `FileRow` có một chỗ cố định ở cuối dòng, nút "…" hiện ra đúng chỗ của chữ đuôi file nên không gì bị đẩy đi, và `FolderGroup` có thêm `leaf` (`DockItem` nhận chevron `blank`) cho thư mục không có gì bên trong: bỏ mũi tên mà vẫn chừa chỗ, để icon và tên thẳng cột. Chưa gửi lên mạng, chưa chạy `same.mjs`. Các thứ sau mới chỉ có trong code: dock của Profile chỉ hiện board, Project con, thư mục con và file đã ghim (`profile/src/screen/dock.rs`); trang Widget của Cài đặt có ô tìm, chip lọc, khu Có sẵn và khu Trong Shop (`settings/src/screen/widget_list.rs`), cùng `WidgetCard` gọn hơn, dùng chung cho máy tính và điện thoại, có thêm `price` và `gift`. `Shop` và `ShopArt` trên bản vẽ vẫn còn 20 widget nay đã có sẵn.
+
+Cũng ngày 30/12/2026, sửa cả code lẫn `.tools/design/`: `FlowBox` gõ được nhiều dòng và cắt gọn chữ dài bằng dấu "…", nhãn của `MoodFrame` cũng vậy. Chưa gửi lên mạng, chưa chạy `same.mjs`. Các thứ sau mới chỉ có trong code: bảng chọn màu của `FreeColor`, nhóm Canh chữ trong bảng Kiểu, và bảng Xuất ra file của Board (`board/src/screen/export.rs`).
+
+Cũng ngày 30/12/2026, các thứ sau mới chỉ có trong code: bước thứ ba của `OnboardScreen` ("Dữ liệu ở trên máy bạn", `KeepPick` trong `settings/src/onboard/mod.rs`; bản vẽ vẫn là hai bước), hướng dẫn dựng kho trong bảng nối máy (`PairSetup` trong `settings/src/screen/panels.rs`), và khung quét mã QR bằng camera trong app (`settings/src/scan.rs`).
 
 Riêng `app/assets/bz.css` là bản sao của `bz.css` trên bản vẽ.
 

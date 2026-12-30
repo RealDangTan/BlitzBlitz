@@ -168,7 +168,10 @@ impl State {
     pub fn open_out(self, i: &Item) {
         let name = app_of(&i.ext, self.touch);
         match &i.from {
-            Source::Board(_) => self.to_tab.call("board"),
+            Source::Board(id) => {
+                self.nav.set(false);
+                self.app.go.set(Some(Go::Board { id: id.clone(), show: Id::new() }));
+            }
             Source::Disk(path) => {
                 let (project, path, text) = (i.project.clone(), path.clone(), t!("Đang mở “{}” bằng {name}", i.title, name));
                 self.tell(async move { api::open_file(&project, &path).await }, text);

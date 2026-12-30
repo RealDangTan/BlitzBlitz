@@ -263,11 +263,13 @@ mod tests {
     fn the_ladder_stays_a_modest_share_of_what_there_is_to_buy() {
         let worth = |level: i64| (2..=level).flat_map(gifts).map(price).sum::<i64>();
         assert_eq!([10, 20, 30, LAST].map(worth), [1_090, 3_490, 6_960, 29_160]);
-        let widgets: i64 = shop::WIDGETS.iter().map(|w| w.1.price).sum();
-        assert!(worth(20) < widgets);
-        // Phần tặng thêm so với hộp xu vốn có: nhiều nhất một phần tư giá của mọi widget.
+        // Mọi món mua một lần: widget cho vui và đồ làm đẹp.
+        let once: i64 = shop::WIDGETS.iter().map(|w| w.1.price).chain(shop::DRESS.iter().map(|d| d.1.price)).sum();
+        assert_eq!(once, 11_450);
+        assert!(worth(20) < once);
+        // Phần tặng thêm so với hộp xu vốn có: nhiều nhất một phần tư giá của chừng đó món.
         let extra: i64 = all().into_iter().filter(|(_, g)| matches!(g, Gift::Widget(_))).map(|(_, g)| price(g)).sum();
-        assert!(extra * 4 <= widgets, "{extra} / {widgets}");
+        assert!(extra * 4 <= once, "{extra} / {once}");
     }
 
     #[test]

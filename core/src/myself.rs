@@ -160,7 +160,7 @@ fn part(title: String, rows: Vec<Row>, mut stops: Vec<Stop>) -> Part {
     let listed = !rows.is_empty() && rows.iter().all(|r| r.bullet);
     if listed && rows.iter().all(|r| split(&r.text).is_some()) {
         out.pairs = rows.iter().map(|r| pair(&r.text)).collect();
-        out.kind = if out.pairs.iter().any(|p| p.text.contains(',')) { BlockKind::Chips } else { BlockKind::Pairs };
+        out.kind = if out.pairs.iter().any(|p| blocks::chips(&p.text).len() > 1) { BlockKind::Chips } else { BlockKind::Pairs };
     } else if listed && rows.iter().all(|r| r.text.split_whitespace().count() <= 3) {
         out.kind = BlockKind::Tiles;
         out.tiles = rows.iter().map(|r| plain(&r.text)).collect();

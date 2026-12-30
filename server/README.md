@@ -35,7 +35,11 @@ npx wrangler delete --name blitzblitz-thu
 
 Đã đưa lên ngày 24/12/2026. Repo này công khai nên địa chỉ thật chỉ ghi trong `.tools/dia-chi-server.md`, không ghi ở đây. Sửa code rồi thì chạy lại `npm run deploy`; dữ liệu vẫn còn.
 
-Làm lại từ đầu với tài khoản khác thì theo các bước dưới. Dùng gói **Workers Free**: không cần nhập thẻ, và hết mức trong ngày thì server báo lỗi chứ không tính tiền. Nếu Cloudflare mời nâng lên Workers Paid hoặc bật R2 thì bỏ qua.
+Dùng gói **Workers Free**: không cần nhập thẻ, và hết mức trong ngày thì server báo lỗi chứ không tính tiền. Nếu Cloudflare mời nâng lên Workers Paid hoặc bật R2 thì bỏ qua.
+
+**Người dùng app** không cần gõ lệnh. Trong app, vào Cài đặt, trang Máy và sao lưu, bấm Thêm máy: ở đó có từng bước và nút mở đúng trang. Nút "Mở trang dựng kho" là [trang một lần bấm của Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/RealDangTan/BlitzBlitz/tree/main/server). Nó chép thư mục này vào GitHub hoặc GitLab của họ rồi chạy `npm run deploy`, nên thư mục này phải tự đứng được: đừng để nó cần file ở ngoài. Bản chép đó không tự cập nhật theo repo này.
+
+**Làm bằng dòng lệnh:**
 
 1. Tạo tài khoản ở [dash.cloudflare.com](https://dash.cloudflare.com/sign-up) nếu chưa có.
 2. Trong `server/`, chạy `npx wrangler login` rồi bấm cho phép trong trình duyệt.

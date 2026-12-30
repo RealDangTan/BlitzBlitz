@@ -4,13 +4,12 @@ use crate::prelude::*;
 use blitz_core::{Project, or_folder};
 use std::sync::Arc;
 
-/// Một dòng dưới tên Project: Project con, thư mục con, hay một file.
+/// Một dòng dưới tên Project: board, Project con, thư mục con, hay file người dùng đã ghim. File khác thì xem trong lưới.
 #[derive(Clone, PartialEq)]
 struct Row {
     key: String,
     title: String,
     ext: String,
-    /// Chỉ thư mục có.
     icon: String,
     hue: &'static str,
     on: bool,
@@ -34,11 +33,6 @@ struct Group {
     open: bool,
 }
 
-/// Bao nhiêu file hiện sẵn dưới một Project chưa ghim gì.
-const PEEK: usize = 2;
-/// Dòng "và 5 file nữa" luôn đứng cuối.
-const MORE: &str = "more";
-
 /// Nhấn giữ một Project rồi kéo để xếp lại. Chỉ đổi thứ tự trong app, thư mục trên máy còn nguyên.
 fn sort_project(s: State, all: Memo<Vec<Group>>, e: &ev::PointerEvent, id: Id) {
     let (title, ids) = all.with_untracked(|all| (all.iter().find(|g| g.id == id).map(|g| g.title.clone()).unwrap_or_default(), all.iter().map(|g| g.id.clone()).collect::<Vec<_>>()));
@@ -50,11 +44,11 @@ fn sort_project(s: State, all: Memo<Vec<Group>>, e: &ev::PointerEvent, id: Id) {
     });
 }
 
-/// Như [`sort_project`], cho một dòng nằm trong Project: thư mục con hay file.
+/// Như [`sort_project`], cho một dòng nằm trong Project.
 fn sort_row(s: State, g: Signal<Group>, e: &ev::PointerEvent, key: String) {
     let (title, rows, project) = g.with_untracked(|g| {
         let title = g.rows.iter().find(|r| r.key == key).map(|r| r.title.clone()).unwrap_or_default();
-        let rows: Vec<String> = g.rows.iter().map(|r| r.key.clone()).filter(|k| k != MORE).collect();
+        let rows: Vec<String> = g.rows.iter().map(|r| r.key.clone()).collect();
         (title, rows, g.id.clone())
     });
     sort_in(e, "[data-group]", "[data-row]", 0, move |to, seat| {
@@ -66,54 +60,47 @@ fn sort_row(s: State, g: Signal<Group>, e: &ev::PointerEvent, key: String) {
     });
 }
 
+/// Icon đã nói đây là board, nên chỉ file mới ghi thêm đuôi.
+fn item_row(i: Item, on: bool) -> Row {
+    let ext = if matches!(i.from, Source::Board(_)) { String::new() } else { i.ext.clone() };
+    Row { key: format!("file {}", i.key), title: i.title.clone(), ext, icon: kind_icon(&i.ext).to_owned(), hue: kind_hue(&i.ext), on, to: To::File(Arc::new(i)) }
+}
+
 fn groups(s: State) -> Vec<Group> {
     let paths = s.app.paths.get();
     let (place, file) = (s.place.get(), s.file.get());
     let at_files = s.view.get() == Area::Files && s.adding.with(Option::is_none);
     s.app.with(|d| top_projects(d, &paths)).into_iter().map(|p| {
-        let hue = p.hue.as_str();
-        let (kids, pins) = s.app.with(|d| {
-            let pins: Vec<String> = d.file_marks.values().filter(|m| m.project == p.id && m.pinned).map(|m| m.path.clone()).collect();
-            (kids_of(d, &paths, &p.id), pins)
-        });
-        let root = Place::root(p.id.clone());
-        let mut rows: Vec<Row> = vec![];
+        let here = at_files && place.project == p.id;
+        let (kids, sheets) = s.app.with(|d| (kids_of(d, &paths, &p.id), boards(d, &p.id)));
+        let pins = s.trees.with(|t| s.app.with(|d| pinned(d, t.get(&p.id).and_then(Shelf::tree), &p.id)));
+        // Đang xem một file đã ghim thì dòng của file đó sáng, không phải thư mục chứa nó.
+        let seen = |i: &Item| here && file.as_ref() == Some(&i.key);
+        let seeing = pins.iter().any(seen);
+        let mut rows: Vec<Row> = sheets.into_iter().map(|i| item_row(i, false)).collect();
         for (kid, _) in &kids {
             let to = Place::root(kid.id.clone());
             rows.push(Row { key: kid.id.clone(), title: kid.name.clone(), ext: String::new(), icon: kid.icon().to_owned(), hue: kid.hue.as_str(), on: at_files && place.project == kid.id, to: To::Place(to) });
         }
         for dir in with_tree(s, &p.id, |t| dirs_in(t, "", &kids)).unwrap_or_default() {
-            let on = at_files && place.project == p.id && (place.sub == dir.path || inside(&place.sub, &dir.path).is_some());
+            let on = here && !seeing && (place.sub == dir.path || inside(&place.sub, &dir.path).is_some());
             let to = Place { project: p.id.clone(), sub: dir.path.clone() };
             let (icon, hue) = s.app.with(|d| dress_of(d, &to));
             rows.push(Row { key: dir.path, title: dir.name, ext: String::new(), icon, hue: hue.as_str(), on, to: To::Place(to) });
         }
-        let nested = !rows.is_empty();
-        let here = at_files && place == root;
-        let items = s.items(&root);
-        let mut peek: Vec<Item> = pins.iter().filter_map(|path| items.iter().find(|i| i.path() == Some(path)).cloned()).collect();
-        peek.sort_by_key(|i| std::cmp::Reverse(i.modified));
-        if peek.is_empty() && !nested {
-            peek = items.iter().take(PEEK).cloned().collect();
-        }
-        let seen = here && peek.iter().any(|i| Some(&i.key) == file.as_ref());
-        let left = items.len() - peek.len();
-        for i in peek {
-            rows.push(Row { key: format!("file {}", i.key), title: i.title.clone(), ext: i.ext.clone(), icon: String::new(), hue, on: here && file.as_ref() == Some(&i.key), to: To::File(Arc::new(i)) });
-        }
-        if left > 0 && !nested {
-            rows.push(Row { key: MORE.into(), title: t!("và {left} file nữa", left), ext: String::new(), icon: String::new(), hue, on: false, to: To::Place(root) });
-        }
+        rows.extend(pins.into_iter().map(|i| {
+            let on = seen(&i);
+            item_row(i, on)
+        }));
         // Dòng đã được kéo xếp thì đứng theo thứ tự đó, dòng mới có thì đứng sau.
-        rows.sort_by_key(|r| (r.key == MORE, seat(&p.rows, &r.key)));
-        let below = rows.iter().any(|r| r.on);
+        rows.sort_by_key(|r| seat(&p.rows, &r.key));
         Group {
-            on: (here && !seen) || (at_files && place.project == p.id && !below && !seen),
+            on: here && !rows.iter().any(|r| r.on),
             open: s.opened.with(|o| o.contains(&p.id)) && !rows.is_empty(),
             icon: p.icon().to_owned(),
+            hue: p.hue.as_str(),
             id: p.id,
             title: p.name,
-            hue,
             rows,
         }
     }).collect()
@@ -182,28 +169,25 @@ fn OneGroup(g: Signal<Group>) -> impl IntoView {
             s.go_place(Place::root(id));
         }
     };
+    // Nút gập riêng chỉ có trên điện thoại.
     let fold = if s.phone { On::from(move |_: ev::MouseEvent| s.unfold(&id(), !g.with_untracked(|g| g.open))) } else { On::default() };
-    let (phone, has_rows) = (s.phone, calc(move || g.with(|g| !g.rows.is_empty())));
+    let (phone, leaf) = (s.phone, calc(move || g.with(|g| g.rows.is_empty())));
     let menu = move |e: ev::MouseEvent| s.project_menu(&id(), Anchor::event(&e));
-    let group = move |fold: On| {
-        view! {
-            <FolderGroup title=sig!(g.title) icon=sig!(g.icon) hue=sig!(g.hue) open=sig!(g.open) selected=sig!(g.on) on_press=press on_fold=fold on_menu=menu on_more=menu phone=phone>
-                <Each list=sig!(g.rows) key=|_, r| r.key.clone() let:r>
-                    <div data-row=move || r.with(|r| (r.key != MORE).then_some("")) on:pointerdown=move |e| sort_row(s, g, &e, r.with_untracked(|r| r.key.clone()))>
-                        <FileRow title=sig!(r.title) ext=sig!(r.ext) icon=sig!(r.icon) hue=sig!(r.hue) selected=sig!(r.on) phone=phone
-                            on_press=move |_| match r.with_untracked(|r| r.to.clone()) {
-                                To::Place(place) => s.go_place(place),
-                                To::File(i) => s.open_item(&i),
-                            }
-                            on_menu=move |e: ev::MouseEvent| match r.with_untracked(|r| r.to.clone()) {
-                                To::File(i) => s.item_menu(&i, Anchor::event(&e)),
-                                To::Place(p) => s.place_menu(p, Anchor::event(&e)),
-                            } />
-                    </div>
-                </Each>
-            </FolderGroup>
-        }
-    };
-    // Nút gập riêng chỉ có trên điện thoại, và chỉ khi có gì để gập.
-    move || if s.phone && has_rows.get() { group(fold).into_any() } else { group(On::default()).into_any() }
+    view! {
+        <FolderGroup title=sig!(g.title) icon=sig!(g.icon) hue=sig!(g.hue) open=sig!(g.open) leaf=leaf selected=sig!(g.on) on_press=press on_fold=fold on_menu=menu on_more=menu phone=phone>
+            <Each list=sig!(g.rows) key=|_, r| r.key.clone() let:r>
+                <div data-row on:pointerdown=move |e| sort_row(s, g, &e, r.with_untracked(|r| r.key.clone()))>
+                    <FileRow title=sig!(r.title) ext=sig!(r.ext) icon=sig!(r.icon) hue=sig!(r.hue) selected=sig!(r.on) phone=phone
+                        on_press=move |_| match r.with_untracked(|r| r.to.clone()) {
+                            To::Place(place) => s.go_place(place),
+                            To::File(i) => s.open_item(&i),
+                        }
+                        on_menu=move |e: ev::MouseEvent| match r.with_untracked(|r| r.to.clone()) {
+                            To::File(i) => s.item_menu(&i, Anchor::event(&e)),
+                            To::Place(p) => s.place_menu(p, Anchor::event(&e)),
+                        } />
+                </div>
+            </Each>
+        </FolderGroup>
+    }
 }

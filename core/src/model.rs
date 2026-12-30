@@ -988,6 +988,8 @@ pub struct BoardItem {
     pub hand: bool,
     /// Phông khi không viết tay: trống là phông của app, `inter`, `marker`.
     pub font: String,
+    /// Canh chữ: `left`, `center`, `right`. Trống là kiểu có sẵn: hình canh giữa, chữ và ghi chú canh trái.
+    pub align: String,
     /// Hình gì với [`ItemKind::Shape`]: một `look` trong [`crate::shape::LIBRARY`], hoặc `dot` là chấm màu `ink`.
     /// Bút gì với `Ink`: `pen`, `marker`. Đường gì với `Arrow`: `curve`, `straight`, `elbow`. Hình dán nào với `Stamp`.
     /// Với `Image` không có `media` lẫn `file` thì đây là tên ảnh vẽ sẵn; trống là ô đang chờ ảnh.

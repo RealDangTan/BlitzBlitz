@@ -190,9 +190,9 @@ impl From<tungstenite::Error> for End {
     fn from(e: tungstenite::Error) -> Self {
         let tungstenite::Error::Http(reply) = e else { return End::Offline };
         match reply.status().as_u16() {
-            401 => End::Refused(t!("Khóa ghép máy không khớp với máy chủ. Bạn thử ghép lại máy này.").into()),
+            401 => End::Refused(t!("Mã ghép không khớp với kho. Bạn thử ghép lại máy này.").into()),
             403 => End::Refused(t!("Máy chủ này chỉ nhận phòng của người khác (biến ROOMS).").into()),
-            404 | 426 => End::Refused(t!("Địa chỉ này không phải máy chủ đồng bộ của BlitzBlitz.").into()),
+            404 | 426 => End::Refused(t!("Địa chỉ này không phải kho của BlitzBlitz. Bạn xem lại địa chỉ đã dán nhé.").into()),
             429 | 500..=599 => End::Busy,
             _ => End::Offline,
         }
@@ -478,9 +478,9 @@ impl Session<'_> {
                 Some(close::REMOVED) => End::Removed,
                 Some(close::CROWDED) => End::Refused(t!("Đã đủ 10 máy. Gỡ bớt một máy rồi thử lại nhé.").into()),
                 Some(close::VERSION) => {
-                    End::Refused(t!("App và máy chủ khác phiên bản. Bạn cập nhật máy chủ (hoặc app) rồi thử lại.").into())
+                    End::Refused(t!("App và kho khác phiên bản. Bạn cập nhật app rồi thử lại.").into())
                 }
-                Some(close::FULL) => End::Refused(t!("Máy chủ đã hết chỗ chứa. Mọi thứ vẫn lưu trên máy này.").into()),
+                Some(close::FULL) => End::Refused(t!("Kho đã hết chỗ chứa. Mọi thứ vẫn lưu trên máy này.").into()),
                 Some(1011) => End::Busy,
                 _ => End::Offline,
             }),

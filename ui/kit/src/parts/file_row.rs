@@ -6,7 +6,7 @@ pub fn FileRow(
     #[prop(into, default = "Poster cà phê".into())] title: Signal<String>,
     #[prop(into, default = "JPG".into())] ext: Signal<String>,
     #[prop(into, optional)] sub: Signal<String>,
-    /// Dòng là một thư mục thì có icon. Trống là không có.
+    /// Trống là không có icon.
     #[prop(into, optional)] icon: Signal<String>,
     #[prop(into, optional)] selected: Signal<bool>,
     #[prop(into, optional)] menu_open: Signal<bool>,
@@ -37,11 +37,12 @@ pub fn FileRow(
         _ => 40,
     });
     let more = calc(move || on_menu.is_set() && (phone.get() || hot.get() || selected.get() || menu_open.get()));
-    let end = calc(move || match (more.get(), phone.get()) {
-        (false, _) => 12,
-        (_, true) => 44,
-        _ => 38,
-    });
+    // Trên máy tính nút "…" hiện ra ngay trên đuôi file, và chỗ đó luôn để sẵn, nên rê chuột qua thì không gì nhảy chỗ.
+    let swaps = calc(move || on_menu.is_set() && !phone.get());
+    let end = calc(move || if on_menu.is_set() && phone.get() { 44 } else { 12 });
+    let has_tail = calc(move || has_ext.get() || swaps.get());
+    let tail_wide = calc(move || if swaps.get() { 18 } else { 0 });
+    let ext_seen = calc(move || if swaps.get() && more.get() { "0" } else { "1" });
     let rest = calc(move || if on_menu.is_set() && hot.get() && !phone.get() { "var(--hover)" } else { "transparent" });
     view! {
         <div>
@@ -61,13 +62,13 @@ pub fn FileRow(
                                 </span>
                             </Show>
                         </span>
-                        <Show when=yes!(has_ext)>
-                            <span style="flex: none; font-size: 12px; font-weight: 800; color: var(--ink-3)">
-                                <span>{txt!(ext)}</span>
-                            </span>
-                        </Show>
                         <Show when=yes!(cloud)>
                             <CloudMark />
+                        </Show>
+                        <Show when=yes!(has_tail)>
+                            <span style=css!("flex: none; min-width: {}px; text-align: right; opacity: {}; font-size: 12px; font-weight: 800; color: var(--ink-3)", tail_wide, ext_seen)>
+                                <span>{txt!(ext)}</span>
+                            </span>
                         </Show>
                     </button>
                 </Show>
@@ -86,13 +87,13 @@ pub fn FileRow(
                                 </span>
                             </Show>
                         </span>
-                        <Show when=yes!(has_ext)>
-                            <span style="flex: none; font-size: 12px; font-weight: 800; color: var(--ink-3)">
-                                <span>{txt!(ext)}</span>
-                            </span>
-                        </Show>
                         <Show when=yes!(cloud)>
                             <CloudMark />
+                        </Show>
+                        <Show when=yes!(has_tail)>
+                            <span style=css!("flex: none; min-width: {}px; text-align: right; opacity: {}; font-size: 12px; font-weight: 800; color: var(--ink-3)", tail_wide, ext_seen)>
+                                <span>{txt!(ext)}</span>
+                            </span>
                         </Show>
                     </button>
                 </Show>

@@ -10,7 +10,7 @@
 //! | `palm` | Có bút ở gần thì bỏ qua lòng bàn tay; đếm các ngón đang chạm |
 //! | `crop` | Cắt ảnh: giữ Ctrl kéo cạnh, hoặc bấm đúp |
 //! | `arrow`, `place`, `stamps` | Mũi tên bám vào hình; món mới kéo từ khay ra hay kéo cho đúng cỡ; sticker |
-//! | `canvas`, `bars`, `style_card`, `tray`, `dock`, `grid`, `side`, `task_side`, `menus`, `presets` | Từng vùng của màn hình |
+//! | `canvas`, `bars`, `style_card`, `tray`, `dock`, `grid`, `side`, `task_side`, `menus`, `presets`, `export` | Từng vùng của màn hình |
 
 mod arrow;
 mod bars;
@@ -20,6 +20,7 @@ mod canvas;
 mod crop;
 mod dock;
 mod draw;
+mod export;
 mod gesture;
 mod grid;
 mod history;
@@ -40,6 +41,7 @@ mod tray;
 pub use keys::{KeyGroup, key_guide};
 pub use state::{Fit, Form, Lifted, OpenMenu, Options, Page, Shelf, Shot, Side, Size, Sketch, State, Tool, Wheel};
 
+use crate::export::Reach;
 use crate::prelude::*;
 use bars::ViewTools;
 use bench::{Bench, name_of};
@@ -66,6 +68,7 @@ pub fn BoardScreen(#[prop(optional)] corner: Option<fn(Signal<f64>) -> AnyView>)
         b.side.track();
         b.menu.track();
         b.presets.track();
+        b.export.track();
         b.naming.track();
         b.picked.track();
         b.write.track();
@@ -93,6 +96,7 @@ pub fn BoardScreen(#[prop(optional)] corner: Option<fn(Signal<f64>) -> AnyView>)
         b.flush();
         b.menu.set(None);
         b.presets.set(false);
+        b.export.set(None);
         b.app.board.set(None);
     });
     let canvas = calc(move || b.page.get() == Page::Canvas);
@@ -127,6 +131,7 @@ pub fn BoardScreen(#[prop(optional)] corner: Option<fn(Signal<f64>) -> AnyView>)
             <side::SideView />
             <menus::MenuLayer />
             <presets::PresetLayer />
+            <export::ExportLayer />
             {back_escapes(b.root, move || keys::can_escape(b))}
         </Screen>
     }
@@ -186,6 +191,9 @@ fn CanvasTop() -> impl IntoView {
             <BarLine />
             <Show when=move || some.get() && !b.cramped(650.0)>
                 <IconButton icon="layout-dashboard" label=t!("Thêm mẫu") kind="box" size=44.0 glyph=20.0 on_press=move |_| b.open_presets() />
+            </Show>
+            <Show when=move || some.get() && b.can_export() && !b.cramped(760.0)>
+                <IconButton icon="download" label=t!("Xuất ra file") kind="box" size=44.0 glyph=20.0 on_press=move |_| b.open_export(Reach::All) />
             </Show>
             <ViewTools />
         }

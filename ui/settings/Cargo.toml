@@ -15,6 +15,7 @@ kit.workspace = true
 parts.workspace = true
 widgets.workspace = true
 leptos.workspace = true
+rqrr = { version = "0.11.0", default-features = false }
 serde.workspace = true
 serde_json.workspace = true
 js-sys.workspace = true
@@ -24,27 +25,34 @@ wasm-bindgen-futures.workspace = true
 [dev-dependencies]
 demo.workspace = true
 kit = { workspace = true, features = ["demo"] }
+qrcode = { version = "0.15", default-features = false }
 
 [dependencies.web-sys]
 workspace = true
 features = [
     "BlobPropertyBag",
     "Blob",
+    "CanvasRenderingContext2d",
     "Clipboard",
+    "Document",
     "DomRect",
     "Element",
     "Event",
     "EventTarget",
-    "File",
-    "FileList",
     "FocusOptions",
+    "HtmlCanvasElement",
     "HtmlElement",
     "HtmlInputElement",
-    "ImageBitmap",
+    "HtmlMediaElement",
+    "HtmlVideoElement",
+    "ImageData",
     "KeyboardEvent",
     "MediaDeviceInfo",
     "MediaDeviceKind",
     "MediaDevices",
+    "MediaStream",
+    "MediaStreamConstraints",
+    "MediaStreamTrack",
     "MouseEvent",
     "Navigator",
     "Node",

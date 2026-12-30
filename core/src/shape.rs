@@ -182,24 +182,57 @@ pub fn glyph(w: f64, h: f64) -> (f64, f64, f64) {
     ((w - side) / 2.0, ((h - LABEL - side) / 2.0).max(0.0), side)
 }
 
+/// Hình rộng `w` phải cao bao nhiêu để chứa chữ, ít nhất là `h`. Dùng khi app tự dựng hình mà chưa đo được chữ: `tall` ước
+/// lượng bề cao của chữ khi mỗi dòng rộng chừng đó. Lúc người dùng gõ thì màn Board đo chữ thật.
+pub fn tall_for(look: &str, w: f64, h: f64, tall: impl Fn(f64) -> f64) -> f64 {
+    let fits = |h: f64| {
+        let [top, right, bottom, left] = inset(look, w, h);
+        tall((w - left - right - 4.0).max(10.0)) + 12.0 <= h - top - bottom
+    };
+    // Hình cao lên thì chỗ cho chữ đổi theo cách riêng của từng loại, nên cứ cao dần tới khi vừa.
+    (0..500).map(|n| h + f64::from(n) * 8.0).find(|h| fits(*h)).unwrap_or(h)
+}
+
 /// Chữ phải đứng cách mép trên, phải, dưới và trái của khung chừng này, để nằm lọt trong hình.
 pub fn inset(look: &str, w: f64, h: f64) -> [f64; 4] {
     let even = |x: f64| [0.0, x, 0.0, x];
+    // Hình hẹp dần về hai đầu: chữ càng lấn sang hai bên thì trên dưới càng ít chỗ. Bốn góc của khối chữ ít khi kín chữ, nên
+    // cho chúng chớm qua viền một chút, kẻo chữ bị cắt oan.
+    let taper = |x: f64, y: f64| [y * 0.8, x, y * 0.8, x];
     match look {
-        "oval" => even(21.0),
-        "diamond" => even(34.0),
-        "triangle" => [h * 0.4, w * 0.2, 6.0, w * 0.2],
-        "down" => [6.0, w * 0.2, h * 0.4, w * 0.2],
-        "pentagon" => [h * 0.2, w * 0.14, 4.0, w * 0.14],
-        "star" => [h * 0.32, w * 0.24, h * 0.2, w * 0.24],
-        "heart" => [h * 0.1, w * 0.14, h * 0.26, w * 0.14],
-        "cloud" => [h * 0.26, w * 0.14, 4.0, w * 0.12],
+        "oval" | "sum" | "or" => {
+            let x = (w * 0.14).max(if look == "oval" { 21.0 } else { 11.0 });
+            let far = (1.0 - 2.0 * x / w).max(0.0);
+            taper(x, h / 2.0 * (1.0 - (1.0 - far * far).sqrt()))
+        }
+        "diamond" => {
+            let x = (w * 0.2).max(34.0);
+            taper(x, h / 2.0 * (1.0 - 2.0 * x / w).max(0.0))
+        }
+        "pill" => {
+            let r = w.min(h) / 2.0;
+            let x = (r * 0.3).max(11.0);
+            let far = (r - x).max(0.0);
+            taper(x, r - (r * r - far * far).sqrt())
+        }
+        "octagon" => {
+            let c = 0.29 * w.min(h);
+            let x = (c * 0.4).max(11.0);
+            taper(x, (c - x).max(0.0))
+        }
+        "plus" => [h * 0.32, 11.0, h * 0.32, 11.0],
+        "triangle" => [h * 0.5, w * 0.25, 6.0, w * 0.25],
+        "down" => [6.0, w * 0.25, h * 0.5, w * 0.25],
+        "pentagon" => [h * 0.25, w * 0.17, h * 0.07, w * 0.17],
+        "star" => [h * 0.34, w * 0.24, h * 0.2, w * 0.24],
+        "heart" => [h * 0.17, w * 0.14, h * 0.34, w * 0.14],
+        "cloud" => [h * 0.3, w * 0.2, 4.0, w * 0.17],
         "bubble" => [0.0, 11.0, tail(h), 11.0],
-        "to-right" => [0.0, head(w, h) * 0.6, 0.0, 11.0],
-        "to-left" => [0.0, 11.0, 0.0, head(w, h) * 0.6],
-        "both-ways" => even(head(w, h) * 0.6),
-        "hexagon" | "lean-right" | "lean-left" | "trapezoid" => even(lean(w, h) * 0.7 + 8.0),
-        "cylinder" => [lid(w, h) * 2.0, 11.0, 0.0, 11.0],
+        "to-right" => [h * 0.22, head(w, h) * 0.6, h * 0.22, 11.0],
+        "to-left" => [h * 0.22, 11.0, h * 0.22, head(w, h) * 0.6],
+        "both-ways" => [h * 0.22, head(w, h) * 0.6, h * 0.22, head(w, h) * 0.6],
+        "hexagon" | "lean-right" | "lean-left" | "trapezoid" => even(lean(w, h).max(lean(w, h) * 0.7 + 8.0)),
+        "cylinder" => [lid(w, h) * 2.0, 11.0, lid(w, h) * 0.5, 11.0],
         "tube" => [0.0, cap(w, h) * 2.0, 0.0, cap(w, h)],
         "doc" => [0.0, 11.0, h * 0.2, 11.0],
         "docs" => [step(w) * 2.0, step(w) * 2.0 + 8.0, h * 0.2, 11.0],
@@ -207,8 +240,8 @@ pub fn inset(look: &str, w: f64, h: f64) -> [f64; 4] {
         "process" => even(rail(w) + 8.0),
         "store" => [rail(w), 11.0, 0.0, rail(w) + 6.0],
         "input" => [h * 0.22, 11.0, 0.0, 11.0],
-        "delay" => [0.0, h * 0.3, 0.0, 11.0],
-        "display" => [0.0, h * 0.3, 0.0, w * 0.14],
+        "delay" => [0.0, h.min(w) * 0.3, 0.0, 11.0],
+        "display" => [0.0, (h * 0.3).min(w * 0.2), 0.0, w * 0.14],
         "page" => [0.0, 11.0, h * 0.26, 11.0],
         _ if icon(look).is_some() => {
             let (_, y, side) = glyph(w, h);
@@ -533,6 +566,24 @@ mod tests {
                 let [top, right, bottom, left] = inset(look, w, h);
                 assert!(top + bottom <= h.max(LABEL + 12.0) && (w < 100.0 || left + right < w), "{look} {w}x{h}");
             }
+        }
+    }
+
+    #[test]
+    fn words_get_less_room_where_the_shape_gets_narrow() {
+        let room = |look: &str, (w, h): (f64, f64)| {
+            let [top, right, bottom, left] = inset(look, w, h);
+            (w - left - right, h - top - bottom)
+        };
+        let big = (300.0, 160.0);
+        assert!(room("diamond", big).1 < room("oval", big).1 && room("oval", big).1 < room("round", big).1);
+        // Hình thoi có góc nằm trên cạnh nghiêng, nên khối chữ không rộng quá phần còn lại của bề cao.
+        let (w, h) = room("diamond", big);
+        assert!(w / big.0 + h / big.1 < 1.15);
+        // Hình cao lên thì chữ có thêm chỗ, để hình đang gõ biết phải cao tới đâu.
+        for (look, _) in all() {
+            assert!(room(look, (160.0, 600.0)).1 > room(look, (160.0, 200.0)).1 + 100.0, "{look}");
+            assert!(room(look, (160.0, 600.0)).0 > 40.0, "{look}");
         }
     }
 

@@ -20,7 +20,7 @@ const call = (c, x = {}) => p.evaluate(([c, x]) => window.__TAURI__.core.invoke(
 const shot = (n) => p.screenshot({ path: `${ROOT}/.tools/tmp/cap-nhat-${n}.png` }).catch(() => {});
 const the = () => p.locator('section[aria-label="Có bản mới"]'), chu = () => the().innerText({ timeout: 400 }).catch(() => '');
 try {
-  await wait(1500); await p.locator('input').first().fill('An'); await p.getByText('Tiếp', { exact: true }).click(); await p.getByText('Vào BlitzBlitz').click(); await wait(1500);
+  await wait(1500); await p.locator('input').first().fill('An'); await p.getByText('Tiếp', { exact: true }).click(); await p.getByText('Tiếp', { exact: true }).click(); await p.getByText('Vào BlitzBlitz').click(); await wait(1500);
   let r = await call('update_check'); ok('tin sai chữ ký: từ chối, không hiện thẻ', !!r.e && !(await chu()), r.e);
   state.lech = false; state.hong = true; r = await call('update_check'); ok('file hỏng: bỏ, có câu báo', /hỏng/.test(r.e ?? ''), r.e); ok('chưa tải được thì không ghi là đã sẵn sàng', !/sẵn sàng cài/.test(await chu()), (await chu()).replace(/\n/g, ' / '));
   state.version = tu; r = await call('update_check'); ok('bản bằng bản đang dùng: không mời', r.v === false && (await until(async () => !(await chu()), 3000)), JSON.stringify(r) + (await chu()));

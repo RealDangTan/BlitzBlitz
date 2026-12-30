@@ -3,8 +3,8 @@
 use super::panels::PanelBody;
 use super::popups::{DeskPopups, SaidToast};
 use super::ui::{Card, Ui};
+use super::widget_list::WidgetList;
 use crate::prelude::*;
-use blitz_core::wire::WidgetGroup;
 
 #[component]
 pub fn Desk(u: Ui, cards: Memo<Vec<Card>>) -> impl IntoView {
@@ -134,27 +134,11 @@ fn Widgets(u: Ui) -> impl IntoView {
     let corner = sig!(bar.corner);
     let corner_text = calc(move || u.corner_text());
     let rows = Memo::new(move |_| u.bar_rows());
-    let tiles = Memo::new(move |_| u.tiles());
     let pick = move |c: Corner| {
         u.app.set_local(|l| {
             l.bar.corner = c;
             l.bar.on = true;
         });
-    };
-    let group = |group: WidgetGroup| {
-        let mine = calc(move || tiles.with(|all| all.iter().filter(|w| w.kind.group() == group).cloned().collect::<Vec<_>>()));
-        view! {
-            <section>
-                <h3 style="margin: 0 0 12px; font-size: 20px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; line-height: 1.15">
-                    {group.label()}
-                </h3>
-                <div class="set-tiles" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 14px">
-                    <Each list=mine key=|_, w| w.kind let:w>
-                        <WidgetCard title=calc(move || w.with(|w| w.title.to_owned())) text=calc(move || w.with(|w| w.text.to_owned())) art=sig!(w.kind) on=sig!(w.on) places=sig!(w.places) can_tune=sig!(w.can_tune) for_sale=sig!(w.for_sale) on_shop=sig!(w.shop) on_toggle=sig!(w.toggle) on_tune=sig!(w.tune) />
-                    </Each>
-                </div>
-            </section>
-        }
     };
     view! {
         <section style="box-sizing: border-box; background: var(--paper); border: 2px solid var(--line); border-bottom: 5px solid var(--line); border-radius: 24px; padding: 14px 22px 12px">
@@ -178,6 +162,6 @@ fn Widgets(u: Ui) -> impl IntoView {
                 </div>
             </div>
         </section>
-        {WidgetGroup::ALL.into_iter().map(group).collect_view()}
+        <WidgetList u=u />
     }
 }

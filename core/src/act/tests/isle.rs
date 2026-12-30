@@ -447,28 +447,46 @@ fn a_widget_is_bought_once_and_never_lands_on_the_isle() {
     a.rich();
     let local = Local::default();
     let has = |a: &App, kind| shop::has_widget(a.data(), &local, kind);
-    assert!(has(&a, WidgetKind::Note) && !has(&a, WidgetKind::Week));
+    assert!(has(&a, WidgetKind::Note) && !has(&a, WidgetKind::Dice));
     let coins = a.money().1;
-    a.buy("widget-week");
-    a.buy("widget-week");
-    assert_eq!(a.money().1, coins - 180);
-    assert!(has(&a, WidgetKind::Week) && a.ware("widget-week").is_mine() && a.isle().decor.is_empty());
-    let id = shop::to_return(a.data(), "widget-week").unwrap().id.clone();
+    a.buy("widget-dice");
+    a.buy("widget-dice");
+    assert_eq!(a.money().1, coins - 200);
+    assert!(has(&a, WidgetKind::Dice) && a.ware("widget-dice").is_mine() && a.isle().decor.is_empty());
+    let id = shop::to_return(a.data(), "widget-dice").unwrap().id.clone();
     a.play(Play::GiveBack { decor: id });
-    assert!(!has(&a, WidgetKind::Week) && a.money().1 == coins);
-    a.buy("widget-week");
-    assert!(has(&a, WidgetKind::Week));
+    assert!(!has(&a, WidgetKind::Dice) && a.money().1 == coins);
+    a.buy("widget-dice");
+    assert!(has(&a, WidgetKind::Dice));
     // Đang bật từ trước khi có Shop thì vẫn là của người dùng.
     let given = Local { given: vec![WidgetKind::Photo], ..Local::default() };
     assert!(shop::has_widget(a.data(), &given, WidgetKind::Photo) && !has(&a, WidgetKind::Photo));
 }
 
 #[test]
+fn a_widget_that_became_free_pays_its_coins_back_once() {
+    let mut a = opened();
+    a.rich();
+    let coins = a.money().1;
+    let has_week = |a: &App| shop::has_widget(a.data(), &Local::default(), WidgetKind::Week);
+    assert!(has_week(&a));
+    assert_eq!(a.no(Play::Buy { item: "widget-week".into() }), Refused::Missing);
+    // Bản ghi từ lúc hai widget này còn bán: một cái đang giữ, một cái đã trả lại.
+    let old = |code: &str, paid, returned| Decor { id: shop::single_id(code), created: Some(1), item: code.into(), paid, returned, ..Decor::default() };
+    a.go(Action::Save(vec![old("widget-week", 180, None).into(), old("widget-now", 40, Some(2)).into()]));
+    assert_eq!(a.money().1, coins);
+    // Máy còn bản cũ bấm trả lại món đó thì xu cũng không về thêm lần nữa, và widget vẫn dùng được.
+    a.play(Play::GiveBack { decor: shop::single_id("widget-week") });
+    assert_eq!(a.money().1, coins);
+    assert!(has_week(&a) && a.isle().decor.is_empty());
+}
+
+#[test]
 fn the_shop_is_open_before_the_isle_is() {
     let mut a = app();
-    assert_eq!(a.no(Play::Buy { item: "widget-week".into() }), Refused::NoCoins);
-    a.buy("widget-now");
-    assert!(shop::has_widget(a.data(), &Local::default(), WidgetKind::Now));
+    assert_eq!(a.no(Play::Buy { item: "widget-dice".into() }), Refused::NoCoins);
+    a.buy("widget-break");
+    assert!(shop::has_widget(a.data(), &Local::default(), WidgetKind::Break));
     assert_eq!(coins::purse(a.data()).left(), 0);
     // Giữ một món lại ở Sạp thì phải có đảo.
     let first = a.stall()[0];

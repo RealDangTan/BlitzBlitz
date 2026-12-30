@@ -247,8 +247,10 @@ pub fn FlashPin() -> impl IntoView {
                             let big = calc(move || c.with(|c| size(&c.front)));
                             let wide = calc(move || c.with(|c| size(&c.back)));
                             view! {
+                            // Nút nào rê chuột vào cũng sáng lên bằng `filter`, mà `filter` ép thẻ 3D thành phẳng: mặt trước hiện ngược
+                            // thay cho nghĩa. Nên riêng thẻ này không có `filter`.
                             <div style="position: absolute; inset: 0; perspective: 900px; animation: bz-rise .2s ease">
-                                <button type="button" on:click=flip aria-label=at!(say) style=css!("position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer; transform-style: preserve-3d; transition: transform .38s cubic-bezier(.3, 1.3, .5, 1); transform: {}", spin)>
+                                <button type="button" on:click=flip aria-label=at!(say) style=css!("position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer; filter: none; transform-style: preserve-3d; transition: transform .38s cubic-bezier(.3, 1.3, .5, 1); transform: {}", spin)>
                                     <span aria-hidden="true" style=format!("{SIDE}; background: var(--paper)")>
                                         <span lang=move || c.with(|c| c.lang) style=css!("max-width: 100%; font: 800 {}px/1.2 'Baloo 2', Nunito, sans-serif; overflow-wrap: anywhere", big)>
                                             {txt!(c.front)}

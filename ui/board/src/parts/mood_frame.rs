@@ -18,7 +18,7 @@ pub fn MoodFrame(
             <div data-hue=at!(hue) style=css!("position: relative; width: 100%; height: {}px; box-sizing: border-box; background: var(--tint); border: 3px solid var(--face); border-radius: 22px", height)>
                 <Show when=move || !edit>
                     <div style="position: absolute; left: 15px; top: -22px; height: 38px; padding: 0 20px; box-sizing: border-box; background: var(--face); border: 0; border-bottom: 4px solid var(--edge); border-radius: 12px; color: var(--hink); font: 800 16px/1.2 Nunito, sans-serif; white-space: nowrap; max-width: 88%; display: flex; align-items: center; justify-content: center">
-                        <span>{txt!(shown)}</span>
+                        <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis">{txt!(shown)}</span>
                     </div>
                 </Show>
                 <Show when=move || edit>
