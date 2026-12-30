@@ -515,7 +515,7 @@ await part('Ủng hộ tác giả', async () => {
   await cuon('Mở trang'); await wait(700); await click('/^Mở trang$/'); await wait(5000); ok('Mở trang ra khỏi app, sang trình duyệt', !opened(), front()); shot('22-trang');
 });
 // Đọc lại bộ nhớ tạm bằng cách dán thật vào một ô chữ dựng tạm, rồi bỏ ô đó đi.
-await part('Nút chép trên điện thoại', async () => {
+const nutChep = () => {
   const dan = async () => { await run(`(() => { const t = document.createElement('textarea'); t.id = 'o-dan'; t.style.cssText = 'position:fixed;top:40%;left:10px;width:200px;height:80px;z-index:2147483647'; (document.querySelector('[role="dialog"]') ?? document.body).append(t); t.focus(); return document.activeElement === t; })()`); await wait(900); sh('input keyevent 279'); await wait(900); return run(`(() => { const t = document.getElementById('o-dan'); const v = t.value; t.remove(); return v; })()`); };
   const cuon = (chu) => run(`(() => { const e = [...document.querySelectorAll('button')].find((e) => (e.getAttribute('aria-label') || e.innerText).trim() === '${chu}'); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);
   const cho = (chu) => run(`(() => { const e = [...document.querySelectorAll('button')].find((e) => /${chu}/.test((e.getAttribute('aria-label') || e.innerText).trim())); return e ? Math.round(e.getBoundingClientRect().y) : null; })()`);
@@ -525,21 +525,25 @@ await part('Nút chép trên điện thoại', async () => {
     const sau = await cho(`${nut}|Đã chép`); ok(`${ten}: màn hình không nhảy`, truoc !== null && sau !== null && Math.abs(truoc - sau) < 4, `${truoc} → ${sau}`); ok(`${ten}: không bật bàn phím`, !phim());
     const ra = await dan(); ok(`${ten}: dán ra đúng`, dung(ra), `${ra?.length} chữ, ${ra?.split('\n').length} dòng`); await wait(500); return ra;
   };
+  return { cuon, cho, thu };
+};
+await part('Nút chép trên điện thoại', async () => {
+  const { cuon, cho, thu } = nutChep();
   await join(); await wait(1500); await greet(); await goto({ settings: 'chung' }); await wait(1500);
   await cuon('Xem mã'); await wait(700); await click('/^Xem mã$/'); await wait(1500);
   await thu('số tài khoản', 'Chép số tài khoản', (v) => v === '8383838354', '24-so');
-  sh('input keyevent KEYCODE_BACK'); await wait(1200);
-  await goto({ settings: 'may' }); await wait(1500); await click('/^(Thêm máy|Nối thêm một máy)$/'); await wait(2500);
-  if (!(await cho('^Chép mã$'))) { await click('/^Nối với PC$/'); await wait(1200); }
-  const chu = await run('document.body.innerText'); // mã ghép không in ra log
-  await thu('mã ghép máy', 'Chép mã', (v) => v?.trim().length > 20 && chu.replace(/\s+/g, '').includes(v.replace(/\s+/g, '')), '24-ma-ghep');
-  await join(); await wait(1500); await click('/^(Profile|Hồ sơ)/'); await wait(1800); shot('24-profile');
-  if (!(await cho('MYSELF'))) { await click('/Sắp khối/'); await wait(1000); }
-  await run(`[...document.querySelectorAll('button')].find((e) => /MYSELF/.test(e.getAttribute('aria-label') || e.innerText))?.scrollIntoView({ block: 'center' })`); await wait(700);
-  ok('mở được bảng MYSELF.md', await click('/MYSELF/')); await wait(1500);
+  for (let i = 0; i < 4 && !(await run(`(() => { const n = document.querySelector('nav[aria-label="Màn chính"]'); const r = n?.getBoundingClientRect(); return !!r && r.height > 0 && !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('nav'); })()`)); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1200); }
+  const muc = await run(`[...document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')].map((e) => (e.getAttribute('aria-label') || e.innerText).trim())`); const o = muc.findIndex((m) => /Profile|Hồ sơ/.test(m)); ok('có mục Profile', o >= 0, muc.join(', '));
+  await tabAt(o); await wait(1800); shot('24-profile');
+  const mo = (await cho('^MYSELF\\.md$')) !== null ? 'MYSELF.md' : 'Đưa file vào'; await cuon(mo); await wait(800); ok('mở được bảng MYSELF.md', (await click(mo === 'MYSELF.md' ? '/^MYSELF\\.md$/' : '/^Đưa file vào$/')) && await until(`[...document.querySelectorAll('button')].some((b) => /Chép câu lệnh/.test(b.innerText))`), mo);
   await thu('câu lệnh', 'Chép câu lệnh', (v) => /^Mình gửi kèm file/.test(v) && v.includes('\n\nLuật:\n- '), '24-cau-lenh');
   await click('/^Xuất ra$/'); await wait(1200);
   await thu('bản xuất ra', 'Chép', (v) => /^# /.test(v) && v.includes('\n'), '24-xuat');
+});
+await ghep('Nút chép mã ghép máy', async () => {
+  const { thu } = nutChep(); await goto({ settings: 'may' }); await wait(1500); await click('/^(Thêm máy|Nối thêm một máy)$/'); await wait(2500);
+  const chu = (await run('document.body.innerText')).replace(/\s+/g, ''); // mã ghép không in ra log
+  await thu('mã ghép máy', 'Chép mã', (v) => v?.trim().length > 20 && chu.includes(v.replace(/\s+/g, '')), '24-ma-ghep');
 });
 const GIA = 'sk-or-v1-' + '0'.repeat(64);
 await part('AI và micro qua API, khóa giả', async () => {
