@@ -38,7 +38,12 @@ jobs:
       # Lỗi chỉ lộ quanh một giờ nào đó thì ghi thêm "gio" vào bài, như {"bai":"ba-may","cu":"","gio":"19:53:30"}.
       - if: matrix.gio
         shell: powershell
-        run: Set-Date -Date "${{ matrix.gio }}"
+        # Máy của GitHub tự chỉnh về giờ thật sau vài giây, nên phải tắt việc đó trước.
+        run: |
+          Stop-Service vmictimesync, w32time -Force -ErrorAction SilentlyContinue
+          Set-Date -Date "${{ matrix.gio }}"
+          Start-Sleep 20
+          Get-Date; Get-Service vmictimesync, w32time -ErrorAction SilentlyContinue
       - uses: actions/download-artifact@v4
         with:
           name: windows
