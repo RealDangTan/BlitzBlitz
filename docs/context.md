@@ -14,6 +14,7 @@ Một nỗi đau cụ thể cần giải quyết: người mới đi làm có nh
 - Board là cuốn sổ tay đi thực địa: ý vừa lóe lên thì ghi ngay, rồi biến thành Task tại chỗ để làm luôn, không chần chừ. Nó dành cho thời ai cũng có nhiều dự án cá nhân.
 - Profile là nơi khoe và nhìn lại mình: đã làm được gì, CV ra sao, các Task ảnh hưởng thế nào tới sự nghiệp. Nó sinh ra vì mọi người làm nhiều nhưng lười ghi lại.
 - Mọi thứ lưu trên máy. Muốn có đám mây thì người dùng tự dựng. Đây là điểm cần nhấn mạnh khi giới thiệu app.
+- Phần ủng hộ tác giả nằm ở đầu README: ba nút ngay dưới ảnh bìa, và mục đầy đủ có mã QR ngay sau đoạn giới thiệu (người dùng yêu cầu 30/12/2026).
 
 ## Bốn màn
 

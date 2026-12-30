@@ -4,13 +4,17 @@
 
 <br><br>
 
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/RealDangTan)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/ledangtan53)
+[![VietQR, Vietnam only](https://img.shields.io/badge/VietQR-Vietnam%20only-e4002b?style=for-the-badge&labelColor=23284a)](#support-the-project)
+
 [![Latest release](https://img.shields.io/github/v/release/RealDangTan/BlitzBlitz?style=for-the-badge&label=latest&labelColor=23284a&color=ffd21f)](https://github.com/RealDangTan/BlitzBlitz/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/RealDangTan/BlitzBlitz/build.yml?branch=main&style=for-the-badge&label=build&labelColor=23284a)](https://github.com/RealDangTan/BlitzBlitz/actions/workflows/build.yml)
 [![Your data: local](https://img.shields.io/badge/your%20data-local-4cc3ff?style=for-the-badge&labelColor=23284a)](#everything-stays-on-your-device)
 [![Made with Rust](https://img.shields.io/badge/made%20with-Rust-ff8a65?style=for-the-badge&labelColor=23284a)](#under-the-hood)
 [![Price: free](https://img.shields.io/badge/price-free-c794ff?style=for-the-badge&labelColor=23284a)](#download)
 
-**[Download](#download)** · **[Why](#why-it-exists)** · **[Tasks](#tasks)** · **[Habit](#habit)** · **[Board](#board)** · **[Profile](#profile)** · **[Privacy](#everything-stays-on-your-device)** · **[Desktop widgets](#on-your-desktop)** · **[Phone](#on-your-phone)** · **[Under the hood](#under-the-hood)** · **[Support](#support-the-project)**
+**[Download](#download)** · **[Support](#support-the-project)** · **[Why](#why-it-exists)** · **[Tasks](#tasks)** · **[Habit](#habit)** · **[Board](#board)** · **[Profile](#profile)** · **[Privacy](#everything-stays-on-your-device)** · **[Desktop widgets](#on-your-desktop)** · **[Phone](#on-your-phone)** · **[Under the hood](#under-the-hood)**
 
 </div>
 
@@ -24,6 +28,29 @@ BlitzBlitz is a lightweight self-tracker for Windows and Android. It keeps what 
 | 🟧 | **[Habit](#habit)** | What you keep showing up for |
 | 🟩 | **[Board](#board)** | Ideas, before they turn into work |
 | 🟪 | **[Profile](#profile)** | What you've finished, ready for your CV |
+
+## Support the project
+
+<table>
+<tr>
+<td valign="middle">
+
+BlitzBlitz is free, and every feature works whether you chip in or not. If it helps you, you can buy me a coffee:
+
+- **[GitHub Sponsors](https://github.com/sponsors/RealDangTan)**
+- **[Buy Me a Coffee](https://buymeacoffee.com/ledangtan53)**
+- **Bank transfer, Vietnam only:** Techcombank, account `8383838354`, or scan the VietQR code with a Vietnamese banking app. Anywhere else, please use one of the two links above.
+
+You can also find this in the app, under Settings, then General.
+
+</td>
+<td width="200" align="center" valign="middle">
+<img src="ui/app/assets/support/techcombank.png" alt="VietQR code for a transfer to Techcombank account 8383838354" width="180">
+<br>
+<sub>VietQR, Vietnam only</sub>
+</td>
+</tr>
+</table>
 
 ## Why it exists
 
@@ -170,6 +197,8 @@ Folders keep them tidy, and each board shows how many tasks are still open on it
 </td>
 </tr>
 </table>
+
+**Ready to show someone?** On Windows, save the whole board, one frame or just the items you picked as PNG, PDF or SVG. On Android, a board goes to your photo gallery as a PNG.
 
 ## Profile
 
@@ -343,7 +372,7 @@ To switch to English, open Settings, then General.
 
 ## Under the hood
 
-About 128,000 lines of Rust, from the XP rules to every button on screen. It uses the web view already on your system instead of shipping a browser, which is why the installer stays small.
+About 143,000 lines of Rust, from the XP rules to every button on screen. It uses the web view already on your system instead of shipping a browser, which is why the installer stays small.
 
 ```mermaid
 flowchart LR
@@ -361,7 +390,7 @@ flowchart LR
 
 If two devices edit the same task while offline, the app merges field by field. Rename it on one, move the date on the other, and both changes survive. You won't find a "conflicted copy" anywhere.
 
-More than 900 tests run on GitHub Actions. On top of those, robots open the real Windows app, click through every screen in a browser, and wait for a reminder to ring on an Android emulator.
+More than 1,100 tests run on GitHub Actions. On top of those, robots open the real Windows app, click through every screen in a browser, and wait for a reminder to ring on an Android emulator.
 
 The developer docs are in Vietnamese:
 
@@ -374,18 +403,6 @@ The developer docs are in Vietnamese:
 | Rules of the pet game | [docs/game-nuoi-thu.md](docs/game-nuoi-thu.md) |
 | The Android build | [docs/android.md](docs/android.md) |
 | Names used in the code | [GLOSSARY.md](GLOSSARY.md) |
-
-## Support the project
-
-BlitzBlitz is free, and every feature works whether you chip in or not. If it helps you, you can buy me a coffee:
-
-- **[GitHub Sponsors](https://github.com/sponsors/RealDangTan)**
-- **[Buy Me a Coffee](https://buymeacoffee.com/ledangtan53)**
-- **Bank transfer, Vietnam only:** Techcombank, account `8383838354`, or scan this VietQR code with your banking app. It only works with banking apps in Vietnam. Anywhere else, please use one of the two links above.
-
-<img src="ui/app/assets/support/techcombank.png" alt="VietQR code for a transfer to Techcombank account 8383838354" width="220">
-
-The same links and code are in the app, under Settings, then General.
 
 ## Credits
 
