@@ -362,6 +362,7 @@ Backend không phải đợi phần này: nó lưu Completion, còn mọi luật
 - Người dùng muốn một widget như Google Authenticator. Người dùng chốt: thêm được bằng cách dán ảnh mã QR, và không làm bản Android vì điện thoại đã có nhiều app như vậy.
 - Mỗi tài khoản một dòng, mã che sẵn. Bấm vào dòng thì mã hiện ra và được chép luôn, hết hạn thì tự che lại. Mất mạng vẫn chạy.
 - Thêm bằng ảnh mã QR (dán hoặc chọn file), khóa, link `otpauth://`, hoặc mã QR "Chuyển tài khoản" của Google Authenticator.
+- Người dùng báo dán ảnh mã QR không nhận (30/12/2026). Khi form đang mở thì Ctrl+V ở chỗ nào trong cửa sổ widget cũng vào form, và mở lại thanh là dán được ngay. Bấm vào ô dán không còn mở hộp chọn file, việc đó có nút riêng.
 - Khóa cất ở đâu, vì sao không đồng bộ, và khi nào thì hỏi Windows Hello: [ADR 0011](adr/0011-khoa-xac-thuc-nam-trong-kho-cua-windows.md).
 - Tính mã và đọc khóa ở `core/src/otp.rs`, đọc mã QR ở `files/src/image.rs`, cất khóa và chép mã ở `shell/src/codes.rs`. Widget ở `ui/widgets/src/desk/more/codes.rs`.
 - Các điều sau do code tự chọn, người dùng chưa duyệt:

@@ -448,7 +448,7 @@ impl State {
         self.pop.with_untracked(|p| matches!(p, Some(Pop::Order(..))))
     }
 
-    /// Đang khóa, đang chọn việc, đang gõ hoặc đang chơi thì thanh không tự đóng.
+    /// Đang khóa, đang chọn việc, đang gõ, đang điền một form (`data-form`) hoặc đang chơi thì thanh không tự đóng.
     fn busy(self) -> bool {
         if self.app.local.with_untracked(|l| l.bar.keep) || self.ordering() || self.panel.with_untracked(|p| p.is_some_and(|(host, _)| host == Host::Bar)) {
             return true;
@@ -460,6 +460,7 @@ impl State {
         let bar = self.bar.get_untracked();
         active().filter(|a| bar.is_some_and(|b| b.contains(Some(a)))).is_some_and(|a| {
             matches!(a.tag_name().as_str(), "INPUT" | "TEXTAREA")
+                || a.closest("[data-form]").ok().flatten().is_some()
                 || (self.game.get_untracked() && a.closest(&format!("[data-widget=\"{}\"]", t!("Zét nhảy"))).ok().flatten().is_some())
         })
     }

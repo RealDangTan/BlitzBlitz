@@ -5373,7 +5373,9 @@ Quét bằng app xác thực trên điện thoại. Ai quét được mã này c
 Bạn dán ảnh mã QR hoặc khóa vào trước nhé	Paste a QR code picture or a key first
 Đang đọc…	Reading…
 Dán ảnh mã QR vào đây	Paste a QR code picture here
-Bấm Ctrl + V, hoặc bấm vào ô này để chọn ảnh	Press Ctrl + V, or click here to choose a picture
+Chụp mã bằng Win + Shift + S, rồi quay lại đây bấm Ctrl + V	Capture the code with Win + Shift + S, then come back and press Ctrl + V
+Giờ bấm Ctrl + V nhé	Now press Ctrl + V
+Chọn file ảnh	Choose an image file
 Hoặc dán khóa trang web đưa	Or paste the key from the website
 Dãy chữ và số, hoặc link otpauth://	Letters and numbers, or an otpauth:// link
 Tên tài khoản	Account name

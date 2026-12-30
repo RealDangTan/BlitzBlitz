@@ -12,11 +12,11 @@ const phim = (k) => ps(`Add-Type -A System.Windows.Forms; [Windows.Forms.SendKey
 let a, m, d;
 const mo = async (keep) => { a = await start({ exe, data, port: keep ? 9471 : 9470, keep }); m = a.m; d = await a.page('desk-0'); d.setDefaultTimeout(5000); d.on('pageerror', (e) => a.errs.push(String(e).slice(0, 300))); };
 const btn = (n, p = d) => p.getByRole('button', { name: n, exact: typeof n === 'string' }).first(), codes = async () => (await local(m)).codes;
-const them = async () => { if (!(await btn(/chọn ảnh/).isVisible().catch(() => false))) await btn('Thêm tài khoản').click(); await until(() => btn(/chọn ảnh/).isVisible()); await wait(500); }; // form tự đặt con trỏ sau 60 ms, gõ trước lúc đó thì Enter rơi vào nút chọn ảnh
+const them = async () => { if (!(await btn('Chọn file ảnh').isVisible().catch(() => false))) await btn('Thêm tài khoản').click(); await until(() => btn('Chọn file ảnh').isVisible()); await wait(500); }; // form tự đặt con trỏ sau 60 ms, gõ trước lúc đó thì Enter rơi vào ô dán ảnh
 const khoa = async (key, name = '') => { await them(); const o = d.locator('input[maxlength="4000"]'); await o.fill(key); await d.locator('input[maxlength="60"]').fill(name); await o.press('Enter'); await wait(900); };
 const dong = async () => { for (const n of ['Xong', 'Đóng']) if (await btn(n).isVisible().catch(() => false)) await btn(n).click(); await wait(400); };
 const xoa = async (ten) => { await btn(`Tùy chọn của ${ten}`).click(); await btn('Xóa').click(); await wait(300); };
-setTimeout(() => { ok('chạy hết trong 7 phút', false, 'bài thử bị kẹt'); end(); }, 420000);
+setTimeout(() => { ok('chạy hết trong 10 phút', false, 'bài thử bị kẹt'); end(); }, 600000);
 const k0 = kho();
 await part('Thêm, xem, chép', async () => {
   await mo(false); await turn(m, (l) => { const w = l.widgets.find((x) => x.kind === 'codes'); w.on = true; w.desk = true; w.fold = false; });
@@ -42,18 +42,40 @@ await part('Ảnh mã QR', async () => {
 const nay = async () => (await text(d)).replace(/\s+/g, ' ').slice(0, 300), co = () => until(async () => (await codes()).some((c) => c.issuer === 'Vi du' && c.name === 'an'), 8000);
 const bo = async () => { await dong(); if ((await codes()).some((c) => c.issuer === 'Vi du')) { await xoa('Vi du'); await btn('Xóa hẳn').click(); await until(async () => (await codes()).length === 1); } };
 // Đưa thẳng ảnh vào sự kiện dán của trang: thử phần đọc ảnh, không qua bàn phím hay hộp chọn file.
-const dan = (f) => d.evaluate((b64) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), t = new DataTransfer(); t.items.add(new File([u], 'qr.png', { type: 'image/png' })); [...document.querySelectorAll('button')].find((b) => /chọn ảnh/.test(b.innerText)).dispatchEvent(new ClipboardEvent('paste', { clipboardData: t, bubbles: true, cancelable: true })); }, fs.readFileSync(f).toString('base64'));
+const dan = (f) => d.evaluate((b64) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), t = new DataTransfer(); t.items.add(new File([u], 'qr.png', { type: 'image/png' })); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: t, bubbles: true, cancelable: true })); }, fs.readFileSync(f).toString('base64'));
 await part('Đọc ảnh mã QR', async () => {
   await them(); await dan(`${ROOT}/.tools/test-gop/qr-khac.png`); ok('mã QR khác loại thì nói rõ', await until(async () => /không phải mã xác thực/.test(await text(d)), 8000), await nay()); await a.shot('ma-qr-khac', d);
   await dan(QR); ok('đọc được ảnh mã QR', await co(), await nay()); await a.shot('ma-qr', d); await bo();
 });
 await part('Đọc ảnh khi có gõ tên', async () => { await them(); await d.getByPlaceholder('Mã QR thường có sẵn tên').fill('Ten go'); await dan(QR); ok('có gõ tên: đọc được ảnh', await until(async () => (await codes()).length === 2, 8000), [await codes(), await nay()]); const x = (await codes()).find((c) => c.issuer !== 'Dai'); await dong(); if (x) { await xoa(x.issuer || x.name); await btn('Xóa hẳn').click(); await until(async () => (await codes()).length === 1); } });
 await part('Chọn file ảnh', async () => {
-  await them(); const c = d.waitForEvent('filechooser', { timeout: 5000 }); await btn(/chọn ảnh/).click(); const h = await c; console.log('hộp chọn file mở, nhiều file:', h.isMultiple()); await h.setFiles(QR); console.log('file đã đưa vào:', await h.element().evaluate((e) => [e.files.length, e.files[0]?.size])); ok('thêm bằng file ảnh', await co(), await nay()); await a.shot('ma-file', d); await bo();
+  await them(); const c = d.waitForEvent('filechooser', { timeout: 5000 }); await btn('Chọn file ảnh').click(); const h = await c; console.log('hộp chọn file mở, nhiều file:', h.isMultiple()); await h.setFiles(QR); console.log('file đã đưa vào:', await h.element().evaluate((e) => [e.files.length, e.files[0]?.size])); ok('thêm bằng file ảnh', await co(), await nay()); await a.shot('ma-file', d); await bo();
 });
 await part('Ctrl V thật', async () => {
   // Bàn phím thật của Windows: cửa sổ widget ngoài desktop phải nhận được Ctrl V.
   anh(QR); await them(); await wait(900); phim('^v'); ok('Ctrl V ảnh mã QR, widget ghim ngoài desktop', await co(), await nay()); await a.shot('ma-dan', d); await bo();
+  // Người dùng hay bấm vào ô dán trước: ô không được mở hộp chọn file che mất chỗ dán.
+  await them(); let hop = false; const nghe = () => { hop = true; }; d.on('filechooser', nghe); await btn(/Ctrl \+ V/).click(); await wait(900); d.off('filechooser', nghe); ok('bấm ô dán: không mở hộp chọn file, có nhắc Ctrl V', !hop && /Giờ bấm Ctrl/.test(await text(d)), [hop, await nay()]);
+  anh(QR); phim('^v'); ok('Ctrl V sau khi bấm ô dán', await co(), await nay()); await a.shot('ma-dan-o', d); await bo();
+  // Con trỏ không nằm trong form nữa thì Ctrl V vẫn phải vào form.
+  await them(); await d.evaluate(() => document.activeElement?.blur()); anh(QR); phim('^v'); ok('Ctrl V khi con trỏ ở ngoài form', await co(), await nay()); await bo();
+});
+await part('Widget nằm trong thanh bên', async () => {
+  // Người dùng mở form, sang app khác chụp mã, rồi quay lại dán. Bàn phím, chuột và cửa sổ đều là thật.
+  await turn(m, (l) => { l.widgets.find((x) => x.kind === 'codes').desk = false; }); await wait(600);
+  const nha = '[...document.querySelectorAll("button")].filter((b) => /^(Chọn file ảnh|Thêm tài khoản)$/.test(b.innerText.trim()))', hien = () => d.evaluate(`${nha}.some((b) => { const r = b.getBoundingClientRect(); return r.width && getComputedStyle(b).visibility === 'visible' && r.right > 0 && r.left < innerWidth; })`);
+  const chuot = (x, y) => ps(`Add-Type -A System.Windows.Forms,System.Drawing; [Windows.Forms.Cursor]::Position = New-Object Drawing.Point ${x},${y}`), thanh = async () => { if (!(await hien())) { phim('^%w'); await until(hien, 5000); } await wait(500); return hien(); };
+  const so = async () => { ps(`$p = Get-Process notepad -ErrorAction SilentlyContinue; if (!$p) { $p = Start-Process notepad -PassThru; Start-Sleep 2 }; (New-Object -ComObject WScript.Shell).AppActivate(@($p)[0].Id) | Out-Null`); await wait(700); };
+  const vao = async () => { const b = await btn(/^(Chọn file ảnh|Thêm tài khoản)$/).boundingBox(); const s = await d.evaluate(() => [screenX, screenY, devicePixelRatio]); chuot(Math.round(s[0] + (b.x + 20) * s[2]), Math.round(s[1] + (b.y + 10) * s[2])); await wait(700); };
+  try {
+    ok('phím tắt mở thanh', await thanh(), await nay()); await them(); await a.shot('ma-thanh-form', d); await vao();
+    ok('đang điền form thì thanh không tự đóng', await (async () => { chuot(900, 500); await wait(1500); return hien(); })()); await vao();
+    await so(); chuot(900, 500); ok('sang app khác, chuột rời đi: thanh tự đóng', await until(async () => !(await hien()), 6000), await nay());
+    anh(QR); ok('mở lại thanh', await thanh()); ok('form còn đó', await btn('Chọn file ảnh').isVisible()); await wait(600); await a.shot('ma-thanh-lai', d); phim('^v'); ok('mở lại thanh rồi Ctrl V: đọc được', await co(), await nay()); await a.shot('ma-thanh-dan', d); await bo();
+    await thanh(); await them(); const c = d.waitForEvent('filechooser', { timeout: 5000 }); await btn('Chọn file ảnh').click(); const h = await c; await so(); chuot(900, 500); await wait(1500); console.log('lúc chọn file thanh còn hiện:', await hien()); await h.setFiles(QR); ok('chọn file ảnh: đọc được', await co(), await nay()); await wait(700);
+    ok('chọn xong thanh hiện lại với kết quả', await d.evaluate(() => [...document.querySelectorAll('button')].some((b) => /^(Xong|Đóng)$/.test(b.innerText.trim()) && getComputedStyle(b).visibility === 'visible' && b.getBoundingClientRect().right > 0)), await nay()); await a.shot('ma-thanh-file', d); await bo();
+    await thanh(); await them(); ps(`Set-Clipboard 'otpauth://totp/Vi%20du:an?secret=GEZDGNBVGY3TQOJQ&issuer=Vi%20du'`); await d.locator('input[maxlength="4000"]').click(); await wait(300); phim('^v'); await wait(500); await d.locator('input[maxlength="4000"]').press('Enter').catch(() => {}); ok('dán link bằng Ctrl V trong ô chữ', await co(), await nay()); await bo();
+  } finally { ps('Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process'); await dong().catch(() => {}); await turn(m, (l) => { l.widgets.find((x) => x.kind === 'codes').desk = true; }); await until(() => btn('Thêm tài khoản').isVisible()); }
 });
 await part('Chép sang điện thoại, mở lại app', async () => {
   const ten = (await codes())[0].issuer || (await codes())[0].name; await btn(`Tùy chọn của ${ten}`).click(); await btn('Chép sang điện thoại').click(); await wait(4000);

@@ -7,7 +7,7 @@ use image::codecs::jpeg::JpegEncoder;
 use image::codecs::png::PngEncoder;
 use image::imageops::FilterType;
 use image::metadata::Orientation;
-use image::{DynamicImage, ImageDecoder, ImageEncoder, ImageError, ImageFormat, ImageReader, Limits};
+use image::{DynamicImage, GrayImage, ImageDecoder, ImageEncoder, ImageError, ImageFormat, ImageReader, Limits, Luma, imageops};
 use rqrr::PreparedImage;
 use std::borrow::Cow;
 use std::fs::{self, File};
@@ -153,32 +153,42 @@ fn is_heic(bytes: &[u8]) -> bool {
 }
 
 /// Viền trắng thêm quanh ảnh trước khi tìm mã QR, px.
-const RIM: usize = 16;
+const RIM: u32 = 16;
 
-/// Chữ trong các mã QR nằm trên một ảnh. Ảnh cắt sát mép mã, nền trong, và mã trắng trên nền tối đều đọc được.
+/// Chữ trong các mã QR nằm trên một ảnh. Ảnh cắt sát mép mã, nền trong, và mã trắng trên nền tối đều đọc được. Ảnh chụp bằng
+/// điện thoại mà mờ hay lấm tấm thì thu còn một nửa rồi đọc lại: các điểm lấm tấm trộn vào nhau, mã lại rõ.
 pub fn read_qr(bytes: &[u8]) -> Result<Vec<String>> {
     if is_heic(bytes) {
         return Err(Error::Heic);
     }
     let _turn = Turn::wait();
     let photo = decode(Cursor::new(bytes))?.pixels.into_luma_alpha8();
-    let (w, h) = (photo.width() as usize, photo.height() as usize);
-    let look = |dark: bool| {
-        let dot = |x: usize, y: usize| {
+    let (w, h) = photo.dimensions();
+    let sheet = |dark: bool| {
+        GrayImage::from_fn(w + 2 * RIM, h + 2 * RIM, |x, y| {
             if !(RIM..RIM + w).contains(&x) || !(RIM..RIM + h).contains(&y) {
-                return 255;
+                return Luma([255]);
             }
-            let [light, solid] = photo.get_pixel((x - RIM) as u32, (y - RIM) as u32).0.map(u16::from);
+            let [light, solid] = photo.get_pixel(x - RIM, y - RIM).0.map(u16::from);
             let light = if dark { 255 - light } else { light };
-            ((light * solid + 255 * (255 - solid)) / 255) as u8
-        };
-        let mut image = PreparedImage::prepare_from_greyscale(w + 2 * RIM, h + 2 * RIM, dot);
-        let mut found: Vec<String> = image.detect_grids().iter().filter_map(|code| Some(code.decode().ok()?.1)).collect();
-        found.sort();
-        found.dedup();
-        found
+            Luma([((light * solid + 255 * (255 - solid)) / 255) as u8])
+        })
     };
-    [false, true].into_iter().map(look).find(|found| !found.is_empty()).ok_or(Error::NoQr)
+    let whole = [false, true].into_iter().map(|dark| codes_on(&sheet(dark)));
+    let half = [false, true].into_iter().map(|dark| {
+        let sheet = sheet(dark);
+        codes_on(&imageops::thumbnail(&sheet, sheet.width() / 2, sheet.height() / 2))
+    });
+    whole.chain(half).find(|found| !found.is_empty()).ok_or(Error::NoQr)
+}
+
+fn codes_on(sheet: &GrayImage) -> Vec<String> {
+    let dot = |x: usize, y: usize| sheet.get_pixel(x as u32, y as u32).0[0];
+    let mut image = PreparedImage::prepare_from_greyscale(sheet.width() as usize, sheet.height() as usize, dot);
+    let mut found: Vec<String> = image.detect_grids().iter().filter_map(|code| Some(code.decode().ok()?.1)).collect();
+    found.sort();
+    found.dedup();
+    found
 }
 
 /// Nén một ảnh người dùng đưa vào app: cạnh dài tối đa 2.560 px, dưới 8 MB, đã xoay đúng chiều. Ảnh vốn đã vừa
@@ -371,6 +381,13 @@ mod tests {
         for (name, image) in all {
             assert_eq!(read_qr(&save(image, ImageFormat::Png)).unwrap(), [TEXT], "{name}");
         }
+    }
+
+    /// Mã trên màn hình khác, chụp nghiêng, mờ và lấm tấm. Đọc ở cỡ thật thì trượt.
+    #[test]
+    fn a_blurry_phone_photo_is_read_at_half_size() {
+        let text = "otpauth://totp/GitHub:RealTester?secret=JBSWY3DPEHPK3PXP&issuer=GitHub";
+        assert_eq!(read_qr(include_bytes!("qr-mo.jpg")).unwrap(), [text]);
     }
 
     #[test]

@@ -315,7 +315,7 @@ Everything above works without AI. Connect one on your PC or your Android phone,
 <td width="50%" valign="top">
 <img src="docs/anh/voice.webp" alt="A spoken sentence turned into a task with folder, date, time, priority and effort filled in">
 <h4>Say it</h4>
-"Tomorrow at three, call the client, urgent, probably an hour." Say it straight into the Add task bar, and the date, time and priority fill in by themselves. Name two things and you get two tasks. You check the result, then add it. Speech becomes text right on your device, on PC and on Android, once you pick the languages you speak and download a free voice pack, about 39 MB for English and 30 to 40 MB for each language you add. It works with no internet, and it can follow a sentence that mixes two of your languages. An API you choose usually hears mixed speech better, but it often costs money.
+"Tomorrow at three, call the client, urgent, probably an hour." Say it straight into the Add task bar, and the date, time and priority fill in by themselves. Name two things and you get two tasks. You check the result, then add it. Speech becomes text right on your device, on PC and on Android, once you pick the languages you speak and download a free voice pack, about 39 MB for English and 30 to 40 MB for each language you add. It works with no internet. A sentence that mixes two languages can still come out wrong or with words missing; an API you choose usually hears those better, but it often costs money.
 </td>
 <td width="50%" valign="top">
 <img src="docs/anh/zet-chat.webp" alt="Zét chat proposes moving two tasks to tomorrow and waits for a click on Do it">

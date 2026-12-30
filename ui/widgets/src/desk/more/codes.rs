@@ -6,7 +6,7 @@
 
 use super::{Brief, Pinned, State, WidgetKind, is_enter};
 use crate::prelude::*;
-use ::parts::{QrSheet, browse, pasted};
+use ::parts::{QrSheet, browse, files_in};
 use blitz_core::wire::{CodeAccount, CodeNow, CodesAdded, Oops};
 use web_sys::File;
 
@@ -274,7 +274,11 @@ fn Adder(adding: RwSignal<bool>) -> impl IntoView {
     let (busy, wrong) = (RwSignal::new(false), RwSignal::new(String::new()));
     let told = RwSignal::new(None::<CodesAdded>);
     let (asks, ends) = (calc(move || told.with(Option::is_none)), calc(move || told.with(Option::is_some)));
-    let zone = NodeRef::<html::Button>::new();
+    let (form, zone) = (NodeRef::<html::Div>::new(), NodeRef::<html::Button>::new());
+    // Vừa bấm vào ô dán: nhắc bước kế tiếp.
+    let armed = RwSignal::new(false);
+    // Form nằm trong thanh, và thanh đang trượt đi. Form vẫn còn đó, chỉ là không ai thấy.
+    let hidden = move || !head.float && !s.open.get_untracked();
     // Cửa sổ widget thường không giữ bàn phím, mà Ctrl+V phải tới được đây.
     let ready = move || {
         s.wake();
@@ -284,10 +288,22 @@ fn Adder(adding: RwSignal<bool>) -> impl IntoView {
             }
         });
     };
-    ready();
+    // Người dùng hay rời đi để chụp mã QR rồi mới quay lại. Thanh mở ra lần nữa thì lại sẵn sàng nhận Ctrl+V.
+    Effect::new(move |_| {
+        if (head.float || s.open.get()) && asks.get_untracked() {
+            ready();
+        }
+    });
 
     let settle = move |got: Result<CodesAdded, Oops>| {
-        busy.try_set(false);
+        // Form đã bị đóng trong lúc đợi.
+        if busy.try_set(false).is_some() {
+            return;
+        }
+        // Thanh tự đóng khi hộp chọn file che nó. Mở lại để người dùng thấy đọc được hay không.
+        if hidden() {
+            s.show(false);
+        }
         match got {
             Ok(done) => {
                 name.try_set(String::new());
@@ -337,20 +353,30 @@ fn Adder(adding: RwSignal<bool>) -> impl IntoView {
             settle(Ok(all));
         });
     };
-    let on_paste = move |e: ev::ClipboardEvent| {
-        let files = pasted(&e);
+    // Nghe ở cả cửa sổ: quay lại từ app khác thì con trỏ không còn nằm trong form, và Ctrl+V sẽ rơi ra ngoài mà không ai hay.
+    let on_paste = window_event_listener(ev::paste, move |e| {
+        if e.default_prevented() || hidden() || !asks.get_untracked() {
+            return;
+        }
+        let at = event_target::<web_sys::Element>(&e);
+        let typing = matches!(at.tag_name().as_str(), "INPUT" | "TEXTAREA");
+        if typing && !form.get_untracked().is_some_and(|f| f.contains(Some(&at))) {
+            return;
+        }
+        // Có app chép kèm chữ cạnh ảnh. Ở đây ảnh mới là thứ cần, nên cứ có ảnh là lấy.
+        let files = files_in(e.clipboard_data().and_then(|d| d.files()));
         if !files.is_empty() {
             e.prevent_default();
-            e.stop_propagation();
             return read(files);
         }
         // Dán khóa lúc con trỏ chưa nằm trong ô nào thì khóa vẫn vào đúng ô của nó.
         let text = e.clipboard_data().and_then(|d| d.get_data("text/plain").ok()).filter(|t| !t.trim().is_empty());
-        if let Some(text) = text.filter(|_| event_target::<web_sys::Element>(&e).tag_name() != "INPUT") {
+        if let Some(text) = text.filter(|_| !typing) {
             e.prevent_default();
             key.set(text.trim().into());
         }
-    };
+    });
+    on_cleanup(move || on_paste.remove());
     let on_key = move |e: ev::KeyboardEvent| {
         if is_enter(&e) && event_target::<web_sys::Element>(&e).tag_name() == "INPUT" {
             e.prevent_default();
@@ -361,24 +387,33 @@ fn Adder(adding: RwSignal<bool>) -> impl IntoView {
         }
     };
     let pick = move |_: ev::MouseEvent| browse(true, read);
+    let arm = move |_: ev::MouseEvent| {
+        armed.set(true);
+        ready();
+    };
     let shut = move |_: ev::MouseEvent| adding.set(false);
     let again = move |_: ev::MouseEvent| {
         told.set(None);
+        armed.set(false);
         ready();
     };
-    let hint = calc(move || if busy.get() { t!("Đang đọc…") } else { t!("Dán ảnh mã QR vào đây") });
+    let hint = calc(move || match (busy.get(), armed.get()) {
+        (true, _) => t!("Đang đọc…"),
+        (_, true) => t!("Giờ bấm Ctrl + V nhé"),
+        _ => t!("Dán ảnh mã QR vào đây"),
+    });
     let lines = calc(move || told.with(|t| t.as_ref().map(report).unwrap_or_default()));
     let is_new = calc(move || told.with(|t| t.as_ref().is_some_and(|t| !t.names.is_empty())));
     view! {
-        <div>
+        <div data-form>
             <Show when=yes!(asks)>
-                // `tabindex` để bấm vào chỗ trống của khung thì khung vẫn nhận được Ctrl+V.
-                <div tabindex="-1" on:paste=on_paste on:keydown=on_key on:pointerdown=move |_| s.wake() style="outline: 0; display: flex; flex-direction: column; gap: 10px; font: 800 14px/20px Nunito, sans-serif; color: var(--ink-2)">
-                    <button type="button" node_ref=zone on:click=pick style="width: 100%; box-sizing: border-box; padding: 13px 12px; border: 2px dashed var(--edge); border-radius: 16px; background: var(--tint); display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; color: var(--ink); cursor: pointer">
+                <div node_ref=form tabindex="-1" on:keydown=on_key on:pointerdown=move |_| s.wake() style="outline: 0; display: flex; flex-direction: column; gap: 10px; font: 800 14px/20px Nunito, sans-serif; color: var(--ink-2)">
+                    <button type="button" node_ref=zone on:click=arm style="width: 100%; box-sizing: border-box; padding: 13px 12px; border: 2px dashed var(--edge); border-radius: 16px; background: var(--tint); display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; color: var(--ink); cursor: pointer">
                         <Icon icon="image" size=26.0 stroke="var(--ink-2)" w=2.2 />
                         <span aria-live="polite" style="font: 800 16px/21px Nunito, sans-serif">{txt!(hint)}</span>
-                        <span style="font: 700 13px/18px Nunito, sans-serif; color: var(--ink-2); text-wrap: balance">{t!("Bấm Ctrl + V, hoặc bấm vào ô này để chọn ảnh")}</span>
+                        <span style="font: 700 13px/18px Nunito, sans-serif; color: var(--ink-2); text-wrap: balance">{t!("Chụp mã bằng Win + Shift + S, rồi quay lại đây bấm Ctrl + V")}</span>
                     </button>
+                    <Button label=t!("Chọn file ảnh") kind="soft" icon="image" on_press=pick />
                     <label data-caption style="display: block">
                         <span>{t!("Hoặc dán khóa trang web đưa")}</span>
                         <input autocomplete="off" spellcheck="false" maxlength="4000" placeholder=t!("Dãy chữ và số, hoặc link otpauth://") prop:value=txt!(key) on:input=move |e| key.set(event_target_value(&e)) style=FIELD />
