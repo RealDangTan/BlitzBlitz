@@ -50,7 +50,7 @@ try {
   // Máy mở muộn: chưa ai trả lời thì nhắc bù; đã trả lời ở máy khác thì thôi.
   for (const [title, answered] of [['Habit mở muộn', false], ['Habit đã đóng', true]]) {
     const at = new Date(Math.ceil((Date.now() + 25000) / 60000) * 60000); await call(m[0].main, 'act', { action: habit(1)(title, min(at)) }); await wait(4000); await apps[2].close();
-    const hai = await until(async () => (await Promise.all([0, 1].map((i) => card(m[i].desk)))).every((t) => t.includes(title)), +at - Date.now() + 15000); ok(`${title}: hai máy đang mở đều hiện`, hai);
+    const hai = await until(async () => (await Promise.all([0, 1].map((i) => card(m[i].desk)))).every((t) => t.includes(title)), +at - Date.now() + 15000); ok(`${title}: hai máy đang mở đều hiện`, hai, hai ? '' : JSON.stringify(await Promise.all([0, 1].map((i) => card(m[i].desk)))));
     if (answered) { await press(m[0].desk, 'Đóng'); await wait(3000); }
     apps[2] = await app({ exe, data: dir('C'), port: 9442, keep: true }); m[2] = { main: await apps[2].page('main'), desk: await apps[2].page('desk-0') };
     const hien = !!(await until(async () => (await card(m[2].desk)).includes(title), 15000)); ok(`${title}: máy C mở muộn ${answered ? 'không nhắc nữa' : 'vẫn nhắc'}`, hien !== answered); if (!answered) { await press(m[0].desk, 'Đóng'); ok(`${title}: đóng ở A thì C cũng cất`, await until(async () => !(await card(m[2].desk)).includes(title), 8000)); await wait(2000); }
