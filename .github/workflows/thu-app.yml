@@ -29,7 +29,7 @@ jobs:
       fail-fast: false
       matrix:
         # Mỗi bài thử, và bản cũ cần tải về nếu bài đó thử nâng cấp.
-        include: ${{ fromJSON(inputs.bai || '[{"bai":"moi-1-5-1-pc", "cu":"v1.5.0"}, {"bai":"ma-xac-thuc", "cu":""}, {"bai":"the-moi", "cu":""}, {"bai":"nhac-ky", "cu":""}, {"bai":"bao-lai", "cu":""}, {"bai":"cu-moi", "cu":"v0.1.0"}, {"bai":"shop-thanh", "cu":"v0.2.1"}, {"bai":"nha-cu", "cu":"v0.3.0"}, {"bai":"ai-pc", "cu":"v1.0.0"}, {"bai":"noi-pc", "cu":""}, {"bai":"do-dep", "cu":"v1.1.0"}, {"bai":"khop-nhac", "cu":""}, {"bai":"ba-may", "cu":""}, {"bai":"chon-thu-muc", "cu":""}, {"bai":"viec-theo-gio", "cu":"v1.3.0"}]') }}
+        include: ${{ fromJSON(inputs.bai || '[{"bai":"ngon-ngu", "cu":"v1.5.0"}, {"bai":"moi-1-5-1-pc", "cu":"v1.5.0"}, {"bai":"ma-xac-thuc", "cu":""}, {"bai":"the-moi", "cu":""}, {"bai":"nhac-ky", "cu":""}, {"bai":"bao-lai", "cu":""}, {"bai":"cu-moi", "cu":"v0.1.0"}, {"bai":"shop-thanh", "cu":"v0.2.1"}, {"bai":"nha-cu", "cu":"v0.3.0"}, {"bai":"ai-pc", "cu":"v1.0.0"}, {"bai":"noi-pc", "cu":""}, {"bai":"do-dep", "cu":"v1.1.0"}, {"bai":"khop-nhac", "cu":""}, {"bai":"ba-may", "cu":""}, {"bai":"chon-thu-muc", "cu":""}, {"bai":"viec-theo-gio", "cu":"v1.3.0"}]') }}
     steps:
       - uses: actions/checkout@v4
       # Giờ Việt Nam, vì lỗi lệch ngày chỉ lộ ra đúng múi giờ.

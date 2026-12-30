@@ -9,6 +9,17 @@ import { ROOT } from './lib.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Màn chào đang tiếng Anh thì đổi sang tiếng Việt và đợi trang tải lại. Bản cũ hay máy đã dùng thì không làm gì. */
+export async function tiengViet(p) {
+  const o = () => p.evaluate(() => ({ lang: document.documentElement.lang, chao: !document.querySelector('nav[aria-label="Main screen"], nav[aria-label="Màn chính"]') && [...document.querySelectorAll('input')].some((e) => e.getClientRects().length) , nut: [...document.querySelectorAll('button')].some((e) => e.innerText.trim() === 'Tiếng Việt'), xong: !!document.querySelector('nav[aria-label="Main screen"], nav[aria-label="Màn chính"]') })).catch(() => ({}));
+  let s = {};
+  for (const end = Date.now() + 15000; Date.now() < end && !s.chao && !s.xong; await wait(200)) s = await o();
+  if (!s.chao || !s.nut) return;
+  await p.getByRole('button', { name: 'Tiếng Việt', exact: true }).click();
+  for (const end = Date.now() + 15000; Date.now() < end; await wait(200)) { s = await o(); if (s.chao && s.lang === 'vi' && !s.nut) return; }
+  throw new Error('màn chào không đổi sang tiếng Việt');
+}
+
 export async function app({ exe = `${ROOT}/target/debug/BlitzBlitz.exe`, data = `${ROOT}/.tools/tmp/real-data`, keep = false, port = 9377, args = [] } = {}) {
   if (!keep) fs.rmSync(data, { recursive: true, force: true });
   fs.mkdirSync(data, { recursive: true });
@@ -32,10 +43,10 @@ export async function app({ exe = `${ROOT}/target/debug/BlitzBlitz.exe`, data = 
   return {
     child, said, data, pages, label,
     gone: () => gone,
-    /** Đợi cửa sổ có nhãn này. */
-    async page(name, ms = 20000) {
+    /** Đợi cửa sổ có nhãn này. Từ 1.5.2 máy sạch mở bằng tiếng Anh, nên bấm "Tiếng Việt" giúp bài thử, trừ khi `viet` là false. */
+    async page(name, ms = 20000, viet = true) {
       for (const end = Date.now() + ms; Date.now() < end; await wait(300)) {
-        for (const p of pages()) if ((await label(p)) === name) return p;
+        for (const p of pages()) if ((await label(p)) === name) { if (name === 'main' && viet) await tiengViet(p); return p; }
       }
       throw new Error(`không thấy cửa sổ ${name}`);
     },

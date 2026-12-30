@@ -170,6 +170,7 @@ const gat = async () => { for (let i = 0; i < 4 && /Application Not Responding/.
 const greet = async () => {
   await gat();
   for (let i = 0; i < 6 && (await run(`/Mình là Zét|Bạn tên là gì/.test(document.body.innerText) || !document.querySelector('nav[aria-label="Màn chính"]')`)); i++) {
+    if (await run(`!document.querySelector('nav') && [...document.querySelectorAll('button')].some((e) => e.innerText.trim() === 'Tiếng Việt')`)) { await click('/^Tiếng Việt$/'); await wait(2500); } // từ 1.5.2 máy sạch mở bằng tiếng Anh
     await run(`(() => { const i = [...document.querySelectorAll('input:not([type=file])')].find((e) => e.getClientRects().length); if (i) { i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'An'); i.dispatchEvent(new Event('input', { bubbles: true })); } })()`);
     await wait(300); await gat(); await click('/^(Tiếp|Bỏ qua|Để sau|Bắt đầu|Vào|Xong)/'); await wait(900);
   }
