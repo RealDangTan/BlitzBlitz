@@ -140,7 +140,7 @@ if (process.env.MAY_BAN) await part('ghép với máy khác, app đã đóng', a
   try {
     await join(); await call('pair_join', { code: await said() }); await wait(4000);
     home(); await wait(1500); sh('am start -a android.settings.SETTINGS'); await wait(2000);
-    ok('dịch vụ giữ kết nối đang chạy', /Keep/.test(sh(`dumpsys activity services ${APP}`))); shot('5-ghep');
+    const giu = await until(() => /Keep/.test(sh(`dumpsys activity services ${APP}`)), 15000); ok('dịch vụ giữ kết nối đang chạy', giu !== null, `sau ${giu}s, ${sh(`dumpsys activity services ${APP}`).replace(/\s+/g, ' ').slice(0, 300)}`); shot('5-ghep');
     let at = later(); give('Viec tu PC', at); const late = await came(+at, 'Viec tu PC'); ok('việc thêm ở PC lúc app không mở: vẫn nhắc', late !== null, `trễ ${late}s`);
     tell('heard', 'Viec tu PC'); let t = await until(() => !note('Viec tu PC')); ok('trả lời ở PC: thông báo trên điện thoại tự mất', t !== null, `sau ${t}s`);
     at = later(); give('Xong tren dien thoai', at); ok('có thông báo', (await came(+at, 'Xong tren dien thoai')) !== null); await wait(2500);
@@ -285,12 +285,12 @@ await part('Xuất board ra ảnh', async () => {
   const lay = (ten, luu) => { const b = execFileSync('adb', ['exec-out', 'cat', `"/sdcard/Pictures/BlitzBlitz/${ten}"`], { maxBuffer: 1 << 28 }); writeFileSync(`${ANH}/${luu}.png`, b); return { png: b.toString('latin1', 1, 4) === 'PNG', w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
   const chu = (re) => run(`${re}.test(document.body.innerText)`), bang = `document.querySelector('section[role="dialog"][aria-label="Xuất ra ảnh"]')`;
   const nut = (re) => tapAt(`[...${bang}.querySelectorAll('button')].find((e) => ${re}.test(e.innerText.trim()))`);
-  const moBang = async () => { await run(`document.querySelector('nav[aria-label="Màn chính"]') && 1`); if (!(await run(ngan))) { await drawer(); await wait(1000); } await tapAt(`[...document.querySelectorAll('button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && /^Tùy chọn/.test(e.getAttribute('aria-label') ?? ''); }).at(-1)`); await wait(900); if (!(await click('/^Xuất ra file$/'))) shot('20-khong-menu'); await wait(1800); return run(`!!${bang}`); };
+  const moBang = async () => { await run(`document.querySelector('nav[aria-label="Màn chính"]') && 1`); const mucBoard = `[...document.querySelectorAll('button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && /^Tùy chọn Board mới/.test(e.getAttribute('aria-label') ?? ''); }).at(-1)`; if (!(await run(`!!(${mucBoard})`))) { await drawer(); await wait(1200); } await tapAt(mucBoard); await wait(900); if (!(await click('/^Xuất ra file$/'))) shot('20-khong-menu'); await wait(1800); return run(`!!${bang}`); };
   const luu = async () => { const n = anh().length; await nut('/^Xuất$/'); for (const e = Date.now() + 40000; Date.now() < e; await wait(700)) { const a = anh().filter((x) => !x.cho); if (a.length > n) return a.at(-1); } return null; };
   await tabAt(2); await wait(1500); if (!(await click('/^Board mới$/'))) { await drawer(); await wait(900); await click('/^Board mới$/'); } await den(async () => !(await run(ngan)), () => click('/^Board mới$/'), 'Board mới'); await wait(1800);
   await run(`document.activeElement?.blur()`); await wait(900); if (await run(`!!document.querySelector('[role="dialog"]')`)) { sh('input keyevent KEYCODE_BACK'); await wait(1200); }
   await click('/^Xem cả \\d+ mẫu$/'); await wait(1500); shot('20-mau'); await tapAt(`[...document.querySelectorAll('[role="dialog"] button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 90 && r.height > 60 && r.y > 120 && r.y < innerHeight - 80; })[0]`); await wait(2500); shot('20-board');
-  const mon = async () => (await call('open')).stored.filter((s) => s.kind === 'item'); const goc = await mon(); ok('đặt được một mẫu lên board', goc.length > 3, goc.length);
+  const mon = async () => (await call('open')).stored.filter((s) => s.kind === 'board_item'); const goc = await mon(); ok('đặt được một mẫu lên board', goc.length > 3, goc.length);
   ok('bảng xuất mở từ menu của board', await moBang()); shot('20-bang'); ok('điện thoại chỉ có PNG', !(await run(`/PDF|SVG|Loại file/.test(${bang}.innerText)`)));
   const a = await luu(); ok('ảnh vào thư viện, album BlitzBlitz', !!a, JSON.stringify(anh())); await wait(800); ok('app báo đã lưu', await chu('/thư viện ảnh/')); shot('20-da-luu'); if (!a) return;
   const ca = lay(a.ten, '20-anh-ca'); ok('file là PNG thật', ca.png && ca.w > 300, JSON.stringify(ca)); await wait(4000);
@@ -303,7 +303,7 @@ await part('Xuất board ra ảnh', async () => {
 });
 await part('Quét mã QR trong app', async () => {
   ok('APK xin quyền camera', /android\.permission\.CAMERA/.test(sh(`dumpsys package ${APP}`))); sh(`pm revoke ${APP} android.permission.CAMERA`); await wait(1500);
-  await join(); await wait(1500); await greet(); const mo = async () => { await click('/^Cài đặt$/'); await wait(1500); await click('/Máy và sao lưu/'); await wait(1500); await click('/^(Nối với máy|Ghép|Vào|Nối|Đã có máy)/'); await wait(1500); shot('21-ghep'); return click('/^Quét mã QR$/'); };
+  await join(); await wait(1500); await greet(); const mo = async () => { await click('/^Cài đặt$/'); await wait(1500); await click('/Máy và sao lưu/'); await wait(1500); await click('/^(Thêm máy|Nối thêm một máy)$/'); await wait(1500); await click('/^Nối với PC$/'); await wait(800); shot('21-ghep'); return click('/^Quét mã QR$/'); };
   const hinh = () => run(`(() => { const v = document.querySelector('video'); return v ? v.videoWidth : -1; })()`), khung = () => run(`!!document.querySelector('video')`);
   if (!(await mo())) { shot('21-khong-thay'); return ok('thấy nút Quét mã QR', false, await run('document.body.innerText.slice(0, 500)')); }
   await wait(3000); shot('21-hoi-quyen'); ok('Android hỏi quyền camera', /permissioncontroller/.test(sh('dumpsys activity activities | grep -m3 -i resumed')) || nodes().some((n) => /camera/i.test(n.say))); ok('hộp hỏi quyền không đóng khung quét', await khung());
@@ -470,14 +470,30 @@ await part('Vuốt và mở lại mười lần: bộ nhớ', async () => {
 });
 
 // Khóa giả, nên không lần nào mất tiền: máy chủ từ chối trước khi làm gì.
+await part('Gói nghe trên điện thoại', async () => {
+  await join(); await wait(1500); await greet(); await goto({ settings: 'ai' }); await wait(1500);
+  const goi = () => call('voice_pack', { tongues: ['en'] }).catch((e) => ({ loi: String(e) })); console.log('gói lúc đầu', JSON.stringify(await goi()));
+  ok('bấm Tải về', await click('/^Tải về$/')); await wait(2500); shot('23-dang-tai'); let g; for (const e = Date.now() + 240000; Date.now() < e; await wait(3000)) if ((g = await goi()).ready) break; ok('tải xong gói tiếng Anh', g?.ready === true, JSON.stringify(g)); shot('23-xong');
+  sh('cmd connectivity airplane-mode enable'); await wait(2500); const im = await run(`(async () => { try { return JSON.stringify(await window.__TAURI__.core.invoke('voice_pack', { tongues: ['en'] })); } catch (e) { return 'lỗi ' + JSON.stringify(e); } })()`); ok('mất mạng: gói vẫn dùng được', /"ready":true/.test(im), im); sh('cmd connectivity airplane-mode disable'); await wait(2500);
+  sh(`pm grant ${APP} android.permission.RECORD_AUDIO`); await wait(1000); await join(); await wait(1500); await goto('voice'); await wait(4000); shot('23-dang-nghe'); ok('micro mở bằng gói trên máy', await run(`[...document.querySelectorAll('button')].some((b) => b.getAttribute('aria-label') === 'Nói xong')`)); ok('app không bị tắt vì hết bộ nhớ', !!pid(), `${ram()} MB`);
+});
+await part('Ủng hộ tác giả', async () => {
+  await join(); await wait(1500); await greet(); await goto({ settings: 'chung' }); await wait(1500);
+  const cuon = (chu) => run(`(() => { const e = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === '${chu}'); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);
+  ok('có nút Xem mã', await cuon('Xem mã')); await wait(700); shot('22-muc');
+  await click('/^Xem mã$/'); ok('bảng mã mở, ảnh hiện', await until(`(() => { const i = document.querySelector('img[src$="support/techcombank.svg"]'); return !!i && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 200; })()`)); ok('có tên và số', await says('/Techcombank/') && await says('/8383838354/')); await wait(700); shot('22-bang');
+  await cuon('Chép số tài khoản'); await wait(500); await click('/^Chép số tài khoản$/'); ok('chép được, có báo', await says('/Đã chép số tài khoản/')); shot('22-chep');
+  sh('input keyevent KEYCODE_BACK'); await wait(1200); ok('Back đóng bảng mã, app còn mở', opened() && !(await run(`!!document.querySelector('img[src$="support/techcombank.svg"]')`)));
+  await cuon('Mở trang'); await wait(700); await click('/^Mở trang$/'); await wait(5000); ok('Mở trang ra khỏi app, sang trình duyệt', !opened(), front()); shot('22-trang');
+});
 const GIA = 'sk-or-v1-' + '0'.repeat(64);
 await part('AI và micro qua API, khóa giả', async () => {
   await join(); await wait(1500); await greet(); sh(`pm revoke ${APP} android.permission.RECORD_AUDIO`); await wait(1500); await join(); await wait(1500);
   await goto({ settings: 'ai' }); await wait(1500); const page = await run('document.body.innerText'); shot('12-ai');
-  for (const t of ['API', 'Nghe qua API', 'Model nghe', 'Micro', 'Chưa có khóa']) ok(`trang AI có "${t}"`, page.includes(t));
-  for (const t of ['Codex', 'Claude', 'Gói nghe', 'MCP']) ok(`trang AI không có "${t}"`, !page.includes(t));
+  for (const t of ['API', 'Nghe bằng gì', 'Gói trên máy', 'Qua API', 'Tiếng bạn nói', 'Gói nghe', 'Micro', 'Chưa có khóa']) ok(`trang AI có "${t}"`, page.includes(t));
+  for (const t of ['Codex', 'Claude', 'MCP']) ok(`trang AI không có "${t}"`, !page.includes(t));
   let local = (await call('open')).local; ok('nghe qua API tắt sẵn, model miễn phí', local.api.hears === false && /free/.test(local.api.model.id), JSON.stringify(local.api).slice(0, 300));
-  await goto('voice'); ok('chưa có khóa: micro chỉ đường tới Cài đặt', await says('/thêm khóa API/') && await says('/Mở Cài đặt/'), front()); shot('12-micro-chua-khoa');
+  await goto('voice'); ok('chưa có gói nghe: micro chỉ đường tới Cài đặt', await says('/tải gói nghe trong Cài đặt/') && await says('/Mở Cài đặt/'), front()); shot('12-micro-chua-goi');
   const hoi = await call('ai_chat', { turns: [{ mine: true, text: 'chào' }], board: null, calls: [] }).then((r) => 'trả lời ' + JSON.stringify(r), (e) => String(e)); ok('chưa có khóa: hỏi Zét thì báo, không văng', !!pid() && /khóa/i.test(hoi), hoi.slice(0, 250));
   await wait(4000); await goto({ settings: 'ai' }); await wait(1000); ok('bấm Thêm khóa', await click('/^Thêm khóa$/')); await wait(1200); ok('ô khóa nhận chữ', await field('Khóa API', GIA)); await wait(300); shot('12-o-khoa');
   await click('/^Lưu khóa$/'); ok('khóa sai: máy chủ từ chối, app nói rõ (TLS chạy)', await says('/không nhận khóa/', 25000)); shot('12-khoa-sai');

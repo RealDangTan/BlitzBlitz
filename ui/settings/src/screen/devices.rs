@@ -3,7 +3,6 @@
 use super::ui::{Card, Near, Ui, ago, capital};
 use crate::prelude::*;
 use blitz_core::fmt::stamp;
-use wasm_bindgen_futures::JsFuture;
 
 /// Chỗ chứa của gói miễn phí trên server, tính cả chữ lẫn ảnh.
 const FREE: u64 = 5_000_000_000;
@@ -243,10 +242,7 @@ impl Ui {
 
     pub fn copy_code(self) {
         let text = self.st.code.with_untracked(|c| c.text.clone());
-        spawn_local(async move {
-            let done = JsFuture::from(window().navigator().clipboard().write_text(&text)).await;
-            self.app.say(if done.is_ok() { t!("Đã chép mã ghép máy") } else { t!("Chưa chép được. Bạn bôi đen mã rồi chép giúp mình nhé") });
-        });
+        self.copy(&text, t!("Đã chép mã ghép máy"), t!("Chưa chép được. Bạn bôi đen mã rồi chép giúp mình nhé"));
     }
 
     // ---- Sao lưu
