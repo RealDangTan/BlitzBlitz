@@ -73,6 +73,28 @@ sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
 for (const op of ['SYSTEM_ALERT_WINDOW', 'GET_USAGE_STATS', 'USE_FULL_SCREEN_INTENT']) sh(`appops set ${APP} ${op} allow`);
 await join(); await wait(3000); shot('0-app');
 
+/** Bấm nút đầu tiên đang thấy có đúng chữ này. */
+const tapAt = async (js) => { const at = await run(`(() => { const e = ${js}; if (!e) return null; const r = e.getBoundingClientRect(); return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio]; })()`); if (at) sh(`input tap ${at[0] | 0} ${at[1] | 0}`); return !!at; };
+/** Chạm thật: Android bỏ qua lịch sử của những trang mở ra mà không có cú chạm nào, nên bấm bằng lệnh thì nút Back sai. */
+const click = (re) => tapAt(`[...document.querySelectorAll('button, a')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && r.y >= 0 && ${re}.test((e.getAttribute('aria-label') || e.innerText || '').trim()); })`);
+const tabAt = (i) => tapAt(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')[${i}]`);
+const until = async (js, ms = 8000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(300)) if (await run(js).catch(() => false)) return true; return false; };
+/** Nút ba gạch ở góc trái trên, mở ngăn kéo. */
+const drawer = () => tapAt(`[...document.querySelectorAll('button')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && r.x < 30 && r.y < 110; })`);
+/** Qua màn chào của lần mở đầu. */
+/** Hộp "isn't responding" của app khác (máy ảo chậm) che cả màn: bấm Wait cho nó đi. Hộp của chính app thì để nguyên, vì đó là lỗi thật. */
+const gat = async () => { for (let i = 0; i < 4 && /Application Not Responding/.test(sh('dumpsys window windows')); i++) { const n = nodes(), minh = n.some((x) => /BlitzBlitz.*(isn't responding|không phản hồi)/i.test(x.say)); if (minh) { ok('app không bị treo', false, 'Android báo BlitzBlitz không phản hồi'); return; } const w = n.find((x) => /^Wait$/.test(x.say)); if (!w) return; console.log('MÁY ẢO: gạt hộp', n.map((x) => x.say).find((x) => /responding/.test(x))); sh(`input tap ${(w.b[0] + w.b[2]) >> 1} ${(w.b[1] + w.b[3]) >> 1}`); await wait(1500); } };
+const greet = async () => {
+  await gat();
+  for (let i = 0; i < 6 && (await run(`/Mình là Zét|Bạn tên là gì/.test(document.body.innerText) || !document.querySelector('nav[aria-label="Màn chính"]')`)); i++) {
+    if (await run(`!document.querySelector('nav') && [...document.querySelectorAll('button')].some((e) => e.innerText.trim() === 'Tiếng Việt')`)) { const tren = () => run(`getComputedStyle(document.documentElement).getPropertyValue('--safe-top').trim()`), truoc = await tren(); await click('/^Tiếng Việt$/'); await wait(4000); const sau = await tren(); ok('đổi tiếng xong màn hình không chui dưới thanh trạng thái', !!truoc && sau === truoc, `${truoc} → ${sau || 'mất'}`); } // từ 1.5.2 máy sạch mở bằng tiếng Anh
+    await run(`(() => { const i = [...document.querySelectorAll('input:not([type=file])')].find((e) => e.getClientRects().length); if (i) { i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'An'); i.dispatchEvent(new Event('input', { bubbles: true })); } })()`);
+    await wait(300); await gat(); await click('/^(Tiếp|Bỏ qua|Để sau|Bắt đầu|Vào|Xong)/'); await wait(900);
+  }
+};
+// Máy sạch mở bằng tiếng Anh, mà các phần dưới tìm nút theo chữ tiếng Việt.
+await greet();
+
 await part('ở màn hình chính: có tấm nhắc, bấm Xong trên tấm', async () => {
   const at = await add('Viec man hinh chinh'); home();
   const late = await came(at, 'Viec man hinh chinh'); ok('có thông báo', late !== null, `trễ ${late}s`);
@@ -156,25 +178,6 @@ if (process.env.MAY_BAN) await part('ghép với máy khác, app đã đóng', a
   } finally { pc.kill(); await server.stop().catch(() => {}); }
 });
 
-/** Bấm nút đầu tiên đang thấy có đúng chữ này. */
-const tapAt = async (js) => { const at = await run(`(() => { const e = ${js}; if (!e) return null; const r = e.getBoundingClientRect(); return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio]; })()`); if (at) sh(`input tap ${at[0] | 0} ${at[1] | 0}`); return !!at; };
-/** Chạm thật: Android bỏ qua lịch sử của những trang mở ra mà không có cú chạm nào, nên bấm bằng lệnh thì nút Back sai. */
-const click = (re) => tapAt(`[...document.querySelectorAll('button, a')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && r.y >= 0 && ${re}.test((e.getAttribute('aria-label') || e.innerText || '').trim()); })`);
-const tabAt = (i) => tapAt(`document.querySelectorAll('nav[aria-label="Màn chính"] a, nav[aria-label="Màn chính"] button')[${i}]`);
-const until = async (js, ms = 8000) => { for (const e = Date.now() + ms; Date.now() < e; await wait(300)) if (await run(js).catch(() => false)) return true; return false; };
-/** Nút ba gạch ở góc trái trên, mở ngăn kéo. */
-const drawer = () => tapAt(`[...document.querySelectorAll('button')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.x >= 0 && r.x < 30 && r.y < 110; })`);
-/** Qua màn chào của lần mở đầu. */
-/** Hộp "isn't responding" của app khác (máy ảo chậm) che cả màn: bấm Wait cho nó đi. Hộp của chính app thì để nguyên, vì đó là lỗi thật. */
-const gat = async () => { for (let i = 0; i < 4 && /Application Not Responding/.test(sh('dumpsys window windows')); i++) { const n = nodes(), minh = n.some((x) => /BlitzBlitz.*(isn't responding|không phản hồi)/i.test(x.say)); if (minh) { ok('app không bị treo', false, 'Android báo BlitzBlitz không phản hồi'); return; } const w = n.find((x) => /^Wait$/.test(x.say)); if (!w) return; console.log('MÁY ẢO: gạt hộp', n.map((x) => x.say).find((x) => /responding/.test(x))); sh(`input tap ${(w.b[0] + w.b[2]) >> 1} ${(w.b[1] + w.b[3]) >> 1}`); await wait(1500); } };
-const greet = async () => {
-  await gat();
-  for (let i = 0; i < 6 && (await run(`/Mình là Zét|Bạn tên là gì/.test(document.body.innerText) || !document.querySelector('nav[aria-label="Màn chính"]')`)); i++) {
-    if (await run(`!document.querySelector('nav') && [...document.querySelectorAll('button')].some((e) => e.innerText.trim() === 'Tiếng Việt')`)) { const tren = () => run(`getComputedStyle(document.documentElement).getPropertyValue('--safe-top').trim()`), truoc = await tren(); await click('/^Tiếng Việt$/'); await wait(4000); const sau = await tren(); ok('đổi tiếng xong màn hình không chui dưới thanh trạng thái', !!truoc && sau === truoc, `${truoc} → ${sau || 'mất'}`); } // từ 1.5.2 máy sạch mở bằng tiếng Anh
-    await run(`(() => { const i = [...document.querySelectorAll('input:not([type=file])')].find((e) => e.getClientRects().length); if (i) { i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'An'); i.dispatchEvent(new Event('input', { bubbles: true })); } })()`);
-    await wait(300); await gat(); await click('/^(Tiếp|Bỏ qua|Để sau|Bắt đầu|Vào|Xong)/'); await wait(900);
-  }
-};
 // Tấm nhắc đang nằm trước mắt cũng phải tự đóng khi máy khác trả lời, dù thông báo của nó còn hay đã mất.
 /** Một phần có điện thoại ghép với một máy khác. `f` nhận các tay cầm của máy đó. */
 const ghep = async (name, f) => { if (process.env.MAY_BAN) await part(name, async () => {
