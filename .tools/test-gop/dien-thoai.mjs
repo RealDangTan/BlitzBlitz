@@ -298,19 +298,8 @@ await part('Xuất board ra ảnh', async () => {
   await moBang(); if (await tapAt(`[...${bang}.querySelectorAll('[role="group"][aria-label="Xuất phần nào"] button')].at(1)`)) { await wait(400); const c = await luu(); const k = c && lay(c.ten, '20-anh-khung'); ok('xuất một khung', !!k && k.w <= ca.w, JSON.stringify(k)); } else console.log('LOG: mẫu này không có khung'); await wait(4000);
   await moBang(); await nut('/^Xuất$/'); await wait(120); sh('input keyevent KEYCODE_BACK'); await wait(9000); ok('đóng bảng giữa chừng: app không văng', !!sh(`pidof ${APP}`).trim() && (await run('1')) === 1);
   // Nhân mẫu ra thật rộng: ảnh phải tự nhỏ lại, app không bị Android tắt.
-  const pid = sh(`pidof ${APP}`).trim(), save = []; for (let i = 1; i < 40; i++) for (const s of goc) { const g = s.body ?? s, id = `to${i}${g.id}`.slice(0, 40), m = JSON.parse(JSON.stringify(g)); if (m.from || m.to || typeof m.x !== 'number') continue; save.push({ kind: 'item', body: { ...m, id, frame: null, x: m.x + (i % 8) * 1800, y: m.y + (i >> 3) * 1800 } }); }
+  const pid = sh(`pidof ${APP}`).trim(), save = []; for (let i = 1; i < 40; i++) for (const s of goc) { const g = s.body ?? s, id = `to${i}${g.id}`.slice(0, 40), m = JSON.parse(JSON.stringify(g)); if (m.from || m.to || typeof m.x !== 'number') continue; save.push({ kind: 'board_item', body: { ...m, id, frame: null, x: m.x + (i % 8) * 1800, y: m.y + (i >> 3) * 1800 } }); }
   await call('act', { action: { save } }).catch((e) => ok('nhân board lên', false, String(e).slice(0, 300))); await wait(4000); console.log('LOG: board có', (await mon()).length, 'món'); ok('mở bảng ở board lớn', await moBang()); const d = await luu(); const to = d && lay(d.ten, '20-anh-to'); ok('board lớn: ảnh dưới 25 triệu điểm ảnh', !!to && to.png && to.w * to.h <= 25.1e6, JSON.stringify(to)); shot('20-to'); ok('app vẫn là tiến trình cũ', sh(`pidof ${APP}`).trim() === pid, `${pid} → ${sh(`pidof ${APP}`).trim()}`);
-});
-await part('Quét mã QR trong app', async () => {
-  ok('APK xin quyền camera', /android\.permission\.CAMERA/.test(sh(`dumpsys package ${APP}`))); sh(`pm revoke ${APP} android.permission.CAMERA`); await wait(1500);
-  await join(); await wait(1500); await greet(); const mo = async () => { await goto({ settings: 'may' }); await wait(1500); await click('/^(Thêm máy|Nối thêm một máy)$/'); await wait(1500); await click('/^Nối với PC$/'); await wait(800); shot('21-ghep'); return click('/^Quét mã QR$/'); };
-  const hinh = () => run(`(() => { const v = document.querySelector('video'); return v ? v.videoWidth : -1; })()`), khung = () => run(`!!document.querySelector('video')`);
-  if (!(await mo())) { shot('21-khong-thay'); return ok('thấy nút Quét mã QR', false, await run('document.body.innerText.slice(0, 500)')); }
-  await wait(3000); shot('21-hoi-quyen'); ok('Android hỏi quyền camera', /permissioncontroller/.test(sh('dumpsys activity activities | grep -m3 -i resumed')) || nodes().some((n) => /camera/i.test(n.say))); ok('hộp hỏi quyền không đóng khung quét', await khung());
-  ok('bấm cho phép', (await press('While using the app')) || (await press('Only this time'))); await wait(5000); shot('21-dang-quet'); ok('camera lên hình', (await hinh()) > 0, String(await hinh()));
-  sh('input keyevent KEYCODE_BACK'); await wait(1500); ok('Back đóng khung quét, app còn mở', !(await khung()) && front().includes(APP), front());
-  ok('mở lại khung quét', await click('/^Quét mã QR$/')); await wait(4000); ok('lần sau không hỏi nữa, có hình', (await hinh()) > 0); home(); await wait(2500); await join(); await wait(1500); ok('rời app thì trả camera', !(await khung())); shot('21-quay-lai');
-  sh(`pm revoke ${APP} android.permission.CAMERA`); await wait(2000); await join(); await wait(1500); await greet(); await mo(); await wait(3000); for (const n of ["Don't allow", 'Don’t allow']) if (nodes().some((x) => x.say === n)) await press(n); await wait(2500); shot('21-tu-choi'); ok('từ chối thì nói rõ và còn đường dán mã', await run(`/chưa được dùng camera/.test(document.body.innerText)`), await run('document.body.innerText.slice(0, 400)'));
 });
 
 /** Bấm icon đúng một lần rồi chỉ nhìn: mấy giây sau thì app đứng trên cùng và ở yên đó. */
@@ -468,6 +457,17 @@ await part('Vuốt và mở lại mười lần: bộ nhớ', async () => {
   ok('vẫn mở và dùng được', !hong, hong); ok('chỉ còn một khung sống', trang === 1, `${trang} khung`); ok('bộ nhớ không phình', cuoi < Math.max(...so.slice(0, 3), dau) * 1.6, `${dau} → ${cuoi} MB | ${so.join(' ')}`);
   await swipe(); await wait(8000); const p = pid(), a = cpu(); await wait(40000); const b = cpu(); ok('vuốt bỏ rồi để yên: gần như không ăn CPU', !p || pid() !== p || b - a < 2, `${(b - a).toFixed(2)} giây CPU trong 40 giây | ${p || 'đã tắt'} → ${pid() || 'đã tắt'}`);
 });
+await part('Quét mã QR trong app', async () => {
+  ok('APK xin quyền camera', /android\.permission\.CAMERA/.test(sh(`dumpsys package ${APP}`))); sh(`pm revoke ${APP} android.permission.CAMERA`); await wait(1500);
+  await join(); await wait(1500); await greet(); const mo = async () => { await goto({ settings: 'may' }); await wait(1500); await click('/^(Thêm máy|Nối thêm một máy)$/'); await wait(1500); await click('/^Nối với PC$/'); await wait(800); shot('21-ghep'); return click('/^Quét mã QR$/'); };
+  const hinh = () => run(`(() => { const v = document.querySelector('video'); return v ? v.videoWidth : -1; })()`), khung = () => run(`!!document.querySelector('video')`);
+  if (!(await mo())) { shot('21-khong-thay'); return ok('thấy nút Quét mã QR', false, await run('document.body.innerText.slice(0, 500)')); }
+  await wait(3000); shot('21-hoi-quyen'); ok('Android hỏi quyền camera', /permissioncontroller/.test(sh('dumpsys activity activities | grep -m3 -i resumed')) || nodes().some((n) => /camera/i.test(n.say))); ok('hộp hỏi quyền không đóng khung quét', await khung());
+  ok('bấm cho phép', (await press('While using the app')) || (await press('Only this time'))); await wait(5000); shot('21-dang-quet'); ok('camera lên hình', (await hinh()) > 0, String(await hinh()));
+  sh('input keyevent KEYCODE_BACK'); await wait(1500); ok('Back đóng khung quét, app còn mở', !(await khung()) && front().includes(APP), front());
+  ok('mở lại khung quét', await click('/^Quét mã QR$/')); await wait(4000); ok('lần sau không hỏi nữa, có hình', (await hinh()) > 0); home(); await wait(2500); await join(); await wait(1500); ok('rời app thì trả camera', !(await khung())); shot('21-quay-lai');
+  sh(`pm revoke ${APP} android.permission.CAMERA`); await wait(2000); await join(); await wait(1500); await greet(); await mo(); await wait(3000); for (const n of ["Don't allow", 'Don’t allow']) if (nodes().some((x) => x.say === n)) await press(n); await wait(2500); shot('21-tu-choi'); ok('từ chối thì nói rõ và còn đường dán mã', await run(`/chưa được dùng camera/.test(document.body.innerText)`), await run('document.body.innerText.slice(0, 400)'));
+});
 // Android tự gộp hai lời nhắc thành một nhóm. Bấm vào nhóm là cả nhóm mất và app mở ra: hai lời nhắc phải còn ở đâu đó cho người dùng thấy.
 await part('Bấm nhóm thông báo thì không mất lời nhắc', async () => {
   await join(); await wait(1500); await greet(); await call('act', { action: 'clear_samples' }).catch(() => {});
@@ -510,7 +510,7 @@ await part('Ủng hộ tác giả', async () => {
   const cuon = (chu) => run(`(() => { const e = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === '${chu}'); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);
   ok('có nút Xem mã', await cuon('Xem mã')); await wait(700); shot('22-muc');
   await click('/^Xem mã$/'); ok('bảng mã mở, ảnh hiện', await until(`(() => { const i = document.querySelector('img[src$="support/techcombank.svg"]'); return !!i && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 200; })()`)); ok('có tên và số', await says('/Techcombank/') && await says('/8383838354/')); await wait(700); shot('22-bang');
-  await cuon('Chép số tài khoản'); await wait(500); await click('/^Chép số tài khoản$/'); ok('chép được, có báo', await says('/Đã chép số tài khoản/'), JSON.stringify({ baoLoi: await run('/Chưa chép được/.test(document.body.innerText)'), tieuDiem: await run('document.hasFocus()'), thu: await run(`Promise.race([navigator.clipboard.writeText('thu').then(() => 'ok', (e) => String(e)), new Promise((y) => setTimeout(() => y('treo'), 3000))])`) })); shot('22-chep');
+  await cuon('Chép số tài khoản'); await wait(500); const bao = []; for (const lan of [1, 2]) { await click('/^Chép số tài khoản$/'); for (const h = Date.now() + 5000; Date.now() < h; await wait(150)) { const c = await run(`(document.body.innerText.match(/Đã chép số tài khoản|Chưa chép được[^\\n]*/) ?? [''])[0]`); if (c) { bao.push(c); break; } } await wait(700); if (lan === 1) shot('22-chep-ngay'); await wait(5000); } ok('chép được, có báo', bao[0] === 'Đã chép số tài khoản', JSON.stringify(bao)); shot('22-chep');
   sh('input keyevent KEYCODE_BACK'); await wait(1200); ok('Back đóng bảng mã, app còn mở', opened() && !(await run(`!!document.querySelector('img[src$="support/techcombank.svg"]')`)));
   await cuon('Mở trang'); await wait(700); await click('/^Mở trang$/'); await wait(5000); ok('Mở trang ra khỏi app, sang trình duyệt', !opened(), front()); shot('22-trang');
 });
