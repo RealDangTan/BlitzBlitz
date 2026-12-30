@@ -478,7 +478,7 @@ await part('Quét mã QR trong app', async () => {
 });
 // Android tự gộp hai lời nhắc thành một nhóm. Bấm vào nhóm là cả nhóm mất và app mở ra: hai lời nhắc phải còn ở đâu đó cho người dùng thấy.
 await part('Bấm nhóm thông báo thì không mất lời nhắc', async () => {
-  await join(); await wait(1500); await greet(); await call('act', { action: 'clear_samples' }).catch(() => {});
+  await join(); await wait(1500); await greet(); await call('act', { action: 'clear_samples' }).catch(() => {}); for (const s of (await call('open')).stored.filter((s) => s.kind === 'task')) await call('act', { action: { done: { id: (s.body ?? s).id, on: null } } }).catch(() => {});
   const the = () => run(`(() => { const b = [...document.querySelectorAll('button')].find((b) => /^Báo lại/.test(b.innerText.trim()) && b.getClientRects().length); let e = b; while (e && !/đến giờ rồi/.test(e.innerText)) e = e.parentElement; return e ? e.innerText.replace(/\\s+/g, ' ') : ''; })()`);
   for (const [k, kieu] of ['app vừa rời đi', 'app vừa rời đi', 'app đã bị vuốt bỏ', 'app đã bị vuốt bỏ', 'Android đã tắt tiến trình', 'app chết sau khi đã báo'].entries()) {
     const mot = `Nhom ${k} mot`, hai = `Nhom ${k} hai`, at = new Date(Math.ceil((Date.now() + 40000) / 60000) * 60000), luc = { day: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`, minute: at.getHours() * 60 + at.getMinutes() };
@@ -486,7 +486,10 @@ await part('Bấm nhóm thông báo thì không mất lời nhắc', async () =>
     home(); await wait(1200); if (/vuốt/.test(kieu)) { await icon(); await swipe(); } sh('am start -a android.settings.SETTINGS'); await wait(1000); if (/tiến trình/.test(kieu)) { await wait(1500); sh(`am kill ${APP}`); }
     const a = await came(+at, mot), b = await came(+at, hai); if (a === null || b === null) { ok(`${kieu}: có đủ hai thông báo`, false, `${a} ${b}`); continue; } await wait(6000); if (/chết/.test(kieu)) { sh(`am crash ${APP}`); await wait(5000); console.log('LOG: sau khi app chết còn thông báo', !!note(mot), !!note(hai)); }
     sh('cmd statusbar expand-notifications'); await wait(1800); shot(`24-khay-${k}`); const n = nodes().filter((x) => x.say.includes(mot) || x.say.includes(hai)), cha = nodes().find((x) => x.say === 'BlitzBlitz'); const cho = cha ?? n[0]; const pidCu = sh(`pidof ${APP}`).trim(); if (cho) sh(`input tap ${(n[0] ?? cho).b[0] + 40} ${((n[0] ?? cho).b[1] + (n[0] ?? cho).b[3]) >> 1}`); await wait(7000); shot(`24-sau-${k}`);
-    const f = front(), con = [!!note(mot), !!note(hai)]; await join(false).catch(() => {}); const t = await the().catch(() => ''), man = nodes().map((x) => x.say).join(' / ');
+    const f = front(), con = [!!note(mot), !!note(hai)]; await join(false).catch(() => {}); let t = await the().catch(() => '');
+    // Tấm hay ngăn kéo đang mở thì thẻ đợi phía sau: đóng nó lại rồi phải thấy thẻ.
+    if (!t && opened() && !sheet() && (await run(sheets).catch(() => 0))) { console.log('LOG: bấm thông báo vào app mà thẻ bị một tấm đang mở che'); sh('input keyevent KEYCODE_BACK'); await wait(2000); t = await the().catch(() => ''); ok(`${kieu}: đóng tấm đang mở thì thẻ hiện ra`, !!t, t); }
+    const man = nodes().map((x) => x.say).join(' / ');
     const thay = (x) => t.includes(x) || (sheet() && man.includes(x)), du = (con[0] || thay(mot) || /\+1/.test(t + man)) && (con[1] || thay(hai) || /\+1/.test(t + man));
     ok(`${kieu}: bấm nhóm xong vẫn còn đủ hai lời nhắc`, du, JSON.stringify({ gop: !!cha && n.length > 0, f, con, t, pid: `${pidCu} → ${sh(`pidof ${APP}`).trim()}` }));
     // Dấu +1 chỉ là lời hứa. Bấm Xong ở thẻ đầu, rồi việc kia phải hiện ra thật và còn chưa xong.
