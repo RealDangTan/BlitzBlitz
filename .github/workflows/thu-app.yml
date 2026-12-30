@@ -9,7 +9,7 @@ on:
         description: Số của lượt build có exe cần thử
         required: true
       bai:
-        description: Chỉ chạy những bài này, viết như [{"bai":"noi-pc","cu":""}]
+        description: Chỉ chạy những bài này, viết như [{"bai":"noi-pc","cu":""}]. Viết mac-linux thì thử bản macOS và Linux
         default: ''
 
 permissions:
@@ -23,6 +23,7 @@ defaults:
 jobs:
   thu:
     name: ${{ matrix.bai }}
+    if: inputs.bai != 'mac-linux'
     runs-on: windows-latest
     timeout-minutes: 20
     strategy:
@@ -60,5 +61,40 @@ jobs:
             .tools/tmp/**/*.png
             .tools/test-gop/*.png
           include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Không điều khiển được từ trong trang như trên Windows, nên gài sẵn dữ liệu, bấm bằng chuột phím thật rồi chụp màn hình.
+  mac-linux:
+    name: ${{ matrix.he }}
+    if: inputs.bai == 'mac-linux'
+    runs-on: ${{ matrix.may }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { he: mac, goi: macos, may: macos-latest }
+          - { he: linux, goi: linux, may: ubuntu-22.04 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.goi }}
+          path: moi
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - if: matrix.he == 'mac'
+        run: brew install cliclick && bash .tools/test-gop/mac-linux.sh mac "$(find moi -name '*.dmg')"
+      - if: matrix.he == 'linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb imagemagick dbus-x11 openbox wmctrl
+          bash .tools/test-gop/mac-linux.sh linux "$(find moi -name '*.AppImage')"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-${{ matrix.he }}
+          path: anh
           if-no-files-found: ignore
           retention-days: 7
