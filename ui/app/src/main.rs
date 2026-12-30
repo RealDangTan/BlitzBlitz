@@ -200,8 +200,10 @@ fn Main(touch: bool) -> impl IntoView {
             "settings" => view! { <settings::SettingsScreen /> }.into_any(),
             _ => view! { <tasks::TasksScreen /> }.into_any(),
         };
-        // Màn Tasks tự hiện thẻ nhắc cạnh Zét của nó. Lời nhắc Habit trên điện thoại thì ở `DueFull` bên dưới.
-        let screen = if now == "tasks" { screen } else { (screen, view! { <tasks::DueCorner /> }).into_any() };
+        // Màn Tasks tự hiện thẻ nhắc cạnh Zét của nó, trừ lúc vừa quay lại app trên điện thoại mà có tấm đang che. Lời nhắc
+        // Habit trên điện thoại thì ở `DueFull` bên dưới.
+        let over = now == "tasks";
+        let screen = if over && !touch { screen } else { (screen, view! { <tasks::DueCorner over=over /> }).into_any() };
         // Hai kiểu khác nhau, để xoay máy là dựng màn mới hẳn chứ không vá bố cục này thành bố cục kia.
         if phone { screen } else { (screen, ()).into_any() }
     };

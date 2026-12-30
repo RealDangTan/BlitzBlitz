@@ -71,6 +71,8 @@ pub struct App {
     /// Thẻ của Habit vừa ghi xong ở cửa sổ này. Lời nhắc hết hạn ngay khi ghi, nhưng thẻ còn ở lại để ăn mừng và để kể
     /// nhật ký. Xem [`HabitDue`](crate::due::HabitDue).
     pub won: RwSignal<Option<remind::Card>>,
+    /// Lần gần nhất người dùng rời app rồi quay lại. Lời nhắc tới trước lúc này thì có thể họ vừa bấm thông báo của nó.
+    pub back: RwSignal<Millis>,
     frozen: StoredValue<bool>,
     /// Chủ của những hàm sống lâu hơn chỗ tạo ra chúng.
     root: StoredValue<Owner>,
@@ -110,6 +112,7 @@ impl App {
             reminder: RwSignal::new(None),
             due: RwSignal::new(Vec::new()),
             won: RwSignal::new(None),
+            back: RwSignal::new(0),
             frozen: StoredValue::new(frozen),
             root: StoredValue::new(Owner::new()),
         }

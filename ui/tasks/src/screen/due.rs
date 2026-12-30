@@ -34,6 +34,7 @@ pub fn corner_card(app: App) -> Memo<Option<Card>> {
 pub fn listen_due(app: App) {
     app.watch_due();
     app.fetch_due();
+    watch_away(app);
     let card = app.due_card();
     // Giữ phím thì trình duyệt gửi lặp lại, nên cả lần nhấn đó chỉ đóng một thẻ.
     let mine = StoredValue::new(false);
@@ -138,15 +139,47 @@ pub fn DueFull() -> impl IntoView {
 
 /// Có tấm hay menu đang mở thì thẻ nhắc đợi tới lúc nó đóng, kẻo che mất nút ở đáy. Zét của màn Tasks cũng nằm dưới các tấm.
 /// Mỗi màn là một lớp riêng, nên hạ `z-index` ở đây không đưa được thẻ xuống dưới tấm của màn đó.
-const WAIT: &str = "body:has([data-cover][tabindex=\"-1\"]:not([aria-hidden])) [data-due-corner]{visibility:hidden}";
+///
+/// Trừ khi người dùng vừa từ ngoài quay lại (`data-late`) và tấm đó mở từ trước lúc họ rời app (`data-left`): họ có thể vừa
+/// bấm thông báo, mà Android đã gỡ nó rồi, nên phải thấy thẻ ngay. Màn Tasks có thẻ của riêng nó, nên thẻ ở đây (`over`) chỉ
+/// hiện trong đúng trường hợp này.
+const WAIT: &str = "[data-due-corner=over]{visibility:hidden}\
+body:has([data-left]) [data-due-corner=over][data-late]{visibility:visible}\
+body:has([data-cover][tabindex=\"-1\"]:not([aria-hidden]):not([data-left])) [data-due-corner],\
+body:has([data-cover][tabindex=\"-1\"]:not([aria-hidden])) [data-due-corner]:not([data-late]){visibility:hidden}";
 
-/// Zét cầm thẻ nhắc, cho những màn không có Zét ở góc.
+/// Những thứ có thể che thẻ nhắc: nền của tấm, menu, ngăn kéo, và trang riêng của điện thoại.
+const COVERS: &str = "[data-cover][tabindex=\"-1\"]:not([aria-hidden]),.page";
+
+/// Rời app thì đánh dấu những gì đang mở, quay lại thì ghi giờ, xem [`WAIT`]. Đánh dấu lúc rời, vì lúc quay lại thì chỗ mà
+/// thông báo nhờ mở có thể đã mở xong.
+fn watch_away(app: App) {
+    if !Frame::here().touch {
+        return;
+    }
+    window_event_listener_untyped("visibilitychange", move |_| {
+        if !document().hidden() {
+            app.back.set(app.now().now);
+            return;
+        }
+        let Ok(open) = document().query_selector_all(COVERS) else { return };
+        for i in 0..open.length() {
+            if let Some(el) = open.item(i).and_then(|n| n.dyn_into::<web_sys::Element>().ok()) {
+                let _ = el.set_attribute("data-left", "");
+            }
+        }
+    });
+}
+
+/// Zét cầm thẻ nhắc, cho những màn không có Zét ở góc. `over` là màn Tasks, xem [`WAIT`].
 #[component]
-pub fn DueCorner() -> impl IntoView {
+pub fn DueCorner(#[prop(optional)] over: bool) -> impl IntoView {
     let s = State::here();
     let card = corner_card(s.app);
     let key = due_key(card);
     let on = calc(move || key.with(Option::is_some));
+    // Task đang mở sẵn ở màn Tasks thì người dùng đã thấy nó rồi.
+    let late = move || key.with(|k| k.as_ref().is_some_and(|(id, at)| *at <= s.app.back.get() && !(over && s.sel.with(|open| open.as_ref() == Some(id)))));
     let close = move |_: ev::MouseEvent| {
         if let Some(c) = card.get_untracked() {
             s.app.end_due(&c.id);
@@ -158,7 +191,7 @@ pub fn DueCorner() -> impl IntoView {
     view! {
         <Show when=yes!(on)>
             <style>{WAIT}</style>
-            <div data-due-corner data-phone=s.phone.then_some("") style=format!("position: fixed; right: 0; bottom: {bottom}; z-index: 56; pointer-events: none")>
+            <div data-due-corner=if over { "over" } else { "" } data-late=move || late().then_some("") data-phone=s.phone.then_some("") style=format!("position: fixed; right: 0; bottom: {bottom}; z-index: 56; pointer-events: none")>
                 <ZetTalk phone=s.phone compact=true mood="wave" bubble=calc(move || wide(card)) on_zet=close>
                     {move || key.get().map(|_| view! { <DueCard card=card tail=tail /> })}
                 </ZetTalk>
