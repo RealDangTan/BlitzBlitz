@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install $RUST --profile minimal && rustup default $RUST
-      - run: python3 -m venv v && v/bin/pip -q install piper-tts && sudo apt-get install -y -q ffmpeg > /dev/null
+      - run: python3 -m venv v && v/bin/pip -q install piper-tts && sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg > /dev/null
       - name: Đọc câu thử
         run: |
           mkdir -p noi g && cd g && ../v/bin/python -m piper.download_voices vi_VN-vais1000-medium en_US-lessac-medium && cd ..
