@@ -19,7 +19,7 @@ async function visit(name, query, widgets, steps) {
   const must = (ok, what) => { if (!ok) errors.push(what); };
   const shot = (s) => p.screenshot({ path: `${ROOT}/.tools/tmp/man-${name}-${s}.png` });
   // Chỉ tính là thấy khi khối có mặt và không bị ẩn.
-  const box = (sel) => p.evaluate((q) => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return s.visibility === 'hidden' || s.display === 'none' || !r.width ? null : [r.left, r.top, r.width, r.height].map(Math.round); }, sel);
+  const box = (sel) => p.evaluate((q) => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return s.visibility === 'hidden' || s.display === 'none' || !r.width || [e, ...e.querySelectorAll(':scope > div')].some((x) => getComputedStyle(x).visibility === 'hidden') ? null : [r.left, r.top, r.width, r.height].map(Math.round); }, sel);
   const saved = () => p.evaluate(() => JSON.parse(sessionStorage['blitz-local']));
   const drift = async (body) => { await p.evaluate((d) => dispatchEvent(new CustomEvent('blitz', { detail: d })), JSON.stringify({ event: 'drift', body })); await p.waitForTimeout(250); };
   try { await steps(p, { must, shot, box, saved, drift }); } catch (e) { errors.push(`bước hỏng: ${String(e).slice(0, 400)}`); await shot('hong'); }
