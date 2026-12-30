@@ -514,6 +514,33 @@ await part('Ủng hộ tác giả', async () => {
   sh('input keyevent KEYCODE_BACK'); await wait(1200); ok('Back đóng bảng mã, app còn mở', opened() && !(await run(`!!document.querySelector('img[src$="support/techcombank.svg"]')`)));
   await cuon('Mở trang'); await wait(700); await click('/^Mở trang$/'); await wait(5000); ok('Mở trang ra khỏi app, sang trình duyệt', !opened(), front()); shot('22-trang');
 });
+// Đọc lại bộ nhớ tạm bằng cách dán thật vào một ô chữ dựng tạm, rồi bỏ ô đó đi.
+await part('Nút chép trên điện thoại', async () => {
+  const dan = async () => { await run(`(() => { const t = document.createElement('textarea'); t.id = 'o-dan'; t.style.cssText = 'position:fixed;top:40%;left:10px;width:200px;height:80px;z-index:2147483647'; (document.querySelector('[role="dialog"]') ?? document.body).append(t); t.focus(); return document.activeElement === t; })()`); await wait(900); sh('input keyevent 279'); await wait(900); return run(`(() => { const t = document.getElementById('o-dan'); const v = t.value; t.remove(); return v; })()`); };
+  const cuon = (chu) => run(`(() => { const e = [...document.querySelectorAll('button')].find((e) => (e.getAttribute('aria-label') || e.innerText).trim() === '${chu}'); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);
+  const cho = (chu) => run(`(() => { const e = [...document.querySelectorAll('button')].find((e) => /${chu}/.test((e.getAttribute('aria-label') || e.innerText).trim())); return e ? Math.round(e.getBoundingClientRect().y) : null; })()`);
+  const phim = () => /mInputShown=true/.test(sh('dumpsys input_method'));
+  const thu = async (ten, nut, dung, anh) => {
+    ok(`${ten}: có nút`, await cuon(nut)); await wait(900); const truoc = await cho(nut); await click(`/^${nut}$/`); await wait(600); shot(anh);
+    const sau = await cho(`${nut}|Đã chép`); ok(`${ten}: màn hình không nhảy`, truoc !== null && sau !== null && Math.abs(truoc - sau) < 4, `${truoc} → ${sau}`); ok(`${ten}: không bật bàn phím`, !phim());
+    const ra = await dan(); ok(`${ten}: dán ra đúng`, dung(ra), `${ra?.length} chữ, ${ra?.split('\n').length} dòng`); await wait(500); return ra;
+  };
+  await join(); await wait(1500); await greet(); await goto({ settings: 'chung' }); await wait(1500);
+  await cuon('Xem mã'); await wait(700); await click('/^Xem mã$/'); await wait(1500);
+  await thu('số tài khoản', 'Chép số tài khoản', (v) => v === '8383838354', '24-so');
+  sh('input keyevent KEYCODE_BACK'); await wait(1200);
+  await goto({ settings: 'may' }); await wait(1500); await click('/^(Thêm máy|Nối thêm một máy)$/'); await wait(2500);
+  if (!(await cho('^Chép mã$'))) { await click('/^Nối với PC$/'); await wait(1200); }
+  const chu = await run('document.body.innerText'); // mã ghép không in ra log
+  await thu('mã ghép máy', 'Chép mã', (v) => v?.trim().length > 20 && chu.replace(/\s+/g, '').includes(v.replace(/\s+/g, '')), '24-ma-ghep');
+  await join(); await wait(1500); await click('/^(Profile|Hồ sơ)/'); await wait(1800); shot('24-profile');
+  if (!(await cho('MYSELF'))) { await click('/Sắp khối/'); await wait(1000); }
+  await run(`[...document.querySelectorAll('button')].find((e) => /MYSELF/.test(e.getAttribute('aria-label') || e.innerText))?.scrollIntoView({ block: 'center' })`); await wait(700);
+  ok('mở được bảng MYSELF.md', await click('/MYSELF/')); await wait(1500);
+  await thu('câu lệnh', 'Chép câu lệnh', (v) => /^Mình gửi kèm file/.test(v) && v.includes('\n\nLuật:\n- '), '24-cau-lenh');
+  await click('/^Xuất ra$/'); await wait(1200);
+  await thu('bản xuất ra', 'Chép', (v) => /^# /.test(v) && v.includes('\n'), '24-xuat');
+});
 const GIA = 'sk-or-v1-' + '0'.repeat(64);
 await part('AI và micro qua API, khóa giả', async () => {
   await join(); await wait(1500); await greet(); sh(`pm revoke ${APP} android.permission.RECORD_AUDIO`); await wait(1500); await join(); await wait(1500);
