@@ -1,4 +1,4 @@
-// node ngon-ngu.mjs <exe 1.5.0> <exe mới>: người dùng cũ giữ tiếng Việt, máy sạch mở bằng tiếng Anh, đổi ở màn chào, và máy mới
+// node ngon-ngu.mjs <exe cũ, 1.5.0 hay 1.5.1> <exe mới>: người dùng cũ giữ tiếng Việt, máy sạch mở bằng tiếng Anh, đổi ở màn chào, và máy mới
 // để tiếng Anh nối vào PC tiếng Việt thì PC không bị đổi. Dữ liệu riêng, server đồng bộ chạy ngay trên máy.
 import { wait, until, ok, end, part, call, act, start, text, stored } from './chung.mjs';
 import { app } from '../pw/real.mjs'; import { ROOT } from '../pw/lib.mjs'; import { start as server } from '../../server/test/dev.mjs';
@@ -12,7 +12,7 @@ const mo = async (data, port, keep = false) => { const a = await app({ exe: moi,
 /** Qua màn chào bằng tiếng Anh. `nhieu`: chọn dùng trên nhiều máy. */
 const vaoAnh = async (m, nhieu) => { await m.locator('input').first().fill('An'); await nut(m, 'Next').click(); await wait(800); await nut(m, 'Next').click(); await wait(800); await nut(m, nhieu ? 'Several devices' : 'Only this device').click(); await nut(m, 'Enter BlitzBlitz').click(); await wait(2500); };
 
-await part('Cập nhật từ 1.5.0, chưa từng đổi ngôn ngữ', async () => {
+await part('Cập nhật từ bản cũ, chưa từng đổi ngôn ngữ', async () => {
   const o = { data: `${T}/nn-cu`, port: 9511 }; let a = await start({ exe: cu, ...o }); await act(a.m, { add: { title: 'Việc cũ của An' } }); ok('dữ liệu cũ không có ô ngôn ngữ', !JSON.stringify(await stored(a.m, 'prefs')).includes('"lang"'), await stored(a.m, 'prefs')); await wait(900); await a.close(); await wait(900);
   const b = await mo('nn-cu', 9512, true); await wait(2000); ok('cửa sổ chính vẫn tiếng Việt', (await tieng(b.m)) === 'vi' && (await b.m.locator('nav[aria-label="Màn chính"]').count()) > 0, await tieng(b.m)); await anh(b.m, 'cu');
   const d = await b.a.page('desk-0'); ok('widget vẫn tiếng Việt', (await tieng(d)) === 'vi', await tieng(d)); await b.a.close(); await wait(900);

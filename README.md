@@ -14,7 +14,7 @@
 
 </div>
 
-BlitzBlitz is a lightweight self-tracker for Windows and Android. It keeps what you have to do, what you do every day, what you're thinking about, and what you've already finished, all in one small app. The installer is 11 MB. There is no account, and everything is stored on your own device.
+BlitzBlitz is a lightweight self-tracker for Windows and Android. It keeps what you have to do, what you do every day, what you're thinking about, and what you've already finished, all in one small app. The installer is about 12 MB. There is no account, and everything is stored on your own device.
 
 **Get it for [Windows](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz-cai-dat.exe) or [Android](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.apk).** It's free.
 
@@ -333,7 +333,7 @@ Ask for a change and it shows you the plan first. Nothing moves until you press 
 
 | Your device | File | Notes |
 |---|---|---|
-| **Windows** | [**BlitzBlitz-cai-dat.exe**](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz-cai-dat.exe) | Installer, about 11 MB |
+| **Windows** | [**BlitzBlitz-cai-dat.exe**](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz-cai-dat.exe) | Installer, about 12 MB |
 | **Windows**, no install | [BlitzBlitz.exe](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.exe) | Open it and it runs |
 | **Android 7 or later**, 64-bit | [BlitzBlitz.apk](https://github.com/RealDangTan/BlitzBlitz/releases/latest/download/BlitzBlitz.apk) | Phones and tablets |
 
