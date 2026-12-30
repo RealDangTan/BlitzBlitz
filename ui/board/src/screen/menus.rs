@@ -139,10 +139,8 @@ impl Bench {
             Choice::new(t!("Đổi tên, gắn project"), "pencil", move || self.name_board(&name)),
             self.cloud_choice(Kind::Board, &b.id, b.cloud),
             Choice::new(t!("Nhân đôi"), "copy", move || self.copy_board(&copy)),
+            Choice::new(t!("Xuất ra file"), "download", move || self.export_board(&out)),
         ];
-        if self.can_export() {
-            items.push(Choice::new(t!("Xuất ra file"), "download", move || self.export_board(&out)));
-        }
         items.extend(others.into_iter().map(|(folder, title)| {
             let id = b.id.clone();
             Choice::new(t!("Chuyển sang {title}", title), "folder-input", move || self.move_board(&id, &folder))
@@ -288,7 +286,7 @@ impl Bench {
         let double = Choice::new(t!("Nhân đôi"), "copy", move || self.double()).keys(Cmd::Double.keys());
         let ids = if many { picked } else { vec![id()] };
         let chosen = if t.what() == What::Frame && !many { Reach::Frame(id()) } else { Reach::Picked(ids.clone()) };
-        let export = self.can_export().then(|| Choice::new(t!("Xuất ra file"), "download", move || self.open_export(chosen.clone())));
+        let export = Choice::new(t!("Xuất ra file"), "download", move || self.open_export(chosen.clone()));
         let layers = self.layer_choices(&ids);
         let bin = Choice::new(t!("Xóa"), "trash-2", move || self.remove(ids.clone())).danger().keys(DEL);
         if many {
@@ -298,7 +296,7 @@ impl Bench {
                 double,
             ];
             items.extend(layers);
-            items.extend(export);
+            items.push(export);
             items.push(bin);
             self.open_menu("", from, t!("Các món đang chọn"), items);
             return;
@@ -351,7 +349,7 @@ impl Bench {
                 self.adding.set(true);
             }));
         }
-        items.extend(export);
+        items.push(export);
         items.push(bin);
         self.open_menu("", from, t!("Món này"), items);
     }

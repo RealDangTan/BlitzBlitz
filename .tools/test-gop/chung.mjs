@@ -20,7 +20,7 @@ export async function start(o) {
   const a = await app(o), m = await a.page('main'); m.setDefaultTimeout(6000); a.errs = [];
   m.on('console', (x) => x.type() === 'error' && a.errs.push(x.text().slice(0, 300))); m.on('pageerror', (e) => a.errs.push(String(e).slice(0, 300)));
   await wait(1500); const nav = m.locator('nav[aria-label="Màn chính"]');
-  if (!(await until(() => nav.isVisible(), 5000))) { await m.locator('input').first().fill('An'); await m.getByText('Tiếp', { exact: true }).click(); await m.getByText('Tiếp', { exact: true }).click(); await m.getByText('Vào BlitzBlitz').click(); await until(() => nav.isVisible(), 10000); }
+  if (!(await until(() => nav.isVisible(), 5000))) { await m.locator('input').first().fill('An'); await m.getByText('Tiếp', { exact: true }).click(); await wait(800); if (!(await m.getByText('Vào BlitzBlitz').count())) await m.getByText('Tiếp', { exact: true }).click(); await m.getByText('Vào BlitzBlitz').click(); await until(() => nav.isVisible(), 10000); }
   a.m = m; a.shot = (n, p = m) => p.screenshot({ path: `${ROOT}/.tools/tmp/${n}.png` }).catch(() => {});
   a.done = async (n) => { await a.close(); ok(`${n}: phần nền không báo lỗi`, !/panick/.test(a.said.join('')), a.said.join('').slice(0, 400)); ok(`${n}: console sạch`, !a.errs.length, a.errs.slice(0, 4)); await wait(700); };
   return a;

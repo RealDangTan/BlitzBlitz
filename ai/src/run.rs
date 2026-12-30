@@ -16,6 +16,8 @@ pub(crate) enum Broke {
 }
 
 pub(crate) struct Ran {
+    /// Chỉ test đọc.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub code: Option<i32>,
     pub out: String,
     pub err: String,

@@ -192,7 +192,7 @@ fn CanvasTop() -> impl IntoView {
             <Show when=move || some.get() && !b.cramped(650.0)>
                 <IconButton icon="layout-dashboard" label=t!("Thêm mẫu") kind="box" size=44.0 glyph=20.0 on_press=move |_| b.open_presets() />
             </Show>
-            <Show when=move || some.get() && b.can_export() && !b.cramped(760.0)>
+            <Show when=move || some.get() && !b.cramped(760.0)>
                 <IconButton icon="download" label=t!("Xuất ra file") kind="box" size=44.0 glyph=20.0 on_press=move |_| b.open_export(Reach::All) />
             </Show>
             <ViewTools />

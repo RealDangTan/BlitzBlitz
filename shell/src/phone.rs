@@ -215,6 +215,20 @@ pub fn open_web(app: &tauri::AppHandle, address: &str) {
     });
 }
 
+/// Lưu ảnh PNG ở `path` vào thư viện ảnh của máy, xem `Pictures.kt`. Đợi tới khi lưu xong.
+pub fn picture(shell: &Shell, path: &Path, name: &str) -> Result<(), Oops> {
+    #[derive(serde::Deserialize)]
+    struct Told {
+        able: bool,
+    }
+    let words = serde_json::json!({ "path": path, "name": name });
+    let told: Told = shell.app.state::<Ring>().0.run_mobile_plugin("picture", words).map_err(|e| {
+        eprintln!("lưu ảnh: {e}");
+        Oops(t!("Không lưu được ảnh vào thư viện ảnh. Bạn xem máy còn chỗ trống không rồi thử lại nhé.").into())
+    })?;
+    if told.able { Ok(()) } else { Err(Oops(t!("Máy này cần Android 10 trở lên mới lưu được ảnh vào thư viện ảnh.").into())) }
+}
+
 /// Báo cho `Icons.kt` icon người dùng muốn. Cũng gọi được từ luồng chính, nên không đợi trả lời.
 pub fn icon(app: &tauri::AppHandle, code: &str) {
     let (app, words) = (app.clone(), serde_json::json!({ "code": code }));

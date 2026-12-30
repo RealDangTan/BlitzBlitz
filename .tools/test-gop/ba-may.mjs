@@ -18,7 +18,7 @@ try {
   const card = (d) => d.locator('[role=alertdialog]').first().innerText({ timeout: 400 }).catch(() => '');
   const press = (d, name) => d.locator('[role=alertdialog]').first().getByRole('button', name === 'Đóng' ? { name: /^Đóng, chưa đổi gì/ } : { name, exact: true }).first().click({ timeout: 4000 });
   await wait(1500);
-  for (const { main } of m) { await main.locator('input').first().fill('An'); await main.getByText('Tiếp', { exact: true }).click(); await main.getByText('Tiếp', { exact: true }).click(); await main.getByText('Vào BlitzBlitz').click(); await wait(500); }
+  for (const { main } of m) { await main.locator('input').first().fill('An'); await main.getByText('Tiếp', { exact: true }).click(); await wait(800); if (!(await main.getByText('Vào BlitzBlitz').count())) await main.getByText('Tiếp', { exact: true }).click(); await main.getByText('Vào BlitzBlitz').click(); await wait(500); }
   await call(m[0].main, 'pair_first', { server: `http://127.0.0.1:${server.port}` });
   for (const i of [1, 2]) await call(m[i].main, 'pair_join', { code: (await call(m[0].main, 'pair_code')).text });
   ok('đã ghép ba máy', await until(async () => (await call(m[0].main, 'pairing'))?.devices?.length === 3));

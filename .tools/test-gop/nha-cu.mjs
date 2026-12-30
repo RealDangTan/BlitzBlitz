@@ -16,7 +16,7 @@ const act = async (p, action) => { const r = await call(p, 'act', { action }); i
 const text = (p) => p.evaluate(() => document.body.innerText);
 const tab = async (p, i) => { await p.locator('nav[aria-label="Màn chính"]').locator('a, button').nth(i).click(); await wait(700); };
 const btn = (p, name, exact = true) => p.getByRole('button', { name, exact }).first();
-const enter = async (p) => { p.setDefaultTimeout(6000); if (await until(() => p.locator('nav[aria-label="Màn chính"]').isVisible(), 6000)) return; await p.locator('input').first().fill('An'); await p.getByText('Tiếp', { exact: true }).click(); await p.getByText('Tiếp', { exact: true }).click(); await p.getByText('Vào BlitzBlitz').click(); await until(() => p.locator('nav[aria-label="Màn chính"]').isVisible(), 10000); };
+const enter = async (p) => { p.setDefaultTimeout(6000); if (await until(() => p.locator('nav[aria-label="Màn chính"]').isVisible(), 6000)) return; await p.locator('input').first().fill('An'); await p.getByText('Tiếp', { exact: true }).click(); await wait(800); if (!(await p.getByText('Vào BlitzBlitz').count())) await p.getByText('Tiếp', { exact: true }).click(); await p.getByText('Vào BlitzBlitz').click(); await until(() => p.locator('nav[aria-label="Màn chính"]').isVisible(), 10000); };
 const run = async (name, port, exe, data, keep, work) => {
   const errs = []; let a;
   try {

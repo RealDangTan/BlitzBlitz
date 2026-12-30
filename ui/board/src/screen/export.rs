@@ -1,4 +1,5 @@
-//! Bảng xuất board ra file: chọn phạm vi, loại file và nền, rồi lưu vào thư mục Tải về.
+//! Bảng xuất board ra file: chọn phạm vi, loại file và nền, rồi lưu. PC lưu vào thư mục Tải về. Điện thoại và tablet chỉ có
+//! PNG (người dùng chốt 30/12/2026), lưu vào thư viện ảnh.
 
 use super::bench::{Bench, name_of};
 use super::scene::One;
@@ -10,11 +11,6 @@ use crate::prelude::*;
 use blitz_core::wire::Oops;
 
 impl Bench {
-    /// App Android chưa lưu được file do trang tạo ra, nên ở đó mọi lối vào đều ẩn.
-    pub fn can_export(self) -> bool {
-        !self.touch
-    }
-
     pub fn open_export(self, reach: Reach) {
         self.end_naming();
         self.end_writing();
@@ -61,12 +57,17 @@ impl Bench {
         if pages.is_empty() {
             return Err(Oops(t!("Chỗ này chưa có gì để xuất.").into()));
         }
-        let Made { file, scale, lost } = paper::make(kind, pages, back).await?;
+        let Made { file, scale, lost } = paper::make(kind, pages, back, if self.touch { plan::AREA_TOUCH } else { plan::AREA }).await?;
         let name = plan::file_name(&self.export_title(reach), kind);
-        if !dom::save(&name, &file) {
+        // Khung web của Android không tự lưu được file do trang tạo ra, nên nhờ phần nền.
+        let mut said = if self.touch && bridge::is_native() {
+            api::picture_save(&file, &name).await?;
+            t!("Đã lưu {name} vào thư viện ảnh", name)
+        } else if dom::save(&name, &file) {
+            t!("Đang lưu {name} vào thư mục Tải về", name)
+        } else {
             return Err(Oops(t!("Không lưu được file vào thư mục Tải về. Bạn thử lại nhé.").into()));
-        }
-        let mut said = t!("Đang lưu {name} vào thư mục Tải về", name);
+        };
         if scale < 1.0 {
             said += &format!(". {}", t!("Board lớn quá nên ảnh chỉ bằng {}% cỡ thật", (scale * 100.0).round().max(1.0)));
         }
@@ -119,7 +120,7 @@ const CHIPS: &str = "display: flex; flex-wrap: wrap; gap: 8px";
 #[component]
 fn ExportCard() -> impl IntoView {
     let b = Bench::here();
-    let title = t!("Xuất ra file");
+    let title = if b.touch { t!("Xuất ra ảnh") } else { t!("Xuất ra file") };
     let close = On::from(move |_: ev::MouseEvent| b.shut_export());
     back_closes(move |()| b.shut_export());
     let (kind, clear) = (RwSignal::new(Format::Png), RwSignal::new(false));
@@ -150,7 +151,7 @@ fn ExportCard() -> impl IntoView {
     let frames = frames.into_iter().map(named).collect_view();
     let reaches = view! { <div style=format!("{CHIPS}; max-height: 134px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent")>{one(Reach::All, t!("Cả board").to_owned())} {some} {frames}</div> };
 
-    let kinds = view! {
+    let kinds = (!b.touch).then(|| part(t!("Loại file"), view! {
         <Segmented label=t!("Loại file") fill=true>
             {Format::ALL.map(|k| view! {
                 <div style="flex: 1; min-width: 0">
@@ -159,7 +160,7 @@ fn ExportCard() -> impl IntoView {
             }).collect_view()}
         </Segmented>
         <div style="margin: 6px 2px 0; font-size: 14px; line-height: 1.4; color: var(--ink-2)">{move || about(kind.get())}</div>
-    };
+    }));
     let ground = move || {
         let chip = |to: bool, label: &'static str| view! { <Chip label=label icon="" on=calc(move || clear.get() == to) on_press=move |_| clear.set(to) /> };
         part(t!("Nền" @ "file"), view! { <div style=CHIPS>{chip(false, t!("Nền board"))} {chip(true, t!("Trong suốt"))}</div> })
@@ -199,7 +200,7 @@ fn ExportCard() -> impl IntoView {
                 </div>
                 <div data-scroll style="flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; box-sizing: border-box; padding: 4px 22px 18px; display: flex; flex-direction: column; gap: 18px">
                     {part(t!("Xuất phần nào"), reaches)}
-                    {part(t!("Loại file"), kinds)}
+                    {kinds}
                     <Show when=move || kind.get() != Format::Pdf>{ground()}</Show>
                 </div>
                 <div style="flex: none; padding: 0 22px 18px; display: flex; align-items: center; gap: 14px">

@@ -35,8 +35,8 @@ pub async fn settled() {
     }
 }
 
-/// `back` là màu nền, trống là trong suốt. Mỗi trang đi kèm khung của nó trên board. Chỉ PDF mới có nhiều trang.
-pub async fn make(kind: Format, pages: Vec<(Page, Rect)>, back: Option<Color>) -> Result<Made, Oops> {
+/// `area` là số điểm ảnh nhiều nhất của một trang. `back` là màu nền, trống là trong suốt. Mỗi trang đi kèm khung của nó trên board. Chỉ PDF mới có nhiều trang.
+pub async fn make(kind: Format, pages: Vec<(Page, Rect)>, back: Option<Color>, area: f64) -> Result<Made, Oops> {
     let fonts = fonts(&pages).await;
     let (mut lost, mut least, mut leaves) = (0, f64::MAX, vec![]);
     for (page, r) in &pages {
@@ -46,7 +46,7 @@ pub async fn make(kind: Format, pages: Vec<(Page, Rect)>, back: Option<Color>) -
             return Ok(Made { file: photo::blob(svg.as_bytes(), "image/svg+xml")?, scale: 1.0, lost });
         }
         let mime = if kind == Format::Pdf { "image/jpeg" } else { "image/png" };
-        let (file, canvas, k) = snap(&svg, r.w, r.h, mime).await.ok_or_else(too_big)?;
+        let (file, canvas, k) = snap(&svg, r.w, r.h, area, mime).await.ok_or_else(too_big)?;
         if kind == Format::Png {
             return Ok(Made { file, scale: k, lost });
         }
@@ -57,7 +57,7 @@ pub async fn make(kind: Format, pages: Vec<(Page, Rect)>, back: Option<Color>) -
 }
 
 fn too_big() -> Oops {
-    Oops(t!("Máy không dựng nổi ảnh này, có thể vì board quá lớn. Bạn thử xuất từng khung, hoặc chọn SVG nhé.").into())
+    Oops(t!("Máy không dựng nổi ảnh này, có thể vì board quá lớn. Bạn thử xuất từng khung nhé.").into())
 }
 
 /// Một trang thành file SVG hoàn chỉnh, và số ảnh không đọc được.
@@ -191,11 +191,11 @@ async fn bytes(file: &Blob) -> Option<Vec<u8>> {
 // ---- Chụp
 
 /// Chụp SVG ra ảnh, kèm việc ảnh to gấp mấy lần cỡ thật. Máy không đủ sức thì thử lại với ảnh nhỏ bằng nửa.
-async fn snap(svg: &str, w: f64, h: f64, mime: &str) -> Option<(Blob, HtmlCanvasElement, f64)> {
+async fn snap(svg: &str, w: f64, h: f64, area: f64, mime: &str) -> Option<(Blob, HtmlCanvasElement, f64)> {
     let url = Url::create_object_url_with_blob(&photo::blob(svg.as_bytes(), "image/svg+xml").ok()?).ok()?;
     let mut got = None;
     if let Some(img) = opened(&url).await {
-        let mut k = scale(w, h);
+        let mut k = scale(w, h, area);
         for _ in 0..4 {
             got = print(&img, w * k, h * k, mime).await.map(|(file, canvas)| (file, canvas, k));
             if got.is_some() {

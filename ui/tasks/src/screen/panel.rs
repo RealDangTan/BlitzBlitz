@@ -1,6 +1,7 @@
 //! Bảng chi tiết của một việc: bên phải trên máy tính, cả trang trên điện thoại.
 use super::pick::{Recent, recent, seat_id, seat_of};
 use crate::prelude::*;
+use blitz_core::wire::Go;
 use blitz_core::{Outcome, Task, today};
 
 /// Bao lâu thì chữ "Đã lưu" trở lại thành "Tự lưu".

@@ -42,6 +42,7 @@ import app.tauri.plugin.Plugin
 import app.tauri.plugin.PluginManager
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.io.File
 import org.json.JSONObject
 
 /**
@@ -479,6 +480,18 @@ class RingPlugin(private val activity: Activity) : Plugin(activity) {
   @Suppress("UNUSED_PARAMETER")
   fun installAllowed(invoke: Invoke, result: ActivityResult) {
     if (Updates.allowed(activity)) Updates.install(activity) else Updates.end("denied")
+  }
+
+  /** Lưu ảnh ở `path` vào thư viện ảnh, xem [Pictures]. `able` là máy này có lưu được không. */
+  @Command
+  fun picture(invoke: Invoke) = Widgets.aside {
+    try {
+      val args = invoke.getArgs()
+      if (Pictures.able) Pictures.save(activity.applicationContext, File(args.getString("path")), args.getString("name"))
+      invoke.resolve(JSObject().put("able", Pictures.able))
+    } catch (e: Exception) {
+      invoke.reject(e.message)
+    }
   }
 
   /** Hai lệnh của `vault.rs`, xem [Vault]. */
