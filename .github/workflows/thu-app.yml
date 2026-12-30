@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: npm install --no-audit --no-fund
         working-directory: .tools/pw
-      - if: matrix.bai == 'khop-nhac' || matrix.bai == 'ba-may'
+      - if: contains(fromJSON('["khop-nhac", "ba-may", "ngon-ngu"]'), matrix.bai)
         run: npm ci --no-audit --no-fund
         working-directory: server
       - run: |

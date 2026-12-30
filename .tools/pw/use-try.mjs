@@ -16,6 +16,7 @@ const until = async (f, ms = 4000) => { for (const end = Date.now() + ms; Date.n
 const tab = async (p, i) => { await p.locator('nav[aria-label="Màn chính"]').locator('a, button').nth(i).click(); await wait(500); };
 
 async function first(p) {
+  await step('chào: đổi sang tiếng Việt', async () => { const nut = p.getByRole('button', { name: 'Tiếng Việt', exact: true }); await p.locator('input').first().waitFor(); if (await nut.count()) { await nut.click(); await p.getByRole('button', { name: 'English', exact: true }).waitFor({ timeout: 15000 }); await wait(800); } });
   await step('chào: gõ tên', async () => { await p.locator('input').first().fill('An'); await p.getByText('Tiếp', { exact: true }).click(); });
   await step('chào: chọn nhân vật và màu', async () => { await p.getByLabel('Cún', { exact: true }).click(); await p.getByLabel('Cam', { exact: true }).click(); await shot(p, '1-chao'); await p.getByText('Tiếp', { exact: true }).click(); await p.getByText('Vào BlitzBlitz').click(); });
   await step('vào thẳng Inbox có việc mẫu', () => until(() => has(p, 'Đóng tiền điện')));
