@@ -250,7 +250,6 @@ pub fn spoken(shell: Me<'_>, said: String) -> Draft {
 pub async fn voice_pack(shell: Me<'_>, tongues: Vec<String>) -> Result<VoicePack, Oops> {
     let me = shell.inner().clone();
     away(move || {
-        let bytes = size(&me.places.data.join("voice"));
         let set = me.home().local.api.clone();
         let far = set.hears && (is_near(&set.base) || key_of(&set.base).and_then(|name| vault::get(&name)).is_some());
         let pack = &me.brain.pack;
@@ -258,14 +257,9 @@ pub async fn voice_pack(shell: Me<'_>, tongues: Vec<String>) -> Result<VoicePack
         let part = if let State::Part(p) = state { Some(p) } else { None };
         let have = pack.have().into_iter().map(String::from).collect();
         let ready = !pack.hears(&tongues).is_empty();
-        Ok(VoicePack { ready, full: state == State::Ready, left: pack.left(&tongues), part, have, bytes, far })
+        Ok(VoicePack { ready, full: state == State::Ready, left: pack.left(&tongues), part, have, far })
     })
     .await
-}
-
-fn size(dir: &std::path::Path) -> u64 {
-    let entries = std::fs::read_dir(dir).into_iter().flatten().flatten();
-    entries.map(|e| if e.path().is_dir() { size(&e.path()) } else { e.metadata().map_or(0, |m| m.len()) }).sum()
 }
 
 #[tauri::command]

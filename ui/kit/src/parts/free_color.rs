@@ -217,6 +217,7 @@ fn Palette(
             done();
         }
     };
+    let pick_all = move |e: ev::FocusEvent| event_target::<web_sys::HtmlInputElement>(&e).select();
     let sip = move |_| {
         spawn_local(async move { take(from_screen().await) });
     };
@@ -254,7 +255,7 @@ fn Palette(
             </div>
             <div style="display: flex; align-items: center; gap: 8px">
                 <span aria-hidden="true" style=css!("flex: none; box-sizing: border-box; width: 40px; height: 42px; border: 2px solid var(--line-2); border-radius: 12px; background: {}", code)></span>
-                <input type="text" aria-label=t!("Mã màu") spellcheck="false" autocomplete="off" maxlength="9" prop:value=move || shown.get() on:input=typing on:keydown=enter on:focusout=move |_| done() on:focus=move |e| event_target::<web_sys::HtmlInputElement>(&e).select()
+                <input type="text" aria-label=t!("Mã màu") spellcheck="false" autocomplete="off" maxlength="9" prop:value=move || shown.get() on:input=typing on:keydown=enter on:focusout=move |_| done() on:focus=pick_all
                     style="flex: 1; min-width: 0; height: 42px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: 700 16px/1.2 Nunito, sans-serif; user-select: text; -webkit-user-select: text" />
                 {dropper().is_some().then(|| view! {
                     <button type="button" aria-label=t!("Hút màu trên màn hình") title=t!("Hút màu trên màn hình") on:click=sip style="flex: none; box-sizing: border-box; width: 42px; height: 42px; padding: 0; background: var(--paper); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 12px; color: var(--ink-2); display: flex; align-items: center; justify-content: center; cursor: pointer">
