@@ -429,7 +429,8 @@ pub fn due(shell: Me<'_>) -> Vec<Reminder> {
     let home = shell.home();
     let clock = home.clock();
     let mut due = lock(&shell.due);
-    due.retain(|r| r.still_due(home.data(), &clock));
+    // Tiến trình trên điện thoại sống nhiều ngày, còn trang thì được dựng lại nhiều lần: đừng đưa lại thẻ quá cũ.
+    due.retain(|r| r.still_due(home.data(), &clock) && (cfg!(desktop) || clock.now - r.at < crate::tick::LATE));
     due.clone()
 }
 

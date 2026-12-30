@@ -5,8 +5,8 @@
 //! đó, và có một bộ đoán nhỏ xem câu vừa nói chủ yếu bằng tiếng nào trong số đã chọn. Danh sách tiếng nằm ở
 //! `blitz_core::tongue`. Model chỉ nằm trong bộ nhớ lúc đang nghe.
 //!
-//! Câu pha hai tiếng: model của tiếng chính nghe trước. Còn từ nào nó không chắc thì model của tiếng thứ hai nghe lại cả
-//! câu, và những từ model đó nghe rõ thay vào đúng chỗ ấy ([`blend`]).
+//! Câu pha hai tiếng: người dùng chọn từ hai tiếng trở lên thì model của tiếng chính nghe trước, rồi model của tiếng thứ hai
+//! nghe lại cả câu. Những từ model sau nghe rõ được đặt vào chỗ model trước không chắc hoặc bỏ trống ([`blend`]).
 //!
 //! Người dùng cũng có thể chọn nghe bằng máy chủ API ([`hear`]), nghe câu lẫn hai tiếng tốt hơn nhưng giọng nói rời khỏi
 //! máy và tốn tiền.
@@ -20,6 +20,7 @@ use blitz_core::wire::Oops;
 use flate2::read::GzDecoder;
 use std::fs::{self, File};
 use std::io::{self, ErrorKind};
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tinyasr::{DEFAULT_BEAM, Models, Transcription, Word, lid};
@@ -30,11 +31,20 @@ pub const BUILD: &str = "tinyasr-0b8ad96c";
 /// Địa chỉ ghim theo commit của kho model, băm là LFS oid mà Hugging Face công bố.
 const FROM: &str = "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models";
 
-/// Model chắc dưới mức này thì từ đó đáng nghe lại bằng tiếng thứ hai.
+/// Model chắc dưới mức này thì từ đó đáng thay bằng lời của tiếng thứ hai.
 const UNSURE: f32 = 0.5;
 /// Model của tiếng thứ hai phải chắc từ mức này mới được thay lời của tiếng chính. Hai mức để cách xa nhau, vì thay nhầm một
 /// từ đang đúng tệ hơn bỏ sót một từ đang sai.
 const SURE: f32 = 0.75;
+
+/// Mốc hết của một từ hay tới sớm: từ một âm tiết thường chỉ được ghi dài 0,04 giây. Chừng này giây sau mốc đó vẫn là tiếng
+/// của chính từ ấy.
+const TAIL: f32 = 0.15;
+/// Mốc bắt đầu thì đúng hơn, chỉ lệch chừng này giây.
+const LEAD: f32 = 0.1;
+
+const ENDS: [char; 4] = ['.', '?', '!', '…'];
+const MARKS: [char; 6] = ['.', '?', '!', '…', ',', ';'];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
@@ -229,7 +239,8 @@ impl Pack {
             (main, second)
         };
         let Some(mut words) = self.words(sound, &main, stop)? else { return Ok(None) };
-        if let Some(second) = second.filter(|_| words.iter().any(unsure)) {
+        // Luôn nghe lại, kể cả khi tiếng chính chắc mọi từ: chỗ nó bỏ sót không để lại dấu vết nào.
+        if let Some(second) = second {
             let Some(other) = self.words(sound, &second, stop)? else { return Ok(None) };
             words = blend(&words, &other);
         }
@@ -264,45 +275,110 @@ fn unsure(word: &Word) -> bool {
     word.lp.exp() < UNSURE
 }
 
-/// Ghép hai bản chép của cùng một đoạn tiếng. Lời của tiếng chính được giữ, trừ những khúc nó không chắc mà tiếng thứ hai
-/// nghe rõ: "Mai ri viu đi zai với khách" và "My review design boy cat" thành "Mai review design với khách".
-fn blend(main: &[Word], other: &[Word]) -> Vec<Word> {
-    main.chunk_by(|a, b| unsure(a) == unsure(b)).flat_map(|run| clearer(run, other).unwrap_or_else(|| run.to_vec())).collect()
+fn sure(word: &Word) -> bool {
+    word.lp.exp() >= SURE
 }
 
-/// Lời của tiếng thứ hai trong đúng khúc này, nếu khúc này đáng thay.
-fn clearer(run: &[Word], other: &[Word]) -> Option<Vec<Word>> {
-    const MARKS: [char; 6] = ['.', ',', '?', '!', '…', ';'];
+/// Tiếng của từ này dứt ở đâu, khi từ sau nó bắt đầu lúc `next`.
+fn dies(word: &Word, next: f32) -> f32 {
+    (word.end + TAIL).min(next).max(word.end)
+}
+
+fn starts(words: &[Word], at: usize) -> f32 {
+    words.get(at).map_or(f32::INFINITY, |w| w.start)
+}
+
+/// Ghép hai bản chép của cùng một đoạn tiếng. Lời của tiếng chính được giữ, trừ những khúc nó không chắc mà tiếng thứ hai
+/// nghe rõ: "Mai ri viu đi zai với khách" và "My review design boy cat" thành "Mai review design với khách". Rồi điền những
+/// chỗ nó bỏ trống ([`fill`]).
+fn blend(main: &[Word], other: &[Word]) -> Vec<Word> {
+    // Tiếng chính không nghe ra gì thì bộ đoán đã chọn nhầm tiếng.
+    if main.is_empty() {
+        return other.to_vec();
+    }
+    let (mut at, mut out) = (0, vec![]);
+    for run in main.chunk_by(|a, b| unsure(a) == unsure(b)) {
+        at += run.len();
+        out.extend(clearer(run, starts(main, at), other).unwrap_or_else(|| run.to_vec()));
+    }
+    fill(&out, other)
+}
+
+/// Lời của tiếng thứ hai trong đúng khúc này, nếu khúc này đáng thay. `next` là lúc từ sau khúc này bắt đầu.
+fn clearer(run: &[Word], next: f32, other: &[Word]) -> Option<Vec<Word>> {
     let (first, last) = (run.first()?, run.last()?);
     if !unsure(first) {
         return None;
     }
-    // Hai model đặt mốc giờ lệch nhau chút ít, nên tính theo điểm giữa của từ.
-    let inside = |w: &Word| (first.start..last.end).contains(&((w.start + w.end) / 2.0));
-    let from = other.iter().position(inside)?;
-    let mut heard: Vec<Word> = other[from..].iter().take_while(|w| inside(w)).cloned().collect();
+    let part = first.start..dies(last, next);
     // Phải phủ quá nửa khúc đó, kẻo một từ ngắn thay cho cả một vế câu.
-    let long: f32 = heard.iter().map(|w| w.end.min(last.end) - w.start.max(first.start)).sum();
-    if heard.iter().any(|w| w.lp.exp() < SURE) || long * 2.0 < last.end - first.start {
+    let inside = other.iter().enumerate().filter(|(_, w)| part.contains(&middle(w)));
+    let long: f32 = inside.map(|(i, w)| dies(w, starts(other, i + 1)).min(part.end) - w.start.max(part.start)).sum();
+    let mut heard = lent(other, &part);
+    if heard.is_empty() || !heard.iter().all(sure) || long * 2.0 < part.end - part.start {
         return None;
     }
     // Dấu câu và chữ hoa đầu câu theo tiếng chính, vì mỗi model tự ngắt câu theo ý nó.
-    let opens = from == 0 || other[from - 1].text.ends_with(['.', '?', '!', '…']);
-    for word in &mut heard {
-        word.text.truncate(word.text.trim_end_matches(MARKS).len());
-    }
     heard[0].join = first.join;
-    let start = &mut heard[0].text;
     if first.text.starts_with(char::is_uppercase) {
-        *start = with_first(start, |c| c.to_uppercase().collect());
-    } else if opens && start.chars().skip(1).any(char::is_lowercase) {
-        *start = with_first(start, |c| c.to_lowercase().collect());
+        heard[0].text = with_first(&heard[0].text, |c| c.to_uppercase().collect());
     }
-    let marks = &last.text[last.text.trim_end_matches(MARKS).len()..];
     if let Some(end) = heard.last_mut() {
-        end.text.push_str(marks);
+        end.text.push_str(&last.text[last.text.trim_end_matches(MARKS).len()..]);
     }
     Some(heard)
+}
+
+/// Điền những chỗ tiếng chính bỏ trống mà tiếng thứ hai nghe ra lời: "Xem mới" và "some landing page more" thành "Xem landing
+/// page mới". Gặp từ lạ, model hay bỏ luôn chứ không viết sai, nên không có từ nào ở đó để mà không chắc. Chỗ này chưa có
+/// lời nào để làm hỏng, nên chỉ cần một từ nghe rõ, các từ quanh nó tạm chắc là được.
+fn fill(words: &[Word], other: &[Word]) -> Vec<Word> {
+    let mut out: Vec<Word> = Vec::with_capacity(words.len());
+    let mut from = f32::NEG_INFINITY;
+    for next in words.iter().map(Some).chain([None]) {
+        let hole = from..next.map_or(f32::INFINITY, |w| w.start - LEAD);
+        let mut heard = lent(other, &hole);
+        heard.retain(|w| !unsure(w));
+        if heard.iter().any(sure) {
+            heard[0].join = false;
+            if let (Some(before), Some(last)) = (out.last_mut(), heard.last_mut()) {
+                // Hóa ra câu chưa hết ở đó, nên dấu hết câu dời ra sau phần vừa điền.
+                let kept = before.text.trim_end_matches(ENDS).len();
+                last.text.push_str(&before.text.split_off(kept));
+            } else {
+                heard[0].text = with_first(&heard[0].text, |c| c.to_uppercase().collect());
+            }
+            out.append(&mut heard);
+        }
+        if let Some(word) = next {
+            from = word.end + TAIL;
+            out.push(word.clone());
+        }
+    }
+    out
+}
+
+/// Những từ của tiếng thứ hai nằm trong khoảng này, để đặt vào giữa câu của tiếng chính: bỏ dấu câu, và bỏ chữ hoa nếu từ đó
+/// chỉ hoa vì mở câu ở bản chép bên kia.
+fn lent(other: &[Word], part: &Range<f32>) -> Vec<Word> {
+    let mut opens = true;
+    let mut out = vec![];
+    for word in other {
+        if part.contains(&middle(word)) {
+            let mut text = word.text.trim_end_matches(MARKS).to_owned();
+            if opens && text.chars().skip(1).any(char::is_lowercase) {
+                text = with_first(&text, |c| c.to_lowercase().collect());
+            }
+            out.push(Word { text, ..word.clone() });
+        }
+        opens = word.text.ends_with(ENDS);
+    }
+    out
+}
+
+/// Hai model đặt mốc giờ lệch nhau chút ít, nên xếp chỗ theo điểm giữa của từ.
+fn middle(word: &Word) -> f32 {
+    (word.start + word.end) / 2.0
 }
 
 fn with_first(text: &str, change: impl Fn(char) -> String) -> String {
@@ -634,16 +710,18 @@ mod tests {
         assert_eq!(line(&[]), "");
     }
 
-    /// Mỗi từ là `chữ|dài bao nhiêu phần mười giây|chắc mấy phần trăm`, nói liền nhau.
+    /// Mỗi từ là `chữ|dài bao nhiêu phần mười giây|chắc mấy phần trăm`, nói liền nhau. `_|5` là nửa giây không có từ nào.
     fn said(text: &str) -> Vec<Word> {
         let mut at = 0.0;
         let word = |w: &str| {
-            let [text, long, sure]: [&str; 3] = w.split('|').collect::<Vec<_>>().try_into().unwrap();
+            let mut parts = w.split('|');
+            let (text, long) = (parts.next().unwrap(), parts.next().unwrap());
             let start = at;
             at += long.parse::<f32>().unwrap() / 10.0;
-            Word { text: text.into(), start, end: at, join: false, lp: (sure.parse::<f32>().unwrap() / 100.0).ln() }
+            let sure = parts.next()?.parse::<f32>().unwrap() / 100.0;
+            Some(Word { text: text.into(), start, end: at, join: false, lp: sure.ln() })
         };
-        text.split_whitespace().map(word).collect()
+        text.split_whitespace().filter_map(word).collect()
     }
 
     #[test]
@@ -666,6 +744,35 @@ mod tests {
         // Một từ ngắn không thay được cả một vế.
         kept("anh|3|40 ấy|3|40 nói|3|40 là|3|40", "to|2|95");
         kept("một|2|40", "");
+    }
+
+    #[test]
+    fn words_the_main_tongue_skipped_are_filled_in() {
+        let mixed = |main: &str, other: &str| line(&blend(&said(main), &said(other)));
+        let viet = "Nhớ|2|90 gửi|2|90 _|5 cho|2|95 nhóm.|3|90";
+        assert_eq!(mixed(viet, "No|2|30 goo|2|40 feedback|5|97 chaw|2|30 gnome.|3|20"), "Nhớ gửi feedback cho nhóm.");
+        // Một từ nghe rõ kéo theo từ tạm chắc cạnh nó, còn từ đoán mò thì không.
+        assert_eq!(mixed("Xem|2|95 _|10 mới.|3|95", "Some|2|40 uh|4|20 landing|3|73 page|2|99 more.|4|60"), "Xem landing page mới.");
+        // Ở cuối câu thì dấu chấm dời ra sau, ở đầu câu thì viết hoa.
+        assert_eq!(mixed("Làm|2|95 cái.|2|90", "Lamb|2|30 kai|2|30 landing|4|80 page.|3|99"), "Làm cái landing page.");
+        assert_eq!(mixed("_|7 xong.|3|95", "Deadline|6|95 song.|4|40"), "Deadline xong.");
+        // Tiếng chính không nghe ra gì.
+        assert_eq!(mixed("", "Send|3|90 the|1|60 feedback.|5|95"), "Send the feedback.");
+    }
+
+    #[test]
+    fn a_short_word_is_longer_than_its_mark() {
+        // Model ghi từ một âm tiết dài có 0,04 giây.
+        let mixed = line(&blend(&said("đi|0.4|30 _|3 nhé.|0.4|95"), &said("demo|3|95 nay|2|30")));
+        assert_eq!(mixed, "demo nhé.");
+    }
+
+    #[test]
+    fn a_pause_is_not_filled_with_guesses() {
+        let kept = |main: &str, other: &str| assert_eq!(line(&blend(&said(main), &said(other))), line(&said(main)));
+        kept("mua|2|95 _|6 sữa|2|95", "more|2|60 uh|5|60 sue|3|60");
+        // Hai model cùng nghe hai từ đó, mỗi bên viết một kiểu.
+        kept("tôi|0.4|95 _|6 mua|0.4|95", "toy|2|95 _|4 more|2|95");
     }
 
     #[test]

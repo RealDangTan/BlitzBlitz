@@ -111,7 +111,7 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
 name = "blitz-core"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "chrono",
  "hmac",
@@ -125,7 +125,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-ui"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "any_spawner",
  "blitz-core",
@@ -150,7 +150,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-ui-board"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "blitz-ui-demo",
@@ -169,14 +169,14 @@ dependencies = [
 
 [[package]]
 name = "blitz-ui-demo"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
 ]
 
 [[package]]
 name = "blitz-ui-habit"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "blitz-ui-demo",
@@ -195,7 +195,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-ui-kit"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "js-sys",
@@ -209,7 +209,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-ui-parts"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "blitz-ui-kit",
@@ -225,7 +225,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-ui-profile"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "blitz-ui-demo",
@@ -244,7 +244,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-ui-settings"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "blitz-ui-board",
@@ -265,7 +265,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-ui-tasks"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "blitz-ui-demo",
@@ -283,7 +283,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-ui-widgets"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "blitz-ui-board",

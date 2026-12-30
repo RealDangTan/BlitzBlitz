@@ -136,6 +136,10 @@ pub fn DueFull() -> impl IntoView {
     covers().then_some(move || key.get().map(|_| view! { <HabitDueCard card=card full=true /> }))
 }
 
+/// Có tấm hay menu đang mở thì thẻ nhắc đợi tới lúc nó đóng, kẻo che mất nút ở đáy. Zét của màn Tasks cũng nằm dưới các tấm.
+/// Mỗi màn là một lớp riêng, nên hạ `z-index` ở đây không đưa được thẻ xuống dưới tấm của màn đó.
+const WAIT: &str = "body:has([data-cover][tabindex=\"-1\"]:not([aria-hidden])) [data-due-corner]{visibility:hidden}";
+
 /// Zét cầm thẻ nhắc, cho những màn không có Zét ở góc.
 #[component]
 pub fn DueCorner() -> impl IntoView {
@@ -153,7 +157,8 @@ pub fn DueCorner() -> impl IntoView {
     let tail = Signal::stored(if s.phone { 22.0 } else { 34.0 });
     view! {
         <Show when=yes!(on)>
-            <div data-phone=s.phone.then_some("") style=format!("position: fixed; right: 0; bottom: {bottom}; z-index: 56; pointer-events: none")>
+            <style>{WAIT}</style>
+            <div data-due-corner data-phone=s.phone.then_some("") style=format!("position: fixed; right: 0; bottom: {bottom}; z-index: 56; pointer-events: none")>
                 <ZetTalk phone=s.phone compact=true mood="wave" bubble=calc(move || wide(card)) on_zet=close>
                     {move || key.get().map(|_| view! { <DueCard card=card tail=tail /> })}
                 </ZetTalk>

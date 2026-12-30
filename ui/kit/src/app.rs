@@ -353,9 +353,10 @@ impl App {
         })
     }
 
-    /// Lấy những lời nhắc đã tới trước khi cửa sổ này mở mà chưa ai trả lời. Android thì đã có thông báo của máy.
+    /// Lấy những lời nhắc đã tới trước khi cửa sổ này mở mà chưa ai trả lời. Android cũng cần: bấm cả nhóm thông báo thì
+    /// máy gỡ hết thông báo rồi mở app, mà trang có thể vừa được dựng lại.
     pub fn fetch_due(self) {
-        if !bridge::is_native() || bridge::is_android() {
+        if !bridge::is_native() {
             return;
         }
         spawn_local(async move {

@@ -303,7 +303,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-ai"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "chrono",
@@ -322,7 +322,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-core"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "chrono",
  "hmac",
@@ -336,7 +336,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-files"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "dirs 7.0.0",
@@ -355,7 +355,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-shell"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "arboard",
  "blitz-ai",
@@ -384,7 +384,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-store"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "chrono",
@@ -398,7 +398,7 @@ dependencies = [
 
 [[package]]
 name = "blitz-sync"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "blitz-core",
  "chacha20poly1305",
@@ -483,7 +483,7 @@ checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
 
 [[package]]
 name = "byteorder"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
 

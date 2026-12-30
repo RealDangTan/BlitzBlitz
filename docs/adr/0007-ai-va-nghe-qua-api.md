@@ -26,12 +26,12 @@ Người dùng yêu cầu bỏ Whisper, thay bằng [TinyASR](https://huggingfac
 | Từ sai, tiếng Việt đọc sẵn | 22,47% (bảng đo của Handy) | 6,8% (FLEURS) và 6,2% (Common Voice), do Telegram tự đo |
 | Cách chạy | Chương trình riêng, chỉ trên Windows | Thư viện Rust nằm trong app, cả Windows và Android |
 
-Hai cột đo trên hai bộ câu khác nhau, nên chỉ cho biết khoảng cách lớn hay nhỏ. Chưa ai đo TinyASR với câu pha hai tiếng.
+Hai cột đo trên hai bộ câu khác nhau, nên chỉ cho biết khoảng cách lớn hay nhỏ. Câu pha hai tiếng mới chỉ thử vài câu bằng giọng máy đọc, xem mục dưới.
 
 - **Người dùng chọn tiếng.** Mỗi lượt nghe, một model chỉ hiểu một tiếng, nên Cài đặt có dòng "Tiếng bạn nói" với 73 tiếng, và app chỉ tải model của những tiếng đã chọn. Chọn sẵn tiếng Anh, tiếng Việt thì tự thêm, vì app hướng tới cả người ngoài Việt Nam (chủ dự án chốt 30/12/2026). Danh sách tiếng, cỡ và băm của từng file nằm ở `core/src/tongue.rs`. Bỏ chọn một tiếng thì model của nó bị xóa ở lần mở app sau. Gói nào cũng kèm bộ đoán tiếng (`tinylid`) và bộ tách tiếng người (Silero VAD).
-- **Câu pha hai tiếng** (chủ dự án yêu cầu 30/12/2026). Từ hai tiếng trở lên, app đoán tiếng chính của câu và nghe bằng model đó. Còn từ nào model không chắc thì model của tiếng thứ hai nghe lại cả câu, và những từ nó nghe rõ thay vào đúng chỗ ấy theo mốc giờ. Hàm `blend` trong `ai/src/voice.rs` làm việc này. Mức chắc của từng từ là thứ duy nhất app sửa thêm vào `vendor/tinyasr`.
-  - Được: câu chỉ có một tiếng gần như không chậm thêm, vì model thứ hai chỉ chạy khi có từ đáng ngờ.
-  - Mất: câu pha tiếng tốn khoảng gấp đôi thời gian nghe. Từ mượn mà model tiếng chính tự tin viết sai thì vẫn sai.
+- **Câu pha hai tiếng** (chủ dự án yêu cầu 30/12/2026). Từ hai tiếng trở lên, app đoán tiếng chính của câu và nghe bằng model đó. Rồi model của tiếng thứ hai nghe lại cả câu, và những từ nó nghe rõ được đặt vào chỗ model đầu không chắc hoặc bỏ trống, theo mốc giờ. Model đầu không ra chữ nào thì lấy cả câu của model thứ hai. Hàm `blend` trong `ai/src/voice.rs` làm việc này. Mức chắc của từng từ là thứ duy nhất app sửa thêm vào `vendor/tinyasr`.
+  - Bản 1.5.1 chỉ chạy model thứ hai khi có từ không chắc, và chỉ thay từ chứ không điền chỗ trống. Thử bằng giọng máy đọc thì hỏng: gặp từ lạ, model hay bỏ luôn chứ không viết sai, nên "landing page" mất khỏi câu và có câu ra rỗng. Từ 1.5.2 model thứ hai luôn chạy.
+  - Mất: chọn từ hai tiếng trở lên thì câu nào cũng nghe hai lần. Telegram đo một lần nghe nhanh gấp 39 lần thời gian nói trên Galaxy Z Fold7. Từ mượn mà model tiếng chính tự tin viết sai thì vẫn sai, như "meeting" thành "mỹ trình".
   - Hai mức `UNSURE` 50% và `SURE` 75% là đoán, **chưa đo với giọng thật**. Bài thử `voice_pack_hears_real_speech` in ra mức chắc của từng từ để chỉnh.
   - Đã xét: gợi ý trước danh sách từ tiếng Anh hay dùng (thư viện nhận tối đa 32 cụm, quá ít), và đoán tiếng cho từng khúc ngắn (từ mượn chỉ dài nửa giây, quá ngắn để đoán).
 - Thư viện chạy trong tiến trình của app, khác với Whisper trước đây. Android không cho chạy chương trình tải về, và chính app Telegram cũng chạy nó như vậy. Model chỉ được nạp lúc nghe, xong thì bỏ khỏi bộ nhớ. Giọng nói không được ghi ra file.

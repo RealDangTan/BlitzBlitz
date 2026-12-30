@@ -12,8 +12,12 @@ use std::time::Duration;
 
 /// Lời nhắc đã tính tới lúc nào, để tắt app rồi mở lại vẫn nhắc bù mà không nhắc hai lần.
 const REMINDED: &str = "reminded";
-/// Mở app muộn hơn chừng này thì thôi nhắc bù.
-const LATE: Millis = 12 * HOUR_MS;
+/// Các thẻ chưa ai trả lời. Android tắt app lúc nào cũng được, mà bấm cả nhóm thông báo thì mọi thông báo trong nhóm mất
+/// theo, nên mở lại phải còn thẻ.
+const DUE: &str = "due";
+/// Mở app muộn hơn chừng này thì thôi nhắc bù. Trên điện thoại, thông báo buổi sáng có khi tối mới được bấm. Không để lâu
+/// hơn nữa, kẻo người không hay trả lời mở app là gặp cả chồng thẻ cũ.
+pub const LATE: Millis = if cfg!(mobile) { DAY_MS } else { 12 * HOUR_MS };
 /// Đồng hồ nhảy quá chừng này giữa hai nhịp nghĩa là máy vừa ngủ dậy.
 const SLEPT: Millis = 10_000;
 /// Vừa mở app hay vừa ngủ dậy thì đợi đồng bộ nhiều nhất chừng này rồi mới nhắc bù: lời nhắc đó có thể đã được trả lời
@@ -40,6 +44,8 @@ pub fn start(shell: Arc<Shell>) {
 
 struct Beat {
     reminded: Millis,
+    /// Thẻ còn chờ trả lời từ lần chạy trước, đưa lại đúng một lần.
+    left: Vec<Reminder>,
     saved: Millis,
     last: Millis,
     /// Lúc mở app hoặc lúc máy vừa ngủ dậy.
@@ -56,7 +62,8 @@ impl Beat {
         let home = shell.home();
         let clock = home.clock();
         let reminded = home.store.get(REMINDED).ok().flatten().unwrap_or(clock.now).clamp(clock.now - LATE, clock.now);
-        Beat { reminded, saved: 0, last: clock.now, woke: clock.now, today: clock.today(), cleaned: None, stocked: 0 }
+        let left = if cfg!(mobile) { home.store.get(DUE).ok().flatten().unwrap_or_default() } else { vec![] };
+        Beat { reminded, left, saved: 0, last: clock.now, woke: clock.now, today: clock.today(), cleaned: None, stocked: 0 }
     }
 
     fn once(&mut self, shell: &Shell) {
@@ -103,15 +110,30 @@ impl Beat {
         // Người dùng chỉnh đồng hồ lùi lại thì tính tiếp từ giờ mới.
         let from = self.reminded.min(to);
         self.reminded = to;
-        let found = {
+        let (left, found) = {
             let home = shell.home();
-            let found = remind::fresh(home.data(), &home.clock(), from, to);
+            let clock = home.clock();
+            let mut left = std::mem::take(&mut self.left);
+            left.retain(|r| to - r.at < LATE && r.still_due(home.data(), &clock));
+            let found = remind::fresh(home.data(), &clock, from, to);
+            let mut due = lock(&shell.due);
+            for r in left.iter().chain(&found) {
+                due.retain(|d| d.id != r.id);
+                due.push(r.clone());
+            }
+            if cfg!(mobile) && !found.is_empty() {
+                let _ = home.store.set(DUE, &*due);
+            }
+            drop(due);
             if !found.is_empty() || to - self.saved > 5 * 60_000 {
                 self.saved = to;
                 let _ = home.store.set(REMINDED, &to);
             }
-            found
+            (left, found)
         };
+        for r in left {
+            show(shell, r);
+        }
         if found.is_empty() {
             return;
         }
@@ -120,10 +142,6 @@ impl Beat {
             if cfg!(desktop) { home.local.popup } else { home.data().prefs().card }
         };
         for r in found {
-            let mut due = lock(&shell.due);
-            due.retain(|d| d.id != r.id);
-            due.push(r.clone());
-            drop(due);
             // Tắt thẻ trong Cài đặt thì có thể người dùng chưa hề thấy lời nhắc, nên không tính là lờ đi.
             if cards && r.what == What::Habit {
                 let _ = shell.change(|h| h.act(Action::Nudged { habit: r.id.clone(), at: r.at }));

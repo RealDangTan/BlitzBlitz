@@ -6,7 +6,7 @@ exclude = ["ui", "vendor"]
 default-members = ["core", "store", "files", "sync", "ai"]
 
 [workspace.package]
-version = "1.5.1"
+version = "1.5.2"
 edition = "2024"
 license = "MIT"
 publish = false

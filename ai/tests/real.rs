@@ -5,6 +5,7 @@
 use blitz_ai::voice::Pack;
 use blitz_ai::{Around, Stop, Tool, chat, drafts, status};
 use blitz_core::act::{Action, Draft, Edit};
+use blitz_core::tongue::{GUESS, VAD};
 use blitz_core::wire::{AiLogin, AiTool, Oops, Turn};
 use blitz_core::{Board, BoardItem, Clock, Data, Day, Folder, ItemKind, Plan, Priority, Record, Tag, Task, fmt};
 use std::time::Instant;
@@ -54,6 +55,18 @@ fn voice_pack_hears_real_speech() {
     let mut files: Vec<_> = std::fs::read_dir(dir).unwrap().map(|f| f.unwrap().path()).filter(|f| f.extension().is_some_and(|e| e == "wav")).collect();
     files.sort();
     assert!(!files.is_empty());
+    let mut guess = tinyasr::lid::Model::from_file(home.join(GUESS.file)).unwrap();
+    guess.set_vad(&std::fs::read(home.join(VAD.file)).unwrap()).unwrap();
+    let codes: Vec<&str> = tongues.iter().map(String::as_str).collect();
+    let by = |tongue: &str, sound: &[f32]| {
+        let model = blitz_core::tongue::find(tongue).unwrap().model;
+        let models = tinyasr::Models::load_file(home.join(model.file), home.join(VAD.file)).unwrap();
+        let mut work = tinyasr::Transcription::new(&models, tongue, tinyasr::DEFAULT_BEAM).unwrap();
+        work.push(sound);
+        work.finish();
+        let words: Vec<tinyasr::Word> = work.flatten().collect();
+        words
+    };
     let words = |s: &str| s.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(str::to_owned).collect::<Vec<_>>();
     let (mut wrong, mut all) = (0, 0);
     for file in files {
@@ -61,16 +74,46 @@ fn voice_pack_hears_real_speech() {
         let wav = std::fs::read(&file).unwrap();
         let heard = pack.transcribe(&wav, &tongues, &Stop::new()).unwrap();
         println!("{} ({} ms): {heard}", file.file_name().unwrap().display(), since.elapsed().as_millis());
-        // Từng model nghe gì và chắc bao nhiêu phần trăm, để chỉnh `UNSURE` và `SURE` trong `voice.rs`.
+        // Từng model nghe gì, chắc bao nhiêu phần trăm và lúc nào, để chỉnh bốn mức ở đầu `voice.rs`.
         let sound: Vec<f32> = wav[44..].as_chunks::<2>().0.iter().map(|b| f32::from(i16::from_le_bytes(*b)) / 32768.0).collect();
-        for tongue in &tongues {
-            let model = blitz_core::tongue::find(tongue).unwrap().model;
-            let models = tinyasr::Models::load_file(home.join(model.file), home.join(blitz_core::tongue::VAD.file)).unwrap();
-            let mut work = tinyasr::Transcription::new(&models, tongue, tinyasr::DEFAULT_BEAM).unwrap();
-            work.push(&sound);
-            work.finish();
-            let words: Vec<String> = work.flatten().map(|w| format!("{} {:.0}%", w.text, w.lp.exp() * 100.0)).collect();
+        let at = |second: f32| ((second.max(0.0) * 16_000.0) as usize).min(sound.len());
+        let end = sound.len() as f32 / 16_000.0;
+        let speech: Vec<String> = guess.speech_ranges(&sound).unwrap().iter().map(|(a, b)| format!("{:.2}-{:.2}", *a as f32 / 16_000.0, *b as f32 / 16_000.0)).collect();
+        println!("  dài {end:.2}, có tiếng người ở {speech:?}, bộ đoán chọn {:?}", guess.detect(&sound, &codes));
+        for tongue in &codes {
+            let heard = by(tongue, &sound);
+            let words: Vec<String> = heard.iter().map(|w| format!("{} {:.0}% ({:.2}-{:.2})", w.text, w.lp.exp() * 100.0, w.start, w.end)).collect();
             println!("  {tongue}: {}", words.join(", "));
+            // Chỗ tiếng này chưa chắc hoặc bỏ trống: cắt riêng khúc đó ra cho từng tiếng nghe lại thì được gì.
+            let mut weak: Vec<(f32, f32)> = vec![];
+            let mut from = 0.0;
+            for (start, stop, clear) in heard.iter().map(|w| (w.start, w.end, w.lp.exp() >= 0.85)).chain([(end, end, true)]) {
+                if start - from > 0.4 {
+                    weak.push((from, start));
+                }
+                if !clear {
+                    match weak.last_mut() {
+                        Some(last) if start - last.1 < 0.2 => last.1 = stop + 0.15,
+                        _ => weak.push((start, stop + 0.15)),
+                    }
+                }
+                from = stop;
+            }
+            for (mut a, b) in weak {
+                while a < b {
+                    let to = if b - a > 2.0 { a + 1.5 } else { b };
+                    let again: Vec<String> = codes
+                        .iter()
+                        .map(|t| {
+                            let words = by(t, &sound[at(a - 0.2)..at(to + 0.2)]);
+                            let words: Vec<String> = words.iter().map(|w| format!("{} {:.0}%", w.text, w.lp.exp() * 100.0)).collect();
+                            format!("{t} [{}]", words.join(", "))
+                        })
+                        .collect();
+                    println!("    khúc {a:.2}-{to:.2}: {}", again.join(" "));
+                    a = to;
+                }
+            }
         }
         if let Ok(said) = std::fs::read_to_string(file.with_extension("txt")) {
             let (said, heard) = (words(&said), words(&heard));
