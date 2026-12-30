@@ -65,10 +65,9 @@ await part('Widget nằm trong thanh bên', async () => {
   await turn(m, (l) => { const w = l.widgets.find((x) => x.kind === 'codes'); w.desk = false; w.bar = true; }); await wait(600);
   const nha = '[...document.querySelectorAll("button")].filter((b) => /^(Chọn file ảnh|Thêm tài khoản)$/.test(b.getAttribute("aria-label") || b.innerText.trim()))', hien = () => d.evaluate(`${nha}.some((b) => { const r = b.getBoundingClientRect(); return r.width && getComputedStyle(b).visibility === 'visible' && r.right > 0 && r.left < innerWidth; })`);
   const chuot = (x, y) => ps(`Add-Type -A System.Windows.Forms,System.Drawing; [Windows.Forms.Cursor]::Position = New-Object Drawing.Point ${x},${y}`), thanh = async () => { if (!(await hien())) { await giu(null); phim('^%w'); await until(hien, 5000); } await wait(500); return hien(); };
-  // Playwright làm document.hasFocus() luôn đúng. Windows nói đã đưa Notepad ra trước thì trả lời trang là không còn giữ bàn phím.
+  // Playwright làm document.hasFocus() luôn đúng, và máy ảo không chịu đưa app khác ra trước. Nên lúc sang app khác thì trả lời thay trang là không còn giữ bàn phím.
   const giu = (co) => d.evaluate((co) => { if (co === null) delete document.hasFocus; else document.hasFocus = () => co; }, co);
-  // SendKeys('%') giúp Windows cho đổi cửa sổ, nhưng có lúc treo trên máy ảo. Thử không có nó trước.
-  const so = async () => { let o = ''; for (const alt of ['', "$w.SendKeys('%');", '']) { try { o = ps(`$p = Get-Process notepad -ErrorAction SilentlyContinue | Select-Object -First 1; if (!$p) { $p = Start-Process notepad -PassThru; Start-Sleep 2 }; $w = New-Object -ComObject WScript.Shell; ${alt} $w.AppActivate($p.Id); exit 0`); } catch (e) { o = String(e).slice(0, 80); } if (/True/.test(o)) break; } await wait(900); console.log('LOG: đưa Notepad ra trước:', o); await giu(/True/.test(o) ? false : null); };
+  const so = () => giu(false);
   const vao = async () => { await btn(/^(Chọn file ảnh|Thêm tài khoản)$/).scrollIntoViewIfNeeded(); await wait(400); const b = await btn(/^(Chọn file ảnh|Thêm tài khoản)$/).boundingBox(); const s = await d.evaluate(() => [screenX, screenY, devicePixelRatio]); chuot(Math.round(s[0] + (b.x + 20) * s[2]), Math.round(s[1] + (b.y + 10) * s[2])); await wait(700); };
   try {
     ok('phím tắt mở thanh', await thanh(), await nay()); await them(); await a.shot('ma-thanh-form', d); await vao();
@@ -78,7 +77,7 @@ await part('Widget nằm trong thanh bên', async () => {
     await thanh(); await them(); const c = d.waitForEvent('filechooser', { timeout: 5000 }); await btn('Chọn file ảnh').click(); const h = await c; await so(); chuot(900, 500); await wait(1500); console.log('lúc chọn file thanh còn hiện:', await hien()); await h.setFiles(QR); ok('chọn file ảnh: đọc được', await co(), await nay()); await wait(700);
     ok('chọn xong thanh hiện lại với kết quả', await d.evaluate(() => [...document.querySelectorAll('button')].some((b) => /^(Xong|Đóng)$/.test(b.innerText.trim()) && getComputedStyle(b).visibility === 'visible' && b.getBoundingClientRect().right > 0)), await nay()); await a.shot('ma-thanh-file', d); await bo();
     await thanh(); await them(); ps(`Set-Clipboard 'otpauth://totp/Vi%20du:an?secret=GEZDGNBVGY3TQOJQ&issuer=Vi%20du'`); await d.locator('input[maxlength="4000"]').click(); await wait(300); phim('^v'); await wait(500); await d.locator('input[maxlength="4000"]').press('Enter').catch(() => {}); ok('dán link bằng Ctrl V trong ô chữ', await co(), await nay()); await bo();
-  } finally { await giu(null).catch(() => {}); ps('Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process; exit 0'); await dong().catch(() => {}); await turn(m, (l) => { const w = l.widgets.find((x) => x.kind === 'codes'); w.desk = true; w.bar = false; }); await until(() => btn('Thêm tài khoản').isVisible()); }
+  } finally { await giu(null).catch(() => {}); await dong().catch(() => {}); await turn(m, (l) => { const w = l.widgets.find((x) => x.kind === 'codes'); w.desk = true; w.bar = false; }); await until(() => btn('Thêm tài khoản').isVisible()); }
 });
 await part('Chép sang điện thoại, mở lại app', async () => {
   const ten = (await codes())[0].issuer || (await codes())[0].name; await btn(`Tùy chọn của ${ten}`).click(); await btn('Chép sang điện thoại').click(); await wait(4000);
