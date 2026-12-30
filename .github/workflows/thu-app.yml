@@ -89,7 +89,7 @@ jobs:
       - if: matrix.he == 'linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq xvfb imagemagick dbus-x11 openbox wmctrl
+          sudo apt-get install -yq xvfb imagemagick dbus-x11 openbox wmctrl libegl1 libgl1 libgles2
           bash .tools/test-gop/mac-linux.sh linux "$(find moi -name '*.AppImage')"
       - if: always()
         uses: actions/upload-artifact@v4
