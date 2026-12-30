@@ -12,7 +12,7 @@ const CA = [
   ['con trỏ ở ngoài form', async (d) => { anh(); await d.evaluate(() => document.activeElement?.blur()); }],
   ['clipboard có cả ảnh lẫn chữ', async () => ps(`$o = New-Object Windows.Forms.DataObject; $o.SetImage([Drawing.Image]::FromFile('${QR}')); $o.SetText('anh chup man hinh'); [Windows.Forms.Clipboard]::SetDataObject($o, $true)`)],
   ['chép file ảnh từ Explorer', async () => ps(`$f = New-Object Collections.Specialized.StringCollection; $f.Add('${QR}') | Out-Null; [Windows.Forms.Clipboard]::SetFileDropList($f)`)],
-  // Để cuối: bản cũ mở hộp chọn file thật của Windows, che mất chỗ dán.
+  // Để cuối: bản cũ mở hộp chọn file thật của Windows, chặn cả bài, nên ca này chỉ chạy với bản mới.
   ['sau khi bấm vào ô dán', async (d) => { anh(); await d.getByRole('button', { name: /Ctrl \+ V/ }).first().click(); await wait(1500); }],
 ];
 setTimeout(() => { ok('chạy hết trong 8 phút', false, 'bài thử bị kẹt'); end(); }, 480000);
@@ -20,7 +20,7 @@ for (const [ban, exe, port] of [['1.5.0', cu, 9480], ['mới', moi, 9482]]) awai
   const a = await start({ exe, data: `${ROOT}/.tools/tmp/dan-qr-${port}`, port, keep: false }), m = a.m, d = await a.page('desk-0'); d.setDefaultTimeout(5000);
   await turn(m, (l) => { const w = l.widgets.find((x) => x.kind === 'codes'); w.on = true; w.desk = true; w.fold = false; });
   const nut = (n) => d.getByRole('button', { name: n }).first(), codes = async () => (await local(m)).codes;
-  for (const [ten, soan] of CA) {
+  for (const [ten, soan] of exe === moi ? CA : CA.slice(0, -1)) {
     let r = false, chu = '';
     try {
       if (!(await nut(/Ctrl \+ V/).isVisible().catch(() => false))) await nut('Thêm tài khoản').click(); await until(() => nut(/Ctrl \+ V/).isVisible()); await wait(800);
