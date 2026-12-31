@@ -2,7 +2,9 @@
 
 <img src="docs/anh/cover.png" alt="BlitzBlitz, a lightweight self-tracker for Windows and Android" width="100%">
 
-<br><br>
+**See how finishing tasks earns XP in BlitzBlitz** · 48 seconds · Vietnamese · Sound on
+
+https://github.com/user-attachments/assets/a56a4811-43c5-4d00-a850-10afa2337e07
 
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/RealDangTan)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/ledangtan53)
